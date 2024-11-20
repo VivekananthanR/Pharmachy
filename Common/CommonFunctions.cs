@@ -1,0 +1,158 @@
+﻿using Nancy.Json;
+using Serilog;
+using System.Collections.Specialized;
+using System.Net;
+using System.Net.Mail;
+using System.Text;
+using System.Xml.Linq;
+using static System.Net.WebRequestMethods;
+
+namespace chc_pharma_API.Common
+{
+    public class CommonFunctions
+    {
+
+        #region Live or local
+        public static bool DataOnLive()
+        {
+            return false; // If its Local
+            //return true; // If its Live
+        }
+        #endregion
+
+        #region Connectionstring for commonfunction
+        public static string GetConnectionString()
+        {
+            if (DataOnLive())
+            {
+                //Live
+                return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=iisManagementServer;User ID=sa;Password=test@1234;Encrypt=False;";
+            }
+            else
+            {
+                // Local
+                return "Server=DESKTOP-41I4QRB; Initial Catalog = chc_pharma_DB; Persist Security Info = True; User ID = Healthwatch; Password = chc321;Encrypt=False";
+            }
+        }
+        #endregion
+
+        #region Save Error Log
+        public static void ILoging(object? obj, string Message)
+        {
+            Log.Error("(New Error) => Object = {@obj} and Error = {@Message}", obj, Message);
+        }
+        #endregion
+
+        #region Generate Otp
+        public static int GenerateOtp()
+        {
+            Random generator = new Random();
+            int otp = Convert.ToInt32(generator.Next(0, 999999).ToString("D6"));
+            return otp;
+        }
+        #endregion
+
+        #region Send Sms
+        public static async Task<string> SendSMS(string code, string mobile, string message, string tid)
+        {
+
+            String sStatus = "", sMobileForSendingSMS = "";
+            await Task.Run(async () =>
+            {
+                WebClient wc = null;
+                try
+                {
+                    var responseString = "";
+                    using (var client = new WebClient())
+                    {
+                        sMobileForSendingSMS = code + mobile;
+                        //if (mobile.Length == 10) sMobileForSendingSMS = "+91" + mobile;
+                        var values = new NameValueCollection();
+                        values["user"] = "meterbox";
+                        values["apikey"] = "KmausZq4eMvmu6bJRzpX";
+                        values["mobile"] = sMobileForSendingSMS;    // "+918122004444";
+                        values["message"] = message;
+                        values["senderid"] = "HWATCH";
+                        values["type"] = "txt";
+                        values["tid"] = tid;// "1207162347812252076";// OTP
+                        var response = client.UploadValues("http://smshorizon.co.in/api/sendsms.php", values);
+
+                        responseString = Encoding.Default.GetString(response);
+                        //AddToMessageLog("sms", sMobileForSendingSMS, "", message, BitConverter.ToString(response), "");
+                    }
+                    //sStatus = "SMS Generated. Mode=" + signupMode + "[" + responseString + "]";
+                    sStatus = "OTP sent by SMS.";
+                }
+                //catch (ArgumentNullException)
+                //{
+                //    //code specifically for a ArgumentNullException
+                //    sStatus = "Unable to send SMS1.";
+                //    AddToMessageLog("sms", sMobileForSendingSMS, "", message, sStatus, "");
+                //}
+                //catch (WebException)
+                //{
+                //    //code specifically for a WebException
+                //    sStatus = "Unable to send SMS2.";
+                //    AddToMessageLog("sms", sMobileForSendingSMS, "", message, sStatus, "");
+                //}
+                catch (Exception ex)
+                {
+                    //code for any other type of exception
+                    sStatus = "Unable to send SMS3.";
+                    //AddToMessageLog("sms", sMobileForSendingSMS, "", message, sStatus, "");
+                    ILoging(new { code, mobile, message, tid }, ex.ToString());
+                }
+                finally
+                {
+                    //call this if exception occurs or not
+                    //in this example, dispose the WebClient
+                    wc?.Dispose();
+                }
+            });
+            return sStatus;
+        }
+        #endregion
+
+
+        #region Send Email
+        public static void SendEmail(string to, string subject, string body, string CC, string Bcc)
+        {
+            try
+            {
+                MailMessage mail = new MailMessage();
+                mail.To.Add(to);
+                if (CC != null && CC.Length > 0) mail.CC.Add(CC);
+                if (Bcc != null && Bcc.Length > 0) mail.Bcc.Add(Bcc);
+                mail.Subject = subject;
+                mail.IsBodyHtml = true;
+                SmtpClient smtp = new SmtpClient();
+                smtp.Port = 587;
+                smtp.UseDefaultCredentials = false;
+                smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
+                smtp.EnableSsl = false;
+                mail.From = new MailAddress("Healthwatch Tele Diagnostics <meterbox@chcgroup.in>");
+                smtp.Host = "smtp.rediffmailpro.com";
+                smtp.Credentials = new System.Net.NetworkCredential("meterbox@chcgroup.in", "hwmeter2019$");
+
+                mail.Body = body;
+
+                smtp.Send(mail);
+                
+
+            }
+            catch (Exception ex)
+            {
+                ILoging(new
+                {
+                    to,
+                    subject,
+                    body,
+                    CC,
+                    Bcc
+                }, ex.ToString());
+
+            }
+        }
+        #endregion
+    }
+}

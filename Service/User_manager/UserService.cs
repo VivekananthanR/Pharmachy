@@ -1,0 +1,286 @@
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.IDapper;
+using chc_pharma_API.IService.IToken;
+using chc_pharma_API.IService.IUser_manager;
+using static System.Net.WebRequestMethods;
+using System.Reflection;
+using App = chc_pharma_API.Common.AppSettingConstantVariables;
+using System.ComponentModel.DataAnnotations;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+namespace chc_pharma_API.Service.User_manager
+{
+    public class UserService : IUserService
+    {
+        private readonly IDapperSqlService _dp;
+        private readonly IConfiguration _config;
+        private readonly ITokenService _tokenService;
+        public string ErrorMessage = string.Empty;
+
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
+        {
+            _dp = dp;
+            _config = config;
+            _tokenService = tokenService;
+        }
+
+        public async Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            try
+            {
+                string query = string.Empty;
+
+                if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+                if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+
+
+                #region Check the Mobile no and email Id is unique 
+                query = VerifyOtpReqDTO.check_no_select(obj);
+                var validation = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+                if (validation != null)
+                {
+                    if (validation.phone_no == obj.phone_no) return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                    else if (validation.email_id == obj.email_id) return new ResponseDTO(false, ResponseMessage.Email_id_already_used);
+                }
+                #endregion
+
+                //if otp is 0 send otp
+                if (obj.otp == 0)
+                {
+                    obj.otp = CommonFunctions.GenerateOtp();
+
+                    #region send Otp to sms and email
+                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
+                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
+                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+                    #endregion
+
+                    query = VerifyOtpReqDTO.Send_otp_insert(obj);
+                    await _dp.Execute(query, connectionString: _config[App.Conn]);
+                    return new ResponseDTO(ResponseMessage.OTP_sended);
+                }
+                else
+                {
+                    query = VerifyOtpReqDTO.verify_otp_select(obj);
+                    var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+                    if (data == null)
+                    {
+                        return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                    }
+                    else
+                    {
+                        if (data.expiry_datetime < DateTime.Now)
+                        {
+                            return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                        }
+                        else
+                        {
+                            return new ResponseDTO(ResponseMessage.OTP_is_verified);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> SignIn(SignInReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            try
+            {
+                string query = string.Empty;
+                if (obj.patient_id == 0)
+                {
+                    query = SignInReqDTO.tbl_patients_insert(obj);
+                }
+                else
+                {
+
+                }
+                int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return c > 0 ? new ResponseDTO(ResponseMessage.Success) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> PatientLogin(PatientLoginReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_Details);
+
+                query = PatientLoginReqDTO.tbl_patients_select(obj);
+                var data = (await _dp.SelectQuery<PatientLoginResDTO>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+                if (data == null && obj.otp == 0) return new ResponseDTO(false, ResponseMessage.Please_SignUp);
+                if (obj.otp == 0)
+                {
+                    obj.otp = CommonFunctions.GenerateOtp();
+
+                    #region send Otp to sms and email
+                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
+                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
+                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+                    #endregion
+
+                    query = PatientLoginReqDTO.Send_otp_insert(obj);
+                    await _dp.Execute(query, connectionString: _config[App.Conn]);
+                    return new ResponseDTO(ResponseMessage.OTP_sended);
+                }
+
+                if (data == null && obj.otp != 0) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                else
+                {
+                    if (data.expiry_datetime < DateTime.Now)
+                    {
+                        return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                    }
+                    else
+                    {
+                        #region Generate Token
+                        var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.patient_name, data.phone_no);
+                        data.token = tokenDetails.Token;
+                        data.expiryTime = tokenDetails.ExpiryTime;
+                        #endregion
+
+                        return new ResponseDTO(data);
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> AddressType()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddressTypeReqDTO.tbl_address_type_select();
+                var data = await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> AddCountry(AddCountryReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddCountryReqDTO.tbl_country_insert(obj);
+                await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+
+        }
+
+        public async Task<ResponseDTO> GetCountry(string country_name)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddCountryReqDTO.tbl_country_select(country_name);
+                var data = await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(country_name, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> RemoveCountry(int country_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddCountryReqDTO.tbl_country_update(country_id);
+                await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(ResponseMessage.Remove_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(country_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> AddState(AddStateReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.state_id == 0)
+                {
+                    query = AddStateReqDTO.tbl_state_insert(obj);
+                    await _dp.Execute(query, connectionString: _config[App.Conn]);
+                }
+                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetState(string state_name)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddStateReqDTO.tbl_state_select(state_name);
+                var data = await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(state_name, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+    }
+}

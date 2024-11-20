@@ -1,0 +1,13 @@
+﻿namespace chc_pharma_API.DTO.ResDTO.Token
+{
+    public class TokenResDTO
+    {
+        public string Token { get; set; }
+        public int ExpiryTime { get; set; }
+        public TokenResDTO(string token, int expiryTime)
+        {
+            Token = token;
+            ExpiryTime = expiryTime;
+        }
+    }
+}
