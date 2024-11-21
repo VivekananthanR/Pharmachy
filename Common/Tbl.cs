@@ -16,6 +16,11 @@
         public static readonly string diagnostics_img = "tbl_diagnostics_img";
         public static readonly string diagnostics_notes = "tbl_diagnostics_notes";
         public static readonly string home_diagnostics_booking = "tbl_home_diagnostics_booking";
+
+        public static readonly string category_menu = "tbl_category_menu";
+        public static readonly string sub_category_title = "tbl_sub_category_title";
+        public static readonly string sub_category = "tbl_sub_category";
+        public static readonly string settings_legal = "tbl_settings_legal";
     }
 
 }

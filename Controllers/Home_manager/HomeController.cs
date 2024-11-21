@@ -1,0 +1,124 @@
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.IHome_manager;
+using chc_pharma_API.Service.Home_manager;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace chc_pharma_API.Controllers.Home_manager
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class HomeController : ControllerBase
+    {
+        private readonly IHomeService _homeService;
+
+        public HomeController(IHomeService homeService)
+        {
+            _homeService = homeService;
+        }
+
+
+        #region HttpPost=api/Home/AddandUpdateCategory
+        [HttpPost("AddandUpdateCategory")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateCategory(CategoryReqDTO obj)
+        {
+            return await _homeService.AddandUpdateCategory(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/GetCategory
+        [HttpGet("GetCategory")]
+        public async Task<ActionResult<ResponseDTO>> GetCategory()
+        {
+            return await _homeService.GetCategory();
+        }
+        #endregion
+
+        #region HttpPost=api/Home/RemoveCategory
+        [HttpPost("RemoveCategory")]
+        public async Task<ActionResult<ResponseDTO>> RemoveCategory(CategoryReqDTO obj)
+        {
+            return await _homeService.RemoveCategory(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/AddandUpdateSubCategoryTitle
+        [HttpPost("AddandUpdateSubCategoryTitle")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateSubCategoryTitle(SubCategoryTitleReqDTO obj)
+        {
+            return await _homeService.AddandUpdateSubCategoryTitle(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/GetSubCategoryTitle?category_id=
+        [HttpGet("GetSubCategoryTitle")]
+        public async Task<ActionResult<ResponseDTO>> GetSubCategoryTitle(long category_id)
+        {
+            return await _homeService.GetSubCategoryTitle(category_id);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/RemoveSubCategoryTitle
+        [HttpPost("RemoveSubCategoryTitle")]
+        public async Task<ActionResult<ResponseDTO>> RemoveSubCategoryTitle(SubCategoryTitleReqDTO obj)
+        {
+            return await _homeService.RemoveSubCategoryTitle(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Home/AddandUpdateSubCategory
+        [HttpPost("AddandUpdateSubCategory")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateSubCategory(SubCategoryReqDTO obj)
+        {
+            return await _homeService.AddandUpdateSubCategory(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetSubCategory?sub_category_title_id=
+        [HttpGet("GetSubCategory")]
+        public async Task<ActionResult<ResponseDTO>> GetSubCategory(long sub_category_title_id)
+        {
+            return await _homeService.GetSubCategory(sub_category_title_id);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/RemoveSubCategory
+        [HttpPost("RemoveSubCategory")]
+        public async Task<ActionResult<ResponseDTO>> RemoveSubCategory(SubCategoryReqDTO obj)
+        {
+            return await _homeService.RemoveSubCategory(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/AddandUpdateSettings
+        [HttpPost("AddandUpdateSettings")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj)
+        {
+            return await _homeService.AddandUpdateSettings(obj);
+        }
+        #endregion
+
+
+
+        #region HttpGet=api/Home/GetSettings
+        [HttpGet("GetSettings")]
+        public async Task<ActionResult<ResponseDTO>> GetSettings()
+        {
+            return await _homeService.GetSettings();
+        }
+        #endregion
+
+
+        #region HttpPost=api/Home/RemoveSettings
+        [HttpPost("RemoveSettings")]
+        public async Task<ActionResult<ResponseDTO>> RemoveSettings(AddandUpdateSettingsReqDTO obj)
+        {
+            return await _homeService.RemoveSettings(obj);
+        }
+        #endregion
+
+    }
+}

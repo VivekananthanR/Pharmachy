@@ -1,0 +1,22 @@
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+
+namespace chc_pharma_API.IService.IHome_manager
+{
+    public interface IHomeService
+    {
+        Task<ResponseDTO> AddandUpdateCategory(CategoryReqDTO obj);
+        Task<ResponseDTO> GetCategory();
+        Task<ResponseDTO> RemoveCategory(CategoryReqDTO obj);
+        Task<ResponseDTO> AddandUpdateSubCategoryTitle(SubCategoryTitleReqDTO obj);
+        Task<ResponseDTO> GetSubCategoryTitle(long category_id);
+        Task<ResponseDTO> RemoveSubCategoryTitle(SubCategoryTitleReqDTO obj);
+        Task<ResponseDTO> AddandUpdateSubCategory(SubCategoryReqDTO obj);
+        Task<ResponseDTO> GetSubCategory(long sub_category_title_id);
+        Task<ResponseDTO> RemoveSubCategory(SubCategoryReqDTO obj);
+        Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj);
+        Task<ResponseDTO> GetSettings();
+        Task<ResponseDTO> RemoveSettings(AddandUpdateSettingsReqDTO obj);
+
+    }
+}

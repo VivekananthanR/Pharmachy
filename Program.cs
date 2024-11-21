@@ -64,6 +64,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IConsultationService, ConsultationService>();
 builder.Services.AddScoped<IDiagnosticsService, DiagnosticsService>();
+builder.Services.AddScoped<IHomeService, HomeService>();
 #endregion
 
 #region Logging Functions
