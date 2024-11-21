@@ -8112,11 +8112,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Projects\\API\\chc_pharma_API\\chc_pharma_API.csproj",
+      "projectUniqueName": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
       "projectName": "chc_pharma_API",
-      "projectPath": "D:\\Projects\\API\\chc_pharma_API\\chc_pharma_API.csproj",
+      "projectPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
       "packagesPath": "C:\\Users\\Developer2\\.nuget\\packages\\",
-      "outputPath": "D:\\Projects\\API\\chc_pharma_API\\obj\\",
+      "outputPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

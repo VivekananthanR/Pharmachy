@@ -39,14 +39,32 @@ namespace chc_pharma_API.Service.Exception_handler
                         context.Response.Body = originalBodyStream;
                         await context.Response.WriteAsync(errorResponse);
                     }
+                    else if (context.Response.StatusCode == 401)
+                    {
+                        var errorResponse = new
+                        {
+                            status = false,
+                            errorCode = "Invalid Session Token",
+                            data = ""
+                        };
+
+
+                        context.Response.Body = originalBodyStream;
+                        await context.Response.WriteAsJsonAsync(errorResponse);
+                    }
                     else if (context.Response.StatusCode == 404)
                     {
-                        var errorResponse = TransformNotFoundResponse();
+                        var errorResponse = new
+                        {
+                            status = false,
+                            errorCode = "Resource not found",
+                            data = ""
+                        };
 
                         // Change the status code to 200
                         //context.Response.StatusCode = 200;
                         context.Response.Body = originalBodyStream;
-                        await context.Response.WriteAsync(errorResponse);
+                        await context.Response.WriteAsJsonAsync(errorResponse);
                     }
                     else
                     {
@@ -66,19 +84,8 @@ namespace chc_pharma_API.Service.Exception_handler
             }
         }
 
-        private string TransformNotFoundResponse()
-        {
-            // Construct the 404 error response in the required format
-            var notFoundResponse = new
-            {
-                status = false,
-                errorCode = "Resource not found",
-                data = ""
-            };
+      
 
-            // Serialize the new error response
-            return JsonConvert.SerializeObject(notFoundResponse);
-        }
 
         private string TransformErrorResponse(string responseBody)
         {

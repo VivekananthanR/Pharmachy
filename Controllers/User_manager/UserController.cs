@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IUser_manager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -72,7 +73,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpPost=api/User/AddState
         [HttpPost("AddState")]
         public async Task<ActionResult<ResponseDTO>> AddState(AddStateReqDTO obj)
@@ -81,12 +81,51 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpGet=api/User/GetState?state_name=
         [HttpGet("GetState")]
         public async Task<ActionResult<ResponseDTO>> GetState(string state_name)
         {
             return await _userService.GetState(state_name);
+        }
+        #endregion
+
+        #region HttpPost=api/User/AddandUpdateAddress
+        [HttpPost("AddandUpdateAddress"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateAddress(AddandUpdateAddressReqDTO obj)
+        {
+            return await _userService.AddandUpdateAddress(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/User/GetAddressList?patient_id=
+        [HttpGet("GetAddressList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetAddressList(long patient_id)
+        {
+            return await _userService.GetAddressList(patient_id);
+        }
+        #endregion
+
+        #region HttpPost=api/User/DeleteAddress
+        [HttpPost("DeleteAddress"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> DeleteAddress(DeleteAddressReqDTO obj)
+        {
+            return await _userService.DeleteAddress(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/User/SetPrimaryAddress
+        [HttpPost("SetPrimaryAddress"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> SetPrimaryAddress(DeleteAddressReqDTO obj)
+        {
+            return await _userService.SetPrimaryAddress(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/User/OnOffNotification
+        [HttpPost("OnOffNotification"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> OnOffNotification(OnOffNotificationReqDTO obj)
+        {
+            return await _userService.OnOffNotification(obj);
         }
         #endregion
 

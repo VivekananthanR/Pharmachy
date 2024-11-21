@@ -1,0 +1,15 @@
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+
+namespace chc_pharma_API.IService.IConsultation_manager
+{
+    public interface IConsultationService
+    {
+        Task<ResponseDTO> AddDays(AddDaysReqDTO obj);
+        Task<ResponseDTO> GetDaysList();
+        Task<ResponseDTO> RemoveDays(AddDaysReqDTO obj);
+        Task<ResponseDTO> AddandUpdateTime(AddandUpdateTimeReqDTO obj);
+        Task<ResponseDTO> GetTimeList();
+        Task<ResponseDTO> RemoveTime(AddandUpdateTimeReqDTO obj);
+    }
+}

@@ -1,4 +1,7 @@
-﻿namespace chc_pharma_API.DTO.ReqDTO
+﻿using chc_pharma_API.Common;
+using System.Collections.Generic;
+
+namespace chc_pharma_API.DTO.ReqDTO
 {
     public class SignInReqDTO
     {
@@ -152,4 +155,89 @@
 
         #endregion
     }
+
+    public class AddandUpdateAddressReqDTO
+    {
+        public long address_id { get; set; }
+        public long patient_id { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public int state_id { get; set; }
+        public int country_id { get; set; }
+        public string postal_code { get; set; }
+        public int address_type_id { get; set; }
+        public bool is_primary { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query 
+        internal static string address_insert(AddandUpdateAddressReqDTO obj)
+        {
+            string query = $@"INSERT INTO {Tbl.address} (patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, address_type_id, is_primary, created_datetime, is_active)
+                        VALUES({obj.patient_id}, '{obj.house_no_and_name}', '{obj.street_name}', '{obj.area_name}', '{obj.city}', {obj.state_id}, {obj.country_id}, '{obj.postal_code}', {obj.address_type_id}, {(obj.is_primary?1:0)}, GETDATE(), {(obj.is_active?1:0)});";
+            return query;
+        }
+         internal static string address_update(AddandUpdateAddressReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.address}
+                            SET patient_id = {obj.patient_id}, house_no_and_name = '{obj.house_no_and_name}', street_name = '{obj.street_name}', 
+                            area_name = '{obj.area_name}', city = '{obj.city}', state_id = {obj.state_id}, country_id = {obj.country_id},
+                            postal_code = '{obj.postal_code}', address_type_id = {obj.address_type_id}, is_primary = {(obj.is_primary?1:0)},
+                            modified_datetime = GETDATE(), is_active = {(obj.is_active?1:0)}
+                            WHERE address_id = {obj.address_id}; ";
+            return query;
+        }
+
+        internal static string address_select(long patient_id)
+        {
+            string query = $@"select address_id, patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code,
+                                address_type_id, is_primary, created_datetime, modified_datetime, is_active
+                                from {Tbl.address}
+                                where is_active=1 AND patient_id={patient_id};";
+            return query;
+        }
+
+        #endregion
+    }
+
+    public class DeleteAddressReqDTO
+    {
+        public long patient_id { get; set; }
+        public long address_id { get; set; }
+
+        #region Query
+        internal static string address_update(DeleteAddressReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.address} SET is_active=0,deleted_datetime=GETDATE() 
+                            WHERE patient_id={obj.patient_id} AND address_id={obj.address_id};";
+            return query;
+        }
+
+        internal static string address_primary(DeleteAddressReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.address} SET is_primary=0 WHERE patient_id={obj.patient_id};
+                            UPDATE {Tbl.address} SET is_primary=1 WHERE address_id={obj.address_id} and patient_id={obj.patient_id};";
+            return query;
+        }
+
+        #endregion
+    }
+
+    public class OnOffNotificationReqDTO
+    {
+        public long patient_id { get; set; }
+        public bool notification {  get; set; }
+
+        #region Query
+        internal static string patients_update(OnOffNotificationReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.patients} SET notifications={(obj.notification?1:0)} WHERE patient_id={obj.patient_id};";
+            return query;
+        }
+
+        #endregion
+    }
+
+
 }

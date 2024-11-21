@@ -96,6 +96,10 @@ namespace chc_pharma_API.Service.User_manager
             ErrorMessage = string.Empty;
             try
             {
+
+                if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+                if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+
                 string query = string.Empty;
                 if (obj.patient_id == 0)
                 {
@@ -278,6 +282,130 @@ namespace chc_pharma_API.Service.User_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(state_name, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> AddandUpdateAddress(AddandUpdateAddressReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+
+                if (obj.address_id == 0) query = AddandUpdateAddressReqDTO.address_insert(obj);
+                else query = AddandUpdateAddressReqDTO.address_update(obj);
+                
+                await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetAddressList(long patient_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+
+                query = AddandUpdateAddressReqDTO.address_select(patient_id);
+                var data = (await _dp.SelectQuery<AddandUpdateAddressReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+                if (data.Count > 0)
+                {
+                    var data2 = data;
+                    bool any_is_primary = !(data.Any((s) => s.is_primary == true));
+                    if (any_is_primary)
+                    {
+                        data.First().is_primary = true;
+                        DeleteAddressReqDTO obj = new DeleteAddressReqDTO();
+
+                        obj.patient_id = data.First().patient_id;
+                        obj.address_id = data.First().address_id;
+                        await set_primary_address(obj);
+                    }
+
+                }
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> DeleteAddress(DeleteAddressReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+                if (obj.address_id == 0) return new ResponseDTO(false, "Invalid Address Id");
+
+                query = DeleteAddressReqDTO.address_update(obj);
+                await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(ResponseMessage.Remove_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> SetPrimaryAddress(DeleteAddressReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+                if (obj.address_id == 0) return new ResponseDTO(false, "Invalid Address Id");
+
+                if (await set_primary_address(obj) > 0) return new ResponseDTO(ResponseMessage.Updated_Successfully);
+                else return new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<int> set_primary_address(DeleteAddressReqDTO obj)
+        {
+            string query = DeleteAddressReqDTO.address_primary(obj);
+            return await _dp.Execute(query, connectionString: _config[App.Conn]);
+        }
+
+        public async Task<ResponseDTO> OnOffNotification(OnOffNotificationReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+
+                query = OnOffNotificationReqDTO.patients_update(obj);
+                int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(c > 0 ? ResponseMessage.Updated_Successfully : (false, ResponseMessage.Failed));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);

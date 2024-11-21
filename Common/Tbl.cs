@@ -1,0 +1,21 @@
+﻿namespace chc_pharma_API.Common
+{
+    public class Tbl
+    {
+        public static readonly string patients= "tbl_patients";
+        public static readonly string otp_verification = "tbl_otp_verification";
+        public static readonly string address_type = "tbl_address_type";
+        public static readonly string address = "tbl_address";
+        public static readonly string country = "tbl_country";
+        public static readonly string state = "tbl_state";
+        public static readonly string doctors_specialty_type = "tbl_doctors_specialty_type";
+        public static readonly string days = "tbl_days";
+        public static readonly string consultation_timings = "tbl_consultation_timings";
+
+        public static readonly string home_diagnostics = "tbl_home_diagnostics";
+        public static readonly string diagnostics_img = "tbl_diagnostics_img";
+        public static readonly string diagnostics_notes = "tbl_diagnostics_notes";
+        public static readonly string home_diagnostics_booking = "tbl_home_diagnostics_booking";
+    }
+
+}
