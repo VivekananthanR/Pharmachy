@@ -6,9 +6,14 @@
         public static string Invalid_Details = "Invalid Detials";
         public static string Failed = "Failed";
         public static string Success = "Success";
+
+        public static string File_Uploaded = "File Uploaded";
+        public static string File_Not_Uploaded = "File Not Uploaded";
+
         public static string Saved_Successfully = "Saved Successfully";
         public static string Updated_Successfully = "Updated Successfully";
         public static string Remove_Successfully = "Remove Successfully";
+
         public static string Results_NotFound = "Results Not Found";
         public static string Required_Field = "Required";
         public static string Access_Denied = "Access Denied";

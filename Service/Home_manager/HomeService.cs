@@ -4,6 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
+using static System.Net.Mime.MediaTypeNames;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Home_manager
@@ -40,6 +41,46 @@ namespace chc_pharma_API.Service.Home_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> UploadImgCategory(UploadImgReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (Validation.FileValidation(obj.img_file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+                }
+
+                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                var newFileName = obj.gu_id + extension;
+                var folderPath = CommonFunctions.FolderPath("Img\\Category");
+                string path =  await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+
+                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                query =  UploadImgReqDTO.category_insert();
+
+                var parameters = new
+                {
+                    Category_id = obj.id,
+                    File_path = path.Replace(Directory.GetCurrentDirectory(),"")
+                };
+
+                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+
         }
 
         public async Task<ResponseDTO> GetCategory()
@@ -177,6 +218,42 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> UploadImgSubCategory(UploadImgReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (Validation.FileValidation(obj.img_file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+                }
+
+                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                var newFileName = obj.gu_id + extension;
+                var folderPath = CommonFunctions.FolderPath("Img\\Subcategory");
+                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                query = UploadImgReqDTO.subcategory_insert();
+                var parameters = new
+                {
+                    Sub_category_id = obj.id,
+                    File_path = path.Replace(Directory.GetCurrentDirectory(), "")
+                };
+
+                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
         public async Task<ResponseDTO> GetSubCategory(long sub_category_title_id)
         {
             ErrorMessage = string.Empty;
@@ -283,5 +360,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
     }
 }

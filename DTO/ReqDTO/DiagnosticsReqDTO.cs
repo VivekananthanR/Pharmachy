@@ -33,7 +33,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         } 
         internal static string home_diagnostics_select()
         {
-            string query = $@"SELECT home_diagnostics_id, title, description, priority,is_active  FROM {Tbl.home_diagnostics};";
+            string query = $@"SELECT home_diagnostics_id,gu_id, title, description, priority,is_active  FROM {Tbl.home_diagnostics};";
             return query;
         }
         internal static string home_diagnostics_delete(AddandUpdateDiagnosticsReqDTO obj)

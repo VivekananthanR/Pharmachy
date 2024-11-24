@@ -26,6 +26,17 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.AddandUpdateCategory(obj);
         }
         #endregion
+                
+
+        #region HttpPost=api/Home/UploadImgCategory
+        [HttpPost("UploadImgCategory")]
+        public async Task<ActionResult<ResponseDTO>> UploadImgCategory(UploadImgReqDTO obj)
+        {
+            return await _homeService.UploadImgCategory(obj);
+        }
+        #endregion
+
+
 
         #region HttpGet=api/Home/GetCategory
         [HttpGet("GetCategory")]
@@ -75,6 +86,17 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.AddandUpdateSubCategory(obj);
         }
         #endregion
+
+
+
+        #region HttpPost=api/Home/UploadImgSubCategory
+        [HttpPost("UploadImgSubCategory")]
+        public async Task<ActionResult<ResponseDTO>> UploadImgSubCategory(UploadImgReqDTO obj)
+        {
+            return await _homeService.UploadImgSubCategory(obj);
+        }
+        #endregion
+
 
 
         #region HttpGet=api/Home/GetSubCategory?sub_category_title_id=

@@ -3,6 +3,7 @@
     public class DiagnosticsResDTO
     {
         public long home_diagnostics_id { get; set; }
+        public Guid gu_id { get; set; }
         public string title { get; set; }
         public string description { get; set; }
         public List<DiagnosticsNotesResDTO> notes { get; set; }

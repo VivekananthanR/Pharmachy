@@ -113,7 +113,6 @@ namespace chc_pharma_API.Common
         }
         #endregion
 
-
         #region Send Email
         public static void SendEmail(string to, string subject, string body, string CC, string Bcc)
         {
@@ -132,7 +131,7 @@ namespace chc_pharma_API.Common
                 smtp.EnableSsl = false;
                 mail.From = new MailAddress("Healthwatch Tele Diagnostics <meterbox@chcgroup.in>");
                 smtp.Host = "smtp.rediffmailpro.com";
-                smtp.Credentials = new System.Net.NetworkCredential("meterbox@chcgroup.in", "hwmeter2019$");
+                smtp.Credentials = new System.Net.NetworkCredential("meterbox@chcgroup.in", "meterbox2024$");
 
                 mail.Body = body;
 
@@ -154,5 +153,45 @@ namespace chc_pharma_API.Common
             }
         }
         #endregion
+
+        #region Get Folderpath
+        public static string FolderPath(string filePath)
+        {
+            if (DataOnLive())
+            {
+                //Live
+                return Path.Combine(Directory.GetCurrentDirectory(), "Resources", filePath);
+            }
+            else
+            {
+                // Local
+                return Path.Combine(Directory.GetCurrentDirectory(), "Resources", filePath);
+            }
+        }
+        #endregion
+
+        public static async Task<string> InsertImage(IFormFile File, string folderPath, string fileName)
+        {
+            if (File != null)
+            {
+                await checkDirectory(folderPath);
+                string filePath = Path.Combine(folderPath, fileName);
+                using FileStream stream = new FileStream(filePath, FileMode.Create);
+                await File.CopyToAsync(stream);
+                stream.Dispose();
+                return filePath;
+            }
+
+            return "Image not Uploaded";
+        }
+
+        public static async Task<int> checkDirectory(string Path)
+        {
+            if (!Directory.Exists(Path))
+            {
+                Directory.CreateDirectory(Path);
+            }
+            return 1;
+        }
     }
 }

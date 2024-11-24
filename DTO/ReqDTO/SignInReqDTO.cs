@@ -17,7 +17,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string tbl_patients_insert(SignInReqDTO obj)
         {
-            string query = $@"INSERT INTO tbl_patients(patient_name,email_id,phone_no,gender,date_of_birth,location_latitude,location_longitude,notifications,created_datetime,is_active) 
+            string query = $@"INSERT INTO {Tbl.patients} (patient_name,email_id,phone_no,gender,date_of_birth,location_latitude,location_longitude,notifications,created_datetime,is_active) 
                             VALUES('{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}','{obj.location_latitude}','{obj.location_longitude}',1,GETDATE(),1);";
             return query;
 
@@ -35,19 +35,19 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string check_no_select(VerifyOtpReqDTO obj)
         {
-            string query = $@"SELECT phone_no,email_id FROM tbl_patients WHERE phone_no='{obj.phone_no}' OR email_id='{obj.email_id}';";
+            string query = $@"SELECT phone_no,email_id FROM {Tbl.patients} WHERE phone_no='{obj.phone_no}' OR email_id='{obj.email_id}';";
             return query;
         }
         internal static string Send_otp_insert(VerifyOtpReqDTO obj)
         {
-            string query = $@"INSERT INTO tbl_otp_verification (phone_no,email_id,otp,expiry_datetime,created_datetime)
+            string query = $@"INSERT INTO {Tbl.otp_verification} (phone_no,email_id,otp,expiry_datetime,created_datetime)
                             VALUES('{obj.phone_no}','{obj.email_id}',{obj.otp},DATEADD(MINUTE, 3, GETDATE()),GETDATE())";
             return query;
         }
 
         internal static string verify_otp_select(VerifyOtpReqDTO obj)
         {
-            string query = $@"SELECT verify_id,otp,expiry_datetime FROM tbl_otp_verification WHERE phone_no='{obj.phone_no}' AND email_id='{obj.email_id}' AND otp={obj.otp};";
+            string query = $@"SELECT verify_id,otp,expiry_datetime FROM {Tbl.otp_verification} WHERE phone_no='{obj.phone_no}' AND email_id='{obj.email_id}' AND otp={obj.otp};";
             return query;
         }
 
@@ -63,7 +63,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string tbl_patients_select(PatientLoginReqDTO obj)
         {
             string query = $@"SELECT patient_id,patient_name,profile_img,phone_no,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
-                            FROM tbl_patients WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1";
+                            FROM {Tbl.patients} WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1";
             if(obj.otp != 0)
             {
                 query += $" AND otp={obj.otp}";
@@ -73,7 +73,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string Send_otp_insert(PatientLoginReqDTO obj)
         {            
-            string query = $@"UPDATE tbl_patients SET otp={obj.otp},expiry_datetime=DATEADD(MINUTE, 3, GETDATE())
+            string query = $@"UPDATE {Tbl.patients} SET otp={obj.otp},expiry_datetime=DATEADD(MINUTE, 3, GETDATE())
                 WHERE phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}';";
             return query;
         }
@@ -88,7 +88,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string tbl_address_type_select()
         {
-            string query = "SELECT address_type_id,address_type FROM tbl_address_type WHERE is_active=1;";
+            string query = $"SELECT address_type_id,address_type FROM {Tbl.address_type} WHERE is_active=1;";
             return query;
         }
 
@@ -106,18 +106,18 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region query
         internal static string tbl_country_insert(AddCountryReqDTO obj)
         {
-            string query = $"INSERT INTO tbl_country VALUES('{obj.country_name}','{obj.country_code}',DEFAULT);";
+            string query = $"INSERT INTO {Tbl.country} VALUES('{obj.country_name}','{obj.country_code}',DEFAULT);";
             return query;
         }
          internal static string tbl_country_update(int country_id)
         {
-            string query = $"UPDATE tbl_country SET is_active=0 WHERE country_id={country_id};";
+            string query = $"UPDATE {Tbl.country} SET is_active=0 WHERE country_id={country_id};";
             return query;
         }
         
         internal static string tbl_country_select(string country_name)
         {
-            string query = "SELECT country_id,country_name,code FROM tbl_country WHERE is_active=1";
+            string query = $"SELECT country_id,country_name,code FROM {Tbl.country} WHERE is_active=1";
             if(country_name != null && country_name != "")
             {
                 query += $" and country_name like'%{country_name}%'";
@@ -139,13 +139,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string tbl_state_insert(AddStateReqDTO obj)
         {
-            string query = $"INSERT INTO tbl_state VALUES({obj.country_id},'{obj.state}','',DEFAULT);";
+            string query = $"INSERT INTO {Tbl.state} VALUES({obj.country_id},'{obj.state}','',DEFAULT);";
             return query;
         }
 
         internal static string tbl_state_select(string state_name)
         {
-            string query = $"SELECT * FROM tbl_state WHERE is_active=1";
+            string query = $"SELECT * FROM {Tbl.state} WHERE is_active=1";
             if(state_name != null && state_name != "")
             {
                 query += $"  and state_name like'%{state_name}%'";
@@ -160,6 +160,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long address_id { get; set; }
         public long patient_id { get; set; }
+        public string address_name { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
         public string area_name { get; set; }
@@ -174,8 +175,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query 
         internal static string address_insert(AddandUpdateAddressReqDTO obj)
         {
-            string query = $@"INSERT INTO {Tbl.address} (patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, address_type_id, is_primary, created_datetime, is_active)
-                        VALUES({obj.patient_id}, '{obj.house_no_and_name}', '{obj.street_name}', '{obj.area_name}', '{obj.city}', {obj.state_id}, {obj.country_id}, '{obj.postal_code}', {obj.address_type_id}, {(obj.is_primary?1:0)}, GETDATE(), {(obj.is_active?1:0)});";
+            string query = $@"INSERT INTO {Tbl.address} (patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, address_type_id, is_primary, created_datetime, is_active,address_name)
+                        VALUES({obj.patient_id}, '{obj.house_no_and_name}', '{obj.street_name}', '{obj.area_name}', '{obj.city}', {obj.state_id}, {obj.country_id}, '{obj.postal_code}', {obj.address_type_id}, {(obj.is_primary?1:0)}, GETDATE(), {(obj.is_active?1:0)},'{obj.address_name}');";
             return query;
         }
          internal static string address_update(AddandUpdateAddressReqDTO obj)
@@ -184,7 +185,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             SET patient_id = {obj.patient_id}, house_no_and_name = '{obj.house_no_and_name}', street_name = '{obj.street_name}', 
                             area_name = '{obj.area_name}', city = '{obj.city}', state_id = {obj.state_id}, country_id = {obj.country_id},
                             postal_code = '{obj.postal_code}', address_type_id = {obj.address_type_id}, is_primary = {(obj.is_primary?1:0)},
-                            modified_datetime = GETDATE(), is_active = {(obj.is_active?1:0)}
+                            modified_datetime = GETDATE(), is_active = {(obj.is_active?1:0)}, address_name = '{obj.address_name}'
                             WHERE address_id = {obj.address_id}; ";
             return query;
         }

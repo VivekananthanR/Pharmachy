@@ -11,5 +11,8 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> AddandUpdateTime(AddandUpdateTimeReqDTO obj);
         Task<ResponseDTO> GetTimeList();
         Task<ResponseDTO> RemoveTime(AddandUpdateTimeReqDTO obj);
+        Task<ResponseDTO> AddandUpdateConsultType(AddandUpdateConsultTypeReqDTO obj);
+        Task<ResponseDTO> GetConsultType();
+        Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj);
     }
 }

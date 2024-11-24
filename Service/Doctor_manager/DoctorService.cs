@@ -42,6 +42,43 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (Validation.FileValidation(obj.img_file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+                }
+
+                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                var newFileName = obj.gu_id + extension;
+                var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\SpecialityType");
+                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                query = UploadImgReqDTO.doctors_specialty_type_insert();
+                var parameters = new
+                {
+                    Specialty_type_id = obj.id,
+                    File_path = path.Replace(Directory.GetCurrentDirectory(), "")
+                };
+
+                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> GetSpecialityType(string speciality_type)
         {
             ErrorMessage = string.Empty;

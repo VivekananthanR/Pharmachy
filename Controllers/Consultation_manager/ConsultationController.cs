@@ -67,6 +67,28 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpPost=api/Consultation/AddandUpdateConsultType
+        [HttpPost("AddandUpdateConsultType")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateConsultType(AddandUpdateConsultTypeReqDTO obj)
+        {
+            return await _consultationService.AddandUpdateConsultType(obj);
+        }
+        #endregion
 
+        #region HttpGet=api/Consultation/GetConsultType
+        [HttpGet("GetConsultType")]
+        public async Task<ActionResult<ResponseDTO>> GetConsultType()
+        {
+            return await _consultationService.GetConsultType();
+        }
+        #endregion
+
+        #region HttpPost=api/Consultation/RemoveConsultType
+        [HttpPost("RemoveConsultType")]
+        public async Task<ActionResult<ResponseDTO>> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj)
+        {
+            return await _consultationService.RemoveConsultType(obj);
+        }
+        #endregion
     }
 }

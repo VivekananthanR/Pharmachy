@@ -139,5 +139,77 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> AddandUpdateConsultType(AddandUpdateConsultTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.consult_type_id == 0) query = AddandUpdateConsultTypeReqDTO.consult_type_insert();
+                else query = AddandUpdateConsultTypeReqDTO.consult_type_update();
+
+                var parameters = new
+                {
+                    Consult_type_id = obj.consult_type_id,
+                    Constult_type = obj.constult_type
+                };
+
+                int c = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetConsultType()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddandUpdateConsultTypeReqDTO.consult_type_select();
+                var data = (await _dp.SelectQuery<AddandUpdateConsultTypeReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddandUpdateConsultTypeReqDTO.consult_type_delete();
+
+                var parameters = new
+                {
+                    Consult_type_id = obj.consult_type_id,
+                    Is_active = (obj.is_active?1:0)
+                };
+
+                int c = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return c > 0 ? new ResponseDTO(ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
     }
 }

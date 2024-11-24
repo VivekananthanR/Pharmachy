@@ -25,6 +25,14 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
         #endregion
 
+        #region HttpPost=api/Doctor/UploadImgSpecialityType
+        [HttpPost("UploadImgSpecialityType")]
+        public async Task<ActionResult<ResponseDTO>> UploadImgSpecialityType(UploadImgReqDTO obj)
+        {
+            return await _doctorService.UploadImgSpecialityType(obj);
+        }
+        #endregion
+
         #region HttpGet=api/Doctor/GetSpecialityType?speciality_type=
         [HttpGet("GetSpecialityType")]
         public async Task<ActionResult<ResponseDTO>> GetSpecialityType(string speciality_type)

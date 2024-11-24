@@ -58,6 +58,7 @@ namespace chc_pharma_API.Service.Home_manager
                         DiagnosticsResDTO sl = new DiagnosticsResDTO();
 
                         sl.home_diagnostics_id = item.home_diagnostics_id;
+                        sl.gu_id = item.gu_id;
                         sl.title = item.title;
                         sl.description = item.description;
                         sl.notes = await GetNotes(item.home_diagnostics_id);

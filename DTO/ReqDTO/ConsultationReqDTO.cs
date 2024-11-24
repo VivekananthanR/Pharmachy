@@ -76,5 +76,43 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+    public class AddandUpdateConsultTypeReqDTO
+    {
+        public int consult_type_id { get; set; }
+        public string constult_type { get; set; }
+        public bool is_active { get; set; }
+
+        internal static string consult_type_insert()
+        {
+            string query = $@"INSERT INTO {Tbl.consult_type} (constult_type)
+                            VALUES(@Constult_type);";
+            return query;
+        }
+
+        internal static string consult_type_update()
+        {
+            string query = $@"UPDATE {Tbl.consult_type}
+                            SET constult_type= @Constult_type
+                            WHERE consult_type_id= @Consult_type_id;";
+            return query;
+        }
+
+        internal static string consult_type_select()
+        {
+            string query = $@"SELECT consult_type_id,constult_type,is_active 
+                            FROM {Tbl.consult_type};";
+            return query;   
+        }
+
+        internal static string consult_type_delete()
+        {
+            string query = $@"UPDATE {Tbl.consult_type}
+                            SET is_active= @Is_active
+                            WHERE consult_type_id= @Consult_type_id;";
+            return query;
+        }
+
+    }
+
 
 }

@@ -29,5 +29,23 @@ namespace chc_pharma_API.Common
             else return false;
         }
         #endregion
+
+
+        #region File Validation Function
+        internal static string FileValidation(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return "No file selected";
+
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (string.IsNullOrEmpty(extension) ||
+                (extension != ".pdf" && extension != ".png" && extension != ".jpg" && extension != ".jpeg"))
+                return "Invalid file type";
+
+            return null;
+        }
+        #endregion
+
+
     }
 }

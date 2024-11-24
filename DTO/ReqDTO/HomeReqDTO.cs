@@ -9,6 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class CategoryReqDTO
     {
         public long category_id { get; set; }
+        public Guid gu_id { get; set; }
         public string label_name { get; set; }
         public string img_name { get; set; }
         public string description { get; set; }
@@ -37,7 +38,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string category_menu_select()
         {
-            string query = $@"SELECT category_id,label_name,img_name,description,routerLink,priority,created_datetime,deleted_datetime,is_active 
+            string query = $@"SELECT category_id,gu_id,label_name,img_name,description,routerLink,priority,created_datetime,deleted_datetime,is_active 
                             FROM {Tbl.category_menu};";
             return query;
         }
@@ -52,10 +53,47 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+    public class UploadImgReqDTO
+    {
+        public long id { get;set;}
+        public string gu_id {  get; set; }
+        public IFormFile img_file { get; set; }
+
+        #region Query 
+
+        internal static string category_insert()
+        {
+            string query = $@"UPDATE {Tbl.category_menu}
+                            SET img_name= @File_path 
+                            WHERE category_id= @Category_id;";
+            return query;
+        }
+        
+        internal static string subcategory_insert()
+        {
+            string query = $@"UPDATE {Tbl.sub_category}
+                            SET img_name= @File_path 
+                            WHERE sub_category_id= @Sub_category_id;";
+            return query;
+        }
+
+        internal static string doctors_specialty_type_insert()
+        {
+            string query = $@"UPDATE {Tbl.doctors_specialty_type}
+                            SET img_name= @File_path 
+                            WHERE specialty_type_id= @Specialty_type_id;";
+            return query;
+        }
+
+
+
+        #endregion
+    }
     public class SubCategoryTitleReqDTO
     {
         public long sub_category_title_id { get; set; }
         public long category_id { get; set; }
+        public Guid gu_id {  get; set; }
         public string img_name { get; set; }
         public string title { get; set; }
         public string description { get; set; }
@@ -87,7 +125,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string sub_category_title_select(long category_id)
         {
-            string query = $@"SELECT sub_category_title_id,category_id,img_name,title,description,routerLink,priority,created_datetime,deleted_datetime,is_active 
+            string query = $@"SELECT sub_category_title_id,category_id,img_name,title,description,routerLink,gu_id,priority,created_datetime,deleted_datetime,is_active 
                             FROM {Tbl.sub_category_title} 
                             WHERE category_id={category_id};";
             return query;
@@ -107,6 +145,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long sub_category_id { get; set; }
         public long sub_category_title_id { get; set; }
+        public Guid gu_id { get; set; }
         public string label_name { get; set; }
         public string img_name { get; set; }
         public string description { get; set; }
@@ -134,7 +173,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string sub_category_select(long sub_category_title_id)
         {
-            string query = $@"SELECT sub_category_id,sub_category_title_id,label_name,img_name,description,routerLink,priority,created_datetime,deleted_datetime,is_active 
+            string query = $@"SELECT sub_category_id,sub_category_title_id,label_name,img_name,description,gu_id,routerLink,priority,created_datetime,deleted_datetime,is_active 
                                 FROM {Tbl.sub_category} 
                                 WHERE sub_category_title_id={sub_category_title_id};";
             return query;
