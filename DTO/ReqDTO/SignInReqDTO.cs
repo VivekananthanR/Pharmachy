@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
-    public class SignInReqDTO
+    public class SignUpReqDTO
     {
         public long patient_id { get; set; }
         public string patient_name { get; set; }
@@ -11,14 +11,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string phone_no { get; set; }
         public char gender { get; set; }
         public DateTime date_of_birth { get; set; }
-        public string location_latitude {  get; set; }
-        public string location_longitude { get; set; }
+        public int otp { get; set; }
 
         #region Query
-        internal static string tbl_patients_insert(SignInReqDTO obj)
+        internal static string tbl_patients_insert(SignUpReqDTO obj)
         {
-            string query = $@"INSERT INTO {Tbl.patients} (patient_name,email_id,phone_no,gender,date_of_birth,location_latitude,location_longitude,notifications,created_datetime,is_active) 
-                            VALUES('{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}','{obj.location_latitude}','{obj.location_longitude}',1,GETDATE(),1);";
+            string query = $@"INSERT INTO {Tbl.patients} (patient_name,email_id,phone_no,gender,date_of_birth,notifications,created_datetime,is_active) 
+                            VALUES('{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}',1,GETDATE(),1);";
             return query;
 
         }
@@ -33,19 +32,19 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #region Query
 
-        internal static string check_no_select(VerifyOtpReqDTO obj)
+        internal static string check_no_select(SignUpReqDTO obj)
         {
             string query = $@"SELECT phone_no,email_id FROM {Tbl.patients} WHERE phone_no='{obj.phone_no}' OR email_id='{obj.email_id}';";
             return query;
         }
-        internal static string Send_otp_insert(VerifyOtpReqDTO obj)
+        internal static string Send_otp_insert(SignUpReqDTO obj)
         {
             string query = $@"INSERT INTO {Tbl.otp_verification} (phone_no,email_id,otp,expiry_datetime,created_datetime)
                             VALUES('{obj.phone_no}','{obj.email_id}',{obj.otp},DATEADD(MINUTE, 3, GETDATE()),GETDATE())";
             return query;
         }
 
-        internal static string verify_otp_select(VerifyOtpReqDTO obj)
+        internal static string verify_otp_select(SignUpReqDTO obj)
         {
             string query = $@"SELECT verify_id,otp,expiry_datetime FROM {Tbl.otp_verification} WHERE phone_no='{obj.phone_no}' AND email_id='{obj.email_id}' AND otp={obj.otp};";
             return query;
@@ -62,7 +61,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region   Query
         internal static string tbl_patients_select(PatientLoginReqDTO obj)
         {
-            string query = $@"SELECT patient_id,patient_name,profile_img,phone_no,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
+            string query = $@"SELECT patient_id,patient_name,profile_img,phone_no,gu_id,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
                             FROM {Tbl.patients} WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1";
             if(obj.otp != 0)
             {
@@ -78,6 +77,46 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
         #endregion
+    }
+
+    public class EditPatientReqDTO
+    {
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public int otp { get; set; }
+
+        #region Query
+        internal static string patients_update_name()
+        {
+            return $@"UPDATE {Tbl.patients}
+                    SET patient_name=@patient_name
+                    WHERE patient_id=@patient_id;";
+        }
+        
+        internal static string patients_update_email()
+        {
+            return $@"UPDATE {Tbl.patients}
+                    SET email_id=@email_id
+                        WHERE patient_id=@patient_id;";
+        }
+        #endregion
+
+    }
+
+    public class EditPatientProfileImgReqDTO
+    {
+        public string gu_id { get; set; }
+        public IFormFile file { get; set; }
+        public long patient_id { get; set; }
+
+        internal static string patients_update()
+        {
+            return $@"UPDATE {Tbl.patients}
+                SET profile_img=@profile_img
+                WHERE patient_id=@patient_id ;";
+        }
     }
 
     public class AddressTypeReqDTO

@@ -31,7 +31,7 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj.home_diagnostics_id == 0) query = AddandUpdateDiagnosticsReqDTO.home_diagnostics_insert(obj);
                 else query = AddandUpdateDiagnosticsReqDTO.home_diagnostics_update(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -86,7 +86,7 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 if (obj.home_diagnostics_id != 0) query = AddandUpdateDiagnosticsReqDTO.home_diagnostics_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -108,7 +108,7 @@ namespace chc_pharma_API.Service.Home_manager
                 else query = AddandUpdateDiagnosticsNotesReqDTO.diagnostics_notes_update(obj);
 
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -152,7 +152,7 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 if (obj.notes_id != 0) query = AddandUpdateDiagnosticsNotesReqDTO.diagnostics_notes_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {

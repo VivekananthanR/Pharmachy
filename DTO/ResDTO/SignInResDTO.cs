@@ -8,6 +8,7 @@
     public class PatientLoginResDTO
     {
         public int patient_id { get; set; }
+        public Guid gu_id { get; set; }
         public string patient_name { get; set; }
         public string profile_img { get; set; }
         public string phone_no { get; set; }

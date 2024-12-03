@@ -25,16 +25,82 @@ namespace chc_pharma_API.Service.User_manager
             _tokenService = tokenService;
         }
 
-        public async Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj)
+        //public async Task<ResponseDTO> VerifyOtp(SignUpReqDTO obj)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    try
+        //    {
+        //        string query = string.Empty;
+
+        //        if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+        //        if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+
+
+        //        #region Check the Mobile no and email Id is unique 
+        //        query = VerifyOtpReqDTO.check_no_select(obj);
+        //        var validation = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+        //        if (validation != null)
+        //        {
+        //            if (validation.phone_no == obj.phone_no) return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+        //            else if (validation.email_id == obj.email_id) return new ResponseDTO(false, ResponseMessage.Email_id_already_used);
+        //        }
+        //        #endregion
+
+        //        //if otp is 0 send otp
+        //        if (obj.otp == 0)
+        //        {
+        //            obj.otp = CommonFunctions.GenerateOtp();
+
+        //            #region send Otp to sms and email
+        //            string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
+        //            await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
+        //            CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+        //            #endregion
+
+        //            query = VerifyOtpReqDTO.Send_otp_insert(obj);
+        //            await _dp.Execute(query, connectionString: _config[App.Conn]);
+        //            return new ResponseDTO(ResponseMessage.OTP_sended);
+        //        }
+        //        else
+        //        {
+        //            query = VerifyOtpReqDTO.verify_otp_select(obj);
+        //            var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+        //            if (data == null)
+        //            {
+        //                return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+        //            }
+        //            else
+        //            {
+        //                if (data.expiry_datetime < DateTime.Now)
+        //                {
+        //                    return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+        //                }
+        //                else
+        //                {
+        //                    return new ResponseDTO(ResponseMessage.OTP_is_verified);
+        //                }
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
+
+        public async Task<ResponseDTO> SignUp(SignUpReqDTO obj)
         {
             ErrorMessage = string.Empty;
             try
             {
-                string query = string.Empty;
 
                 if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
                 if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
 
+                string query = string.Empty;
 
                 #region Check the Mobile no and email Id is unique 
                 query = VerifyOtpReqDTO.check_no_select(obj);
@@ -59,7 +125,7 @@ namespace chc_pharma_API.Service.User_manager
 
                     query = VerifyOtpReqDTO.Send_otp_insert(obj);
                     await _dp.Execute(query, connectionString: _config[App.Conn]);
-                    return new ResponseDTO(ResponseMessage.OTP_sended);
+                    return new ResponseDTO(true, ResponseMessage.OTP_sended);
                 }
                 else
                 {
@@ -75,49 +141,30 @@ namespace chc_pharma_API.Service.User_manager
                         {
                             return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
                         }
-                        else
-                        {
-                            return new ResponseDTO(ResponseMessage.OTP_is_verified);
-                        }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
 
-            return new ResponseDTO(false, ErrorMessage);
-        }
-
-        public async Task<ResponseDTO> SignIn(SignInReqDTO obj)
-        {
-            ErrorMessage = string.Empty;
-            try
-            {
-
-                if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
-                if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
-
-                string query = string.Empty;
                 if (obj.patient_id == 0)
                 {
-                    query = SignInReqDTO.tbl_patients_insert(obj);
+                    query = SignUpReqDTO.tbl_patients_insert(obj);
                 }
                 else
                 {
 
                 }
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Success) : new ResponseDTO(false, ResponseMessage.Failed);
+                if (c == 0) return new ResponseDTO(false, ResponseMessage.Failed);
+
+                PatientLoginReqDTO reqobj = new PatientLoginReqDTO();
+                reqobj.phone_no = obj.phone_no;
+                reqobj.otp = 0;
+                return new ResponseDTO(await GetPatientDetails(reqobj));
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
-
             return new ResponseDTO(false, ErrorMessage);
         }
 
@@ -129,8 +176,8 @@ namespace chc_pharma_API.Service.User_manager
             {
                 if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_Details);
 
-                query = PatientLoginReqDTO.tbl_patients_select(obj);
-                var data = (await _dp.SelectQuery<PatientLoginResDTO>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+                var data = await GetPatientDetails(obj);
+
                 if (data == null && obj.otp == 0) return new ResponseDTO(false, ResponseMessage.Please_SignUp);
                 if (obj.otp == 0)
                 {
@@ -144,7 +191,7 @@ namespace chc_pharma_API.Service.User_manager
 
                     query = PatientLoginReqDTO.Send_otp_insert(obj);
                     await _dp.Execute(query, connectionString: _config[App.Conn]);
-                    return new ResponseDTO(ResponseMessage.OTP_sended);
+                    return new ResponseDTO(true,ResponseMessage.OTP_sended);
                 }
 
                 if (data == null && obj.otp != 0) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
@@ -156,12 +203,6 @@ namespace chc_pharma_API.Service.User_manager
                     }
                     else
                     {
-                        #region Generate Token
-                        var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.patient_name, data.phone_no);
-                        data.token = tokenDetails.Token;
-                        data.expiryTime = tokenDetails.ExpiryTime;
-                        #endregion
-
                         return new ResponseDTO(data);
                     }
                 }
@@ -174,6 +215,20 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<PatientLoginResDTO> GetPatientDetails(PatientLoginReqDTO obj)
+        {
+            string query = PatientLoginReqDTO.tbl_patients_select(obj);
+            PatientLoginResDTO data = (await _dp.SelectQuery<PatientLoginResDTO>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+            if (data != null)
+            {
+                var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.gu_id.ToString(), data.phone_no);
+                data.token = tokenDetails.Token;
+                data.expiryTime = tokenDetails.ExpiryTime;
+            }
+            return data;
+        }
+
 
         public async Task<ResponseDTO> AddressType()
         {
@@ -201,7 +256,7 @@ namespace chc_pharma_API.Service.User_manager
             {
                 query = AddCountryReqDTO.tbl_country_insert(obj);
                 await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+                return new ResponseDTO(true,ResponseMessage.Saved_Successfully);
             }
             catch (Exception ex)
             {
@@ -238,7 +293,7 @@ namespace chc_pharma_API.Service.User_manager
             {
                 query = AddCountryReqDTO.tbl_country_update(country_id);
                 await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(ResponseMessage.Remove_Successfully);
+                return new ResponseDTO(true, ResponseMessage.Remove_Successfully);
             }
             catch (Exception ex)
             {
@@ -259,7 +314,7 @@ namespace chc_pharma_API.Service.User_manager
                     query = AddStateReqDTO.tbl_state_insert(obj);
                     await _dp.Execute(query, connectionString: _config[App.Conn]);
                 }
-                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
             }
             catch (Exception ex)
             {
@@ -297,9 +352,9 @@ namespace chc_pharma_API.Service.User_manager
 
                 if (obj.address_id == 0) query = AddandUpdateAddressReqDTO.address_insert(obj);
                 else query = AddandUpdateAddressReqDTO.address_update(obj);
-                
+
                 await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(ResponseMessage.Saved_Successfully);
+                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
             }
             catch (Exception ex)
             {
@@ -355,7 +410,7 @@ namespace chc_pharma_API.Service.User_manager
 
                 query = DeleteAddressReqDTO.address_update(obj);
                 await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(ResponseMessage.Remove_Successfully);
+                return new ResponseDTO(true, ResponseMessage.Remove_Successfully);
             }
             catch (Exception ex)
             {
@@ -374,7 +429,7 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
                 if (obj.address_id == 0) return new ResponseDTO(false, "Invalid Address Id");
 
-                if (await set_primary_address(obj) > 0) return new ResponseDTO(ResponseMessage.Updated_Successfully);
+                if (await set_primary_address(obj) > 0) return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
                 else return new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
@@ -401,7 +456,90 @@ namespace chc_pharma_API.Service.User_manager
 
                 query = OnOffNotificationReqDTO.patients_update(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(c > 0 ? ResponseMessage.Updated_Successfully : (false, ResponseMessage.Failed));
+                return new ResponseDTO(c > 0 ? (true,ResponseMessage.Updated_Successfully) : (false, ResponseMessage.Failed));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+
+
+                query = EditPatientReqDTO.patients_update_name();
+
+                int a = await _dp.Execute(query, obj, connectionString: _config[App.Conn]);
+                return new ResponseDTO((a > 0 ? (true,ResponseMessage.Updated_Successfully) : (false, ResponseMessage.Failed)));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+                if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+
+
+                query = EditPatientReqDTO.patients_update_email();
+
+                int a = await _dp.Execute(query, obj, connectionString: _config[App.Conn]);
+                return new ResponseDTO((a > 0 ? (true, ResponseMessage.Updated_Successfully) : (false, ResponseMessage.Failed)));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj)
+        {
+            string query = string.Empty;
+            try
+            {
+
+
+                if (Validation.FileValidation(obj.file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.file));
+                }
+
+                var extension = Path.GetExtension(obj.file.FileName).ToLowerInvariant();
+                var newFileName = obj.gu_id + extension;
+                var folderPath = CommonFunctions.FolderPath("Img\\User_Profile");
+                string path = await CommonFunctions.InsertImage(obj.file, folderPath, newFileName);
+
+                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                query = EditPatientProfileImgReqDTO.patients_update();
+
+                var parameters = new
+                {
+                    patient_id = obj.patient_id,
+                    profile_img = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
+                };
+
+                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+                return new ResponseDTO((a > 0 ? (true, ResponseMessage.Updated_Successfully) : (false, ResponseMessage.Failed)));
             }
             catch (Exception ex)
             {

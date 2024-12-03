@@ -1,4 +1,6 @@
-﻿namespace chc_pharma_API.DTO.ResDTO.Token
+﻿using System;
+
+namespace chc_pharma_API.DTO.ResDTO.Token
 {
     public class TokenResDTO
     {
@@ -9,5 +11,13 @@
             Token = token;
             ExpiryTime = expiryTime;
         }
+    }
+
+    public class TokenClaim
+    {
+        public long patient_id {  get; set; }
+        public Guid gu_id { get; set; }
+        public string phone_no { get; set; }
+
     }
 }

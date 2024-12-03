@@ -33,7 +33,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 else query = AddDaysReqDTO.tbl_days_update(obj);
                 
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true,ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -71,7 +71,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 query = AddDaysReqDTO.tbl_days_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true,ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -91,7 +91,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.consultation_timings_id == 0) query = AddandUpdateTimeReqDTO.consultation_timings_insert(obj);
                 else query = AddandUpdateTimeReqDTO.consultation_timings_update(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -129,7 +129,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 query = AddandUpdateTimeReqDTO.consultation_timings_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -156,7 +156,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 };
 
                 int c = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -201,7 +201,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 };
 
                 int c = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {

@@ -30,9 +30,9 @@ namespace chc_pharma_API.Controllers.Token
             {
                 obj[item.Type] = item.Value;
             }
-            if (obj.Contains("Staff_ID") && obj.Contains("UserName") && obj.Contains("Password"))
+            if (obj.Contains("patient_id") && obj.Contains("gu_id") && obj.Contains("phone_no"))
             {
-                var TokenDetails = this.TokenService.GetToken(obj["Staff_ID"].ToString(), obj["UserName"].ToString(), obj["Password"].ToString());
+                var TokenDetails = this.TokenService.GetToken(obj["patient_id"].ToString(), obj["gu_id"].ToString(), obj["phone_no"].ToString());
                 return Ok(new ResponseDTO(TokenDetails));
             }
             else return Ok(new ResponseDTO(false, ResponseMessage.Access_Denied));

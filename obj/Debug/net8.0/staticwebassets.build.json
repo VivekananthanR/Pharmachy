@@ -1,11 +1,12 @@
 {
   "Version": 1,
-  "Hash": "TFdZezCYDphPXJpr3u6K80JJ7xG6bXzk0zhEye+Fuv0=",
+  "Hash": "dXhUwf9PCzt86gLF2mgRynB9OZPTedPMlAWeu1lBMnc=",
   "Source": "chc_pharma_API",
   "BasePath": "_content/chc_pharma_API",
   "Mode": "Default",
   "ManifestType": "Build",
   "ReferencedProjectsConfiguration": [],
   "DiscoveryPatterns": [],
-  "Assets": []
+  "Assets": [],
+  "Endpoints": []
 }

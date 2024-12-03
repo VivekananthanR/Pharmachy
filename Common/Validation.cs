@@ -1,4 +1,8 @@
-﻿using System.Text.RegularExpressions;
+﻿using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
+using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text.RegularExpressions;
 
 namespace chc_pharma_API.Common
 {
@@ -46,6 +50,50 @@ namespace chc_pharma_API.Common
         }
         #endregion
 
+        #region Token Claim Validation
+        public static TokenClaim ClaimValues(string authorization)
+        {
+            if (string.IsNullOrEmpty(authorization) || !authorization.StartsWith("Bearer "))
+            {
+                throw new ArgumentException("Invalid Authorization Header");
+            }
 
+            try
+            {
+                // Remove "Bearer " prefix and decode the JWT token
+                string token = authorization.Replace("Bearer ", "");
+                var jwtToken = new JwtSecurityTokenHandler().ReadJwtToken(token);
+                var claims = jwtToken.Claims.ToDictionary(c => c.Type, c => c.Value);
+
+                // Check if required claims exist and parse them
+                if (!claims.ContainsKey("patient_id") || !long.TryParse(claims["patient_id"], out long patientId) || patientId <= 0)
+                {
+                    throw new ArgumentException("Invalid or missing Patient ID");
+                }
+
+                if (!claims.ContainsKey("gu_id") || !Guid.TryParse(claims["gu_id"], out Guid guId))
+                {
+                    throw new ArgumentException("Invalid or missing GUID");
+                }
+
+                if (!claims.ContainsKey("phone_no") || string.IsNullOrEmpty(claims["phone_no"]))
+                {
+                    throw new ArgumentException("Missing Phone Number");
+                }
+
+                // Map the extracted claims to the TokenClaim object
+                return new TokenClaim
+                {
+                    patient_id = patientId,
+                    gu_id = guId,
+                    phone_no = claims["phone_no"]
+                };
+            }
+            catch (Exception ex)
+            {
+                throw new ArgumentException($"Error processing token: {ex.Message}");
+            }
+        }
+        #endregion
     }
 }

@@ -5,9 +5,13 @@ namespace chc_pharma_API.IService.IUser_manager
 {
     public interface IUserService
     {
-        Task<ResponseDTO> SignIn(SignInReqDTO obj);
-        Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj);
+        Task<ResponseDTO> SignUp(SignUpReqDTO obj);
+        //Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj);
         Task<ResponseDTO> PatientLogin(PatientLoginReqDTO obj);
+        Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj);
+        Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);
+        Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj);
+
         Task<ResponseDTO> AddressType();
         Task<ResponseDTO> AddCountry(AddCountryReqDTO obj);
         Task<ResponseDTO> GetCountry(string country_name);
