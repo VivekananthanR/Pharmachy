@@ -76,6 +76,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                 WHERE phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}';";
             return query;
         }
+
+        internal static string patients_update()
+        {
+            return $@"Update {Tbl.patients}
+                    set phone_no= @newphone_no
+                    where phone_no= @phone_no";
+        }
+
         #endregion
     }
 

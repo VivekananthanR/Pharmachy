@@ -31,8 +31,8 @@ namespace chc_pharma_API.Service.Doctor_manager
             {
                 if(obj.specialty_type_id == 0) query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_insert(obj);
                 else query= AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_Update(obj);
-                await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                int a =  await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a>0,a>0? ResponseMessage.Saved_Successfully:ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -63,12 +63,11 @@ namespace chc_pharma_API.Service.Doctor_manager
                 var parameters = new
                 {
                     Specialty_type_id = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory(), "")
+                    File_path = path.Replace(Directory.GetCurrentDirectory()+"\\", "")
                 };
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true,ResponseMessage.File_Uploaded) : (false,ResponseMessage.Failed));
-
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
 
             }
             catch (Exception ex)
@@ -103,8 +102,8 @@ namespace chc_pharma_API.Service.Doctor_manager
             try
             {
                 query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_delete(speciality_type_id);
-                await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(true, ResponseMessage.Remove_Successfully);
+                int a=  await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a>0,a>0? ResponseMessage.Remove_Successfully:ResponseMessage.Failed);
             }
             catch (Exception ex)
             {

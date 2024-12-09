@@ -6,6 +6,18 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
     }
 
+    public class TokenValidationReqDTO
+    {
+        public long patient_id {  get; set; }
+        public string phone_no { get; set; }
+        public Guid gu_id { get; set; }
+
+        internal static string patients_select()
+        {
+            return $@"SELECT patient_id FROM {Tbl.patients} WHERE patient_id= @patient_id AND phone_no= @phone_no";
+        }
+    }
+
     public class CategoryReqDTO
     {
         public long category_id { get; set; }
@@ -55,8 +67,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class UploadImgReqDTO
     {
-        public long id { get;set;}
-        public string gu_id {  get; set; }
+        public long id { get; set; }
+        public string gu_id { get; set; }
         public IFormFile img_file { get; set; }
 
         #region Query 
@@ -68,7 +80,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             WHERE category_id= @Category_id;";
             return query;
         }
-        
+
         internal static string subcategory_insert()
         {
             string query = $@"UPDATE {Tbl.sub_category}
@@ -93,7 +105,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long sub_category_title_id { get; set; }
         public long category_id { get; set; }
-        public Guid gu_id {  get; set; }
+        public Guid gu_id { get; set; }
         public string img_name { get; set; }
         public string title { get; set; }
         public string description { get; set; }
@@ -227,7 +239,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string settings_legal_delete(AddandUpdateSettingsReqDTO obj)
         {
             string query = $@"UPDATE {Tbl.settings_legal}
-                            SET is_active={(obj.is_active?1:0)}
+                            SET is_active={(obj.is_active ? 1 : 0)}
                             WHERE setting_legal_id={obj.setting_legal_id};";
             return query;
         }

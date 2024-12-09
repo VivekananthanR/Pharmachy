@@ -65,6 +65,15 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+        #region HttpPost=api/User/ChangePatientPhoneNo
+        [HttpPost("ChangePatientPhoneNo"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> ChangePatientPhoneNo([FromHeader] string Authorization, PatientLoginReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _userService.ChangePatientPhoneNo(obj,claimResult);
+        }
+        #endregion
+
         #region HttpPost=api/User/EditPatientProfileImg
         [HttpPost("EditPatientProfileImg"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EditPatientProfileImg([FromHeader] string Authorization, EditPatientProfileImgReqDTO obj)

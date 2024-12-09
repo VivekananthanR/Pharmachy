@@ -33,7 +33,7 @@ namespace chc_pharma_API.Service.Home_manager
                 else query = CategoryReqDTO.category_menu_update(obj);
 
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true,ResponseMessage.Saved_Successfully) : (false,ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -57,20 +57,20 @@ namespace chc_pharma_API.Service.Home_manager
                 var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
                 var newFileName = obj.gu_id + extension;
                 var folderPath = CommonFunctions.FolderPath("Img\\Category");
-                string path =  await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
 
                 if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
 
-                query =  UploadImgReqDTO.category_insert();
+                query = UploadImgReqDTO.category_insert();
 
                 var parameters = new
                 {
                     Category_id = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory(),"")
+                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
                 };
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.File_Uploaded) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
 
 
             }
@@ -117,8 +117,8 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 query = CategoryReqDTO.category_menu_delete(obj);
 
-                await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(true,ResponseMessage.Remove_Successfully);
+                int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(c > 0, c > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -138,7 +138,7 @@ namespace chc_pharma_API.Service.Home_manager
                 else query = SubCategoryTitleReqDTO.sub_category_title_update(obj);
 
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Saved_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -188,7 +188,7 @@ namespace chc_pharma_API.Service.Home_manager
                 query = SubCategoryTitleReqDTO.sub_category_title_delete(obj);
 
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Remove_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -208,7 +208,7 @@ namespace chc_pharma_API.Service.Home_manager
                 else query = SubCategoryReqDTO.sub_category_update(obj);
 
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Saved_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -243,7 +243,7 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.File_Uploaded) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
 
 
             }
@@ -286,7 +286,7 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 query = SubCategoryReqDTO.sub_category_delete(obj);
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Remove_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -315,7 +315,7 @@ namespace chc_pharma_API.Service.Home_manager
 
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Saved_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -351,7 +351,7 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 query = AddandUpdateSettingsReqDTO.settings_legal_delete(obj);
                 int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0 ? (true, ResponseMessage.Remove_Successfully) : (false, ResponseMessage.Failed));
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {

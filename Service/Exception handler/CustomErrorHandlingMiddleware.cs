@@ -1,14 +1,16 @@
-﻿using Newtonsoft.Json;
+﻿using chc_pharma_API.IService.IUser_manager;
+using Newtonsoft.Json;
 
 namespace chc_pharma_API.Service.Exception_handler
 {
     public class CustomErrorHandlingMiddleware
     {
         private readonly RequestDelegate _next;
-
-        public CustomErrorHandlingMiddleware(RequestDelegate next)
+        private readonly IConfiguration _configuration;
+        public CustomErrorHandlingMiddleware(RequestDelegate next, IConfiguration configuration)
         {
             _next = next;
+            _configuration = configuration;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -48,7 +50,6 @@ namespace chc_pharma_API.Service.Exception_handler
                             data = ""
                         };
 
-
                         context.Response.Body = originalBodyStream;
                         await context.Response.WriteAsJsonAsync(errorResponse);
                     }
@@ -84,9 +85,6 @@ namespace chc_pharma_API.Service.Exception_handler
             }
         }
 
-      
-
-
         private string TransformErrorResponse(string responseBody)
         {
             // Parse the original error response
@@ -103,6 +101,7 @@ namespace chc_pharma_API.Service.Exception_handler
             // Serialize the new error response
             return JsonConvert.SerializeObject(newErrorResponse);
         }
+
     }
 
     public class ErrorResponse

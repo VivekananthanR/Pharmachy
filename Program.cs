@@ -2,6 +2,7 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IHome_manager;
+using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
 using chc_pharma_API.Service.Consultation_manager;
@@ -9,6 +10,7 @@ using chc_pharma_API.Service.Dapper;
 using chc_pharma_API.Service.Doctor_manager;
 using chc_pharma_API.Service.Exception_handler;
 using chc_pharma_API.Service.Home_manager;
+using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -65,6 +67,7 @@ builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IConsultationService, ConsultationService>();
 builder.Services.AddScoped<IDiagnosticsService, DiagnosticsService>();
 builder.Services.AddScoped<IHomeService, HomeService>();
+builder.Services.AddScoped<IStandardService, StandardService>();
 #endregion
 
 #region Logging Functions
@@ -107,6 +110,7 @@ app.UseHttpsRedirection();
 
 app.UseCors("AllowAll");
 app.UseMiddleware<CustomErrorHandlingMiddleware>();
+app.UseMiddleware<TokenValidationMiddleware>();
 app.UseDefaultFiles();
 
 app.UseStaticFiles();
