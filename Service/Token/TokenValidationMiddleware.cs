@@ -44,9 +44,9 @@ namespace chc_pharma_API.Service.Token
                     var claims = jwtToken.Claims.ToDictionary(c => c.Type, c => c.Value);
 
                     // Check if required claims exist and parse them
-                    if (!claims.ContainsKey("id") || !long.TryParse(claims["id"], out long patientId) || patientId <= 0)
+                    if (!claims.ContainsKey("id") || !long.TryParse(claims["id"], out long id) || id <= 0)
                     {
-                        throw new ArgumentException("Invalid or missing Patient ID");
+                        throw new ArgumentException("Invalid or missing ID");
                     }
 
                     if (!claims.ContainsKey("gu_id") || !Guid.TryParse(claims["gu_id"], out Guid guId))
@@ -60,7 +60,8 @@ namespace chc_pharma_API.Service.Token
                     }
 
                     TokenValidationReqDTO tokenValidationReqDTO = new TokenValidationReqDTO();
-                    tokenValidationReqDTO.patient_id = patientId;
+                    tokenValidationReqDTO.patient_id = id;
+                    tokenValidationReqDTO.user_id = id;
                     tokenValidationReqDTO.gu_id = guId;
                     tokenValidationReqDTO.phone_no = claims["phone_no"];
                     tokenValidationReqDTO.token_type = claims["token_type"];
@@ -68,15 +69,9 @@ namespace chc_pharma_API.Service.Token
                     bool tokenvalid = false;
                     using (var scope = serviceProvider.CreateScope())
                     {
-                        if (tokenValidationReqDTO.token_type == CommonFunctions.ECOM)
-                        {
-                            var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
-                            tokenvalid = await userService.EcomTokenValidation(tokenValidationReqDTO);
-                        }
-                        else
-                        {
-                            tokenvalid = true;
-                        }
+                        var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+                        tokenvalid = await userService.TokenValidation(tokenValidationReqDTO);
+                        
                     }
 
                     if (!tokenvalid)

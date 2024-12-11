@@ -9,6 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class TokenValidationReqDTO
     {
         public long patient_id {  get; set; }
+        public long user_id {  get; set; }
         public string phone_no { get; set; }
         public Guid gu_id { get; set; }
         public string token_type { get; set; }
@@ -16,6 +17,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string patients_select()
         {
             return $@"SELECT patient_id FROM {Tbl.patients} WHERE patient_id= @patient_id AND phone_no= @phone_no";
+        }
+
+        internal static string EMR_user_master_select()
+        {
+            return $@"SELECT user_id FROM {Tbl.EMR_user_master} WHERE user_id= @user_id AND phone_no= @phone_no;";
         }
     }
 

@@ -11,7 +11,7 @@ namespace chc_pharma_API.Common
 {
     public class CommonFunctions
     {
-        public static string ERM = "erm";
+        public static string EMR = "emr";
         public static string ECOM = "ecommerce";
 
         #region Live or local

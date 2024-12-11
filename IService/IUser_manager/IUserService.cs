@@ -6,7 +6,7 @@ namespace chc_pharma_API.IService.IUser_manager
 {
     public interface IUserService
     {
-        Task<bool> EcomTokenValidation(TokenValidationReqDTO obj);
+        Task<bool> TokenValidation(TokenValidationReqDTO obj);
         Task<ResponseDTO> SignUp(SignUpReqDTO obj);
         //Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj);
         Task<ResponseDTO> PatientLogin(PatientLoginReqDTO obj);

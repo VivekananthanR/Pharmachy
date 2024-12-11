@@ -15,8 +15,8 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
-
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
@@ -24,6 +24,7 @@ namespace chc_pharma_API.Service.User_manager
             _config = config;
             _tokenService = tokenService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
         //public async Task<ResponseDTO> VerifyOtp(SignUpReqDTO obj)
@@ -551,13 +552,25 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<bool> EcomTokenValidation(TokenValidationReqDTO obj)
+        public async Task<bool> TokenValidation(TokenValidationReqDTO obj)
         {
             ErrorMessage = string.Empty;
+            string query = string.Empty;
+            bool valid = false;
             try
             {
-                string query = TokenValidationReqDTO.patients_select();
-                return (await _dp.SelectQuery<dynamic>(query, obj, connectionString: _config[App.Conn])).Any();
+                if (obj.token_type == CommonFunctions.ECOM)
+                {
+                    query = TokenValidationReqDTO.patients_select();
+                    valid = (await _dp.SelectQuery<dynamic>(query, obj, connectionString: _config[App.Conn])).Any();
+                }
+                if (obj.token_type == CommonFunctions.EMR)
+                {
+                    query = TokenValidationReqDTO.EMR_user_master_select();
+                    valid = (await _dp.SelectQuery<dynamic>(query, obj, EMR_db)).Any();
+                }
+
+                return valid;
             }
             catch (Exception ex)
             {
@@ -671,7 +684,7 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     if (data.is_active == false) new ResponseDTO(false, ResponseMessage.Access_Denied);
 
-                    var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.ERM);
+                    var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.EMR);
                     data.token = tokenDetails.Token;
                     data.expiryTime = tokenDetails.ExpiryTime;
                     return new ResponseDTO(data, false);
