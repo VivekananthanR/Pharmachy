@@ -90,5 +90,29 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.RemoveConsultType(obj);
         }
         #endregion
+
+                
+        #region HttpPost=api/Consultation/ERMBookAppointment
+        [HttpPost("ERMBookAppointment")]
+        public async Task<ActionResult<ResponseDTO>> ERMBookAppointment(Book_appointmentReqDTO obj)
+        {
+            return await _consultationService.ERMBookAppointment(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Consultation/ERMReschedulAppointment
+        [HttpPost("ERMReschedulAppointment")]
+        public async Task<ActionResult<ResponseDTO>> ERMReschedulAppointment(AppointmentDateReqDTO obj)
+        {
+            return await _consultationService.ERMReschedulAppointment(obj);
+        }
+        #endregion
+
+
+
+
+
+
     }
 }

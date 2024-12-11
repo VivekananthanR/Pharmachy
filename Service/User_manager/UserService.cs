@@ -5,6 +5,7 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
+using System.Linq;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
 {
@@ -15,11 +16,14 @@ namespace chc_pharma_API.Service.User_manager
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
 
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
+
         public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
+            EMR_db = CommonFunctions.GetConnectionString("emr");
         }
 
         //public async Task<ResponseDTO> VerifyOtp(SignUpReqDTO obj)
@@ -220,7 +224,7 @@ namespace chc_pharma_API.Service.User_manager
             PatientLoginResDTO data = (await _dp.SelectQuery<PatientLoginResDTO>(query, connectionString: _config[App.Conn])).FirstOrDefault();
             if (data != null)
             {
-                var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.gu_id.ToString(), data.phone_no);
+                var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.ECOM);
                 data.token = tokenDetails.Token;
                 data.expiryTime = tokenDetails.ExpiryTime;
             }
@@ -547,7 +551,7 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<bool> TokenValidation(TokenValidationReqDTO obj)
+        public async Task<bool> EcomTokenValidation(TokenValidationReqDTO obj)
         {
             ErrorMessage = string.Empty;
             try
@@ -630,5 +634,107 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> GetPatientDetails(TokenClaim claimResult)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                PatientLoginReqDTO obj = new PatientLoginReqDTO();
+                obj.phone_no = claimResult.phone_no;
+                return new ResponseDTO(await GetPatientDetails(obj));
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(claimResult, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        #region EMR
+        public async Task<ResponseDTO> EmrLogin(userReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.phone_no == null) return new ResponseDTO(false, "Enter User Name");
+                if (obj.password == null) return new ResponseDTO(false, "Enter Password");
+                query = userReqDTO.user_master_login();
+
+                var data = (await _dp.SelectQuery<userReqDTO>(query,obj, EMR_db)).FirstOrDefault();
+                if (data != null)
+                {
+                    if (data.is_active == false) new ResponseDTO(false, ResponseMessage.Access_Denied);
+
+                    var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.ERM);
+                    data.token = tokenDetails.Token;
+                    data.expiryTime = tokenDetails.ExpiryTime;
+                    return new ResponseDTO(data, false);
+                }
+                else
+                {
+                    return new ResponseDTO(false, ResponseMessage.Invalid_Details);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EmrRegisterPatient(EMRPatientReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
+                if (obj.patient_id == 0) query = EMRPatientReqDTO.EMR_patients_insert();
+                else query = EMRPatientReqDTO.EMR_patients_update();
+                int a = await _dp.Execute(query,obj, EMR_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.patient_id == 0 ? ResponseMessage.Saved_Successfully:ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);               
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> PatientDetails(EMRPatientReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                var data = await GetPatientDetails(obj);
+                return new ResponseDTO(data, false);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<List<EMRPatientReqDTO>> GetPatientDetails(EMRPatientReqDTO obj)
+        {
+            string query = EMRPatientReqDTO.EMR_patients_select(obj);
+            return  (await _dp.SelectQuery<EMRPatientReqDTO>(query,obj, EMR_db)).ToList();           
+        }
+        #endregion
+
+
     }
 }

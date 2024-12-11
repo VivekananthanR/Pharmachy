@@ -50,5 +50,6 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         #endregion
 
 
+
     }
 }

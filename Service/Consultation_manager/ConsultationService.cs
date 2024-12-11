@@ -14,12 +14,14 @@ namespace chc_pharma_API.Service.Consultation_manager
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
 
         public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
+            EMR_db = CommonFunctions.GetConnectionString("emr");
         }
 
 
@@ -31,9 +33,9 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 if (obj.day_id == 0) query = AddDaysReqDTO.tbl_days_insert(obj);
                 else query = AddDaysReqDTO.tbl_days_update(obj);
-                
+
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(true,ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -71,7 +73,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 query = AddDaysReqDTO.tbl_days_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return c > 0 ? new ResponseDTO(true,ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Updated_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -197,7 +199,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 var parameters = new
                 {
                     Consult_type_id = obj.consult_type_id,
-                    Is_active = (obj.is_active?1:0)
+                    Is_active = (obj.is_active ? 1 : 0)
                 };
 
                 int c = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
@@ -211,5 +213,80 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+        #region ERM
+
+        public async Task<ResponseDTO> ERMBookAppointment(Book_appointmentReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.appointment_id == 0) query = Book_appointmentReqDTO.EMR_book_appointment_insert();
+                else query = Book_appointmentReqDTO.EMR_book_appointment_update();
+                int c = 0;
+                if (obj.appointment_id == 0) c = await _dp.ExecuteAndGetId(query, obj, EMR_db);
+                else c = await _dp.Execute(query, obj, EMR_db);
+
+                if (c > 0)
+                {
+                    if (obj.appointment_id == 0 && obj.appointmentDate.Count > 0)
+                    {
+                        if (obj.appointmentDate[0].appointment_date != null)
+                        {
+                            obj.appointmentDate[0].appointment_id = c;
+                            await ReschedualAppointment(obj.appointmentDate[0]);
+                        }
+                    }
+
+                    return new ResponseDTO(true, (obj.appointment_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully));
+                }
+                else
+                {
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> ERMReschedulAppointment(AppointmentDateReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (await ReschedualAppointment(obj) > 0)
+                {
+                    return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+                }
+                else
+                {
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<int> ReschedualAppointment(AppointmentDateReqDTO obj)
+        {
+            string query = AppointmentDateReqDTO.EMR_appointment_date_insert();
+            return await _dp.Execute(query, obj, EMR_db);
+        }
+
+
+        #endregion
     }
 }

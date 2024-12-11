@@ -44,13 +44,23 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.PatientLogin(obj);
         }
         #endregion
-                
+
+
+        #region HttpGet=api/User/GetPatientDetails
+        [HttpGet("GetPatientDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetPatientDetails([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _userService.GetPatientDetails(claimResult);
+        }
+        #endregion
+        
         #region HttpPost=api/User/EditPatientName
         [HttpPost("EditPatientName"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EditPatientName([FromHeader] string Authorization,EditPatientReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.EditPatientName(obj);
         }
         #endregion
@@ -60,7 +70,7 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> EditPatientEmail([FromHeader] string Authorization, EditPatientReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.EditPatientEmail(obj);
         }
         #endregion
@@ -79,7 +89,7 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> EditPatientProfileImg([FromHeader] string Authorization, EditPatientProfileImgReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.EditPatientProfileImg(obj);
         }
         #endregion
@@ -145,7 +155,7 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> GetAddressList([FromHeader] string Authorization)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);    
-            return await _userService.GetAddressList(claimResult.patient_id);
+            return await _userService.GetAddressList(claimResult.id);
         }
         #endregion
 
@@ -154,7 +164,7 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> DeleteAddress([FromHeader] string Authorization,DeleteAddressReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.DeleteAddress(obj);
         }
         #endregion
@@ -164,7 +174,7 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> SetPrimaryAddress([FromHeader] string Authorization,DeleteAddressReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.SetPrimaryAddress(obj);
         }
         #endregion
@@ -174,9 +184,38 @@ namespace chc_pharma_API.Controllers.User_manager
         public async Task<ActionResult<ResponseDTO>> OnOffNotification([FromHeader] string Authorization,OnOffNotificationReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.patient_id;
+            obj.patient_id = claimResult.id;
             return await _userService.OnOffNotification(obj);
         }
+        #endregion
+
+
+        #region EMR
+
+        #region HttpPost=api/User/EmrLogin
+        [HttpPost("EmrLogin")]
+        public async Task<ActionResult<ResponseDTO>> EmrLogin(userReqDTO obj)
+        {
+            return await _userService.EmrLogin(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/User/EmrRegisterPatient
+        [HttpPost("EmrRegisterPatient")]
+        public async Task<ActionResult<ResponseDTO>> EmrRegisterPatient(EMRPatientReqDTO obj)
+        {
+            return await _userService.EmrRegisterPatient(obj);
+        }
+        #endregion
+        #region HttpPost=api/User/PatientDetails
+        [HttpPost("PatientDetails")]
+        public async Task<ActionResult<ResponseDTO>> PatientDetails(EMRPatientReqDTO obj)
+        {
+            return await _userService.PatientDetails(obj);
+        }
+        #endregion
+
+
         #endregion
 
     }

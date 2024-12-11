@@ -14,5 +14,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> AddandUpdateConsultType(AddandUpdateConsultTypeReqDTO obj);
         Task<ResponseDTO> GetConsultType();
         Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj);
+        Task<ResponseDTO> ERMBookAppointment(Book_appointmentReqDTO obj);
+        Task<ResponseDTO> ERMReschedulAppointment(AppointmentDateReqDTO obj);
     }
 }

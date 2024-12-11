@@ -15,12 +15,14 @@ namespace chc_pharma_API.Service.Home_manager
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
 
         public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
-            _tokenService = tokenService;
+            _tokenService = tokenService; 
+            EMR_db = CommonFunctions.GetConnectionString("emr");
         }
 
         public async Task<ResponseDTO> AddandUpdateCategory(CategoryReqDTO obj)
@@ -361,5 +363,30 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        #region EMR
+        public async Task<ResponseDTO> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = EMR_AppointmentDetailsReqDTO.EMR_book_appointment_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, dynamic>(query, obj, EMR_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                return new ResponseDTO(response,false);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        #endregion
     }
 }

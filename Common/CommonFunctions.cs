@@ -11,6 +11,8 @@ namespace chc_pharma_API.Common
 {
     public class CommonFunctions
     {
+        public static string ERM = "erm";
+        public static string ECOM = "ecommerce";
 
         #region Live or local
         public static bool DataOnLive()
@@ -21,7 +23,7 @@ namespace chc_pharma_API.Common
         #endregion
 
         #region Connectionstring for commonfunction
-        public static string GetConnectionString()
+        public static string GetConnectionString(string db)
         {
             if (DataOnLive())
             {
@@ -31,7 +33,16 @@ namespace chc_pharma_API.Common
             else
             {
                 // Local
-                return "Server=DESKTOP-41I4QRB; Initial Catalog = chc_pharma_DB; Persist Security Info = True; User ID = Healthwatch; Password = chc321;Encrypt=False";
+                if (db == "ecom")
+                {
+                    return "Server=DESKTOP-41I4QRB; Initial Catalog = chc_pharma_DB; Persist Security Info = True; User ID = Healthwatch; Password = chc321;Encrypt=False";
+
+                }
+                if (db == "emr")
+                {
+                    return "Server=DESKTOP-41I4QRB; Initial Catalog = chc_pharma_emr; Persist Security Info = True; User ID = Healthwatch; Password = chc321;Encrypt=False";
+                }
+                else return "";
             }
         }
         #endregion
@@ -136,7 +147,7 @@ namespace chc_pharma_API.Common
                 mail.Body = body;
 
                 smtp.Send(mail);
-                
+
 
             }
             catch (Exception ex)

@@ -66,7 +66,7 @@ namespace chc_pharma_API.Common
                 var claims = jwtToken.Claims.ToDictionary(c => c.Type, c => c.Value);
 
                 // Check if required claims exist and parse them
-                if (!claims.ContainsKey("patient_id") || !long.TryParse(claims["patient_id"], out long patientId) || patientId <= 0)
+                if (!claims.ContainsKey("id") || !long.TryParse(claims["id"], out long id) || id <= 0)
                 {
                     throw new ArgumentException("Invalid or missing Patient ID");
                 }
@@ -81,12 +81,18 @@ namespace chc_pharma_API.Common
                     throw new ArgumentException("Missing Phone Number");
                 }
 
+                if (!claims.ContainsKey("token_type") || string.IsNullOrEmpty(claims["token_type"]))
+                {
+                    throw new ArgumentException("Missing Token Type");
+                }
+
                 // Map the extracted claims to the TokenClaim object
                 return new TokenClaim
                 {
-                    patient_id = patientId,
+                    id = id,
                     gu_id = guId,
-                    phone_no = claims["phone_no"]
+                    phone_no = claims["phone_no"],
+                    token_type = claims["token_type"]
                 };
             }
             catch (Exception ex)

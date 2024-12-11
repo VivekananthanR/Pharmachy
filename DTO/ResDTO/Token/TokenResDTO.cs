@@ -15,9 +15,10 @@ namespace chc_pharma_API.DTO.ResDTO.Token
 
     public class TokenClaim
     {
-        public long patient_id {  get; set; }
+        public long id {  get; set; }
         public Guid gu_id { get; set; }
         public string phone_no { get; set; }
+        public string token_type { get; set; }
 
     }
 }

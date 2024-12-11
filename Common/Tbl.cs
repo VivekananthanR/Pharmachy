@@ -23,6 +23,11 @@
         public static readonly string sub_category_title = "tbl_sub_category_title";
         public static readonly string sub_category = "tbl_sub_category";
         public static readonly string settings_legal = "tbl_settings_legal";
+
+        public static readonly string EMR_user_master = "tbl_user_master";
+        public static readonly string EMR_patients = "tbl_patients";
+        public static readonly string EMR_book_appointment = "tbl_book_appointment";
+        public static readonly string EMR_appointment_date = "tbl_appointment_date";
     }
 
 }

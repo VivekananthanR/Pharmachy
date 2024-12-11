@@ -6,10 +6,11 @@ namespace chc_pharma_API.IService.IUser_manager
 {
     public interface IUserService
     {
-        Task<bool> TokenValidation(TokenValidationReqDTO obj);
+        Task<bool> EcomTokenValidation(TokenValidationReqDTO obj);
         Task<ResponseDTO> SignUp(SignUpReqDTO obj);
         //Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj);
         Task<ResponseDTO> PatientLogin(PatientLoginReqDTO obj);
+        Task<ResponseDTO> GetPatientDetails(TokenClaim claimResult);
         Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj);
         Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);
         Task<ResponseDTO> ChangePatientPhoneNo(PatientLoginReqDTO obj, TokenClaim claimResult);
@@ -25,5 +26,8 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> DeleteAddress(DeleteAddressReqDTO obj);
         Task<ResponseDTO> SetPrimaryAddress(DeleteAddressReqDTO obj);
         Task<ResponseDTO> OnOffNotification(OnOffNotificationReqDTO obj);
+        Task<ResponseDTO> EmrLogin(userReqDTO obj);
+        Task<ResponseDTO> EmrRegisterPatient(EMRPatientReqDTO obj);
+        Task<ResponseDTO> PatientDetails(EMRPatientReqDTO obj);
     }
 }

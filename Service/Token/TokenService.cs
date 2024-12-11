@@ -14,12 +14,13 @@ namespace chc_pharma_API.Service.Token
         {
             Configuration = configuration;
         }
-        public TokenResDTO GetToken(string patient_id, string gu_id, string phone_no)
+        public TokenResDTO GetToken(string patient_id, string gu_id, string phone_no,string token_type)
         {
             var claims = new[] {
-                new Claim("patient_id", patient_id),
+                new Claim("id", patient_id),
                 new Claim("gu_id", gu_id),
                 new Claim("phone_no", phone_no),
+                new Claim("token_type", token_type),
             };
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Token:Key"]));
             var signIn = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

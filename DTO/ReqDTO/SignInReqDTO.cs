@@ -1,5 +1,7 @@
 ﻿using chc_pharma_API.Common;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -287,5 +289,83 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+
+    public class userReqDTO
+    {
+        public long user_id { get; set; }
+        public Guid gu_id { get; set; }
+        public int user_type_id { get; set; }
+        public string user_name { get; set; }
+        public string user_img { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public string password { get; set; }  
+        public long created_by { get; set; }
+        public DateTime created_datetime { get; set; }
+        public long modified_by { get; set; }
+        public DateTime modified_datetime { get; set; }
+        public bool is_active { get; set; }
+        public string token {  get; set; }
+        public int expiryTime {  get; set; }
+
+        #region query
+        internal static string user_master_login()
+        {
+            return $@"SELECT user_id,gu_id,user_type_id,user_name,user_img,phone_no,email_id,password,created_by,created_datetime,modified_by,modified_datetime,is_active 
+                    FROM {Tbl.EMR_user_master}
+                    WHERE (phone_no=@phone_no OR email_id=@phone_no) AND password=@password;";
+        }
+        #endregion
+    }
+    public class EMRPatientReqDTO
+    {
+        public long patient_id { get; set; }
+        public Guid gu_id { get; set; }
+        public string patient_name { get; set; }
+        public string profile_img { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public char gender { get; set; }
+        public DateTime date_of_birth { get; set; }
+        public int age { get; set; }
+        public string address { get; set; }
+        public long country_id { get; set; }
+        public long state_id { get; set; }
+        public long city_id { get; set; }
+        public string pincode { get; set; }
+        public long created_by { get; set; }
+        public DateTime created_datetime { get; set; }
+        public long modified_by { get; set; }
+        public DateTime modified_datetime { get; set; }
+        public DateTime deleted_datetime { get; set; }
+        public bool is_active {  get; set; }
+
+        internal static string EMR_patients_insert()
+        {
+            return $@"INSERT INTO {Tbl.EMR_patients}
+(patient_name, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, pincode, created_by)
+VALUES(@patient_name, @phone_no, @email_id, @gender, @date_of_birth, @age, @address, @country_id, @state_id, @city_id,@pincode, @created_by)";
+        }
+
+        internal static string EMR_patients_update()
+        {
+            return $@"UPDATE {Tbl.EMR_patients}
+SET patient_name = @patient_name, phone_no = @phone_no, email_id = @email_id, gender = @gender,
+date_of_birth = @date_of_birth, age = @age, address = @address, country_id = @country_id, state_id = @state_id, city_id= @city_id,
+pincode = @pincode, modified_by = @modified_by, modified_datetime = @modified_datetime
+WHERE patient_id = @patient_id;";
+        }
+
+        internal static string EMR_patients_select(EMRPatientReqDTO obj)
+        {
+            string query = $@"SELECT patient_id, gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, pincode, created_by, created_datetime, modified_by, modified_datetime, deleted_datetime, is_active 
+                            FROM {Tbl.EMR_patients}
+                            where 1=1";
+            if(obj.phone_no != null) query += " AND phone_no=@phone_no";
+            if(obj.patient_id != 0) query += " AND patient_id = @patient_id;";
+            return query;
+
+        }
+    }
 
 }

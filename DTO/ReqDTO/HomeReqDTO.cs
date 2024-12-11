@@ -11,6 +11,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long patient_id {  get; set; }
         public string phone_no { get; set; }
         public Guid gu_id { get; set; }
+        public string token_type { get; set; }
 
         internal static string patients_select()
         {
@@ -245,5 +246,48 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
         #endregion
+    }
+
+
+    public class EMR_AppointmentDetailsReqDTO
+    {
+        public long appointment_id {  get; set; }
+        public long patient_id {  get; set; }
+        public string patient_name { get; set; }
+        public string phone_no {  get; set; } 
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset  => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        #region Query
+
+        internal static string EMR_book_appointment_select(EMR_AppointmentDetailsReqDTO obj)
+        {
+            string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
+                                AND (@patient_name IS NULL OR patient_name LIKE '%' + @patient_name + '%')
+                                AND (@phone_no IS NULL OR phone_no = @phone_no)
+                                AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)";
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+                FROM tbl_book_appointment AS a
+                LEFT JOIN tbl_patients AS P
+                ON a.patient_id = p.patient_id
+                WHERE {condition};
+SELECT appointment_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
+                        next_date, later_pay, consult_fees, fees, payed_amount, mode_id, 
+                        gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id,
+                        state_id, city_id, pincode,a.is_active as is_active
+                        FROM {Tbl.EMR_book_appointment} AS a
+                        LEFT JOIN {Tbl.EMR_patients} AS P
+                        ON a.patient_id=p.patient_id
+                        WHERE {condition} 
+                        ORDER BY {obj.sortColumn} {obj.orderBy}
+                        OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        #endregion
+
     }
 }

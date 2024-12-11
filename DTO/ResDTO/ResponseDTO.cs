@@ -8,13 +8,17 @@ namespace chc_pharma_API.DTO.ResDTO
         public bool Status { get; set; } = true;
         public string Message { get; set; } = string.Empty;
         public object Data { get; set; } = Array.Empty<object>();
-
+          
         public ResponseDTO() { }
 
         public ResponseDTO(object data) 
         {
             //Data = data;
             Data = ResponseEncrypt.EncryptData(data);
+        } 
+        public ResponseDTO(object data,bool encrpt) 
+        {
+            Data = data;
         } 
 
         public ResponseDTO(bool status, string message)

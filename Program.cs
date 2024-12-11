@@ -1,3 +1,4 @@
+using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
@@ -69,6 +70,10 @@ builder.Services.AddScoped<IDiagnosticsService, DiagnosticsService>();
 builder.Services.AddScoped<IHomeService, HomeService>();
 builder.Services.AddScoped<IStandardService, StandardService>();
 #endregion
+
+builder.Services.AddSingleton<StandardTokenResDTO>();
+builder.Services.AddHttpClient();
+builder.Services.AddHostedService<StandardTokenService>();
 
 #region Logging Functions
 Log.Logger = new LoggerConfiguration()
