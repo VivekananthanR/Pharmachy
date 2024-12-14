@@ -3,16 +3,28 @@
   "WorkspaceRootPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\emr_manager\\emrmedicalservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\emr_manager\\emrmedicalservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\controllers\\emr_manager\\emrmedicalcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\emr_manager\\emrmedicalcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\reqdto\\emrreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\emrreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\iservice\\emr_manager\\iemrmedicalservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:iservice\\emr_manager\\iemrmedicalservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\common\\tbl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\tbl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,7 +34,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 5,
           "Children": [
             {
               "$type": "Bookmark",
@@ -34,41 +46,80 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "ConsultationService.cs",
               "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
               "RelativeDocumentMoniker": "Service\\Consultation_manager\\ConsultationService.cs",
               "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
               "RelativeToolTip": "Service\\Consultation_manager\\ConsultationService.cs",
-              "ViewState": "AgIAANkAAAAAAAAAAADwvwcBAAAPAAAAAAAAAA==",
+              "ViewState": "AgIAAN4AAAAAAAAAAAAhwOQAAABfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-14T10:34:18.52Z",
+              "WhenOpened": "2024-12-14T21:21:06.79Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "HomeService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
-              "RelativeDocumentMoniker": "Service\\Home_manager\\HomeService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
-              "RelativeToolTip": "Service\\Home_manager\\HomeService.cs",
-              "ViewState": "AgIAAGgBAAAAAAAAAAAAAHQBAABDAAAAAAAAAA==",
+              "DocumentIndex": 5,
+              "Title": "Tbl.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\Tbl.cs",
+              "RelativeDocumentMoniker": "Common\\Tbl.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\Tbl.cs",
+              "RelativeToolTip": "Common\\Tbl.cs",
+              "ViewState": "AgIAAA4AAAAAAAAAAAAQwB8AAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-14T10:25:43.883Z",
+              "WhenOpened": "2024-12-14T21:18:01.543Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "CommonFunctions.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeToolTip": "Common\\CommonFunctions.cs",
-              "ViewState": "AgIAACEAAAAAAAAAAAAowBwAAAANAAAAAAAAAA==",
+              "Title": "EmrReqDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\EmrReqDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ReqDTO\\EmrReqDTO.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\EmrReqDTO.cs",
+              "RelativeToolTip": "DTO\\ReqDTO\\EmrReqDTO.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAIA1wBYAAAAwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-14T10:12:11.794Z",
+              "WhenOpened": "2024-12-14T20:56:35.41Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "EmrMedicalService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Emr_manager\\EmrMedicalService.cs",
+              "RelativeDocumentMoniker": "Service\\Emr_manager\\EmrMedicalService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Emr_manager\\EmrMedicalService.cs",
+              "RelativeToolTip": "Service\\Emr_manager\\EmrMedicalService.cs",
+              "ViewState": "AgIAABIAAAAAAAAAAAAvwBwAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-12-14T20:52:05.882Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "IEmrMedicalService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\Emr_manager\\IEmrMedicalService.cs",
+              "RelativeDocumentMoniker": "IService\\Emr_manager\\IEmrMedicalService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\Emr_manager\\IEmrMedicalService.cs",
+              "RelativeToolTip": "IService\\Emr_manager\\IEmrMedicalService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-12-14T20:51:36.459Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "EmrMedicalController.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Emr_manager\\EmrMedicalController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Emr_manager\\EmrMedicalController.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Emr_manager\\EmrMedicalController.cs",
+              "RelativeToolTip": "Controllers\\Emr_manager\\EmrMedicalController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-12-14T20:50:53.966Z",
               "EditorCaption": ""
             }
           ]

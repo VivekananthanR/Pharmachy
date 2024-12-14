@@ -532,6 +532,32 @@
     ]
   },
   {
+    "ContainingType": "chc_pharma_API.Controllers.Emr_manager.EmrMedicalController",
+    "Method": "EMRAddAndUpdateBill",
+    "RelativePath": "api/EmrMedical/EMRAddAndUpdateBill",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.CreateBillReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddandUpdateCategory",
     "RelativePath": "api/Home/AddandUpdateCategory",

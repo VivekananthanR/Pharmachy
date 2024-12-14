@@ -1,0 +1,10 @@
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+
+namespace chc_pharma_API.IService.Emr_manager
+{
+    public interface IEmrMedicalService
+    {
+        Task<ResponseDTO> EMRAddAndUpdateBill(CreateBillReqDTO obj);
+    }
+}

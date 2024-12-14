@@ -28,6 +28,8 @@
         public static readonly string EMR_patients = "tbl_patients";
         public static readonly string EMR_book_appointment = "tbl_book_appointment";
         public static readonly string EMR_appointment_date = "tbl_appointment_date";
+        public static readonly string EMR_bill_prescriptions = "tbl_bill_prescriptions";
+        public static readonly string EMR_medical_bill = "tbl_medical_bill";
     }
 
 }
