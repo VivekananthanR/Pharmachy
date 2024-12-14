@@ -3,24 +3,16 @@
   "WorkspaceRootPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\user_manager\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\user_manager\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\iservice\\iuser_manager\\iuserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:iservice\\iuser_manager\\iuserservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\token\\tokenvalidationmiddleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\token\\tokenvalidationmiddleware.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,47 +22,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 3,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "CommonFunctions.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeToolTip": "Common\\CommonFunctions.cs",
-              "ViewState": "AgIAAB8AAAAAAAAAAAAgwBIAAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-11T13:09:28.588Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "UserService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\User_manager\\UserService.cs",
-              "RelativeDocumentMoniker": "Service\\User_manager\\UserService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\User_manager\\UserService.cs",
-              "RelativeToolTip": "Service\\User_manager\\UserService.cs",
-              "ViewState": "AgIAACkCAAAAAAAAAAAlwDYCAAA5AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-11T13:07:41.268Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "HomeReqDTO.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
-              "RelativeDocumentMoniker": "DTO\\ReqDTO\\HomeReqDTO.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
-              "RelativeToolTip": "DTO\\ReqDTO\\HomeReqDTO.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAAAAAAgAAAAmAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-11T13:04:37.618Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
@@ -81,28 +34,41 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "TokenValidationMiddleware.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Token\\TokenValidationMiddleware.cs",
-              "RelativeDocumentMoniker": "Service\\Token\\TokenValidationMiddleware.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Token\\TokenValidationMiddleware.cs",
-              "RelativeToolTip": "Service\\Token\\TokenValidationMiddleware.cs",
-              "ViewState": "AgIAADMAAAAAAAAAAAAAwD0AAABbAAAAAAAAAA==",
+              "DocumentIndex": 1,
+              "Title": "ConsultationService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
+              "RelativeDocumentMoniker": "Service\\Consultation_manager\\ConsultationService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
+              "RelativeToolTip": "Service\\Consultation_manager\\ConsultationService.cs",
+              "ViewState": "AgIAANkAAAAAAAAAAADwvwcBAAAPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-11T13:03:50.386Z",
+              "WhenOpened": "2024-12-14T10:34:18.52Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "IUserService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\IUser_manager\\IUserService.cs",
-              "RelativeDocumentMoniker": "IService\\IUser_manager\\IUserService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\IUser_manager\\IUserService.cs",
-              "RelativeToolTip": "IService\\IUser_manager\\IUserService.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAcAAAAFAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "HomeService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
+              "RelativeDocumentMoniker": "Service\\Home_manager\\HomeService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
+              "RelativeToolTip": "Service\\Home_manager\\HomeService.cs",
+              "ViewState": "AgIAAGgBAAAAAAAAAAAAAHQBAABDAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-12-11T13:03:41.899Z",
+              "WhenOpened": "2024-12-14T10:25:43.883Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "CommonFunctions.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
+              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
+              "RelativeToolTip": "Common\\CommonFunctions.cs",
+              "ViewState": "AgIAACEAAAAAAAAAAAAowBwAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-12-14T10:12:11.794Z",
               "EditorCaption": ""
             }
           ]

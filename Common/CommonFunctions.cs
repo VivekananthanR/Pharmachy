@@ -28,7 +28,16 @@ namespace chc_pharma_API.Common
             if (DataOnLive())
             {
                 //Live
-                return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=iisManagementServer;User ID=sa;Password=test@1234;Encrypt=False;";
+                if (db == "ecom")
+                {
+                    return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=chc_pharma_emr;User ID=sa;Password=test@1234;Encrypt=False;";
+
+                }
+                if (db == "emr")
+                {
+                    return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=chc_pharma_emr;User ID=sa;Password=test@1234;Encrypt=False;";
+                }
+                else return "";
             }
             else
             {

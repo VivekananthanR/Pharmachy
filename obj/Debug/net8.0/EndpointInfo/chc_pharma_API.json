@@ -2619,7 +2619,7 @@
         }
       }
     },
-    "/api/User/PatientDetails": {
+    "/api/User/EmrPatientDetails": {
       "post": {
         "tags": [
           "User"
@@ -2972,7 +2972,7 @@
             "format": "date-time"
           },
           "appointment_time": {
-            "$ref": "#/components/schemas/TimeOnly"
+            "$ref": "#/components/schemas/TimeSpan"
           },
           "appointmentTimeSql": {
             "$ref": "#/components/schemas/TimeSpan"

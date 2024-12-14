@@ -722,7 +722,7 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> PatientDetails(EMRPatientReqDTO obj)
+        public async Task<ResponseDTO> EmrPatientDetails(EMRPatientReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;

@@ -1,0 +1,165 @@
+2024-12-14 13:50:23.508 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@fromDate".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 386
+ClientConnectionId:ae1c4d39-de8d-4079-a79e-92e912960ee5
+Error Number:137,State:2,Class:15
+2024-12-14 13:50:25.758 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@fromDate".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 386
+ClientConnectionId:ae1c4d39-de8d-4079-a79e-92e912960ee5
+Error Number:137,State:2,Class:15
+2024-12-14 13:50:47.418 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@fromDate".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 386
+ClientConnectionId:ae1c4d39-de8d-4079-a79e-92e912960ee5
+Error Number:137,State:2,Class:15
+2024-12-14 14:12:13.499 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 398
+2024-12-14 14:42:59.393 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 398
+2024-12-14 14:44:27.113 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 398
+2024-12-14 14:46:12.180 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 401
+2024-12-14 14:46:57.680 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 403
+2024-12-14 14:54:22.164 +05:30 [ERR] (New Error) => Object = {"fromDate":"2024-12-06T00:00:00.0000000","toDate":"2024-12-06T00:00:00.0000000","appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 406
+2024-12-14 16:03:42.102 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"specialty_type_id":1,"doctors_id":2,"patient_remarks":"asdf","payment_remarks":"asdf","previous_appointment_id":0,"next_date":null,"later_pay":false,"consult_fees":12,"fees":12,"payed_amount":12,"mode_id":1,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":1,"modified_date":"2024-12-14T00:00:00.0000000","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-05T00:00:00.0000000","appointment_time":"04:06:00","appointmentTimeSql":"04:06:00","appointment_status":"pending","reason":"","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_book___patie__59FA5E80". The conflict occurred in database "chc_pharma_emr", table "dbo.tbl_patients", column 'patient_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 229
+ClientConnectionId:84cf7bd6-0c14-478b-a019-037944d93b30
+Error Number:547,State:0,Class:16
+2024-12-14 16:03:56.978 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"specialty_type_id":1,"doctors_id":2,"patient_remarks":"asdf","payment_remarks":"asdf","previous_appointment_id":0,"next_date":null,"later_pay":false,"consult_fees":12,"fees":12,"payed_amount":12,"mode_id":1,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":1,"modified_date":"2024-12-14T00:00:00.0000000","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-05T00:00:00.0000000","appointment_time":"04:06:00","appointmentTimeSql":"04:06:00","appointment_status":"pending","reason":"","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_book___patie__59FA5E80". The conflict occurred in database "chc_pharma_emr", table "dbo.tbl_patients", column 'patient_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 229
+ClientConnectionId:84cf7bd6-0c14-478b-a019-037944d93b30
+Error Number:547,State:0,Class:16
+2024-12-14 16:05:11.529 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"specialty_type_id":1,"doctors_id":2,"patient_remarks":"asdf","payment_remarks":"asdf","previous_appointment_id":0,"next_date":null,"later_pay":false,"consult_fees":12,"fees":12,"payed_amount":12,"mode_id":1,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":1,"modified_date":"2024-12-14T00:00:00.0000000","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-05T00:00:00.0000000","appointment_time":"04:06:00","appointmentTimeSql":"04:06:00","appointment_status":"pending","reason":"","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_book___patie__59FA5E80". The conflict occurred in database "chc_pharma_emr", table "dbo.tbl_patients", column 'patient_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 229
+ClientConnectionId:84cf7bd6-0c14-478b-a019-037944d93b30
+Error Number:547,State:0,Class:16
+2024-12-14 16:06:37.350 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"specialty_type_id":1,"doctors_id":2,"patient_remarks":"asdf","payment_remarks":"asdf","previous_appointment_id":0,"next_date":null,"later_pay":false,"consult_fees":12,"fees":12,"payed_amount":12,"mode_id":1,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":1,"modified_date":"2024-12-14T00:00:00.0000000","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-05T00:00:00.0000000","appointment_time":"04:06:00","appointmentTimeSql":"04:06:00","appointment_status":"pending","reason":"","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_book___patie__59FA5E80". The conflict occurred in database "chc_pharma_emr", table "dbo.tbl_patients", column 'patient_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 229
+ClientConnectionId:84cf7bd6-0c14-478b-a019-037944d93b30
+Error Number:547,State:0,Class:16
+2024-12-14 16:08:46.868 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"specialty_type_id":2,"doctors_id":1,"patient_remarks":"asdf","payment_remarks":"asdf","previous_appointment_id":0,"next_date":null,"later_pay":false,"consult_fees":45,"fees":45,"payed_amount":45,"mode_id":1,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":1,"modified_date":"2024-12-14T00:00:00.0000000","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-06T00:00:00.0000000","appointment_time":"04:09:00","appointmentTimeSql":"04:09:00","appointment_status":"pending","reason":"","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_book___patie__59FA5E80". The conflict occurred in database "chc_pharma_emr", table "dbo.tbl_patients", column 'patient_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 229
+ClientConnectionId:84cf7bd6-0c14-478b-a019-037944d93b30
+Error Number:547,State:0,Class:16
+2024-12-14 17:34:55.650 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"patient_name":"string","phone_no":"string","pageNumber":0,"pageSize":0,"offset":0,"sortColumn":"string","orderBy":"string","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'string'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 374
+ClientConnectionId:0f56b7ef-9035-4a30-968f-f13d21879a4b
+Error Number:102,State:1,Class:15

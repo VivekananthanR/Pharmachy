@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using Microsoft.VisualBasic;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -254,7 +255,6 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
-
     public class EMR_AppointmentDetailsReqDTO
     {
         public long appointment_id {  get; set; }
@@ -273,7 +273,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
                                 AND (@patient_name IS NULL OR patient_name LIKE '%' + @patient_name + '%')
-                                AND (@phone_no IS NULL OR phone_no = @phone_no)
+                                AND (@phone_no IS NULL OR phone_no LIKE '%' + @phone_no + '%')
                                 AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)";
 
             return $@"SELECT COUNT(1)  as totalRecord 
@@ -293,7 +293,12 @@ SELECT appointment_id, a.patient_id as patient_id, specialty_type_id, doctors_id
                         OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
+        
+
         #endregion
 
     }
+
+
+
 }

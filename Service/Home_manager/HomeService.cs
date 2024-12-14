@@ -371,12 +371,28 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
                 query = EMR_AppointmentDetailsReqDTO.EMR_book_appointment_select(obj);
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, dynamic>(query, obj, EMR_db);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, EMR_AppointmentDetailsResDTO>(query, obj, EMR_db);
+
+                if (data != null && data.Any())
+                {
+                    foreach (var item in data)
+                    {
+                        // Get appointment dates for each item
+                        query = AppointmentDateReqDTO.EMR_appointment_date_select();
+                        var param = new { appointment_id = item.appointment_id };
+
+                        var appointmentDates = await _dp.SelectQuery<AppointmentDateReqDTO>(query, param, EMR_db);
+                        item.appointment_Date = appointmentDates?.ToList() ?? new List<AppointmentDateReqDTO>();                       
+                    }
+                }
+
+                // Create the response with total count and items
                 var response = new
                 {
                     totalCount = totalCount,
                     items = data
                 };
+
 
                 return new ResponseDTO(response,false);
             }

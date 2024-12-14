@@ -28,6 +28,6 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> OnOffNotification(OnOffNotificationReqDTO obj);
         Task<ResponseDTO> EmrLogin(userReqDTO obj);
         Task<ResponseDTO> EmrRegisterPatient(EMRPatientReqDTO obj);
-        Task<ResponseDTO> PatientDetails(EMRPatientReqDTO obj);
+        Task<ResponseDTO> EmrPatientDetails(EMRPatientReqDTO obj);
     }
 }

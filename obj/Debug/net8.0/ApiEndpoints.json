@@ -1220,6 +1220,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "EmrPatientDetails",
+    "RelativePath": "api/User/EmrPatientDetails",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.EMRPatientReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
     "Method": "EmrRegisterPatient",
     "RelativePath": "api/User/EmrRegisterPatient",
     "HttpMethod": "POST",
@@ -1364,32 +1390,6 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.OnOffNotificationReqDTO",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
-    "Method": "PatientDetails",
-    "RelativePath": "api/User/PatientDetails",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.EMRPatientReqDTO",
         "IsRequired": true
       }
     ],

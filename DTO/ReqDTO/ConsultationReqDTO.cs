@@ -163,10 +163,12 @@ WHERE appointment_id = @appointment_id;";
         public long id { get; set; }
         public long appointment_id { get; set; }
         public DateTime appointment_date { get; set; }
-        public TimeOnly? appointment_time { get; set; }
+        //public TimeOnly? appointment_time { get; set; }
+        public TimeSpan? appointment_time { get; set; }
 
         // Helper Property for SQL
-        public TimeSpan? appointmentTimeSql => appointment_time.HasValue ? appointment_time.Value.ToTimeSpan() : null;
+        //public TimeSpan? appointmentTimeSql => appointment_time.HasValue ? appointment_time.Value.ToTimeSpan() : null;
+        public TimeSpan? appointmentTimeSql => appointment_time;
 
         public string appointment_status { get; set; }
         public string reason { get; set; }
@@ -178,6 +180,13 @@ WHERE appointment_id = @appointment_id;";
             return $@"INSERT INTO {Tbl.EMR_appointment_date}
                     (appointment_id, appointment_date, appointment_time, appointment_status, reason, created_by)
                     VALUES (@appointment_id, @appointment_date, @appointmentTimeSql, @appointment_status, @reason, @created_by);";
+        }
+        internal static string EMR_appointment_date_select()
+        {
+            return $@"SELECT id, appointment_id, appointment_date, appointment_time , appointment_status, reason, created_by, created_datetime, is_active 
+                    FROM {Tbl.EMR_appointment_date} 
+                    WHERE appointment_id = @appointment_id
+                    ORDER BY id DESC;";
         }
     }
 
