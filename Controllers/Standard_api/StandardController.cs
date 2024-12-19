@@ -1,4 +1,6 @@
-﻿using chc_pharma_API.IService.IStandard_api;
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.IStandard_api;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +17,14 @@ namespace chc_pharma_API.Controllers.Standard_api
             _standardService = standardService;
         }
 
+
+        #region HttpPost=api/Standard/GetProducts
+        [HttpPost("GetProducts")]
+        public async Task<ActionResult<ResponseDTO>> GetProducts(GetProductsReqDTO obj)
+        {
+            return await _standardService.GetProducts(obj);
+        }
+        #endregion
 
 
     }

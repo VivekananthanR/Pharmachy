@@ -76,8 +76,8 @@ namespace chc_pharma_API.Service.Dapper
             {
                 using (var result = await dbConnection.QueryMultipleAsync(sql, parameters))
                 {
-                    var result1 = result.Read<T1>();
-                    var result2 = result.Read<T2>();
+                    var result1 = await result.ReadAsync<T1>();
+                    var result2 = await result.ReadAsync<T2>();
                     return Tuple.Create(result1, result2);
                 }
             }

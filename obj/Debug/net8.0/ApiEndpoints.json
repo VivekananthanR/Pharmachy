@@ -558,6 +558,32 @@
     ]
   },
   {
+    "ContainingType": "chc_pharma_API.Controllers.Emr_manager.EmrMedicalController",
+    "Method": "EMRBillDetails_SP",
+    "RelativePath": "api/EmrMedical/EMRBillDetails_SP",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.MedicalBillListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddandUpdateCategory",
     "RelativePath": "api/Home/AddandUpdateCategory",
@@ -941,6 +967,32 @@
         "Name": "img_file",
         "Type": "Microsoft.AspNetCore.Http.IFormFile",
         "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Standard_api.StandardController",
+    "Method": "GetProducts",
+    "RelativePath": "api/Standard/GetProducts",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetProductsReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [

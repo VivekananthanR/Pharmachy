@@ -6,5 +6,6 @@ namespace chc_pharma_API.IService.Emr_manager
     public interface IEmrMedicalService
     {
         Task<ResponseDTO> EMRAddAndUpdateBill(CreateBillReqDTO obj);
+        Task<ResponseDTO> EMRBillDetails_SP(MedicalBillListReqDTO obj);
     }
 }

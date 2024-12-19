@@ -38,12 +38,20 @@ namespace chc_pharma_API.Service.Token
                     if (response.IsSuccessStatusCode)
                     {
                         var responseBody = await response.Content.ReadAsStringAsync(stoppingToken);
-                        var token = JsonSerializer.Deserialize<TokenResponse>(responseBody)?.Token;
 
-                        if (!string.IsNullOrEmpty(token))
+                        // Deserialize the JSON response
+                        var tokenResponse = JsonSerializer.Deserialize<TokenResponse>(responseBody);
+
+                        if (tokenResponse?.Response?.Result == "SUCCESS" && !string.IsNullOrEmpty(tokenResponse.Response.Access_Token))
                         {
-                            _tokenService.UpdateToken(token);
+                            var token = tokenResponse.Response.Access_Token;
+                            _tokenService.UpdateToken(token); // Update the token
                         }
+                    }
+                    else
+                    {
+                        // Handle the error response
+                        var errorResponse = await response.Content.ReadAsStringAsync(stoppingToken);
                     }
 
                 }
@@ -58,7 +66,13 @@ namespace chc_pharma_API.Service.Token
 
         private class TokenResponse
         {
-            public string Token { get; set; }
+            public TokenResponseData Response { get; set; }
+        }
+
+        public class TokenResponseData
+        {
+            public string Result { get; set; }
+            public string Access_Token { get; set; }
         }
     }
 }

@@ -1,0 +1,64 @@
+2024-12-16 13:48:24.650 +05:30 [ERR] (New Error) => Object = {"bill_id":20,"patient_id":0,"doctor_id":0,"grand_total":0,"total_gst":0,"discount":0,"net_amount":0,"pay_mode_id":0,"created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"prescriptions":null,"$type":"CreateBillReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Emr_manager.EmrMedicalService.EMRAddAndUpdateBill(CreateBillReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Emr_manager\EmrMedicalService.cs:line 38
+2024-12-16 14:10:52.935 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"bill_id":0,"patient_name":null,"phone_no":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"bill_id","orderBy":"DESC","$type":"MedicalBillListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near ';'.
+Incorrect syntax near the keyword 'ORDER'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 77
+   at chc_pharma_API.Service.Emr_manager.EmrMedicalService.EMRBillDetails_SP(MedicalBillListReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Emr_manager\EmrMedicalService.cs:line 65
+ClientConnectionId:11e131a6-7128-42ed-87da-dc98ed0442b2
+Error Number:102,State:1,Class:15
+2024-12-16 17:44:07.181 +05:30 [ERR] (New Error) => Object = {"patient_id":7,"gu_id":"00000000-0000-0000-0000-000000000000","patient_name":"developer 4","profile_img":null,"phone_no":"9864321988","email_id":"abc@gmail.com","gender":"M","date_of_birth":"2002-12-06T00:00:00.0000000","age":22,"address":"asdfasdf","country_id":0,"state_id":1,"city_id":1,"pincode":"604001","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","deleted_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"EMRPatientReqDTO"} and Error = System.Data.SqlTypes.SqlTypeException: SqlDateTime overflow. Must be between 1/1/1753 12:00:00 AM and 12/31/9999 11:59:59 PM.
+   at System.Data.SqlTypes.SqlDateTime.FromTimeSpan(TimeSpan value)
+   at System.Data.SqlTypes.SqlDateTime.FromDateTime(DateTime value)
+   at System.Data.SqlTypes.SqlDateTime..ctor(DateTime value)
+   at System.Data.SqlClient.MetaType.FromDateTime(DateTime dateTime, Byte cb)
+   at System.Data.SqlClient.TdsParser.WriteUnterminatedValue(Object value, MetaType type, Byte scale, Int32 actualLength, Int32 encodingByteSize, Int32 offset, TdsParserStateObject stateObj, Int32 paramSize, Boolean isDataFeed)
+   at System.Data.SqlClient.TdsParser.WriteValue(Object value, MetaType type, Byte scale, Int32 actualLength, Int32 encodingByteSize, Int32 offset, TdsParserStateObject stateObj, Int32 paramSize, Boolean isDataFeed)
+   at System.Data.SqlClient.TdsParser.TDSExecuteRPCAddParameter(TdsParserStateObject stateObj, SqlParameter param, MetaType mt, Byte options)
+   at System.Data.SqlClient.TdsParser.TdsExecuteRPC(_SqlRPC[] rpcArray, Int32 timeout, Boolean inSchema, SqlNotificationRequest notificationRequest, TdsParserStateObject stateObj, Boolean isCommandProc, Boolean sync, TaskCompletionSource`1 completion, Int32 startRpc, Int32 startParam)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.BeginExecuteNonQuery(AsyncCallback callback, Object stateObject)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncImpl(Func`3 beginMethod, Func`2 endFunction, Action`1 endAction, Object state, TaskCreationOptions creationOptions)
+   at System.Threading.Tasks.TaskFactory`1.FromAsync(Func`3 beginMethod, Func`2 endMethod, Object state)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.User_manager.UserService.EmrRegisterPatient(EMRPatientReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 714
+2024-12-16 17:44:12.618 +05:30 [ERR] (New Error) => Object = {"patient_id":7,"gu_id":"00000000-0000-0000-0000-000000000000","patient_name":"developer 4","profile_img":null,"phone_no":"9864321988","email_id":"abc@gmail.com","gender":"M","date_of_birth":"2002-12-06T00:00:00.0000000","age":22,"address":"asdfasdf","country_id":0,"state_id":1,"city_id":1,"pincode":"604001","created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","deleted_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"EMRPatientReqDTO"} and Error = System.Data.SqlTypes.SqlTypeException: SqlDateTime overflow. Must be between 1/1/1753 12:00:00 AM and 12/31/9999 11:59:59 PM.
+   at System.Data.SqlTypes.SqlDateTime.FromTimeSpan(TimeSpan value)
+   at System.Data.SqlTypes.SqlDateTime.FromDateTime(DateTime value)
+   at System.Data.SqlTypes.SqlDateTime..ctor(DateTime value)
+   at System.Data.SqlClient.MetaType.FromDateTime(DateTime dateTime, Byte cb)
+   at System.Data.SqlClient.TdsParser.WriteUnterminatedValue(Object value, MetaType type, Byte scale, Int32 actualLength, Int32 encodingByteSize, Int32 offset, TdsParserStateObject stateObj, Int32 paramSize, Boolean isDataFeed)
+   at System.Data.SqlClient.TdsParser.TDSExecuteRPCAddParameter(TdsParserStateObject stateObj, SqlParameter param, MetaType mt, Byte options)
+   at System.Data.SqlClient.TdsParser.TdsExecuteRPC(_SqlRPC[] rpcArray, Int32 timeout, Boolean inSchema, SqlNotificationRequest notificationRequest, TdsParserStateObject stateObj, Boolean isCommandProc, Boolean sync, TaskCompletionSource`1 completion, Int32 startRpc, Int32 startParam)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean asyncWrite, String method)
+   at System.Data.SqlClient.SqlCommand.InternalExecuteNonQuery(TaskCompletionSource`1 completion, Boolean sendToPipe, Int32 timeout, Boolean asyncWrite, String methodName)
+   at System.Data.SqlClient.SqlCommand.BeginExecuteNonQuery(AsyncCallback callback, Object stateObject)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncImpl(Func`3 beginMethod, Func`2 endFunction, Action`1 endAction, Object state, TaskCreationOptions creationOptions)
+   at System.Threading.Tasks.TaskFactory`1.FromAsync(Func`3 beginMethod, Func`2 endMethod, Object state)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.User_manager.UserService.EmrRegisterPatient(EMRPatientReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 714
+2024-12-16 17:49:14.468 +05:30 [ERR] (New Error) => Object = {"patient_id":7,"gu_id":"00000000-0000-0000-0000-000000000000","patient_name":"developer 4","profile_img":null,"phone_no":"9864321988","email_id":"abc@gmail.com","gender":"M","date_of_birth":"2002-12-06T00:00:00.0000000","age":22,"address":"asdfasdf","country_id":0,"state_id":1,"city_id":1,"pincode":"604001","created_by":"The property accessor threw an exception: MissingMethodException","created_datetime":"The property accessor threw an exception: TypeLoadException","modified_by":"The property accessor threw an exception: MissingMethodException","modified_datetime":"The property accessor threw an exception: TypeLoadException","deleted_datetime":"The property accessor threw an exception: TypeLoadException","is_active":false,"$type":"EMRPatientReqDTO"} and Error = System.MissingMethodException: Attempted to invoke a deleted method implementation. This can happen when a method is deleted or its name or signature is changed while the application is running.
+   at chc_pharma_API.DTO.ReqDTO.EMRPatientReqDTO.get_modified_by()
+   at ParamInfo664e2bf8-2018-4ad5-8631-2c76db2eb2db(IDbCommand, Object)
+   at Dapper.CommandDefinition.SetupCommand(IDbConnection cnn, Action`2 paramReader) in /_/Dapper/CommandDefinition.cs:line 144
+   at Dapper.SqlMapper.TrySetupAsyncCommand(CommandDefinition command, IDbConnection cnn, Action`2 paramReader) in /_/Dapper/SqlMapper.Async.cs:line 412
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 658
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.User_manager.UserService.EmrRegisterPatient(EMRPatientReqDTO obj)

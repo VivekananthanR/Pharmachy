@@ -27,4 +27,13 @@ namespace chc_pharma_API.DTO.ResDTO
             Message = message;
         }
     }
+
+    public class StandardResDTO
+    {
+        public string Result { get; set; }
+        public string? FailureReason { get; set; } = string.Empty;
+        public object? Data { get; set; }
+    }
+
+
 }

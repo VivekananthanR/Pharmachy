@@ -30,13 +30,12 @@ namespace chc_pharma_API.Service.Emr_manager
             string query = string.Empty;
             try
             {
-
                 if (obj.bill_id == 0)
                 {
                     query = CreateBillReqDTO.EMR_medical_bill_insert();
                     obj.bill_id = await _dp.ExecuteAndGetId(query, obj, EMR_db);
 
-                    foreach(var item in obj.prescriptions)
+                    foreach (var item in obj.prescriptions)
                     {
                         item.bill_id = obj.bill_id;
                     }
@@ -45,8 +44,51 @@ namespace chc_pharma_API.Service.Emr_manager
                     await _dp.Execute(query, obj.prescriptions, EMR_db);
                 }
 
-                return new ResponseDTO(new {bill_id=obj.bill_id},false);
+                return new ResponseDTO(new { bill_id = obj.bill_id }, false);
 
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EMRBillDetails_SP(MedicalBillListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = MedicalBillListReqDTO.MedicalBillList_select(obj);
+                var (summary, bills) = await _dp.SelectQuery<dynamic, BillListResDTO>(query, obj, EMR_db);
+
+
+                if (bills != null)
+                {
+                    foreach (var bill in bills)
+                    {
+                        query = MedicalBillListReqDTO.EMR_bill_prescriptions_select(bill.bill_id);
+                        bill.productList = (await _dp.SelectQuery<ProductListResDTO>(query, connectionString: EMR_db)).ToList();
+                    }
+                }
+
+
+                // Check if data is returned and prepare the response
+                if (summary != null && summary.Any() && bills != null)
+                {
+                    var response = new
+                    {
+                        totalRecord = summary.FirstOrDefault()?.totalRecord ?? 0,
+                        totalAmount = summary.FirstOrDefault()?.totalAmount ?? 0,
+                        items = bills
+                    };
+
+                    return new ResponseDTO(response, false);
+                }
+                return new ResponseDTO(true,ResponseMessage.Results_NotFound);
             }
             catch (Exception ex)
             {

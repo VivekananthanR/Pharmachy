@@ -708,6 +708,10 @@ namespace chc_pharma_API.Service.User_manager
             string query = string.Empty;
             try
             {
+
+
+
+
                 if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
                 if (obj.patient_id == 0) query = EMRPatientReqDTO.EMR_patients_insert();
                 else query = EMRPatientReqDTO.EMR_patients_update();

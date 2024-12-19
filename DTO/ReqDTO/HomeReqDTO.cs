@@ -272,8 +272,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string EMR_book_appointment_select(EMR_AppointmentDetailsReqDTO obj)
         {
             string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
-                                AND (@patient_name IS NULL OR patient_name LIKE '%' + @patient_name + '%')
-                                AND (@phone_no IS NULL OR phone_no LIKE '%' + @phone_no + '%')
+                                AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
+                                AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
                                 AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)";
 
             return $@"SELECT COUNT(1)  as totalRecord 
