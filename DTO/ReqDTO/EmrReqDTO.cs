@@ -58,6 +58,19 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
         #endregion
     }
 
+    public class EMRBillDeleteReqDTO
+    {
+        public long? bill_id { get; set; }
+        public long? deleted_by {  get; set; }
+        public bool is_active { get; set; }
+
+        internal static string EMR_medical_bill_update()
+        {
+            return $@"UPDATE {Tbl.EMR_medical_bill}
+                        SET is_active=@is_active,deleted_by = @deleted_by,deleted_datetime=GETDATE() 
+                        WHERE bill_id=@bill_id;";
+        }
+    }
 
     public class MedicalBillListReqDTO
     {
@@ -72,7 +85,7 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
         public int offset => (pageNumber - 1) * pageSize;
         public string sortColumn { get; set; }
         public string orderBy { get; set; }
-
+        public bool? is_active { get; set; } = true;
 
 
         internal static string MedicalBillList_select(MedicalBillListReqDTO obj)
@@ -81,6 +94,7 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
                             AND  (@patient_id = 0 OR  m.patient_id = @patient_id) 
                             AND  (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')     
                             AND  (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
+                            AND m.is_active=@is_active
                             AND (@from_date IS NULL OR @to_date IS NULL OR 
                         ( m.created_datetime BETWEEN CAST(@from_date AS DATETIME) 
                                                 AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))) )";

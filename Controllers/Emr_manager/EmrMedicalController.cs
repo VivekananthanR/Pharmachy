@@ -33,5 +33,13 @@ namespace chc_pharma_API.Controllers.Emr_manager
             return await _emrMedicalService.EMRBillDetails_SP(obj);
         }
         #endregion
+
+        #region HttpPost=api/EmrMedical/EMRBillDelete
+        [HttpPost("EMRBillDelete")]
+        public async Task<ActionResult<ResponseDTO>> EMRBillDelete(EMRBillDeleteReqDTO obj)
+        {
+            return await _emrMedicalService.EMRBillDelete(obj);
+        }
+        #endregion
     }
 }

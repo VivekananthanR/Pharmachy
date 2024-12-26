@@ -32,7 +32,18 @@ namespace chc_pharma_API.DTO.ResDTO
     {
         public string Result { get; set; }
         public string? FailureReason { get; set; } = string.Empty;
-        public object? Data { get; set; }
+        public dynamic? Data { get; set; } = Array.Empty<object>();
+        public StandardResDTO() { }
+        public StandardResDTO(string result, object data)
+        {
+            Result = result;
+            Data = data;
+        }
+        public StandardResDTO(string result, string failureReason)
+        {
+            Result = result;
+            FailureReason = failureReason;
+        }
     }
 
 

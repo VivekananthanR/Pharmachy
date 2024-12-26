@@ -55,6 +55,24 @@ namespace chc_pharma_API.Service.Emr_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> EMRBillDelete(EMRBillDeleteReqDTO obj)
+        {
+             ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = EMRBillDeleteReqDTO.EMR_medical_bill_update();
+                int a= await _dp.Execute(query, obj, EMR_db);
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> EMRBillDetails_SP(MedicalBillListReqDTO obj)
         {
             ErrorMessage = string.Empty;

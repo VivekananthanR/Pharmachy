@@ -26,6 +26,14 @@ namespace chc_pharma_API.Controllers.Standard_api
         }
         #endregion
 
+          #region HttpPost=api/Standard/AddProducts
+        [HttpPost("AddProducts")]
+        public async Task<ActionResult<ResponseDTO>> AddProducts(ProductList2ResDTO obj)
+        {
+            return await _standardService.AddProducts(obj);
+        }
+        #endregion
+
 
     }
 }

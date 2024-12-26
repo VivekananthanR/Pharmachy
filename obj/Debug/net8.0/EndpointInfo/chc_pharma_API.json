@@ -1044,6 +1044,54 @@
         }
       }
     },
+    "/api/EmrMedical/EMRBillDelete": {
+      "post": {
+        "tags": [
+          "EmrMedical"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRBillDeleteReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRBillDeleteReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRBillDeleteReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/AddandUpdateCategory": {
       "post": {
         "tags": [
@@ -1764,6 +1812,54 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/GetProductsReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Standard/AddProducts": {
+      "post": {
+        "tags": [
+          "Standard"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductList2ResDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductList2ResDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductList2ResDTO"
               }
             }
           }
@@ -3393,6 +3489,25 @@
         },
         "additionalProperties": false
       },
+      "EMRBillDeleteReqDTO": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "EMRPatientReqDTO": {
         "type": "object",
         "properties": {
@@ -3606,6 +3721,10 @@
           "orderBy": {
             "type": "string",
             "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -3678,6 +3797,284 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductList2ResDTO": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productFullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "alternateProductCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "eanCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "seasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "seasonDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "toonLabelCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "toonLabelDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerCountryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerCountryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deptAltCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "deptShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "classCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "className": {
+            "type": "string",
+            "nullable": true
+          },
+          "classAltCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "classShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subClassCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "subClassName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subClassAltCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "subClassShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "brandCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "brandName": {
+            "type": "string",
+            "nullable": true
+          },
+          "alternateBrandCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "brandShortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "articleCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "articleDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "articleNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "hsnCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "hsnDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "effectiveTaxPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "centralSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "localSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "activeStatus": {
+            "type": "boolean"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "modifiedOn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "taxCategoryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "webActiveStatus": {
+            "type": "boolean"
+          },
+          "saleUnit": {
+            "type": "number",
+            "format": "double"
+          },
+          "purchaseUnit": {
+            "type": "number",
+            "format": "double"
+          },
+          "scheduleCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduleTypeCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduleTypeDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "combinationCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "combinationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "packageInformation": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasMultipleUnits": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceUOMCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceUOMDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "stockUOMCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "uomDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "webSalesPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "webMRP": {
+            "type": "number",
+            "format": "double"
+          },
+          "protectedProduct": {
+            "type": "string",
+            "nullable": true
+          },
+          "defaultDiscountPercentage": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false

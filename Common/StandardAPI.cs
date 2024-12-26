@@ -4,5 +4,7 @@
     {
         public readonly static string url = "https://chcpharmacy.eshopaid.com/integration/ecom/eShopaidService.svc";
         public readonly static string token = "/Token";
+        public readonly static string processData = "/ProcessData";
+        public readonly static string GetProducts = "GetProducts";
     }
 }
