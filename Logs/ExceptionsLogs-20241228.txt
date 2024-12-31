@@ -1,0 +1,115 @@
+2024-12-28 11:02:43.591 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":0,"ProductName":"string","ProductFullName":"string","AlternateProductCode":"string","UnitDescription":"string","EANCode":"string","SeasonCode":"string","SeasonDescription":"string","ColorCode":"string","ColorName":"string","SizeCode":"string","SizeDescription":"string","ToonLabelCode":"string","ToonLabelDescription":"string","ManufacturerCode":"string","ManufacturerName":"string","ManufacturerCountryCode":"string","ManufacturerCountryName":"string","DepartmentCode":"string","DepartmentName":"string","DeptAltCode":"string","DeptShortName":"string","ClassCode":"string","ClassName":"string","category_id":null,"ClassShortName":"string","SubClassCode":"string","SubClassName":"string","sub_category_id":null,"SubClassShortName":"string","BrandCode":0,"BrandName":"string","AlternateBrandCode":"string","BrandShortName":"string","ArticleCode":"string","ArticleDescription":"string","ArticleNumber":"string","HSNCode":"string","HSNDescription":"string","EffectiveTaxPercentage":0,"CentralSalesTax":0,"LocalSalesTax":0,"TaxDescription":"string","SalesPrice":0,"MRP":0,"ActiveStatus":true,"CreatedOn":"2024-12-26T12:39:19.7930000Z","ModifiedOn":"2024-12-26T12:39:19.7930000Z","TaxCategoryCode":"string","WebActiveStatus":true,"SaleUnit":0,"PurchaseUnit":0,"ScheduleCode":"string","ScheduleTypeCode":"string","ScheduleTypeDescription":"string","CombinationCode":"string","CombinationName":"string","PackageInformation":"string","HasMultipleUnits":"string","PriceUOMCode":"string","PriceUOMDescription":"string","StockUOMCode":"string","UOMDescription":"string","WebSalesPrice":0,"WebMRP":0,"ProtectedProduct":"string","DefaultDiscountPercentage":0,"$type":"ProductList2ResDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_produ__categ__51300E55". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_category_menu", column 'category_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteMultiImplAsync(IDbConnection cnn, CommandDefinition command, IEnumerable multiExec) in /_/Dapper/SqlMapper.Async.cs:line 640
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Standard_api.StandardService.AddProducts(ProductList2ResDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 455
+ClientConnectionId:dc8674f1-3b1a-4b0a-8a0c-9f28c5c7170d
+Error Number:547,State:0,Class:16
+2024-12-28 12:21:32.965 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 12:23:18.870 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 12:24:15.911 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 12:25:50.523 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 12:27:00.625 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 12:31:03.025 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.FormatException: The format of value '<null>' is invalid.
+   at System.Net.Http.Headers.HttpHeaderParser.ParseValue(String value, Object storeValue, Int32& index)
+   at System.Net.Http.Headers.HttpHeaders.ParseAndAddValue(HeaderDescriptor descriptor, HeaderStoreItemInfo info, String value)
+   at System.Net.Http.Headers.HttpHeaders.Add(HeaderDescriptor descriptor, String value)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 17:57:58.868 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: Operator '!=' cannot be applied to operands of type 'System.Text.Json.JsonElement' and '<null>'
+   at CallSite.Target(Closure, CallSite, Object, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 505
+2024-12-28 17:58:43.451 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: Operator '!=' cannot be applied to operands of type 'System.Text.Json.JsonElement' and '<null>'
+   at CallSite.Target(Closure, CallSite, Object, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 505
+2024-12-28 17:59:13.751 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: Operator '!=' cannot be applied to operands of type 'System.Text.Json.JsonElement' and '<null>'
+   at CallSite.Target(Closure, CallSite, Object, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 505
+2024-12-28 18:01:19.966 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: Operator '!=' cannot be applied to operands of type 'System.Text.Json.JsonElement' and '<null>'
+   at CallSite.Target(Closure, CallSite, Object, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 505
+2024-12-28 18:12:04.630 +05:30 [ERR] (New Error) => Object = Insert Error 28-Dec-24 6:12:04 PM and Error = System.Text.Json.JsonException: The JSON value could not be converted to System.Collections.Generic.List`1[System.Collections.Generic.Dictionary`2[System.String,System.Text.Json.JsonElement]]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+   at System.Text.Json.ThrowHelper.ThrowJsonException_DeserializeUnableToConvertValue(Type propertyType)
+   at System.Text.Json.Serialization.JsonCollectionConverter`2.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, TCollection& value)
+   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Common.CommonFunctions.RawList(StandardResDTO obj, String objName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 204
+2024-12-28 18:19:09.749 +05:30 [ERR] (New Error) => Object = Insert Error 28-Dec-24 6:19:09 PM and Error = System.Text.Json.JsonException: The JSON value could not be converted to System.Collections.Generic.IEnumerable`1[System.Object]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+   at System.Text.Json.ThrowHelper.ThrowJsonException_DeserializeUnableToConvertValue(Type propertyType)
+   at System.Text.Json.Serialization.JsonCollectionConverter`2.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, TCollection& value)
+   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Common.CommonFunctions.RawList[T](StandardResDTO obj, String objName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 208
+2024-12-28 18:22:34.886 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'chc_pharma_API.Service.Standard_api.StandardAPIResponse' does not contain a definition for 'Customer'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 507
+2024-12-28 18:24:31.395 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9703371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'chc_pharma_API.Service.Standard_api.StandardAPIResponse' does not contain a definition for 'Customer'
+   at CallSite.Target(Closure, CallSite, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 507
+2024-12-28 18:31:00.423 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+ ---> System.TimeoutException: The operation was canceled.
+ ---> System.Threading.Tasks.TaskCanceledException: The operation was canceled.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The I/O operation has been aborted because of either a thread exit or an application request..
+ ---> System.Net.Sockets.SocketException (995): The I/O operation has been aborted because of either a thread exit or an application request.
+   --- End of inner exception stack trace ---
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource<System.Int32>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.ReadAsyncInternal[TIOAdapter](Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.FillAsync(Boolean async)
+   at System.Net.Http.HttpConnection.ChunkedEncodingReadStream.CopyToAsyncCore(Stream destination, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnection.ChunkedEncodingReadStream.CopyToAsyncCore(Stream destination, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionResponseContent.<SerializeToStreamAsync>g__Impl|6_0(Stream stream, CancellationToken cancellationToken)
+   at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, MemoryStream tempBuffer)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   --- End of inner exception stack trace ---
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpClient.HandleFailure(Exception e, Boolean telemetryStarted, HttpResponseMessage response, CancellationTokenSource cts, CancellationToken cancellationToken, CancellationTokenSource pendingRequestsCts)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87
+2024-12-28 18:40:51.069 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"97032371607","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: The best overloaded method match for 'System.Text.Json.JsonSerializer.Deserialize<chc_pharma_API.Service.Standard_api.StandardAPIResponse>(System.Text.Json.JsonDocument, System.Text.Json.JsonSerializerOptions)' has some invalid arguments
+   at CallSite.Target(Closure, CallSite, Type, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 504

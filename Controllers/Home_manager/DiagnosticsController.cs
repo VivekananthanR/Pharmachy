@@ -68,5 +68,13 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
+          #region HttpPost=api/Diagnostics/AddandUpdateDiagnosticsImg
+        [HttpPost("AddandUpdateDiagnosticsImg")]
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateDiagnosticsImg(List<DiagnosticsImgReqDTO> obj)
+        {
+            return await _diagnosticsService.AddandUpdateDiagnosticsImg(obj);
+        }
+        #endregion
+
     }
 }

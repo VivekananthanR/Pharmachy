@@ -11,5 +11,6 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> AddandUpdateDiagnosticsNotes(AddandUpdateDiagnosticsNotesReqDTO obj);
         Task<ResponseDTO> GetDiagnosticsNotesList(long home_diagnostics_id);
         Task<ResponseDTO> RemoveDiagnosticsNotes(AddandUpdateDiagnosticsNotesReqDTO obj);
+        Task<ResponseDTO> AddandUpdateDiagnosticsImg(List<DiagnosticsImgReqDTO> obj);
     }
 }

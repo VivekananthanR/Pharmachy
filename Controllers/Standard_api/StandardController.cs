@@ -26,11 +26,28 @@ namespace chc_pharma_API.Controllers.Standard_api
         }
         #endregion
 
-          #region HttpPost=api/Standard/AddProducts
-        [HttpPost("AddProducts")]
-        public async Task<ActionResult<ResponseDTO>> AddProducts(ProductList2ResDTO obj)
+        #region HttpGet=api/Standard/AddProducts
+        [HttpGet("AddProducts")]
+        public async Task<ActionResult<ResponseDTO>> AddProducts()
         {
-            return await _standardService.AddProducts(obj);
+            return await _standardService.AddProducts();
+        }
+        #endregion
+
+        #region HttpPost=api/Standard/SearchCustomer
+        [HttpPost("SearchCustomer")]
+        public async Task<ActionResult<StandardResDTO>> SearchCustomer(SearchCustomerReqDTO obj)
+        {
+            return await _standardService.SearchCustomer(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Standard/AddCustomer
+        [HttpPost("AddCustomer")]
+        public async Task<ActionResult<StandardResDTO>> AddCustomer(Customer obj)
+        {
+            return await _standardService.AddCustomer(obj);
         }
         #endregion
 

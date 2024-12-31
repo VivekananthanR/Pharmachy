@@ -1,5 +1,21 @@
 [
   {
+    "ContainingType": "chc_pharma_API.Controllers.Token.AuthenticationController",
+    "Method": "RefreshToken",
+    "RelativePath": "api/Authentication/RefreshToken",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
     "Method": "AddandUpdateConsultType",
     "RelativePath": "api/Consultation/AddandUpdateConsultType",
@@ -278,6 +294,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.AddandUpdateDiagnosticsReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.DiagnosticsController",
+    "Method": "AddandUpdateDiagnosticsImg",
+    "RelativePath": "api/Diagnostics/AddandUpdateDiagnosticsImg",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "System.Collections.Generic.List\u00601[[chc_pharma_API.DTO.ReqDTO.DiagnosticsImgReqDTO, chc_pharma_API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "IsRequired": true
       }
     ],
@@ -715,6 +757,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "AddUpdateProductImg",
+    "RelativePath": "api/Home/AddUpdateProductImg",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "System.Collections.Generic.List\u00601[[chc_pharma_API.DTO.ReqDTO.ProductImgReqDTO, chc_pharma_API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "EMRAppointmentDetails",
     "RelativePath": "api/Home/EMRAppointmentDetails",
     "HttpMethod": "POST",
@@ -747,6 +815,32 @@
     "IsController": true,
     "Order": 0,
     "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "GetProductList",
+    "RelativePath": "api/Home/GetProductList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetProductListReqDTO",
+        "IsRequired": true
+      }
+    ],
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
@@ -1008,19 +1102,153 @@
     ]
   },
   {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "AddUpdateCart",
+    "RelativePath": "api/Order/AddUpdateCart",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.CardReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "GetCartList",
+    "RelativePath": "api/Order/GetCartList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "GetOrderList",
+    "RelativePath": "api/Order/GetOrderList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "PlaceOrder",
+    "RelativePath": "api/Order/PlaceOrder",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.OrderReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Standard_api.StandardController",
-    "Method": "AddProducts",
-    "RelativePath": "api/Standard/AddProducts",
+    "Method": "AddCustomer",
+    "RelativePath": "api/Standard/AddCustomer",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
       {
         "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.ProductList2ResDTO",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Customer",
         "IsRequired": true
       }
     ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.StandardResDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Standard_api.StandardController",
+    "Method": "AddProducts",
+    "RelativePath": "api/Standard/AddProducts",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
@@ -1050,6 +1278,32 @@
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Standard_api.StandardController",
+    "Method": "SearchCustomer",
+    "RelativePath": "api/Standard/SearchCustomer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.SearchCustomerReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.StandardResDTO",
         "MediaTypes": [
           "text/plain",
           "application/json",
@@ -1643,22 +1897,6 @@
         "StatusCode": 200
       }
     ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Token.AuthenticationController",
-    "Method": "RefreshToken",
-    "RelativePath": "HwIIS/Authentication/RefreshToken",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "Authorization",
-        "Type": "System.String",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.WeatherForecastController",

@@ -1,18 +1,22 @@
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.Emr_manager;
+using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IHome_manager;
+using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
+using chc_pharma_API.Service.Clinic_manager;
 using chc_pharma_API.Service.Consultation_manager;
 using chc_pharma_API.Service.Dapper;
 using chc_pharma_API.Service.Doctor_manager;
 using chc_pharma_API.Service.Emr_manager;
 using chc_pharma_API.Service.Exception_handler;
 using chc_pharma_API.Service.Home_manager;
+using chc_pharma_API.Service.Order_manager;
 using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
@@ -72,6 +76,8 @@ builder.Services.AddScoped<IDiagnosticsService, DiagnosticsService>();
 builder.Services.AddScoped<IHomeService, HomeService>();
 builder.Services.AddScoped<IStandardService, StandardService>();
 builder.Services.AddScoped<IEmrMedicalService, EmrMedicalService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IClinicService, ClinicService>();
 #endregion
 
 builder.Services.AddSingleton<StandardTokenResDTO>();

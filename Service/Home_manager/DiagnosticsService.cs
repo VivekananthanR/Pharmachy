@@ -14,12 +14,16 @@ namespace chc_pharma_API.Service.Home_manager
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         public DiagnosticsService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
+            EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
         public async Task<ResponseDTO> AddandUpdateDiagnostics(AddandUpdateDiagnosticsReqDTO obj)
@@ -62,6 +66,7 @@ namespace chc_pharma_API.Service.Home_manager
                         sl.title = item.title;
                         sl.description = item.description;
                         sl.notes = await GetNotes(item.home_diagnostics_id);
+                        sl.imgs = await GetImgs(item.home_diagnostics_id);
                         sl.priority = item.priority;
                         sl.is_active = item.is_active;
                         ml.Add(sl);
@@ -143,6 +148,12 @@ namespace chc_pharma_API.Service.Home_manager
             var data = (await _dp.SelectQuery<DiagnosticsNotesResDTO>(query, connectionString: _config[App.Conn])).ToList();
             return data ?? new List<DiagnosticsNotesResDTO>();
         }
+        public async Task<List<DiagnosticsImgReqDTO>> GetImgs(long home_diagnostics_id)
+        {
+            string query = DiagnosticsImgReqDTO.diagnostics_img_select();
+            var data = (await _dp.SelectQuery<DiagnosticsImgReqDTO>(query, new { home_diagnostics_id = home_diagnostics_id }, Ecom_db)).ToList();
+            return data ?? new List<DiagnosticsImgReqDTO>();
+        }
 
         public async Task<ResponseDTO> RemoveDiagnosticsNotes(AddandUpdateDiagnosticsNotesReqDTO obj)
         {
@@ -153,6 +164,44 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj.notes_id != 0) query = AddandUpdateDiagnosticsNotesReqDTO.diagnostics_notes_delete(obj);
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
                 return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> AddandUpdateDiagnosticsImg(List<DiagnosticsImgReqDTO> obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.Count > 0)
+                {
+                    foreach (var item in obj)
+                    {
+                        if (Validation.FileValidation(item.img_file) != null)
+                        {
+                            return new ResponseDTO(false, Validation.FileValidation(item.img_file));
+                        }
+
+                        var extension = Path.GetExtension(item.img_file.FileName).ToLowerInvariant();
+                        var newFileName = item.img_name+ extension;
+                        var folderPath = CommonFunctions.FolderPath("Img\\Diagnostics");
+                        string path = await CommonFunctions.InsertImage(item.img_file, folderPath, newFileName);
+                        if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                        query = UploadImgReqDTO.category_insert();
+                        item.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+
+                        int a = await _dp.Execute(query, item, Ecom_db);
+                        return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+                    }
+                }
             }
             catch (Exception ex)
             {

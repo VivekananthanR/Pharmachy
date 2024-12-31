@@ -5,7 +5,7 @@
     "version": "1.0"
   },
   "paths": {
-    "/HwIIS/Authentication/RefreshToken": {
+    "/api/Authentication/RefreshToken": {
       "get": {
         "tags": [
           "Authentication"
@@ -729,6 +729,63 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/AddandUpdateDiagnosticsNotesReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Diagnostics/AddandUpdateDiagnosticsImg": {
+      "post": {
+        "tags": [
+          "Diagnostics"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DiagnosticsImgReqDTO"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DiagnosticsImgReqDTO"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DiagnosticsImgReqDTO"
+                }
               }
             }
           }
@@ -1619,6 +1676,111 @@
         }
       }
     },
+    "/api/Home/GetProductList": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/AddUpdateProductImg": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProductImgReqDTO"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProductImgReqDTO"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProductImgReqDTO"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/AddandUpdateSettings": {
       "post": {
         "tags": [
@@ -1792,6 +1954,196 @@
         }
       }
     },
+    "/api/Order/AddUpdateCart": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/GetCartList": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/PlaceOrder": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/GetOrderList": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Standard/GetProducts": {
       "post": {
         "tags": [
@@ -1841,29 +2193,10 @@
       }
     },
     "/api/Standard/AddProducts": {
-      "post": {
+      "get": {
         "tags": [
           "Standard"
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductList2ResDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductList2ResDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProductList2ResDTO"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Success",
@@ -1881,6 +2214,102 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Standard/SearchCustomer": {
+      "post": {
+        "tags": [
+          "Standard"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchCustomerReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchCustomerReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchCustomerReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Standard/AddCustomer": {
+      "post": {
+        "tags": [
+          "Standard"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardResDTO"
                 }
               }
             }
@@ -3323,6 +3752,32 @@
         },
         "additionalProperties": false
       },
+      "CardReqDTO": {
+        "type": "object",
+        "properties": {
+          "cart_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productList": {
+            "$ref": "#/components/schemas/ProductList2ResDTO"
+          }
+        },
+        "additionalProperties": false
+      },
       "CategoryReqDTO": {
         "type": "object",
         "properties": {
@@ -3431,6 +3886,120 @@
         },
         "additionalProperties": false
       },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "customerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "alternateCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "middleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "mobileNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "emailID": {
+            "type": "string",
+            "nullable": true
+          },
+          "uin": {
+            "type": "string",
+            "nullable": true
+          },
+          "gstin": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerAddressLine1": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerAddressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerAddressLine3": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerCityName": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerStateName": {
+            "type": "string",
+            "nullable": true
+          },
+          "pinCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryAddressLine1": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryAddressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryAddressLine3": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryCityName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryStateName": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveryPinCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "dobDay": {
+            "type": "string",
+            "nullable": true
+          },
+          "dobMonth": {
+            "type": "string",
+            "nullable": true
+          },
+          "dobYear": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DateOnly": {
         "type": "object",
         "properties": {
@@ -3485,6 +4054,36 @@
           "address_id": {
             "type": "integer",
             "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DiagnosticsImgReqDTO": {
+        "type": "object",
+        "properties": {
+          "diagnostics_img_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "home_diagnostics_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "img_file": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          },
+          "img_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "is_active": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -3666,6 +4265,61 @@
         },
         "additionalProperties": false
       },
+      "GetProductListReqDTO": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sub_category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "salesPriceMin": {
+            "type": "number",
+            "format": "double"
+          },
+          "salesPriceMax": {
+            "type": "number",
+            "format": "double"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "GetProductsReqDTO": {
         "type": "object",
         "additionalProperties": false
@@ -3742,6 +4396,185 @@
         },
         "additionalProperties": false
       },
+      "OrderItemsReqDTO": {
+        "type": "object",
+        "properties": {
+          "order_item_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "centralSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "localSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "effectiveTaxPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "tax_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "taxable_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_price": {
+            "type": "number",
+            "format": "double"
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "productList2ResDTO": {
+            "$ref": "#/components/schemas/ProductList2ResDTO"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OrderReqDTO": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "doctor_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "address_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "alt_phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "order_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_Tax_Percentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_Tax_Amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "delivery_charges": {
+            "type": "number",
+            "format": "double"
+          },
+          "used_hw_coins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sub_total_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "net_payable": {
+            "type": "number",
+            "format": "double"
+          },
+          "order_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "order_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "verify_otp": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "expected_arrival": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "placed_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "delivered_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canceled_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "orderItemsReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemsReqDTO"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PatientLoginReqDTO": {
         "type": "object",
         "properties": {
@@ -3797,6 +4630,48 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductImgReqDTO": {
+        "type": "object",
+        "properties": {
+          "product_img_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "img_file": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "img_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -3904,8 +4779,9 @@
             "type": "string",
             "nullable": true
           },
-          "classAltCode": {
-            "type": "string",
+          "category_id": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           },
           "classShortName": {
@@ -3920,8 +4796,9 @@
             "type": "string",
             "nullable": true
           },
-          "subClassAltCode": {
-            "type": "string",
+          "sub_category_id": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           },
           "subClassShortName": {
@@ -4075,6 +4952,13 @@
           "defaultDiscountPercentage": {
             "type": "number",
             "format": "double"
+          },
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4095,10 +4979,28 @@
         },
         "additionalProperties": false
       },
+      "SearchCustomerReqDTO": {
+        "type": "object",
+        "properties": {
+          "searchBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "searchFor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "SignUpReqDTO": {
         "type": "object",
         "properties": {
           "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "customerCode": {
             "type": "integer",
             "format": "int64"
           },
@@ -4119,11 +5021,29 @@
           },
           "date_of_birth": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "otp": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "StandardResDTO": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "nullable": true
           }
         },
         "additionalProperties": false

@@ -19,6 +19,7 @@ namespace chc_pharma_API.Service.Token
 
         public async Task InvokeAsync(HttpContext context, IServiceProvider serviceProvider)
         {
+
             if (context.Request.Headers.ContainsKey("Authorization"))
             {
                 var token = context.Request.Headers["Authorization"].ToString().Replace("Bearer ", string.Empty);
@@ -99,6 +100,12 @@ namespace chc_pharma_API.Service.Token
 
             await _next(context);
         }
+
+
+
+
+
+
 
         //private async Task<bool> ValidatePatientPhone(TokenValidationReqDTO obj)
         //{

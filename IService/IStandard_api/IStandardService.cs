@@ -6,6 +6,10 @@ namespace chc_pharma_API.IService.IStandard_api
     public interface IStandardService
     {
         Task<ResponseDTO> GetProducts(GetProductsReqDTO obj);
-        Task<ResponseDTO> AddProducts(ProductList2ResDTO obj);
+        Task<ResponseDTO> AddProducts();
+        Task<StandardResDTO> SearchCustomer(SearchCustomerReqDTO obj);
+        Task<StandardResDTO> AddCustomer(Customer obj);
+
     }
+
 }

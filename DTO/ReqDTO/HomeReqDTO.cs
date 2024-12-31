@@ -9,8 +9,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class TokenValidationReqDTO
     {
-        public long patient_id {  get; set; }
-        public long user_id {  get; set; }
+        public long patient_id { get; set; }
+        public long user_id { get; set; }
         public string phone_no { get; set; }
         public Guid gu_id { get; set; }
         public string token_type { get; set; }
@@ -211,6 +211,115 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
+    public class GetProductListReqDTO
+    {
+        public long ProductId { get; set; }
+        public long ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public long category_id { get; set; }
+        public long sub_category_id { get; set; }
+        public double SalesPriceMin { get; set; }
+        public double SalesPriceMax { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        #region query
+        internal static string product_select(GetProductListReqDTO obj)
+        {
+            string condition = $@" (@ProductId = 0 OR ProductId = @ProductId)
+                                AND (@ProductCode = 0 OR ProductCode = @ProductCode)
+                                AND (@ProductName IS NULL OR ProductName LIKE '%'+@ProductName+'%')
+                                AND (@category_id = 0 OR category_id = @category_id)
+                                AND (@sub_category_id = 0 OR sub_category_id = @sub_category_id)
+                                AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
+
+            string query = $@"SELECT COUNT(1)  as totalRecord 
+                FROM {Tbl.product} 
+                WHERE {condition};
+SELECT ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
+SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
+DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, category_id, ClassShortName, SubClassCode, SubClassName, sub_category_id, 
+SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
+SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
+PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage 
+FROM {Tbl.product}
+WHERE {condition}
+ORDER BY {obj.sortColumn} {obj.orderBy}";
+            
+            return query += (obj.pageSize == 0)?"":" OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY"+";";
+
+        }
+
+
+        internal static string product_select()
+        {
+            string condition = $@" (@ProductId = 0 OR ProductId = @ProductId)
+                                AND (@ProductCode = 0 OR ProductCode = @ProductCode)";
+
+            return $@"SELECT ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
+SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
+DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, category_id, ClassShortName, SubClassCode, SubClassName, sub_category_id, 
+SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
+SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
+PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage 
+FROM {Tbl.product}
+WHERE {condition};";
+        }
+
+        #endregion
+
+    }
+
+    public class ProductImgReqDTO
+    {
+        public long product_img_id { get; set; }
+        public IFormFile? img_file { get; set; }
+        public long ProductCode { get; set; }
+        public string img_name { get; set; }
+        public int? priority { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region query
+        internal static string product_img_insert()
+        {
+            return $@"INSERT INTO {Tbl.product_img}
+(ProductCode, priority)
+VALUES(@ProductCode, @priority);";
+        }
+
+        internal static string IMG_product_img_update()
+        {
+            return $@"UPDATE {Tbl.product_img}
+SET img_name=@img_name
+WHERE product_img_id=@product_img_id;";
+        }
+
+
+        internal static string product_img_select()
+        {
+            string condition = $@" WHERE (@product_img_id =0 OR product_img_id = @product_img_id)
+                                AND (ProductCode = 0 OR ProductCode = @ProductCode)";
+
+            string query = $@"SELECT product_img_id, ProductCode, img_name, priority, created_datetime, deleted_datetime, is_active 
+                                FROM {Tbl.product_img + condition}";
+            return query;
+        }
+
+
+
+        #endregion
+
+
+
+    }
+
     public class AddandUpdateSettingsReqDTO
     {
         public int setting_legal_id { get; set; }
@@ -257,13 +366,13 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class EMR_AppointmentDetailsReqDTO
     {
-        public long appointment_id {  get; set; }
-        public long patient_id {  get; set; }
+        public long appointment_id { get; set; }
+        public long patient_id { get; set; }
         public string patient_name { get; set; }
-        public string phone_no {  get; set; } 
+        public string phone_no { get; set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
-        public int offset  => (pageNumber - 1) * pageSize;
+        public int offset => (pageNumber - 1) * pageSize;
         public string sortColumn { get; set; }
         public string orderBy { get; set; }
 
@@ -293,7 +402,7 @@ SELECT appointment_id, a.patient_id as patient_id, specialty_type_id, doctors_id
                         OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
-        
+
 
         #endregion
 

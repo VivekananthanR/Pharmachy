@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>D:\Publisher\CHC Pharmacy Healthcare API</_PublishTargetUrl>
+    <History>True|2024-12-31T10:20:07.2918893Z||;True|2024-12-31T12:32:23.7033907+05:30||;True|2024-12-31T11:38:23.4416795+05:30||;True|2024-12-31T11:12:46.4954883+05:30||;True|2024-12-30T18:35:06.5241852+05:30||;True|2024-12-30T17:09:50.8137804+05:30||;True|2024-12-28T15:22:00.6433025+05:30||;True|2024-12-28T14:10:21.0491784+05:30||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>

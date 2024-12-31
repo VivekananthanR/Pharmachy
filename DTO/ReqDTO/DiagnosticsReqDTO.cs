@@ -1,5 +1,6 @@
 ﻿using chc_pharma_API.Common;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -87,6 +88,27 @@ namespace chc_pharma_API.DTO.ReqDTO
                             SET is_active={active} 
                             WHERE notes_id={obj.notes_id};";
             return query;
+        }
+
+        #endregion
+    }
+
+
+    public class DiagnosticsImgReqDTO
+    {
+        public long diagnostics_img_id { get; set; }
+        public long home_diagnostics_id { get; set; }
+        public IFormFile img_file {  get; set; }
+        public string img_name { get; set; }
+        public int priority { get; set; }
+        public bool is_active { get; set; }
+
+        #region query
+        internal static string diagnostics_img_select()
+        {
+            return $@"SELECT diagnostics_img_id,home_diagnostics_id,img_name,priority,is_active 
+                    FROM {Tbl.diagnostics_img}
+                    WHERE home_diagnostics_id=@home_diagnostics_id;";
         }
 
         #endregion

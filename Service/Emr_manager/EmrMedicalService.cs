@@ -93,7 +93,6 @@ namespace chc_pharma_API.Service.Emr_manager
                     }
                 }
 
-
                 // Check if data is returned and prepare the response
                 if (summary != null && summary.Any() && bills != null)
                 {

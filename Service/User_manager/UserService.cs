@@ -3,9 +3,17 @@ using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IDapper;
+using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
+using chc_pharma_API.Service.Standard_api;
+using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json;
+using System.Globalization;
 using System.Linq;
+using System.Net.Security;
+using System.Text.Json;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
 {
@@ -14,15 +22,17 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
+        private readonly IStandardService _standardService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
+            _standardService = standardService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
@@ -112,12 +122,48 @@ namespace chc_pharma_API.Service.User_manager
                     if (validation.phone_no == obj.phone_no) return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
                     else if (validation.email_id == obj.email_id) return new ResponseDTO(false, ResponseMessage.Email_id_already_used);
                 }
+
+                SearchCustomerReqDTO scReqDTO = new SearchCustomerReqDTO();
+                scReqDTO.SearchBy = "MobileNumber";
+                scReqDTO.SearchFor = obj.phone_no;
+
+                //var validation2 = await _standardService.SearchCustomer(scReqDTO);
+                //if (validation2.Result == ResponseMessage.WS_SUCCESS)
+                //{
+                //    var customerList = System.Text.Json.JsonSerializer.Deserialize<Customer>(validation2.Data.ToString());
+                //    if (customerList != null)
+                //    {
+                //        //Create the patient patient Logic API                        
+                //        obj.CustomerCode = Convert.ToInt64(customerList.CustomerCode);
+                //        obj.patient_name = customerList.CustomerName;
+                //        obj.gender = customerList.Gender == "Male" ? 'M' : (customerList.Gender == "Female" ? 'F' : 'T');
+                //        obj.phone_no = customerList.MobileNumber;
+                //        obj.email_id = customerList.EmailID;
+
+                //        string dateOfBirthString = $"{customerList.DOBYear}-{customerList.DOBMonth}-{customerList.DOBDay}";
+
+                //        if (DateTime.TryParseExact(
+                //                dateOfBirthString,
+                //                "yyyy-M-d",
+                //                CultureInfo.InvariantCulture,
+                //                DateTimeStyles.None,
+                //                out DateTime dateOfBirth))
+                //        {
+                //            obj.date_of_birth = dateOfBirth;
+                //        }
+
+                //        query = SignUpReqDTO.tbl_patients_insert(obj);
+                //        await _dp.Execute(query, null, Ecom_db);
+                //        return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                //    }
+                //}
+
                 #endregion
 
                 //if otp is 0 send otp
                 if (obj.otp == 0)
                 {
-                    obj.otp = CommonFunctions.GenerateOtp();
+                    obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
                     string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
@@ -144,16 +190,62 @@ namespace chc_pharma_API.Service.User_manager
                             return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
                         }
                     }
-                }
+                }                               
+
+                //Create a new patient to wondersoft api
+
+                //Customer customerReq = new Customer();
+                //if (obj.gender == 'M')
+                //{
+                //    customerReq.TitleName = "Mr";
+                //    customerReq.Gender = "Male";
+
+                //}
+                //else if (obj.gender == 'F')
+                //{
+                //    customerReq.TitleName = "Mr";
+                //    customerReq.Gender = "Female";
+                //}
+                //else
+                //{
+                //    customerReq.TitleName = "Mrs";
+                //    customerReq.Gender = "Transgender";
+                //}
+                //customerReq.FirstName = obj.patient_name;
+                //customerReq.MobileNumber = obj.phone_no;
+                //customerReq.EmailID = obj.email_id ?? string.Empty;
+
+                //if (obj.date_of_birth.HasValue)
+                //{
+                //    DateTime dateOfBirth = obj.date_of_birth.Value;
+                //    customerReq.DOBDay = dateOfBirth.Day.ToString("00");
+                //    customerReq.DOBMonth = dateOfBirth.Month.ToString("00");
+                //    customerReq.DOBYear = dateOfBirth.Year.ToString();
+                //}
+                //else
+                //{
+                //    customerReq.DOBDay = null;
+                //    customerReq.DOBMonth = null;
+                //    customerReq.DOBYear = null;
+                //}
+
+                //var customerResDTO = await _standardService.AddCustomer(customerReq);
+
+                //if(customerResDTO.Result == ResponseMessage.WS_SUCCESS)
+                //{
+                //    obj.CustomerCode =  System.Text.Json.JsonSerializer.Deserialize<long>(customerResDTO.Data.ToString());                   
+                //}
+                //else
+                //{
+                //    return new ResponseDTO(false, ResponseMessage.Failed);
+                //}
+
                 //create patient
                 if (obj.patient_id == 0)
                 {
                     query = SignUpReqDTO.tbl_patients_insert(obj);
                 }
-                else
-                {
 
-                }
                 int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
                 if (c == 0) return new ResponseDTO(false, ResponseMessage.Failed);
 
@@ -184,7 +276,7 @@ namespace chc_pharma_API.Service.User_manager
                 if (data == null && obj.otp == 0) return new ResponseDTO(false, ResponseMessage.Please_SignUp);
                 if (obj.otp == 0)
                 {
-                    obj.otp = CommonFunctions.GenerateOtp();
+                    obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
                     string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
@@ -209,12 +301,11 @@ namespace chc_pharma_API.Service.User_manager
                         return new ResponseDTO(data);
                     }
                 }
-
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
+                ErrorMessage = ResponseMessage.Please_Try_Again;  
             }
             return new ResponseDTO(false, ErrorMessage);
         }
@@ -225,7 +316,7 @@ namespace chc_pharma_API.Service.User_manager
             PatientLoginResDTO data = (await _dp.SelectQuery<PatientLoginResDTO>(query, connectionString: _config[App.Conn])).FirstOrDefault();
             if (data != null)
             {
-                var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.ECOM);
+                var tokenDetails = _tokenService.GetToken(data.patient_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.ECOM);
                 data.token = tokenDetails.Token;
                 data.expiryTime = tokenDetails.ExpiryTime;
             }
@@ -586,12 +677,12 @@ namespace chc_pharma_API.Service.User_manager
             string query = string.Empty;
             try
             {
-                if(!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+                if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
                 var data = await GetPatientDetails(obj);
                 if (data != null) { return new ResponseDTO(false, ResponseMessage.Phone_no_already_used); }
                 if (obj.otp == 0)
                 {
-                    obj.otp = CommonFunctions.GenerateOtp();
+                    obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
                     string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
@@ -624,7 +715,7 @@ namespace chc_pharma_API.Service.User_manager
                                 phone_no = obj.phone_no
                             };
 
-                            int a = await _dp.Execute(query,parameter, connectionString: _config[App.Conn]);
+                            int a = await _dp.Execute(query, parameter, connectionString: _config[App.Conn]);
 
                             if (a > 0)
                             {
@@ -679,12 +770,12 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.password == null) return new ResponseDTO(false, "Enter Password");
                 query = userReqDTO.user_master_login();
 
-                var data = (await _dp.SelectQuery<userReqDTO>(query,obj, EMR_db)).FirstOrDefault();
+                var data = (await _dp.SelectQuery<userReqDTO>(query, obj, EMR_db)).FirstOrDefault();
                 if (data != null)
                 {
                     if (data.is_active == false) new ResponseDTO(false, ResponseMessage.Access_Denied);
 
-                    var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no,CommonFunctions.EMR);
+                    var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.EMR);
                     data.token = tokenDetails.Token;
                     data.expiryTime = tokenDetails.ExpiryTime;
                     return new ResponseDTO(data, false);
@@ -715,8 +806,8 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
                 if (obj.patient_id == 0) query = EMRPatientReqDTO.EMR_patients_insert();
                 else query = EMRPatientReqDTO.EMR_patients_update();
-                int a = await _dp.Execute(query,obj, EMR_db);
-                return new ResponseDTO(a > 0, a > 0 ? (obj.patient_id == 0 ? ResponseMessage.Saved_Successfully:ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);               
+                int a = await _dp.Execute(query, obj, EMR_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.patient_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -748,7 +839,7 @@ namespace chc_pharma_API.Service.User_manager
         public async Task<List<EMRPatientReqDTO>> GetPatientDetails(EMRPatientReqDTO obj)
         {
             string query = EMRPatientReqDTO.EMR_patients_select(obj);
-            return  (await _dp.SelectQuery<EMRPatientReqDTO>(query,obj, EMR_db)).ToList();           
+            return (await _dp.SelectQuery<EMRPatientReqDTO>(query, obj, EMR_db)).ToList();
         }
         #endregion
 

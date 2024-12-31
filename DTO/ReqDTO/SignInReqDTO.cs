@@ -8,18 +8,19 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class SignUpReqDTO
     {
         public long patient_id { get; set; }
+        public long CustomerCode { get; set; }
         public string patient_name { get; set; }
         public string email_id { get; set; }
         public string phone_no { get; set; }
         public char gender { get; set; }
-        public DateTime date_of_birth { get; set; }
+        public DateTime? date_of_birth { get; set; }
         public int otp { get; set; }
 
         #region Query
         internal static string tbl_patients_insert(SignUpReqDTO obj)
         {
-            string query = $@"INSERT INTO {Tbl.patients} (patient_name,email_id,phone_no,gender,date_of_birth,notifications,created_datetime,is_active) 
-                            VALUES('{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}',1,GETDATE(),1);";
+            string query = $@"INSERT INTO {Tbl.patients} (CustomerCode,patient_name,email_id,phone_no,gender,date_of_birth,notifications,created_datetime,is_active) 
+                            VALUES ({obj.CustomerCode},'{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}',1,GETDATE(),1);";
             return query;
 
         }
@@ -63,7 +64,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region   Query
         internal static string tbl_patients_select(PatientLoginReqDTO obj)
         {
-            string query = $@"SELECT patient_id,patient_name,profile_img,phone_no,gu_id,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
+            string query = $@"SELECT patient_id,CustomerCode,patient_name,profile_img,phone_no,gu_id,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
                             FROM {Tbl.patients} WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1";
             if(obj.otp != 0)
             {

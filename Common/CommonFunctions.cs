@@ -1,10 +1,13 @@
-﻿using Serilog;
+﻿using chc_pharma_API.DTO.ResDTO;
+using Serilog;
 using System.Collections.Specialized;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
+using System.Text.Json;
 using System.Xml.Linq;
 using static System.Net.WebRequestMethods;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.Common
 {
@@ -63,19 +66,25 @@ namespace chc_pharma_API.Common
         #endregion
 
         #region Generate Otp
-        public static int GenerateOtp()
+        public static int GenerateOtp(int totalDigits)
         {
+            if (totalDigits < 1)
+                return 0;
+
+            int minValue = (int)Math.Pow(10, totalDigits - 1); // Minimum value with the specified digits
+            int maxValue = (int)Math.Pow(10, totalDigits) - 1; // Maximum value with the specified digits
+
             Random generator = new Random();
-            int otp = Convert.ToInt32(generator.Next(0, 999999).ToString("D6"));
-            return otp;
+            return generator.Next(minValue, maxValue + 1);
         }
+
         #endregion
 
         #region Send Sms
         public static async Task<string> SendSMS(string code, string mobile, string message, string tid)
         {
 
-            String sStatus = "", sMobileForSendingSMS = "";
+            string sStatus = "", sMobileForSendingSMS = "";
             await Task.Run(async () =>
             {
                 WebClient wc = null;
@@ -189,6 +198,8 @@ namespace chc_pharma_API.Common
         }
         #endregion
 
+
+       
         public static async Task<string> InsertImage(IFormFile File, string folderPath, string fileName)
         {
             if (File != null)

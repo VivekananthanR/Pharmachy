@@ -16,13 +16,15 @@ namespace chc_pharma_API.Service.Home_manager
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
-            _tokenService = tokenService; 
+            _tokenService = tokenService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
         public async Task<ResponseDTO> AddandUpdateCategory(CategoryReqDTO obj)
@@ -298,6 +300,122 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> GetProductList(GetProductListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetProductListReqDTO.product_select(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductList2ResDTO>(query, obj, Ecom_db);
+
+                if (data != null && data.Any())
+                {
+                    foreach (var item in data)
+                    {
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = item.ProductCode;
+                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
+                    }
+                }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetProductListReqDTO.product_select();
+
+                var data = (await _dp.SelectQuery<ProductList2ResDTO>(query, obj, Ecom_db)).FirstOrDefault();
+
+                if (data != null )
+                {
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = data.ProductCode;
+                        data.productImgReqDTOs = await GetProductImgList(productimgObj);
+                }  
+
+                return  data ;
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ProductList2ResDTO();
+        }
+
+
+
+        public async Task<ResponseDTO> AddUpdateProductImg(List<ProductImgReqDTO> obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                int changed = 0;
+                foreach (var item in obj)
+                {
+                    if (Validation.FileValidation(item.img_file) != null)
+                    {
+                        return new ResponseDTO(false, Validation.FileValidation(item.img_file));
+                    }
+                    if (item.product_img_id == 0)
+                    {
+                        query = ProductImgReqDTO.product_img_insert();
+                        item.product_img_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    }
+
+                    var extension = Path.GetExtension(item.img_file.FileName).ToLowerInvariant();
+                    var newFileName = item.ProductCode + "_" + item.product_img_id + extension;
+                    var folderPath = CommonFunctions.FolderPath("Img\\Product_img");
+                    string path = await CommonFunctions.InsertImage(item.img_file, folderPath, newFileName);
+                    if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                    item.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+
+                    query = ProductImgReqDTO.IMG_product_img_update();
+                    changed = await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<List<ProductImgReqDTO>> GetProductImgList(ProductImgReqDTO obj)
+        {
+            string query = ProductImgReqDTO.product_img_select();
+            var data = (await _dp.SelectQuery<ProductImgReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
+
         public async Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -382,7 +500,7 @@ namespace chc_pharma_API.Service.Home_manager
                         var param = new { appointment_id = item.appointment_id };
 
                         var appointmentDates = await _dp.SelectQuery<AppointmentDateReqDTO>(query, param, EMR_db);
-                        item.appointment_Date = appointmentDates?.ToList() ?? new List<AppointmentDateReqDTO>();                       
+                        item.appointment_Date = appointmentDates?.ToList() ?? new List<AppointmentDateReqDTO>();
                     }
                 }
 
@@ -394,7 +512,7 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
 
-                return new ResponseDTO(response,false);
+                return new ResponseDTO(response, false);
             }
             catch (Exception ex)
             {

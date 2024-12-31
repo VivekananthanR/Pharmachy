@@ -1,0 +1,14 @@
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using Microsoft.AspNetCore.Mvc;
+
+namespace chc_pharma_API.IService.IOrder_manager
+{
+    public interface IOrderService
+    {
+        Task<ResponseDTO> AddUpdateCart(CardReqDTO obj);
+        Task<ResponseDTO> GetCartList(long patient_id);
+        Task<ResponseDTO> PlaceOrder(OrderReqDTO Obj);
+        Task<ResponseDTO> GetOrderList(long patient_id);
+    }
+}

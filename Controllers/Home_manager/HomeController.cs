@@ -115,6 +115,40 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
+
+        
+        #region HttpPost=api/Home/GetProductList
+        [HttpPost("GetProductList")]
+        public async Task<ActionResult<ResponseDTO>> GetProductList(GetProductListReqDTO obj)
+        {
+            return await _homeService.GetProductList(obj);
+        }
+        #endregion
+
+         
+        #region HttpPost=api/Home/AddUpdateProductImg
+        [HttpPost("AddUpdateProductImg")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateProductImg(List<ProductImgReqDTO> obj)
+        {
+            return await _homeService.AddUpdateProductImg(obj);
+        }
+        #endregion
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         #region HttpPost=api/Home/AddandUpdateSettings
         [HttpPost("AddandUpdateSettings")]
         public async Task<ActionResult<ResponseDTO>> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj)

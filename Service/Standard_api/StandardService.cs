@@ -2,8 +2,11 @@
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IStandard_api;
+using chc_pharma_API.IService.IToken;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Text;
 using System.Text.Json;
@@ -16,10 +19,20 @@ namespace chc_pharma_API.Service.Standard_api
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly StandardTokenResDTO _tokenService;
 
-        public StandardService(StandardTokenResDTO tokenService, IHttpClientFactory httpClientFactory)
+        private readonly IDapperSqlService _dp;
+        private readonly IConfiguration _config;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
+
+        public StandardService(IDapperSqlService dp, IConfiguration config, StandardTokenResDTO tokenService, IHttpClientFactory httpClientFactory)
         {
             _tokenService = tokenService;
             _httpClientFactory = httpClientFactory;
+
+            _dp = dp;
+            _config = config;
+            EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
         public async Task<ResponseDTO> GetProducts(GetProductsReqDTO obj)
@@ -53,7 +66,6 @@ namespace chc_pharma_API.Service.Standard_api
 
         }
 
-
         public async Task<StandardResDTO> CallAPI(ApiObj obj)
         {
             string query = string.Empty;
@@ -61,16 +73,12 @@ namespace chc_pharma_API.Service.Standard_api
             {
                 var token = _tokenService.Token;
 
-                // Simulate an API call to fetch the token
                 var client = _httpClientFactory.CreateClient();
 
-                // Convert dynamic requestBody to JSON string
                 var jsonRequestBody = JsonSerializer.Serialize(obj.requestBody);
 
-                // Prepare the request content
                 var content = new StringContent(jsonRequestBody, Encoding.UTF8, "application/json");
 
-                // Add headers if necessary
                 client.DefaultRequestHeaders.Add("SERVICE_METHODNAME", obj.serviceMethodName);
                 client.DefaultRequestHeaders.Add("AUTHORIZATION", _tokenService.Token);
 
@@ -86,7 +94,7 @@ namespace chc_pharma_API.Service.Standard_api
                     var tokenResponse = JsonSerializer.Deserialize<StandardAPIResponse>(responseBody);
 
 
-                    if (tokenResponse?.Response?.Result == "SUCCESS" && !string.IsNullOrEmpty(tokenResponse.Response.Result))
+                    if (tokenResponse?.Response?.Result == ResponseMessage.WS_SUCCESS && !string.IsNullOrEmpty(tokenResponse.Response.Result))
                     {
                         return new StandardResDTO(tokenResponse.Response.Result, tokenResponse.Response.Data);
                     }
@@ -107,11 +115,11 @@ namespace chc_pharma_API.Service.Standard_api
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
 
-            return new StandardResDTO("FAILED", ErrorMessage);
+            return new StandardResDTO(ResponseMessage.WS_FAILURE, ErrorMessage);
 
         }
 
-        public async Task<ResponseDTO> AddProducts(ProductList2ResDTO obj)
+        public async Task<ResponseDTO> AddProducts()
         {
             string query = string.Empty;
             ErrorMessage = string.Empty;
@@ -244,9 +252,9 @@ namespace chc_pharma_API.Service.Standard_api
                                         ? ClassName.GetString()
                                         : string.Empty,
 
-                                    ClassAltCode = item.TryGetValue("ClassAltCode", out var ClassAltCode)
-                                        ? ClassAltCode.GetString()
-                                        : string.Empty,
+                                    category_id = item.TryGetValue("ClassAltCode", out var ClassAltCode)
+                                        ? ClassAltCode.GetString() == null ? null : Convert.ToInt64(ClassAltCode.GetString())
+                                        : null,
 
                                     ClassShortName = item.TryGetValue("ClassShortName", out var ClassShortName)
                                         ? ClassShortName.GetString()
@@ -260,9 +268,9 @@ namespace chc_pharma_API.Service.Standard_api
                                         ? SubClassName.GetString()
                                         : string.Empty,
 
-                                    SubClassAltCode = item.TryGetValue("SubClassAltCode", out var SubClassAltCode)
-                                        ? SubClassAltCode.GetString()
-                                        : string.Empty,
+                                    sub_category_id = item.TryGetValue("SubClassAltCode", out var SubClassAltCode)
+                                        ? SubClassAltCode.GetString() == null ? null : Convert.ToInt64(SubClassAltCode.GetString())
+                                        : null,
 
                                     SubClassShortName = item.TryGetValue("SubClassShortName", out var SubClassShortName)
                                         ? SubClassShortName.GetString()
@@ -436,16 +444,28 @@ namespace chc_pharma_API.Service.Standard_api
       ? DefaultDiscountPercentage
       : 0,
 
+                                }).OrderBy(x => x.ProductCode).ToList();
 
 
-                                }).ToList();
+                                query = $@"TRUNCATE TABLE {Tbl.product};";
+                                int ab = await _dp.Execute(query, null, Ecom_db);
 
-                                return new ResponseDTO(productList, false);
+                                if (ab < 0)
+                                {
+                                    query = ProductList2ResDTO.product_insert();
+                                    int a = await _dp.Execute(query, productList, Ecom_db);
+                                    if (a > 0)
+                                    {
+                                        return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+                                    }
+                                }
+                                return new ResponseDTO(false, ResponseMessage.Failed);
                             }
                         }
                         catch (JsonException ex)
                         {
                             // Log and handle JSON deserialization errors
+                            CommonFunctions.ILoging($@"Insert Error {DateTime.Now}", ex.ToString());
                             Console.WriteLine($"Error during deserialization: {ex.Message}");
                         }
                     }
@@ -457,10 +477,84 @@ namespace chc_pharma_API.Service.Standard_api
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(obj, ex.ToString());
+                CommonFunctions.ILoging($@"Insert Error {DateTime.Now}", ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<StandardResDTO> SearchCustomer(SearchCustomerReqDTO obj)
+        {
+            string query = string.Empty;
+            ErrorMessage = string.Empty;
+            try
+            {
+                var parameter = new
+                {
+                    Params = obj
+                };
+                ApiObj apiObj = new ApiObj();
+                apiObj.requestBody = parameter;
+                apiObj.methodName = StandardAPI.processData;
+                apiObj.serviceMethodName = StandardAPI.SearchCustomer;
+
+                var data = await CallAPI(apiObj);
+                if (data != null && data.Result == ResponseMessage.WS_SUCCESS)
+                {
+                    var Data = JsonSerializer.Deserialize<StandardAPIResponse>(data.Data);
+                    if(Data != null)
+                    {
+                        if (data.Data is JsonElement dataElement && dataElement.TryGetProperty("Customer", out JsonElement Customer))
+                        {
+                            data.Data = Customer;
+                        }
+                    }
+                }
+                return data;
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new StandardResDTO(ResponseMessage.WS_FAILURE, ResponseMessage.Failed);
+        }
+
+        public async Task<StandardResDTO> AddCustomer(Customer obj)
+        {
+            string query = string.Empty;
+            ErrorMessage = string.Empty;
+            try
+            {
+                var parameter = new
+                {
+                    Customer = obj
+                };
+
+                ApiObj apiObj = new ApiObj();
+                apiObj.requestBody = parameter;
+                apiObj.methodName = StandardAPI.processData;
+                apiObj.serviceMethodName = StandardAPI.AddCustomer;
+
+                var data = await CallAPI(apiObj);
+                if (data != null && data.Result == ResponseMessage.WS_SUCCESS)
+                {
+                    //var Data = JsonSerializer.Deserialize<object>(data.Data);
+                        if (data.Data is JsonElement dataElement && dataElement.TryGetProperty("CustomerCode", out var CustomerCode))
+                        {
+                            data.Data = CustomerCode;
+                        }
+                }
+                return data;
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new StandardResDTO(ResponseMessage.WS_FAILURE, ResponseMessage.Failed);
         }
     }
 
@@ -468,6 +562,7 @@ namespace chc_pharma_API.Service.Standard_api
     {
         public StandardResDTO Response { get; set; }
     }
+
 
     public class ApiObj
     {

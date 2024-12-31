@@ -9,7 +9,7 @@ using System.IdentityModel.Tokens.Jwt;
 
 namespace chc_pharma_API.Controllers.Token
 {
-    [Route("HwIIS/[controller]")]
+    [Route("api/[controller]")]
     [ApiController]
     public class AuthenticationController : ControllerBase
     {

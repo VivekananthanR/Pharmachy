@@ -6,5 +6,7 @@
         public readonly static string token = "/Token";
         public readonly static string processData = "/ProcessData";
         public readonly static string GetProducts = "GetProducts";
+        public readonly static string SearchCustomer = "SearchCustomer";
+        public readonly static string AddCustomer = "AddCustomer";
     }
 }

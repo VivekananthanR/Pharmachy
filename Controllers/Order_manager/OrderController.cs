@@ -1,0 +1,64 @@
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.IOrder_manager;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace chc_pharma_API.Controllers.Order_manager
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class OrderController : ControllerBase
+    {
+        private readonly IOrderService _orderService;
+        public OrderController(IOrderService orderService)
+        {
+            _orderService = orderService;
+        }
+
+        #region HttpPost=api/Order/AddUpdateCart
+        [HttpPost("AddUpdateCart"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateCart([FromHeader] string Authorization,CardReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _orderService.AddUpdateCart(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Order/GetCartList
+        [HttpGet("GetCartList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetCartList([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+
+            return await _orderService.GetCartList(claimResult.id);
+        }
+        #endregion
+
+        #region HttpPost=api/Order/PlaceOrder
+        [HttpPost("PlaceOrder"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> PlaceOrder([FromHeader] string Authorization, OrderReqDTO Obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            Obj.patient_id = claimResult.id;
+
+            return await _orderService.PlaceOrder(Obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Order/GetOrderList
+        [HttpGet("GetOrderList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetOrderList([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _orderService.GetOrderList(claimResult.id);
+        }
+        #endregion
+
+
+    }
+}

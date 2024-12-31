@@ -1,0 +1,95 @@
+2024-12-30 10:57:55.814 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"6382591208","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":0,"$type":"SignUpReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'System.Text.Json.JsonElement' does not contain a definition for 'Count'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 129
+2024-12-30 11:44:44.245 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"6382591208","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":0,"$type":"SignUpReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: 'chc_pharma_API.DTO.ReqDTO.Customer' does not contain a definition for 'Data'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 133
+2024-12-30 12:30:09.563 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9600622442","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: The best overloaded method match for 'System.Text.Json.JsonSerializer.Deserialize<chc_pharma_API.Service.Standard_api.StandardAPIResponse>(System.Text.Json.JsonDocument, System.Text.Json.JsonSerializerOptions)' has some invalid arguments
+   at CallSite.Target(Closure, CallSite, Type, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 504
+2024-12-30 12:30:49.114 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"9600622442","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":638523,"$type":"SignUpReqDTO"} and Error = System.Text.Json.JsonException: 'S' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.
+ ---> System.Text.Json.JsonReaderException: 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadFirstToken(Byte first)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.Utf8JsonReader.Read()
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   --- End of inner exception stack trace ---
+   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute2[T0,T1,TRet](CallSite site, T0 arg0, T1 arg1)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 133
+2024-12-30 12:31:05.996 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9600622442","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: The best overloaded method match for 'System.Text.Json.JsonSerializer.Deserialize<chc_pharma_API.Service.Standard_api.StandardAPIResponse>(System.Text.Json.JsonDocument, System.Text.Json.JsonSerializerOptions)' has some invalid arguments
+   at CallSite.Target(Closure, CallSite, Type, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 504
+2024-12-30 12:31:28.265 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"9600622442","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":638523,"$type":"SignUpReqDTO"} and Error = System.Text.Json.JsonException: 'S' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.
+ ---> System.Text.Json.JsonReaderException: 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadFirstToken(Byte first)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.Utf8JsonReader.Read()
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   --- End of inner exception stack trace ---
+   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 133
+2024-12-30 12:31:33.579 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9600622442","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: The best overloaded method match for 'System.Text.Json.JsonSerializer.Deserialize<chc_pharma_API.Service.Standard_api.StandardAPIResponse>(System.Text.Json.JsonDocument, System.Text.Json.JsonSerializerOptions)' has some invalid arguments
+   at CallSite.Target(Closure, CallSite, Type, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 504
+2024-12-30 12:31:53.319 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"9600622442","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":638523,"$type":"SignUpReqDTO"} and Error = System.Text.Json.JsonException: 'S' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.
+ ---> System.Text.Json.JsonReaderException: 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadFirstToken(Byte first)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.Utf8JsonReader.Read()
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   --- End of inner exception stack trace ---
+   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 133
+2024-12-30 12:32:14.603 +05:30 [ERR] (New Error) => Object = {"SearchBy":"MobileNumber","SearchFor":"9600622442","$type":"SearchCustomerReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: The best overloaded method match for 'System.Text.Json.JsonSerializer.Deserialize<chc_pharma_API.Service.Standard_api.StandardAPIResponse>(System.Text.Json.JsonDocument, System.Text.Json.JsonSerializerOptions)' has some invalid arguments
+   at CallSite.Target(Closure, CallSite, Type, Object)
+   at chc_pharma_API.Service.Standard_api.StandardService.SearchCustomer(SearchCustomerReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 504
+2024-12-30 12:32:14.644 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"9600622442","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":638523,"$type":"SignUpReqDTO"} and Error = System.Text.Json.JsonException: 'S' is an invalid start of a value. Path: $ | LineNumber: 0 | BytePositionInLine: 0.
+ ---> System.Text.Json.JsonReaderException: 'S' is an invalid start of a value. LineNumber: 0 | BytePositionInLine: 0.
+   at System.Text.Json.ThrowHelper.ThrowJsonReaderException(Utf8JsonReader& json, ExceptionResource resource, Byte nextByte, ReadOnlySpan`1 bytes)
+   at System.Text.Json.Utf8JsonReader.ConsumeValue(Byte marker)
+   at System.Text.Json.Utf8JsonReader.ReadFirstToken(Byte first)
+   at System.Text.Json.Utf8JsonReader.ReadSingleSegment()
+   at System.Text.Json.Utf8JsonReader.Read()
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   --- End of inner exception stack trace ---
+   at System.Text.Json.ThrowHelper.ReThrowWithPath(ReadStack& state, JsonReaderException ex)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 133
+2024-12-30 12:48:28.020 +05:30 [ERR] (New Error) => Object = {"patient_id":0,"CustomerCode":0,"patient_name":"Periya Samy P","email_id":"periyasamy06p@gmail.com","phone_no":"9600622442","gender":"M","date_of_birth":"2002-04-06T00:00:00.0000000","otp":638523,"$type":"SignUpReqDTO"} and Error = Microsoft.CSharp.RuntimeBinder.RuntimeBinderException: Cannot implicitly convert type 'System.Text.Json.JsonElement' to 'long'
+   at CallSite.Target(Closure, CallSite, Object)
+   at System.Dynamic.UpdateDelegates.UpdateAndExecute1[T0,TRet](CallSite site, T0 arg0)
+   at chc_pharma_API.Service.User_manager.UserService.SignUp(SignUpReqDTO obj)
+2024-12-30 18:28:27.519 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 23689","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 144

@@ -30,5 +30,8 @@
         public static string Email_id_already_used = "Email ID is Already Used. Use Another Email ID";
         public static string Invalid_email_id = "Invalid Email Id";
 
+        public static string WS_SUCCESS = "SUCCESS";
+        public static string WS_FAILURE = "FAILURE";
+
     }
 }

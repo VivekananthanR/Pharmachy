@@ -24,7 +24,7 @@
 
   <ItemGroup>
     <Folder Include="Logs\" />
-    <Folder Include="Resources\" />
+    <Folder Include="Resources\Img\Diagnostics\" />
   </ItemGroup>
 
 </Project>
