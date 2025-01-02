@@ -442,12 +442,28 @@ namespace chc_pharma_API.Service.User_manager
             string query = string.Empty;
             try
             {
+                int a = 0;
                 if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
 
-                if (obj.address_id == 0) query = AddandUpdateAddressReqDTO.address_insert(obj);
-                else query = AddandUpdateAddressReqDTO.address_update(obj);
+                DeleteAddressReqDTO setPrimary = new DeleteAddressReqDTO();
+                setPrimary.patient_id= obj.patient_id;
+                setPrimary.address_id = obj.address_id;
+                if (obj.address_id == 0)
+                {
+                    query = AddandUpdateAddressReqDTO.address_insert(obj);
 
-                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                    a = await _dp.ExecuteAndGetId(query, connectionString: _config[App.Conn]);
+                    obj.address_id = a;
+                }
+                else
+                {
+                    query = AddandUpdateAddressReqDTO.address_update(obj);
+                    a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                }
+                if(a>0 && obj.is_primary)
+                {
+                    await set_primary_address(setPrimary);
+                }
                 return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)

@@ -3630,6 +3630,15 @@
         "tags": [
           "User"
         ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4425,7 +4434,8 @@
           },
           "appointment_date": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "appointment_time": {
             "$ref": "#/components/schemas/TimeSpan"
@@ -4598,11 +4608,13 @@
           },
           "created_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "deleted_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "is_active": {
             "type": "boolean"
@@ -6105,6 +6117,11 @@
             "type": "integer",
             "format": "int64"
           },
+          "main_sub_category_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "gu_id": {
             "type": "string",
             "format": "uuid"
@@ -6131,14 +6148,23 @@
           },
           "created_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "deleted_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "is_active": {
             "type": "boolean"
+          },
+          "subCategoryList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubCategoryReqDTO"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -6180,14 +6206,17 @@
           },
           "created_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "deleted_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "is_active": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "sub_category": {
             "type": "array",

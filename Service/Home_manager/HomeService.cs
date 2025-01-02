@@ -243,7 +243,7 @@ namespace chc_pharma_API.Service.Home_manager
                 var parameters = new
                 {
                     Sub_category_id = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory(), "")
+                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
                 };
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
@@ -279,6 +279,14 @@ namespace chc_pharma_API.Service.Home_manager
         {
             string query = SubCategoryReqDTO.sub_category_select(sub_category_title_id);
             var data = (await _dp.SelectQuery<SubCategoryReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+            if (data != null && data.Count > 0) 
+            {
+                foreach (var item in data) 
+                {
+                    query = SubCategoryReqDTO.sub_category_select(sub_category_title_id, item.sub_category_id);
+                    item.subCategoryList = (await _dp.SelectQuery<SubCategoryReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+                }
+            }
             return data ?? new List<SubCategoryReqDTO>();
         }
 

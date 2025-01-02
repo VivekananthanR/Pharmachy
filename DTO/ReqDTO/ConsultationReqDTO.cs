@@ -162,7 +162,7 @@ WHERE appointment_id = @appointment_id;";
     {
         public long id { get; set; }
         public long appointment_id { get; set; }
-        public DateTime appointment_date { get; set; }
+        public DateTime? appointment_date { get; set; }
         //public TimeOnly? appointment_time { get; set; }
         public TimeSpan? appointment_time { get; set; }
 

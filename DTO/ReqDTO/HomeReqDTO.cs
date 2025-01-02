@@ -35,8 +35,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string description { get; set; }
         public string routerLink { get; set; }
         public long priority { get; set; }
-        public DateTime created_datetime { get; set; }
-        public DateTime deleted_datetime { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
         public List<SubCategoryTitleReqDTO> sub_title { get; set; }
 
@@ -119,9 +119,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string description { get; set; }
         public string routerLink { get; set; }
         public long priority { get; set; }
-        public DateTime created_datetime { get; set; }
-        public DateTime deleted_datetime { get; set; }
-        public bool is_active { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
         public List<SubCategoryReqDTO> sub_category { get; set; }
 
 
@@ -165,27 +165,29 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long sub_category_id { get; set; }
         public long sub_category_title_id { get; set; }
+        public long? main_sub_category_id { get; set; }
         public Guid gu_id { get; set; }
         public string label_name { get; set; }
         public string img_name { get; set; }
         public string description { get; set; }
         public string routerLink { get; set; }
         public long priority { get; set; }
-        public DateTime created_datetime { get; set; }
-        public DateTime deleted_datetime { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
+        public List<SubCategoryReqDTO> subCategoryList {  get; set; }
 
         #region Query 
         internal static string sub_category_insert(SubCategoryReqDTO obj)
         {
-            string query = $@"INSERT INTO {Tbl.sub_category} (sub_category_title_id, label_name,description,routerLink,priority,created_datetime)
-                                VALUES({obj.sub_category_title_id},'{obj.label_name}','{obj.description}','{obj.routerLink}',{obj.priority},GETDATE());";
+            string query = $@"INSERT INTO {Tbl.sub_category} (sub_category_title_id,main_sub_category_id, label_name,description,routerLink,priority,created_datetime)
+                                VALUES({obj.sub_category_title_id},{obj.main_sub_category_id},'{obj.label_name}','{obj.description}','{obj.routerLink}',{obj.priority},GETDATE());";
             return query;
         }
         internal static string sub_category_update(SubCategoryReqDTO obj)
         {
             string query = $@"UPDATE {Tbl.sub_category} 
-                            SET sub_category_title_id={obj.sub_category_title_id}, label_name='{obj.label_name}',description='{obj.description}',
+                            SET sub_category_title_id={obj.sub_category_title_id}, main_sub_category_id={obj.main_sub_category_id}, label_name='{obj.label_name}',description='{obj.description}',
                             routerLink='{obj.routerLink}',priority={obj.priority}
                             WHERE sub_category_id={obj.sub_category_id};";
             return query;
@@ -193,9 +195,16 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string sub_category_select(long sub_category_title_id)
         {
-            string query = $@"SELECT sub_category_id,sub_category_title_id,label_name,img_name,description,gu_id,routerLink,priority,created_datetime,deleted_datetime,is_active 
+            string query = $@"SELECT sub_category_id,sub_category_title_id,main_sub_category_id,label_name,img_name,description,gu_id,routerLink,priority,created_datetime,deleted_datetime,is_active 
                                 FROM {Tbl.sub_category} 
-                                WHERE sub_category_title_id={sub_category_title_id};";
+                                WHERE sub_category_title_id={sub_category_title_id} AND main_sub_category_id is null ;";
+            return query;
+        }
+         internal static string sub_category_select(long sub_category_title_id,long main_sub_category_id)
+        {
+            string query = $@"SELECT sub_category_id,sub_category_title_id,main_sub_category_id,label_name,img_name,description,gu_id,routerLink,priority,created_datetime,deleted_datetime,is_active 
+                                FROM {Tbl.sub_category} 
+                                WHERE main_sub_category_id = {main_sub_category_id};";
             return query;
         }
 

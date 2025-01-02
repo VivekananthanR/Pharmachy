@@ -144,8 +144,10 @@ namespace chc_pharma_API.Controllers.User_manager
 
         #region HttpPost=api/User/AddandUpdateAddress
         [HttpPost("AddandUpdateAddress"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddandUpdateAddress(AddandUpdateAddressReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddandUpdateAddress([FromHeader] string Authorization,AddandUpdateAddressReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
             return await _userService.AddandUpdateAddress(obj);
         }
         #endregion
@@ -188,6 +190,7 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.OnOffNotification(obj);
         }
         #endregion
+
 
 
         #region EMR

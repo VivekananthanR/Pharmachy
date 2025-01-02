@@ -24,7 +24,6 @@ namespace chc_pharma_API.Service.Dapper
             {
                 dbConnection.Open();
                 return dbConnection.Query<T>(sql, parameters);
-                dbConnection.Close();
             }
         }
 
