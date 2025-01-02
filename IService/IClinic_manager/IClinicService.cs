@@ -6,5 +6,13 @@ namespace chc_pharma_API.IService.IClinic_manager
     public interface IClinicService
     {
         Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj);
+        Task<ResponseDTO> GetClinics(ClinicReqDTO obj);
+        Task<List<ClinicReqDTO>> GetClinicList(ClinicReqDTO obj);
+        Task<ResponseDTO> AddUpdateEmployeeType(EmployeeTypeReqDTO obj);
+        Task<ResponseDTO> GetEmployeeType(EmployeeTypeReqDTO obj);
+        Task<List<EmployeeTypeReqDTO>> GetEmployeeTypeList(EmployeeTypeReqDTO obj);
+        Task<ResponseDTO> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj);
+        Task<ResponseDTO> GetEmployeeList(AddUpdateEmployeeReqDTO obj);
+        Task<ResponseDTO> GetEmployeeObj(AddUpdateEmployeeReqDTO obj);
     }
 }

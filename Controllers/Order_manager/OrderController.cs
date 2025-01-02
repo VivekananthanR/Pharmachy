@@ -19,13 +19,25 @@ namespace chc_pharma_API.Controllers.Order_manager
             _orderService = orderService;
         }
 
-        #region HttpPost=api/Order/AddUpdateCart
-        [HttpPost("AddUpdateCart"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdateCart([FromHeader] string Authorization,CardReqDTO obj)
+        #region HttpPost=api/Order/AddUpdateCartSingle
+        [HttpPost("AddUpdateCartSingle"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateCartSingle([FromHeader] string Authorization,CardReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.patient_id = claimResult.id;
             return await _orderService.AddUpdateCart(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Order/AddUpdateCartBulk
+        [HttpPost("AddUpdateCartBulk"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateCartBulk([FromHeader] string Authorization,List<CardReqDTO> objList)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            foreach (CardReqDTO obj in objList) {
+                obj.patient_id = claimResult.id;
+            }
+            return await _orderService.AddUpdateCart(null,objList);
         }
         #endregion
 
@@ -58,6 +70,40 @@ namespace chc_pharma_API.Controllers.Order_manager
             return await _orderService.GetOrderList(claimResult.id);
         }
         #endregion
+
+        #region HttpPost=api/Order/AddUpdateDeliveryDetails
+        [HttpPost("AddUpdateDeliveryDetails")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDeliveryDetails(DeliveryReqDTO obj)
+        {
+            return await _orderService.AddUpdateDeliveryDetails(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Order/GetDeliveryDetails
+        [HttpPost("GetDeliveryDetails")]
+        public async Task<ActionResult<ResponseDTO>> GetDeliveryDetails(DeliveryReqDTO obj)
+        {
+            return await _orderService.GetDeliveryDetails(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/Order/AddUpdateReviews
+        [HttpPost("AddUpdateReviews")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateReviews(ReviewReqDTO obj)
+        {
+            return await _orderService.AddUpdateReviews(obj);
+        }
+        #endregion
+                
+        #region HttpPost=api/Order/GetReview
+        [HttpPost("GetReview")]
+        public async Task<ActionResult<ResponseDTO>> GetReview(ReviewReqDTO obj)
+        {
+            return await _orderService.GetReview(obj);
+        }
+        #endregion
+
+
 
 
     }

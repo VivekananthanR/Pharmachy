@@ -6,6 +6,7 @@
         public static string Invalid_Details = "Invalid Detials";
         public static string Failed = "Failed";
         public static string Success = "Success";
+        public static string Booked = "Booked";
 
         public static string File_Uploaded = "File Uploaded";
         public static string File_Not_Uploaded = "File Not Uploaded";

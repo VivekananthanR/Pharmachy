@@ -29,11 +29,15 @@
 
         public static readonly string orders = "tbl_orders";
         public static readonly string order_items = "tbl_order_items";
+        public static readonly string delivery_details = "tbl_delivery_details";
+        public static readonly string review = "tbl_review";
 
 
         public static readonly string settings_legal = "tbl_settings_legal";
 
         public static readonly string clinic_master = "tbl_clinic_master";
+        public static readonly string employee_type = "tbl_employee_type";
+        public static readonly string employee_master = "tbl_employee_master";
 
         public static readonly string EMR_user_master = "tbl_user_master";
         public static readonly string EMR_patients = "tbl_patients";

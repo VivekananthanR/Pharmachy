@@ -47,7 +47,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class AddandUpdateTimeReqDTO
     {
         public long consultation_timings_id { get; set; }
-        public TimeOnly consultation_time { get; set; }
+        public TimeSpan consultation_time { get; set; }
         public bool is_active { get; set; }
 
         #region Query

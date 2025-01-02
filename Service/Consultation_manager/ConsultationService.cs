@@ -110,8 +110,8 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
-                query = AddandUpdateTimeReqDTO.consultation_timings_select();
-                var data = await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn]);
+              
+                var data = await GetTimes();
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
@@ -121,6 +121,13 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
 
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<AddandUpdateTimeReqDTO>>GetTimes()
+        {
+            string query = AddandUpdateTimeReqDTO.consultation_timings_select();
+            var data = (await _dp.SelectQuery<AddandUpdateTimeReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+            return data;
         }
 
         public async Task<ResponseDTO> RemoveTime(AddandUpdateTimeReqDTO obj)

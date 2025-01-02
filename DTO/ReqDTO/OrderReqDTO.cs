@@ -175,4 +175,119 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE cart_id = @cart_id;";
         }
     }
+
+    public class DeliveryReqDTO
+    {
+        public long delivery_id { get; set; }
+        public long clinic_id { get; set; }
+        public long emp_id { get; set; }
+        public long order_id { get; set; }
+        public string phone_no { get; set; }
+        public string start_location { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+        public string delivery_status { get; set; }
+        public string payment_type { get; set; }
+        public DateTime taking_datetime { get; set; }
+        public DateTime completed_datetime { get; set; }
+        public DateTime canceled_datetime { get; set; }
+        public DateTime created_datetime { get; set; }
+        public DateTime deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+
+        internal static string delivery_details_select()
+        {
+            return $@" SELECT delivery_id,
+                    clinic_id,
+                    emp_id,
+                    order_id,
+                    phone_no,
+                    start_location,
+                    location_latitude,
+                    location_longitude,
+                    delivery_status,
+                    payment_type,
+                    taking_datetime,
+                    completed_datetime,
+                    canceled_datetime,
+                    created_datetime,
+                    deleted_datetime,
+                    is_active 
+                    FROM {Tbl.delivery_details}
+                    WHERE (@delivery_id = 0 OR delivery_id = @delivery_id) 
+                    AND (@order_id = 0 OR order_id = @order_id) 
+                    AND (@emp_id = 0 OR emp_id = @emp_id) 
+                    AND (@clinic_id = 0 OR clinic_id = @clinic_id) ;";
+        }
+
+        internal static string delivery_details_insert()
+        {
+            return $@"INSERT INTO {Tbl.delivery_details}
+                    (clinic_id, emp_id, order_id, phone_no, start_location, location_latitude, location_longitude, delivery_status, taking_datetime)
+                    VALUES(@clinic_id, @emp_id, @order_id, @phone_no, @start_location, @location_latitude, @location_longitude, @delivery_status, @taking_datetime);";
+        }
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, order_id = @order_id, phone_no = @phone_no, start_location = @start_location, location_latitude = @location_latitude,
+                    location_longitude = @location_longitude, delivery_status = @delivery_status, taking_datetime = @taking_datetime
+                    WHERE delivery_id = @delivery_id;";
+        }
+
+        #endregion
+    }
+
+    public class ReviewReqDTO
+    {
+        public long review_id { get; set; }
+        public long order_id { get; set; }
+        public long patient_id { get; set; }
+        public long delivery_id { get; set; }
+        public int order_ratings { get; set; }
+        public int delivery_ratings { get; set; }
+        public string notes { get; set; }
+        public DateTime created_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+
+        internal static string review_insert()
+        {
+            return $@"INSERT INTO {Tbl.review}
+                    (order_id, patient_id, delivery_id, order_ratings, delivery_ratings, notes)
+                    VALUES (@order_id, @patient_id, @delivery_id, @order_ratings, @delivery_ratings, @notes);";
+        }
+
+        internal static string review_update()
+        {
+            return $@"UPDATE {Tbl.review}
+                    SET order_id = @order_id, patient_id = @patient_id, delivery_id = @delivery_id, 
+                    order_ratings = @order_ratings, delivery_ratings = @delivery_ratings, notes = @notes
+                    WHERE review_id = @review_id;";
+        }
+
+        internal static string review_select()
+        {
+            return $@"SELECT review_id,
+                    order_id,
+                    patient_id,
+                    delivery_id,
+                    order_ratings,
+                    delivery_ratings,
+                    notes,
+                    created_datetime,
+                    is_active
+                    FROM {Tbl.review}
+                    WHERE (@review_id = 0 OR review_id = @review_id)
+                    AND (@order_id = 0 OR order_id = @order_id)
+                    AND (@patient_id = 0 OR patient_id = @patient_id)
+                    AND (@delivery_id = 0 OR delivery_id = @delivery_id);";
+        }
+
+        #endregion
+    }
+
 }

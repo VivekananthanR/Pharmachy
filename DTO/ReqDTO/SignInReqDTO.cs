@@ -242,7 +242,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string address_select(long patient_id)
         {
-            string query = $@"select address_id, patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code,
+            string query = $@"select address_id,address_name, patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code,
                                 address_type_id, is_primary, created_datetime, modified_datetime, is_active
                                 from {Tbl.address}
                                 where is_active=1 AND patient_id={patient_id};";

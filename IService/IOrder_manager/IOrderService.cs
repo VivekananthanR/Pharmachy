@@ -6,9 +6,13 @@ namespace chc_pharma_API.IService.IOrder_manager
 {
     public interface IOrderService
     {
-        Task<ResponseDTO> AddUpdateCart(CardReqDTO obj);
+        Task<ResponseDTO> AddUpdateCart(CardReqDTO? obj = null, List<CardReqDTO>? objList = null);
         Task<ResponseDTO> GetCartList(long patient_id);
         Task<ResponseDTO> PlaceOrder(OrderReqDTO Obj);
         Task<ResponseDTO> GetOrderList(long patient_id);
+        Task<ResponseDTO> AddUpdateDeliveryDetails(DeliveryReqDTO obj);
+        Task<ResponseDTO> GetDeliveryDetails(DeliveryReqDTO obj);
+        Task<ResponseDTO> AddUpdateReviews(ReviewReqDTO obj);
+        Task<ResponseDTO> GetReview(ReviewReqDTO obj);
     }
 }

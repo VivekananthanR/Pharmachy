@@ -68,13 +68,38 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-          #region HttpPost=api/Diagnostics/AddandUpdateDiagnosticsImg
+        #region HttpPost=api/Diagnostics/AddandUpdateDiagnosticsImg
         [HttpPost("AddandUpdateDiagnosticsImg")]
         public async Task<ActionResult<ResponseDTO>> AddandUpdateDiagnosticsImg(List<DiagnosticsImgReqDTO> obj)
         {
             return await _diagnosticsService.AddandUpdateDiagnosticsImg(obj);
         }
         #endregion
+                
+        #region HttpPost=api/Diagnostics/BookDiagnostics
+        [HttpPost("BookDiagnostics")]
+        public async Task<ActionResult<ResponseDTO>> BookDiagnostics(DiagnosticsBookingReqDTO obj)
+        {
+            return await _diagnosticsService.BookDiagnostics(obj);
+        }
+        #endregion
+
+               
+        #region HttpPost=api/Diagnostics/GetBookDiagnosticsList
+        [HttpPost("GetBookDiagnosticsList")]
+        public async Task<ActionResult<ResponseDTO>> GetBookDiagnosticsList(DiagnosticsBookingReqDTO obj)
+        {
+            return await _diagnosticsService.GetBookDiagnosticsList(obj);
+        }
+        #endregion
+
+
+
+
+
+
+
+
 
     }
 }

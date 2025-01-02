@@ -20,13 +20,65 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             _clinicService = clinicService;
         }
 
-        #region HttpPost=api/Order/AddUpdateClinic
+        #region HttpPost=api/Clinic/AddUpdateClinic
         [HttpPost("AddUpdateClinic")]
         public async Task<ActionResult<ResponseDTO>> AddUpdateClinic(ClinicReqDTO obj)
         {
             return await _clinicService.AddUpdateClinic(obj);
         }
         #endregion
+
+        #region HttpPost=api/Clinic/GetClinics
+        [HttpPost("GetClinics")]
+        public async Task<ActionResult<ResponseDTO>> GetClinics(ClinicReqDTO obj)
+        {
+            return await _clinicService.GetClinics(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Clinic/AddUpdateEmployeeType
+        [HttpPost("AddUpdateEmployeeType")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateEmployeeType(EmployeeTypeReqDTO obj)
+        {
+            return await _clinicService.AddUpdateEmployeeType(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/Clinic/GetEmployeeType
+        [HttpPost("GetEmployeeType")]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeType(EmployeeTypeReqDTO obj)
+        {
+            return await _clinicService.GetEmployeeType(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/Clinic/AddUpdateEmployee
+        [HttpPost("AddUpdateEmployee")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj)
+        {
+            return await _clinicService.AddUpdateEmployee(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Clinic/GetEmployeeList
+        [HttpPost("GetEmployeeList")]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeList(AddUpdateEmployeeReqDTO obj)
+        {
+            return await _clinicService.GetEmployeeList(obj);
+        }
+        #endregion
+
+         #region HttpPost=api/Clinic/GetEmployeeObj
+        [HttpPost("GetEmployeeObj")]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
+        {
+            return await _clinicService.GetEmployeeObj(obj);
+        }
+        #endregion
+
+
+
+
 
     }
 }

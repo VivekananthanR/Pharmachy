@@ -14,7 +14,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string title { get; set; }
         public string description { get; set; }
         public int priority { get; set; }
-        public bool is_active {  get; set; }
+        public bool is_active { get; set; }
 
         #region Query 
         internal static string home_diagnostics_insert(AddandUpdateDiagnosticsReqDTO obj)
@@ -23,7 +23,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             VALUES('{obj.title}','{obj.description}',{obj.priority},GETDATE(),DEFAULT)";
             return query;
         }
-        
+
         internal static string home_diagnostics_update(AddandUpdateDiagnosticsReqDTO obj)
         {
             int active = obj.is_active ? 1 : 0;
@@ -31,7 +31,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             SET title='{obj.title}',description='{obj.description}',priority={obj.priority},is_active={active} 
                             WHERE home_diagnostics_id={obj.home_diagnostics_id}";
             return query;
-        } 
+        }
         internal static string home_diagnostics_select()
         {
             string query = $@"SELECT home_diagnostics_id,gu_id, title, description, priority,is_active  FROM {Tbl.home_diagnostics};";
@@ -64,7 +64,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             VALUES({obj.home_diagnostics_id},'{obj.notes}',{obj.priority},GETDATE(),DEFAULT);";
             return query;
         }
-         internal static string diagnostics_notes_update(AddandUpdateDiagnosticsNotesReqDTO obj)
+        internal static string diagnostics_notes_update(AddandUpdateDiagnosticsNotesReqDTO obj)
         {
             int active = obj.is_active ? 1 : 0;
             string query = $@"UPDATE {Tbl.diagnostics_notes}
@@ -98,7 +98,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long diagnostics_img_id { get; set; }
         public long home_diagnostics_id { get; set; }
-        public IFormFile img_file {  get; set; }
+        public IFormFile img_file { get; set; }
         public string img_name { get; set; }
         public int priority { get; set; }
         public bool is_active { get; set; }
@@ -113,4 +113,59 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class DiagnosticsBookingReqDTO
+    {
+        public long diagnostics_booking_id { get; set; }
+        public long home_diagnostics_id { get; set; }
+        public long patient_id { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan consultdation_time {  get; set; }
+        public string booking_status { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? canceled_datetime { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+
+
+        #region Query
+
+        internal static string home_diagnostics_booking_select()
+        {
+            return $@"SELECT 
+                    diagnostics_booking_id,
+                    home_diagnostics_id,
+                    patient_id,
+                    consultation_timings_id,
+                    booking_status,
+                    booking_datetime,
+                    canceled_datetime,
+                    created_datetime,
+                    is_active
+                    FROM {Tbl.home_diagnostics_booking}
+                    WHERE (@diagnostics_booking_id = 0 OR diagnostics_booking_id = @diagnostics_booking_id)
+                    AND (@home_diagnostics_id = 0 OR home_diagnostics_id = @home_diagnostics_id)
+                    AND (@patient_id = 0 OR patient_id = @patient_id)
+                    AND (@booking_status IS NULL OR booking_status = @booking_status);";
+        }
+
+        internal static string home_diagnostics_booking_insert()
+        {
+            return $@"INSERT INTO {Tbl.home_diagnostics_booking}
+                    (home_diagnostics_id, patient_id, consultation_timings_id, booking_status, booking_datetime)
+                    VALUES(@home_diagnostics_id, @patient_id, @consultation_timings_id, @booking_status, @booking_datetime);";
+        }
+
+        internal static string home_diagnostics_booking_update()
+        {
+            return $@"UPDATE {Tbl.home_diagnostics_booking}
+                    SET home_diagnostics_id = @home_diagnostics_id, patient_id = @patient_id, consultation_timings_id = @consultation_timings_id,
+                    booking_status = @booking_status, booking_datetime = @booking_datetime
+                    WHERE diagnostics_booking_id = @diagnostics_booking_id;";
+        }
+
+        #endregion
+    }
+
+
 }

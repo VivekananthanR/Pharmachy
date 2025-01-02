@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.Service.Home_manager;
+using System.Reflection.Metadata.Ecma335;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -30,10 +31,141 @@ namespace chc_pharma_API.Service.Clinic_manager
         public async Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj)
         {
             ErrorMessage = string.Empty;
-            string query = string.Empty;  
+            string query = string.Empty;
             try
             {
+                if (obj.clinic_id == 0) query = ClinicReqDTO.clinic_master_insert();
+                else query = ClinicReqDTO.clinic_master_update();
 
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.clinic_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetClinics(ClinicReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetClinicList(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<ClinicReqDTO>> GetClinicList(ClinicReqDTO obj)
+        {
+            string query = ClinicReqDTO.clinic_master_select();
+            var data = (await _dp.SelectQuery<ClinicReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
+        public async Task<ResponseDTO> AddUpdateEmployeeType(EmployeeTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.emp_type_id == 0) query = EmployeeTypeReqDTO.employee_type_insert();
+                else query = EmployeeTypeReqDTO.employee_type_update();
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.emp_type_id   == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetEmployeeType(EmployeeTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetEmployeeTypeList(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<EmployeeTypeReqDTO>> GetEmployeeTypeList(EmployeeTypeReqDTO obj)
+        {
+            string query = EmployeeTypeReqDTO.employee_type_select();
+            var data = (await _dp.SelectQuery<EmployeeTypeReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
+        public async Task<ResponseDTO> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.emp_id == 0) query = AddUpdateEmployeeReqDTO.employee_master_insert();
+                else query = AddUpdateEmployeeReqDTO.employee_master_update();
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.emp_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetEmployeeList(AddUpdateEmployeeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetEmployee(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<AddUpdateEmployeeReqDTO>> GetEmployee(AddUpdateEmployeeReqDTO obj)
+        {
+            string query = AddUpdateEmployeeReqDTO.employee_master_select();
+            var data = (await _dp.SelectQuery<AddUpdateEmployeeReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
+        public async Task<ResponseDTO> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj.emp_id == 0)  
+                return new ResponseDTO((await GetEmployee(obj)).FirstOrDefault());
             }
             catch (Exception ex)
             {

@@ -8,7 +8,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid gu_id { get; set; }
         public string clinic_name { get; set; }
         public string gst_no { get; set; }
-        public string incharge_emp_id { get; set; }
+        public long incharge_emp_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public string phone_no { get; set; }
@@ -18,11 +18,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string street_name { get; set; }
         public string area_name { get; set; }
         public string city { get; set; }
-        public string state_id { get; set; }
-        public string country_id { get; set; }
+        public long state_id { get; set; }
+        public int country_id { get; set; }
         public string postal_code { get; set; }
-        public string created_datetime { get; set; }
-        public string is_active {  get; set; }
+        public DateTime created_datetime { get; set; }
+        public bool is_active {  get; set; }
 
         #region Query
 
@@ -52,8 +52,132 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE (@clinic_id = 0 OR clinic_id = @clinic_id);";
         }
 
+        internal static string clinic_master_insert()
+        {
+            return $@"INSERT INTO {Tbl.clinic_master}
+                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id,
+                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code)
+                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id,
+                    @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code);";
+        }
+
+        internal static string clinic_master_update()
+        {
+            return $@"UPDATE {Tbl.clinic_master}
+                    SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude,
+                    location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id,
+                    house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
+                    country_id = @country_id, postal_code = @postal_code
+                    WHERE clinic_id = @clinic_id";
+        }
+
         #endregion
     }
 
 
+    public class EmployeeTypeReqDTO
+    {
+        public long emp_type_id { get; set; }
+        public string emp_type { get; set; }
+        public DateTime created_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+        internal static string employee_type_insert()
+        {
+            return $@"INSERT INTO {Tbl.employee_type}
+                    (emp_type)
+                    VALUES(@emp_type);";
+        }
+
+        internal static string employee_type_update()
+        {
+            return $@"UPDATE {Tbl.employee_type}
+                    SET emp_type = @emp_type , is_active = @is_active
+                    WHERE emp_type_id = @emp_type_id;";
+        }
+
+        internal static string employee_type_select()
+        {
+            return $@"SELECT emp_type_id, emp_type, created_datetime, is_active
+                    FROM {Tbl.employee_type}
+                    WHERE @emp_type_id = 0 OR emp_type_id = @emp_type_id;";
+        }
+        #endregion
+    }
+
+    public class AddUpdateEmployeeReqDTO
+    {
+        public long emp_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long clinic_id { get; set; }
+        public long emp_type_id { get; set; }
+        public string profile_img { get; set; }
+        public long emp_code { get; set; }
+        public string emp_name { get; set; }
+        public string password { get; set; }
+        public DateTime date_of_birth { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public long state_id { get; set; }
+        public int country_id { get; set; }
+        public string postal_code { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+        public DateTime created_datetime { get; set; }
+        public DateTime deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+        internal static string employee_master_insert()
+        {
+            return $@"INSERT INTO {Tbl.employee_master}
+                    (clinic_id, emp_type_id, profile_img, emp_code, emp_name, password, date_of_birth, phone_no, email_id, house_no_and_name, street_name, area_name, city, 
+                    state_id, country_id, postal_code, location_latitude, location_longitude)
+                    VALUES(@clinic_id, @emp_type_id, @profile_img, @emp_code, @emp_name, @password, @date_of_birth, @phone_no, @email_id, @house_no_and_name, @street_name, @area_name, @city, 
+                    @state_id, @country_id, @postal_code, @location_latitude, @location_longitude);";
+        }
+        internal static string employee_master_update()
+        {
+            return $@"UPDATE {Tbl.employee_master}
+                    SET clinic_id = @clinic_id, emp_type_id = @emp_type_id, profile_img = @profile_img, emp_code = @emp_code, emp_name = @emp_name, password = @password,
+                    date_of_birth = @date_of_birth, phone_no = @phone_no, email_id = @email_id, house_no_and_name = @house_no_and_name, street_name = @street_name, 
+                    area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, location_latitude = @location_latitude, location_longitude = @location_longitude
+                    WHERE emp_id = @emp_id";
+        }
+        internal static string employee_master_select()
+        {
+            return $@"SELECT emp_id,
+                    gu_id,
+                    clinic_id,
+                    emp_type_id,
+                    profile_img,
+                    emp_code,
+                    emp_name,
+                    password,
+                    date_of_birth,
+                    phone_no,
+                    email_id,
+                    house_no_and_name,
+                    street_name,
+                    area_name,
+                    city,
+                    state_id,
+                    country_id,
+                    postal_code,
+                    location_latitude,
+                    location_longitude,
+                    created_datetime,
+                    deleted_datetime,
+                    is_active 
+                    FROM {Tbl.employee_master}
+                    WHERE @emp_id = 0 OR emp_id = @emp_id;";
+        }
+
+        #endregion
+    }
 }
