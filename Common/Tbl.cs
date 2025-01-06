@@ -8,7 +8,11 @@
         public static readonly string address = "tbl_address";
         public static readonly string country = "tbl_country";
         public static readonly string state = "tbl_state";
+
+        public static readonly string doctors = "tbl_doctors";
         public static readonly string doctors_specialty_type = "tbl_doctors_specialty_type";
+        public static readonly string doctor_available = "tbl_doctor_available";
+        public static readonly string doctor_day_time = "tbl_doctor_day_time";
         public static readonly string days = "tbl_days";
 
         public static readonly string consultation_timings = "tbl_consultation_timings";

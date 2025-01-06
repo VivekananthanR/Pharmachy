@@ -118,7 +118,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class EditPatientProfileImgReqDTO
     {
-        public string gu_id { get; set; }
+        public Guid gu_id { get; set; }
         public IFormFile file { get; set; }
         public long patient_id { get; set; }
 

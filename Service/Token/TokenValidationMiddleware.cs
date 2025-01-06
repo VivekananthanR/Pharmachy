@@ -105,14 +105,5 @@ namespace chc_pharma_API.Service.Token
 
 
 
-
-
-        //private async Task<bool> ValidatePatientPhone(TokenValidationReqDTO obj)
-        //{
-        //    return await _userService.TokenValidation(obj);
-
-        //}
-
-
     }
 }

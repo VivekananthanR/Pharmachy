@@ -630,8 +630,7 @@ namespace chc_pharma_API.Service.User_manager
 
                 if (Validation.FileValidation(obj.file) != null)
                 {
-                    return new ResponseDTO(false, Validation.FileValidation(obj.file));
-                }
+                    return new ResponseDTO(false, Validation.FileValidation(obj.file));               }
 
                 var extension = Path.GetExtension(obj.file.FileName).ToLowerInvariant();
                 var newFileName = obj.gu_id + extension;
@@ -763,7 +762,10 @@ namespace chc_pharma_API.Service.User_manager
             {
                 PatientLoginReqDTO obj = new PatientLoginReqDTO();
                 obj.phone_no = claimResult.phone_no;
-                return new ResponseDTO(await GetPatientDetails(obj));
+                var data = await GetPatientDetails(obj);
+                data.token = null;
+                data.expiryTime = 0;
+                return new ResponseDTO(data);
 
             }
             catch (Exception ex)

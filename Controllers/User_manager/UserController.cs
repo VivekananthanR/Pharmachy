@@ -90,6 +90,7 @@ namespace chc_pharma_API.Controllers.User_manager
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.patient_id = claimResult.id;
+            obj.gu_id = claimResult.gu_id;
             return await _userService.EditPatientProfileImg(obj);
         }
         #endregion

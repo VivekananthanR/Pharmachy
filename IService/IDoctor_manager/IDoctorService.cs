@@ -9,5 +9,15 @@ namespace chc_pharma_API.IService.IDoctor_manager
         Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj);
         Task<ResponseDTO> GetSpecialityType(string speciality_type);
         Task<ResponseDTO> RemoveSpecialityType(long speciality_type_id);
+        Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj);
+        Task<ResponseDTO> GetDoctorList(DoctorReqDTO obj);
+        Task<ResponseDTO> GetDoctorObj(DoctorReqDTO obj);
+        Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj);
+        Task<ResponseDTO> AddUpdateDoctorAvailableDay(DoctorAvailableReqDTO obj);
+        Task<ResponseDTO> GetDoctorAvailableDayList(DoctorAvailableReqDTO obj);
+        Task<List<DoctorAvailableReqDTO>> GetDoctorAvailableDayArray(DoctorAvailableReqDTO obj);
+        Task<ResponseDTO> AddUpdateDoctorAvailableDayTime(DoctorDayTimeReqDTO obj);
+        Task<ResponseDTO> GetDoctorAvailableDayTimeList(DoctorDayTimeReqDTO obj);
+        Task<List<DoctorDayTimeReqDTO>> GetDoctorAvailableDayTimeArray(DoctorDayTimeReqDTO obj);
     }
 }

@@ -202,13 +202,23 @@ namespace chc_pharma_API.Common
        
         public static async Task<string> InsertImage(IFormFile File, string folderPath, string fileName)
         {
+
             if (File != null)
             {
                 await checkDirectory(folderPath);
+
+                // Construct the file path
                 string filePath = Path.Combine(folderPath, fileName);
+
+                // Check if the file already exists, and delete it if it does
+                if (System.IO.File.Exists(filePath))
+                {
+                    System.IO.File.Delete(filePath);
+                }
+
+                // Create and save the new file
                 using FileStream stream = new FileStream(filePath, FileMode.Create);
                 await File.CopyToAsync(stream);
-                stream.Dispose();
                 return filePath;
             }
 

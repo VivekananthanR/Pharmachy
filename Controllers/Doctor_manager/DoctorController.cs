@@ -50,6 +50,64 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         #endregion
 
 
+        #region HttpPost=api/Doctor/AddUpdateDoctor
+        [HttpPost("AddUpdateDoctor")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDoctor(DoctorReqDTO obj)
+        {
+            return await _doctorService.AddUpdateDoctor(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Doctor/GetDoctorList
+        [HttpPost("GetDoctorList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorList(DoctorReqDTO obj)
+        {
+            return await _doctorService.GetDoctorList(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Doctor/GetDoctorObj
+        [HttpPost("GetDoctorObj")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorObj(DoctorReqDTO obj)
+        {
+            return await _doctorService.GetDoctorObj(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Doctor/AddUpdateDoctorAvailableDay
+        [HttpPost("AddUpdateDoctorAvailableDay")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDoctorAvailableDay(DoctorAvailableReqDTO obj)
+        {
+            return await _doctorService.AddUpdateDoctorAvailableDay(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/Doctor/GetDoctorAvailableDayList
+        [HttpPost("GetDoctorAvailableDayList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorAvailableDayList(DoctorAvailableReqDTO obj)
+        {
+            return await _doctorService.GetDoctorAvailableDayList(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Doctor/AddUpdateDoctorAvailableDayTime
+        [HttpPost("AddUpdateDoctorAvailableDayTime")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDoctorAvailableDayTime(DoctorDayTimeReqDTO obj)
+        {
+            return await _doctorService.AddUpdateDoctorAvailableDayTime(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Doctor/GetDoctorAvailableDayTimeList
+        [HttpPost("GetDoctorAvailableDayTimeList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorAvailableDayTimeList(DoctorDayTimeReqDTO obj)
+        {
+            return await _doctorService.GetDoctorAvailableDayTimeList(obj);
+        }
+        #endregion
+
+
 
     }
 }

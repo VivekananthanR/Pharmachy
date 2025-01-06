@@ -20,10 +20,11 @@ namespace chc_pharma_API.Controllers.Token
         }
 
         #region Refersh Token Generate
-        [HttpGet("RefreshToken"), Authorize]
-        public ActionResult RefreshToken([FromHeader] string Authorization)
+        [HttpGet("RefreshToken")]
+        public ActionResult RefreshToken(string Authorization)
         {
-            var Token = Authorization.Replace("Bearer ", "");
+            if (Authorization == null) return Ok(new ResponseDTO(false,ResponseMessage.Access_Denied));
+            var Token = Authorization;
             var jwt_token = new JwtSecurityTokenHandler().ReadJwtToken(Token).Claims;
             ListDictionary obj = new ListDictionary();
             foreach (var item in jwt_token)

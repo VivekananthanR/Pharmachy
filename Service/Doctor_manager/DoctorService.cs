@@ -1,9 +1,11 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
+using System.Security.Cryptography;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Doctor_manager
@@ -13,14 +15,20 @@ namespace chc_pharma_API.Service.Doctor_manager
 
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
+        private readonly IConsultationService _consultationService;
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public DoctorService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
+        public DoctorService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IConsultationService consultationService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
+            _consultationService = consultationService;
+            EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
         public async Task<ResponseDTO> AddSpecialityType(AddSpecialityTypeReqDTO obj)
@@ -29,10 +37,10 @@ namespace chc_pharma_API.Service.Doctor_manager
             string query = string.Empty;
             try
             {
-                if(obj.specialty_type_id == 0) query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_insert(obj);
-                else query= AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_Update(obj);
-                int a =  await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a>0,a>0? ResponseMessage.Saved_Successfully:ResponseMessage.Failed);
+                if (obj.specialty_type_id == 0) query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_insert(obj);
+                else query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_Update(obj);
+                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -63,7 +71,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 var parameters = new
                 {
                     Specialty_type_id = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory()+"\\", "")
+                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
                 };
 
                 int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
@@ -102,8 +110,8 @@ namespace chc_pharma_API.Service.Doctor_manager
             try
             {
                 query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_delete(speciality_type_id);
-                int a=  await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a>0,a>0? ResponseMessage.Remove_Successfully:ResponseMessage.Failed);
+                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -112,5 +120,194 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.doctors_id == 0) query = DoctorReqDTO.doctors_insert();
+                else query = DoctorReqDTO.doctors_update();
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.doctors_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetDoctorList(DoctorReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetDoctorArray(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> GetDoctorObj(DoctorReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO((await GetDoctorArray(obj)).FirstOrDefault());
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj)
+        {
+            string query = DoctorReqDTO.doctors_select();
+            var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
+            if (data != null && data.Count() > 0)
+            {
+                DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
+                foreach (var d in data)
+                {
+                    reqObj.doctors_id = d.doctors_id;
+                    d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
+
+                    d.consult_type = (await _consultationService.GetConsultTypeArray())
+                                        .Where(a => a.consult_type_id == d.consult_type_id)
+                                        .Select(a => a.constult_type).FirstOrDefault();
+                }
+            }
+            return data;
+        }
+
+        public async Task<ResponseDTO> AddUpdateDoctorAvailableDay(DoctorAvailableReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                if (obj.available_id == 0)
+                {
+                    //Check Validation
+                    DoctorAvailableReqDTO validObj = new DoctorAvailableReqDTO();
+                    validObj.doctors_id = obj.doctors_id;
+                    validObj.day_id = obj.day_id;
+
+                    if ((await GetDoctorAvailableDayArray(validObj)).Any() == true) return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                    query = DoctorAvailableReqDTO.doctor_available_insert();
+                }
+                else query = DoctorAvailableReqDTO.doctor_available_update();
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.available_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetDoctorAvailableDayList(DoctorAvailableReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetDoctorAvailableDayArray(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<DoctorAvailableReqDTO>> GetDoctorAvailableDayArray(DoctorAvailableReqDTO obj)
+        {
+            string query = DoctorAvailableReqDTO.doctor_available_select();
+            var data = (await _dp.SelectQuery<DoctorAvailableReqDTO>(query, obj, Ecom_db)).ToList();
+            if (data != null && data.Count > 0)
+            {
+                DoctorDayTimeReqDTO requestObj = new DoctorDayTimeReqDTO();
+                foreach (var item in data)
+                {
+                    requestObj.available_id = item.available_id;
+                    item.doctorDayTimeList = await GetDoctorAvailableDayTimeArray(requestObj);
+                }
+            }
+            return data;
+        }
+
+        public async Task<ResponseDTO> AddUpdateDoctorAvailableDayTime(DoctorDayTimeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.day_time_id == 0)
+                {
+                    //Check Validation
+                    DoctorDayTimeReqDTO validObj = new DoctorDayTimeReqDTO();
+                    validObj.available_id = obj.available_id;
+                    validObj.consultation_timings_id = obj.consultation_timings_id;
+
+                    if ((await GetDoctorAvailableDayTimeArray(validObj)).Any() == true) return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                    query = DoctorDayTimeReqDTO.doctor_day_time_insert();
+                }
+                else query = DoctorDayTimeReqDTO.doctor_day_time_update();
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.day_time_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetDoctorAvailableDayTimeList(DoctorDayTimeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await GetDoctorAvailableDayTimeArray(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<DoctorDayTimeReqDTO>> GetDoctorAvailableDayTimeArray(DoctorDayTimeReqDTO obj)
+        {
+            string query = DoctorDayTimeReqDTO.doctor_day_time_select();
+            var data = (await _dp.SelectQuery<DoctorDayTimeReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
     }
 }
