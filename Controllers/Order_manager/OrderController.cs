@@ -62,12 +62,13 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
-        #region HttpGet=api/Order/GetOrderList
-        [HttpGet("GetOrderList"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> GetOrderList([FromHeader] string Authorization)
+        #region HTTPPOST=api/Order/GetOrderList
+        [HttpPost("GetOrderList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetOrderList([FromHeader] string Authorization, OrderReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            return await _orderService.GetOrderList(claimResult.id);
+            obj.patient_id = claimResult.id;
+            return await _orderService.GetOrderList(obj);
         }
         #endregion
 

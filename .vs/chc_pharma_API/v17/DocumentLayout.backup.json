@@ -3,24 +3,12 @@
   "WorkspaceRootPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\consultationservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\resdto\\responsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\resdto\\responsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\user_manager\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\user_manager\\userservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\controllers\\user_manager\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\user_manager\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\reqdto\\signinreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\signinreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -30,22 +18,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 220,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 3,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "ResponseDTO.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
-              "RelativeDocumentMoniker": "DTO\\ResDTO\\ResponseDTO.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
-              "RelativeToolTip": "DTO\\ResDTO\\ResponseDTO.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAaAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-01-04T14:18:25.757Z",
-              "IsPinned": true,
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
@@ -56,54 +30,28 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "CommonFunctions.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeToolTip": "Common\\CommonFunctions.cs",
-              "ViewState": "AgIAAMcAAAAAAAAAAAAAANUAAAA0AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-01-06T08:17:11.51Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "SignInReqDTO.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\SignInReqDTO.cs",
-              "RelativeDocumentMoniker": "DTO\\ReqDTO\\SignInReqDTO.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\SignInReqDTO.cs",
-              "RelativeToolTip": "DTO\\ReqDTO\\SignInReqDTO.cs",
-              "ViewState": "AgIAAGoAAAAAAAAAAAAvwHgAAAATAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-01-06T07:26:36.038Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "UserService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\User_manager\\UserService.cs",
-              "RelativeDocumentMoniker": "Service\\User_manager\\UserService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\User_manager\\UserService.cs",
-              "RelativeToolTip": "Service\\User_manager\\UserService.cs",
-              "ViewState": "AgIAAE0CAAAAAAAAAAAvwHACAAAIAAAAAAAAAA==",
+              "Title": "ResponseDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ResDTO\\ResponseDTO.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
+              "RelativeToolTip": "DTO\\ResDTO\\ResponseDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-01-06T05:46:32.083Z",
+              "WhenOpened": "2025-01-09T05:02:48.826Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "UserController.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\User_manager\\UserController.cs",
-              "RelativeDocumentMoniker": "Controllers\\User_manager\\UserController.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\User_manager\\UserController.cs",
-              "RelativeToolTip": "Controllers\\User_manager\\UserController.cs",
-              "ViewState": "AgIAAEoAAAAAAAAAAAAAAF4AAAAIAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "ConsultationService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
+              "RelativeDocumentMoniker": "Service\\Consultation_manager\\ConsultationService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
+              "RelativeToolTip": "Service\\Consultation_manager\\ConsultationService.cs",
+              "ViewState": "AgIAAAsBAAAAAKC8bTQpwCEBAAAZAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-01-06T05:44:37.62Z",
+              "WhenOpened": "2025-01-08T09:44:26.827Z",
               "EditorCaption": ""
             }
           ]

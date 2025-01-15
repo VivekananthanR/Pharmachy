@@ -1,8 +1,12 @@
-﻿using chc_pharma_API.DTO.ReqDTO;
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IConsultation_manager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace chc_pharma_API.Controllers.Consultation_manager
 {
@@ -90,6 +94,84 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.RemoveConsultType(obj);
         }
         #endregion
+
+                
+        #region HttpPost=api/Consultation/BookConsultation
+        [HttpPost("BookConsultation"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> BookConsultation([FromHeader] string Authorization,ConsultationBookingReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.BookConsultation(obj);
+        }
+        #endregion
+                        
+        #region HttpPost=api/Consultation/BookConsultationList
+        [HttpPost("BookConsultationList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> BookConsultationList([FromHeader] string Authorization, ConsultationBookingReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.BookConsultationList(obj);
+        }
+        #endregion
+
+
+         #region HttpPost=api/Consultation/BookConsultationObj
+        [HttpPost("BookConsultationObj"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> BookConsultationObj([FromHeader] string Authorization, ConsultationBookingReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.BookConsultationObj(obj);
+        }
+        #endregion
+
+
+
+        
+         #region HttpPost=api/Consultation/UploadPrescriptions
+        [HttpPost("UploadPrescriptions"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UploadPrescriptions([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.UploadPrescriptions(obj);
+        }
+        #endregion
+
+
+        
+        
+         #region HttpPost=api/Consultation/UploadPrescriptionsList
+        [HttpPost("UploadPrescriptionsList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UploadPrescriptionsList([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.UploadPrescriptionsList(obj);
+        }
+        #endregion
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
                 
         #region HttpPost=api/Consultation/ERMBookAppointment

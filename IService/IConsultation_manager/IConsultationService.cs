@@ -1,5 +1,6 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IConsultation_manager
 {
@@ -16,6 +17,15 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> GetConsultType();
         Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray();
         Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj);
+        Task<ResponseDTO> BookConsultation(ConsultationBookingReqDTO obj);
+        Task<ResponseDTO> BookConsultationList(ConsultationBookingReqDTO obj);
+        Task<List<ConsultationBookingReqDTO>> BookConsultationArray(ConsultationBookingReqDTO obj);
+        Task<ResponseDTO> BookConsultationObj(ConsultationBookingReqDTO obj);
+        Task<ResponseDTO> UploadPrescriptions(PatientPrescriptionReqDTO obj);
+        Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj);
+
+
+
         Task<ResponseDTO> ERMBookAppointment(Book_appointmentReqDTO obj);
         Task<ResponseDTO> ERMReschedulAppointment(AppointmentDateReqDTO obj);
     }

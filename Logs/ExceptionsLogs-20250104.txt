@@ -1,0 +1,89 @@
+2025-01-04 18:09:53.657 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"specialty_type_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Periya Samy","img_name":null,"date_of_birth":"1075-01-04T12:26:00.2250000Z","gender":"M","license_number":"sdfsdf","qulification":"MBBS","is_available":true,"email_id":null,"phone_no":null,"emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"87,","street_name":"Pilliyar Kovil Street","area_name":"Kuruvammapettai","city":"Tindivanam","state_id":1,"country_id":1,"postal_code":"604001","location_latitude":null,"location_longitude":null,"fees":500,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"DoctorReqDTO"} and Error = System.Data.SqlTypes.SqlTypeException: SqlDateTime overflow. Must be between 1/1/1753 12:00:00 AM and 12/31/9999 11:59:59 PM.
+   at System.Data.SqlTypes.SqlDateTime.FromTimeSpan(TimeSpan value)
+   at System.Data.SqlTypes.SqlDateTime.FromDateTime(DateTime value)
+   at System.Data.SqlClient.MetaType.FromDateTime(DateTime dateTime, Byte cb)
+   at System.Data.SqlClient.TdsParser.WriteUnterminatedValue(Object value, MetaType type, Byte scale, Int32 actualLength, Int32 encodingByteSize, Int32 offset, TdsParserStateObject stateObj, Int32 paramSize, Boolean isDataFeed)
+   at System.Data.SqlClient.TdsParser.TDSExecuteRPCAddParameter(TdsParserStateObject stateObj, SqlParameter param, MetaType mt, Byte options)
+   at System.Data.SqlClient.TdsParser.TdsExecuteRPC(_SqlRPC[] rpcArray, Int32 timeout, Boolean inSchema, SqlNotificationRequest notificationRequest, TdsParserStateObject stateObj, Boolean isCommandProc, Boolean sync, TaskCompletionSource`1 completion, Int32 startRpc, Int32 startParam)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.BeginExecuteNonQuery(AsyncCallback callback, Object stateObject)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncImpl(Func`3 beginMethod, Func`2 endFunction, Action`1 endAction, Object state, TaskCreationOptions creationOptions)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 133
+2025-01-04 18:10:58.256 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"specialty_type_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Periya Samy","img_name":null,"date_of_birth":"1075-01-04T12:26:00.2250000Z","gender":"M","license_number":"sdfsdf","qulification":"MBBS","is_available":true,"email_id":null,"phone_no":null,"emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"87,","street_name":"Pilliyar Kovil Street","area_name":"Kuruvammapettai","city":"Tindivanam","state_id":1,"country_id":1,"postal_code":"604001","location_latitude":null,"location_longitude":null,"fees":500,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"DoctorReqDTO"} and Error = System.Data.SqlTypes.SqlTypeException: SqlDateTime overflow. Must be between 1/1/1753 12:00:00 AM and 12/31/9999 11:59:59 PM.
+   at System.Data.SqlTypes.SqlDateTime.FromTimeSpan(TimeSpan value)
+   at System.Data.SqlTypes.SqlDateTime.FromDateTime(DateTime value)
+   at System.Data.SqlClient.MetaType.FromDateTime(DateTime dateTime, Byte cb)
+   at System.Data.SqlClient.TdsParser.WriteUnterminatedValue(Object value, MetaType type, Byte scale, Int32 actualLength, Int32 encodingByteSize, Int32 offset, TdsParserStateObject stateObj, Int32 paramSize, Boolean isDataFeed)
+   at System.Data.SqlClient.TdsParser.TDSExecuteRPCAddParameter(TdsParserStateObject stateObj, SqlParameter param, MetaType mt, Byte options)
+   at System.Data.SqlClient.TdsParser.TdsExecuteRPC(_SqlRPC[] rpcArray, Int32 timeout, Boolean inSchema, SqlNotificationRequest notificationRequest, TdsParserStateObject stateObj, Boolean isCommandProc, Boolean sync, TaskCompletionSource`1 completion, Int32 startRpc, Int32 startParam)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, SqlDataReader ds)
+   at System.Data.SqlClient.SqlCommand.BeginExecuteNonQuery(AsyncCallback callback, Object stateObject)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncImpl(Func`3 beginMethod, Func`2 endFunction, Action`1 endAction, Object state, TaskCreationOptions creationOptions)
+   at System.Data.SqlClient.SqlCommand.ExecuteNonQueryAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 133
+2025-01-04 18:11:26.526 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"specialty_type_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Periya Samy","img_name":null,"date_of_birth":"1975-01-04T12:26:00.2250000Z","gender":"M","license_number":"sdfsdf","qulification":"MBBS","is_available":true,"email_id":null,"phone_no":null,"emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"87,","street_name":"Pilliyar Kovil Street","area_name":"Kuruvammapettai","city":"Tindivanam","state_id":1,"country_id":1,"postal_code":"604001","location_latitude":null,"location_longitude":null,"fees":500,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_docto__speci__589C25F3". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_doctors_specialty_type", column 'specialty_type_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 133
+ClientConnectionId:5b765ea8-f57b-47e3-b2d1-e6a168d40eda
+Error Number:547,State:0,Class:16
+2025-01-04 19:32:17.965 +05:30 [ERR] (New Error) => Object = {"available_id":0,"doctors_id":2,"day_id":0,"day_type":null,"is_active":false,"$type":"DoctorAvailableReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'day_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayArray(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 242
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayList(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 229
+ClientConnectionId:19ca2af3-e8d5-40ea-8b47-574fb5626548
+Error Number:209,State:1,Class:16
+2025-01-04 19:32:21.700 +05:30 [ERR] (New Error) => Object = {"available_id":0,"doctors_id":2,"day_id":0,"day_type":null,"is_active":false,"$type":"DoctorAvailableReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'day_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayArray(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 242
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayList(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 229
+ClientConnectionId:19ca2af3-e8d5-40ea-8b47-574fb5626548
+Error Number:209,State:1,Class:16
+2025-01-04 19:33:46.603 +05:30 [ERR] (New Error) => Object = {"available_id":0,"doctors_id":2,"day_id":0,"day_type":null,"is_active":false,"$type":"DoctorAvailableReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'day_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayArray(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 242
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorAvailableDayList(DoctorAvailableReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 229
+ClientConnectionId:19ca2af3-e8d5-40ea-8b47-574fb5626548
+Error Number:209,State:1,Class:16

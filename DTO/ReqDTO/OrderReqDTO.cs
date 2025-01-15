@@ -9,6 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long patient_id { get; set; }
         public long doctor_id { get; set; }
         public long address_id { get; set; }
+        public long billing_address_id { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
         public DateTime? order_datetime { get; set; }
@@ -38,22 +39,24 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string orders_insert()
         {
             return $@"INSERT INTO {Tbl.orders}
-                    ( patient_id, doctor_id, address_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
+                    ( patient_id, doctor_id, address_id, billing_address_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
                     delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status,
                     verify_otp, expected_arrival)
-                    VALUES( @patient_id, @doctor_id, @address_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
+                    VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
                     @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status,
                     @verify_otp, DATEADD(MINUTE, 30, GETDATE()));";
         }
 
         internal static string orders_select()
         {
-            string condition = $@" WHERE (@patient_id= 0 OR patient_id = @patient_id)
+            string condition = $@" WHERE (@order_id = 0 OR order_id = @order_id)
+                                AND (@patient_id= 0 OR patient_id = @patient_id)
                                 AND (@doctor_id = 0 OR doctor_id = @doctor_id) ";
             return $@"SELECT order_id,
                     patient_id,
                     doctor_id,
                     address_id,
+                    billing_address_id,
                     phone_no,
                     alt_phone_no,
                     order_datetime,

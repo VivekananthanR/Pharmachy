@@ -182,46 +182,53 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> GetOrderList(long patient_id)
+        public async Task<ResponseDTO> GetOrderList(OrderReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = OrderReqDTO.orders_select();
-                var parameters = new
-                {
-                    patient_id = patient_id,
-                    doctor_id = 0
-                };
-                var data = (await _dp.SelectQuery<OrderReqDTO>(query, parameters, Ecom_db)).ToList();
-
-                if (data.Count > 0)
-                {
-                   foreach(var item in data)
-                    {
-                        query = OrderItemsReqDTO.order_items_select();
-                        item.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = item.order_id }, Ecom_db)).ToList();
-                        if(item.orderItemsReqDTOs.Count > 0)
-                        {
-                            foreach(var subItem in item.orderItemsReqDTOs)
-                            {
-                                GetProductListReqDTO obj = new GetProductListReqDTO();
-                                obj.ProductCode = subItem.ProductCode;
-                                subItem.ProductList2ResDTO = await _homeService.GetProductListObj(obj);
-                            }
-                        }
-                    }
-                }
-                return new ResponseDTO(data);
+                return new ResponseDTO(await GetOrderArray(obj));
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(patient_id, ex.ToString());
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<List<OrderReqDTO>> GetOrderArray(OrderReqDTO obj)
+        {
+            string query = OrderReqDTO.orders_select();
+            var parameters = new
+            {
+                patient_id = obj.patient_id,
+                order_id = obj.order_id,
+                doctor_id = obj.doctor_id
+            };
+            var data = (await _dp.SelectQuery<OrderReqDTO>(query, parameters, Ecom_db)).ToList();
+
+            if (data.Count > 0)
+            {
+                foreach (var item in data)
+                {
+                    query = OrderItemsReqDTO.order_items_select();
+                    item.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = item.order_id }, Ecom_db)).ToList();
+                    if (item.orderItemsReqDTOs.Count > 0)
+                    {
+                        foreach (var subItem in item.orderItemsReqDTOs)
+                        {
+                            GetProductListReqDTO obj2 = new GetProductListReqDTO();
+                            obj2.ProductCode = subItem.ProductCode;
+                            subItem.ProductList2ResDTO = await _homeService.GetProductListObj(obj2);
+                        }
+                    }
+                }
+            }
+            return data;
+        }
+
 
         public async Task<ResponseDTO> GetReview(ReviewReqDTO obj)
         {

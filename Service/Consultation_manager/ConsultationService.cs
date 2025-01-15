@@ -15,6 +15,7 @@ namespace chc_pharma_API.Service.Consultation_manager
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
@@ -22,6 +23,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             _config = config;
             _tokenService = tokenService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
 
 
@@ -110,7 +112,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
-              
+
                 var data = await GetTimes();
                 return new ResponseDTO(data);
             }
@@ -123,7 +125,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<List<AddandUpdateTimeReqDTO>>GetTimes()
+        public async Task<List<AddandUpdateTimeReqDTO>> GetTimes()
         {
             string query = AddandUpdateTimeReqDTO.consultation_timings_select();
             var data = (await _dp.SelectQuery<AddandUpdateTimeReqDTO>(query, connectionString: _config[App.Conn])).ToList();
@@ -228,6 +230,182 @@ namespace chc_pharma_API.Service.Consultation_manager
 
 
 
+
+        public async Task<ResponseDTO> BookConsultation(ConsultationBookingReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.consultation_bookings_id == 0)
+                {
+                    query = ConsultationBookingReqDTO.consultation_bookings_insert();
+                }
+                else
+                {
+                    query = ConsultationBookingReqDTO.consultation_bookings_update();
+                }
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.consultation_bookings_id == 0 ? ResponseMessage.Booked : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());  
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> BookConsultationList(ConsultationBookingReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await BookConsultationArray(obj));
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<List<ConsultationBookingReqDTO>> BookConsultationArray(ConsultationBookingReqDTO obj)
+        {
+            string query = ConsultationBookingReqDTO.consultation_bookings_select();
+            var data = (await _dp.SelectQuery<ConsultationBookingReqDTO>(query, obj, Ecom_db)).ToList();
+            return data;
+        }
+
+        public async Task<ResponseDTO> BookConsultationObj(ConsultationBookingReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO((await BookConsultationArray(obj)).FirstOrDefault());
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> UploadPrescriptions(PatientPrescriptionReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_prescription_id == 0)
+                {
+                    query = PatientPrescriptionReqDTO.patient_prescription_insert();
+                    obj.patient_prescription_id = await _dp.Execute(query, obj, Ecom_db);
+                }
+                else
+                {
+                    query = PatientPrescriptionReqDTO.patient_prescription_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                if (obj.patient_prescription_id != 0)
+                {
+                    if (obj.fileList == null || obj.fileList.Count() == 0)
+                    {
+                        return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+                    }
+
+                    foreach (var item in obj.fileList)
+                    {
+                        item.patient_prescription_id = obj.patient_prescription_id;
+                        query = PrescriptionImgReqDTO.prescription_img_insert();
+                        item.prescription_img_id = await _dp.Execute(query, obj, Ecom_db);
+
+
+                        if (Validation.FileValidation(item.file) != null)
+                        {
+                            return new ResponseDTO(false, Validation.FileValidation(item.file));
+                        }
+
+                        var extension = Path.GetExtension(item.file.FileName).ToLowerInvariant();
+                        var newFileName = obj.patient_prescription_id + "_" + item.prescription_img_id + extension;
+                        var folderPath = CommonFunctions.FolderPath("file\\Prescription");
+                        item.presciption_file = await CommonFunctions.InsertImage(item.file, folderPath, newFileName);
+
+                        if (item.presciption_file == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                        query = PrescriptionImgReqDTO.file_update();
+                        await _dp.Execute(query, item, Ecom_db);
+                        return new ResponseDTO(true, ResponseMessage.File_Uploaded);
+                    }
+                }
+                else
+                {
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = PatientPrescriptionReqDTO.patient_prescription_select();
+                var data = (await _dp.SelectQuery<PatientPrescriptionReqDTO>(query, obj, Ecom_db));
+                if (data != null && data.Count() > 0)
+                {
+                    foreach (var item in data) 
+                    {
+                        var parameter = new
+                        {
+                            patient_prescription_id = item.patient_prescription_id,
+                            prescription_img_id = 0
+                        };
+                        query = PrescriptionImgReqDTO.prescription_img_select();
+                        item.fileList = (await _dp.SelectQuery<PrescriptionImgReqDTO>(query, parameter, Ecom_db)).ToList();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
+
+
+
+
+
+
         #region ERM
 
         public async Task<ResponseDTO> ERMBookAppointment(Book_appointmentReqDTO obj)
@@ -298,6 +476,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = AppointmentDateReqDTO.EMR_appointment_date_insert();
             return await _dp.Execute(query, obj, EMR_db);
         }
+
 
 
         #endregion

@@ -18,6 +18,10 @@
         public static readonly string consultation_timings = "tbl_consultation_timings";
         public static readonly string consult_type = "tbl_consult_type";
 
+        public static readonly string patient_prescription = "tbl_patient_prescription";
+        public static readonly string prescription_img = "tbl_prescription_img";
+        public static readonly string prescription_order = "tbl_prescription_order";
+
         public static readonly string home_diagnostics = "tbl_home_diagnostics";
         public static readonly string diagnostics_img = "tbl_diagnostics_img";
         public static readonly string diagnostics_notes = "tbl_diagnostics_notes";
@@ -35,6 +39,10 @@
         public static readonly string order_items = "tbl_order_items";
         public static readonly string delivery_details = "tbl_delivery_details";
         public static readonly string review = "tbl_review";
+
+
+        public static readonly string consultation_bookings = "tbl_consultation_bookings";
+
 
 
         public static readonly string settings_legal = "tbl_settings_legal";

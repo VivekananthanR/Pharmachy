@@ -137,7 +137,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long modified_by { get; set; }
         public DateTime modified_date { get; set; }
         public bool is_active { get; set; }
-        public List<AppointmentDateReqDTO> appointmentDate {  get; set; }
+        public List<AppointmentDateReqDTO> appointmentDate { get; set; }
 
         internal static string EMR_book_appointment_insert()
         {
@@ -155,9 +155,8 @@ mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
 WHERE appointment_id = @appointment_id;";
         }
 
-       
-    }
 
+    }
     public class AppointmentDateReqDTO
     {
         public long id { get; set; }
@@ -190,7 +189,175 @@ WHERE appointment_id = @appointment_id;";
         }
     }
 
+    public class ConsultationBookingReqDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long doctors_id { get; set; }
+        public long patient_id { get; set; }
+        public int consult_type_id { get; set; }
+        public long consultation_timings_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
+        public string booking_status { get; set; }
+        public string payment_status { get; set; }
+        public double amount { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
 
+        #region Query
+
+        internal static string consultation_bookings_insert()
+        {
+            return $@"INSERT INTO {Tbl.consultation_bookings}
+                    (doctors_id, patient_id, consult_type_id, consultation_timings_id,
+                    booking_datetime, booking_status, payment_status, amount)
+                    VALUES(@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id, 
+                    @booking_datetime, @booking_status, @payment_status, @amount);";
+        }
+
+        internal static string consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.consultation_bookings}
+                    SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
+                    consultation_timings_id = @consultation_timings_id,	booking_datetime = @booking_datetime,
+                    completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime, booking_status = @booking_status,	
+                    payment_status = @payment_status, amount = @amount
+                    WHERE consultation_bookings_id = @consultation_bookings_id;";
+        }
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT consultation_bookings_id,
+                        gu_id,
+                        doctors_id,
+                        patient_id,
+                        consult_type_id,
+                        consultation_timings_id,
+                        booking_datetime,
+                        completed_datetime,
+                        cancel_datetime,
+                        booking_status,
+                        payment_status,
+                        amount,
+                        created_datetime,
+                        is_active 
+                        FROM tbl_consultation_bookings
+                        WHERE (@consultation_bookings_id = 0 OR consultation_bookings_id = @consultation_bookings_id)
+                        AND (@doctors_id = 0 OR doctors_id = @doctors_id)
+                        AND (@patient_id = 0 OR patient_id = @patient_id)
+                        AND (@booking_status IS NULL OR booking_status = @booking_status);";
+        }
+
+        #endregion
+    }
+
+
+
+    public class PatientPrescriptionReqDTO
+    {
+        public long patient_prescription_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long patient_id { get; set; }
+        public string notes { get; set; }
+        public bool is_consultation_booking { get; set; }
+        public long consultation_bookings_id { get; set; }
+        public string status { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+        public List<PrescriptionImgReqDTO> fileList { get; set; }
+
+        #region Query
+
+        internal static string patient_prescription_insert()
+        {
+            return $@"INSERT INTO {Tbl.patient_prescription}
+                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status)
+                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status);";
+        }
+
+        internal static string patient_prescription_update()
+        {
+            return $@"UPDATE {Tbl.patient_prescription}
+                    SET patient_id = @patient_id, notes = @notes, is_consultation_booking = @is_consultation_booking,
+                    consultation_bookings_id = @consultation_bookings_id, status = @status
+                    WHERE patient_prescription_id = @patient_prescription_id;";
+        }
+
+        internal static string patient_prescription_select()
+        {
+            return $@"SELECT patient_prescription_id,
+                    gu_id,
+                    patient_id,
+                    notes,
+                    is_consultation_booking,
+                    consultation_bookings_id,
+                    status,
+                    created_datetime,
+                    is_active 
+                    FROM {Tbl.patient_prescription}
+                    WHERE (@patient_prescription_id = 0 OR patient_prescription_id = @patient_prescription_id)
+                    AND (@patient_id = 0 OR patient_id = @patient_id)
+                    AND (@consultation_bookings_id = 0 OR consultation_bookings_id = @consultation_bookings_id)";
+        }
+
+        #endregion
+    }
+
+    public class PrescriptionImgReqDTO
+    {
+        public long prescription_img_id { get; set; }
+        public long patient_prescription_id { get; set; }
+        public string presciption_file { get; set; }
+        public IFormFile file { get; set; }
+        public string file_name { get; set; }
+        public int priority { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+
+        internal static string prescription_img_insert()
+        {
+            return $@"INSERT INTO {Tbl.prescription_img}
+                    (patient_prescription_id, presciption_file, file_name, priority)
+                    VALUES(@patient_prescription_id, @presciption_file, @file_name, @priority);";
+        }
+
+        internal static string prescription_img_update()
+        {
+            return $@"UPDATE {Tbl.prescription_img}
+                    SET patient_prescription_id = @patient_prescription_id, presciption_file = @presciption_file,
+                    file_name = @file_name, priority = @priority, deleted_datetime = @deleted_datetime
+                    WHERE prescription_img_id = @prescription_img_id;";
+        }
+
+        internal static string file_update()
+        {
+            return $@"UPDATE {Tbl.prescription_img}
+                    SET presciption_file = @presciption_file
+                    WHERE prescription_img_id = @prescription_img_id;";
+        }
+
+        internal static string prescription_img_select()
+        {
+            return $@"SELECT prescription_img_id,
+                    patient_prescription_id,
+                    presciption_file,
+                    file_name,
+                    priority,
+                    created_datetime,
+                    deleted_datetime,
+                    is_active
+                    FROM {Tbl.prescription_img}
+                    WHERE (@prescription_img_id = 0 OR prescription_img_id = @prescription_img_id)
+                    AND (@patient_prescription_id = 0 OR patient_prescription_id = @patient_prescription_id);";
+        }
+
+        #endregion
+    }
 
 
 }
