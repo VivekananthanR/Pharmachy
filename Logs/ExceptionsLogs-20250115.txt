@@ -1,0 +1,109 @@
+2025-01-15 15:01:25.984 +05:30 [ERR] (New Error) => Object = {"gu_id":"00000000-0000-0000-0000-000000000000","patient_id":12,"notes":null,"is_consultation_booking":false,"consultation_bookings_id":0,"status":"progress","prescription_img_id":0,"patient_prescription_id":0,"presciption_file":null,"file":{"ContentDisposition":"form-data; name=\"file\"; filename=\"Toiletries_img.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"file\"; filename=\"Toiletries_img.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"file","FileName":"Toiletries_img.png","$type":"FormFile"},"file_name":"filename","priority":1,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"PatientPrescription"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_patie__consu__74444068". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_consultation_bookings", column 'consultation_bookings_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.UploadPrescription(PatientPrescription obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 376
+ClientConnectionId:c4f5d42f-a598-41f0-890f-f10cce80a607
+Error Number:547,State:0,Class:16
+2025-01-15 15:03:57.431 +05:30 [ERR] (New Error) => Object = {"gu_id":"00000000-0000-0000-0000-000000000000","patient_id":12,"notes":null,"is_consultation_booking":false,"consultation_bookings_id":0,"status":"progress","prescription_img_id":0,"patient_prescription_id":0,"presciption_file":null,"file":{"ContentDisposition":"form-data; name=\"file\"; filename=\"Toiletries_img.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"file\"; filename=\"Toiletries_img.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"file","FileName":"Toiletries_img.png","$type":"FormFile"},"file_name":"filename","priority":1,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"PatientPrescription"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_patie__consu__74444068". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_consultation_bookings", column 'consultation_bookings_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.UploadPrescription(PatientPrescription obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 376
+ClientConnectionId:c4f5d42f-a598-41f0-890f-f10cce80a607
+Error Number:547,State:0,Class:16
+2025-01-15 15:04:20.519 +05:30 [ERR] (New Error) => Object = {"gu_id":"00000000-0000-0000-0000-000000000000","patient_id":12,"notes":null,"is_consultation_booking":false,"consultation_bookings_id":0,"status":"progress","prescription_img_id":0,"patient_prescription_id":0,"presciption_file":null,"file":{"ContentDisposition":"form-data; name=\"file\"; filename=\"Toiletries_img.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"file\"; filename=\"Toiletries_img.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"file","FileName":"Toiletries_img.png","$type":"FormFile"},"file_name":"filename","priority":1,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"PatientPrescription"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_patie__consu__74444068". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_consultation_bookings", column 'consultation_bookings_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.UploadPrescription(PatientPrescription obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 376
+ClientConnectionId:c4f5d42f-a598-41f0-890f-f10cce80a607
+Error Number:547,State:0,Class:16
+2025-01-15 15:05:20.263 +05:30 [ERR] (New Error) => Object = {"gu_id":"00000000-0000-0000-0000-000000000000","patient_id":12,"notes":null,"is_consultation_booking":false,"consultation_bookings_id":null,"status":"progress","prescription_img_id":0,"patient_prescription_id":1,"presciption_file":null,"file":{"ContentDisposition":"form-data; name=\"file\"; filename=\"Toiletries_img.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"file\"; filename=\"Toiletries_img.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"file","FileName":"Toiletries_img.png","$type":"FormFile"},"file_name":"filename","priority":1,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"PatientPrescription"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_presc__patie__7908F585". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_patient_prescription", column 'patient_prescription_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.UploadPrescription(PatientPrescription obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 387
+ClientConnectionId:934b1701-52ab-40f4-a573-bd7c7099e024
+Error Number:547,State:0,Class:16
+2025-01-15 15:08:19.219 +05:30 [ERR] (New Error) => Object = {"gu_id":"00000000-0000-0000-0000-000000000000","patient_id":12,"notes":null,"is_consultation_booking":false,"consultation_bookings_id":null,"status":"progress","prescription_img_id":0,"patient_prescription_id":1,"presciption_file":null,"file":{"ContentDisposition":"form-data; name=\"file\"; filename=\"Toiletries_img.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"file\"; filename=\"Toiletries_img.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"file","FileName":"Toiletries_img.png","$type":"FormFile"},"file_name":"filename","priority":1,"created_datetime":null,"deleted_datetime":null,"is_active":false,"$type":"PatientPrescription"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_presc__patie__7908F585". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_patient_prescription", column 'patient_prescription_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.UploadPrescription(PatientPrescription obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 387
+ClientConnectionId:934b1701-52ab-40f4-a573-bd7c7099e024
+Error Number:547,State:0,Class:16
+2025-01-15 15:08:19.264 +05:30 [ERR] (New Error) => Object = {"requestBody":{"Params":{"DateFilter":"2024-12-01"}},"methodName":"/ProcessData","$type":"ApiObj"} and Error = System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+ ---> System.TimeoutException: The operation was canceled.
+ ---> System.Threading.Tasks.TaskCanceledException: The operation was canceled.
+ ---> System.IO.IOException: Unable to read data from the transport connection: The I/O operation has been aborted because of either a thread exit or an application request..
+ ---> System.Net.Sockets.SocketException (995): The I/O operation has been aborted because of either a thread exit or an application request.
+   --- End of inner exception stack trace ---
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.ThrowException(SocketError error, CancellationToken cancellationToken)
+   at System.Net.Sockets.Socket.AwaitableSocketAsyncEventArgs.System.Threading.Tasks.Sources.IValueTaskSource<System.Int32>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.EnsureFullTlsFrameAsync[TIOAdapter](CancellationToken cancellationToken, Int32 estimatedSize)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Security.SslStream.ReadAsyncInternal[TIOAdapter](Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource<TResult>.GetResult(Int16 token)
+   at System.Net.Http.HttpConnection.FillAsync(Boolean async)
+   at System.Net.Http.HttpConnection.ChunkedEncodingReadStream.CopyToAsyncCore(Stream destination, CancellationToken cancellationToken)
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpConnection.ChunkedEncodingReadStream.CopyToAsyncCore(Stream destination, CancellationToken cancellationToken)
+   at System.Net.Http.HttpConnectionResponseContent.<SerializeToStreamAsync>g__Impl|6_0(Stream stream, CancellationToken cancellationToken)
+   at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, MemoryStream tempBuffer)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   --- End of inner exception stack trace ---
+   --- End of inner exception stack trace ---
+   at System.Net.Http.HttpClient.HandleFailure(Exception e, Boolean telemetryStarted, HttpResponseMessage response, CancellationTokenSource cts, CancellationToken cancellationToken, CancellationTokenSource pendingRequestsCts)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at chc_pharma_API.Service.Standard_api.StandardService.CallAPI(ApiObj obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 87

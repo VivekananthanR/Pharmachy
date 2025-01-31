@@ -2,6 +2,8 @@
 {
     public class Tbl
     {
+        public static readonly string payment_details = "tbl_payment_details";
+
         public static readonly string patients= "tbl_patients";
         public static readonly string otp_verification = "tbl_otp_verification";
         public static readonly string address_type = "tbl_address_type";

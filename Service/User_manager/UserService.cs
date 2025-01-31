@@ -21,7 +21,7 @@ namespace chc_pharma_API.Service.User_manager
     {
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
-        private readonly ITokenService _tokenService;
+        private readonly ITokenService _tokenService;  
         private readonly IStandardService _standardService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
@@ -112,6 +112,21 @@ namespace chc_pharma_API.Service.User_manager
                 if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
                 if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
 
+                SearchCustomerReqDTO scReqDTO = new SearchCustomerReqDTO();
+                scReqDTO.SearchBy = "MobileNumber";
+                scReqDTO.SearchFor = obj.phone_no;
+
+                var validation2 = await _standardService.SearchCustomer(scReqDTO);
+                if (validation2.Result == ResponseMessage.WS_SUCCESS)
+                {
+                    var customerList = System.Text.Json.JsonSerializer.Deserialize<Customer>(validation2.Data.ToString());
+                    if (customerList != null)
+                    {
+                        //Create the patient patient Logic API                        
+                        obj.CustomerCode = Convert.ToInt64(customerList.CustomerCode);
+                    }
+                }
+
                 string query = string.Empty;
 
                 #region Check the Mobile no and email Id is unique 
@@ -119,13 +134,26 @@ namespace chc_pharma_API.Service.User_manager
                 var validation = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
                 if (validation != null)
                 {
-                    if (validation.phone_no == obj.phone_no) return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                    if (validation.phone_no == obj.phone_no)
+                    {
+                        if ((validation.CustomerCode == null || validation.CustomerCode == 0) && obj.CustomerCode)
+                        {
+                            query = SignUpReqDTO.patients_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
+                        else
+                        {
+                            obj.CustomerCode = validation.CustomerCode;
+                        }
+
+                        return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                    }
                     else if (validation.email_id == obj.email_id) return new ResponseDTO(false, ResponseMessage.Email_id_already_used);
                 }
 
-                SearchCustomerReqDTO scReqDTO = new SearchCustomerReqDTO();
-                scReqDTO.SearchBy = "MobileNumber";
-                scReqDTO.SearchFor = obj.phone_no;
+
+                //scReqDTO.SearchBy = "MobileNumber";
+                //scReqDTO.SearchFor = obj.phone_no;
 
                 //var validation2 = await _standardService.SearchCustomer(scReqDTO);
                 //if (validation2.Result == ResponseMessage.WS_SUCCESS)
@@ -190,63 +218,65 @@ namespace chc_pharma_API.Service.User_manager
                             return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
                         }
                     }
-                }                               
+                }
 
                 //Create a new patient to wondersoft api
+                if (obj.CustomerCode == 0)
+                {
+                    Customer customerReq = new Customer();
+                    if (obj.gender == 'M')
+                    {
+                        customerReq.TitleName = "Mr";
+                        customerReq.Gender = "Male";
 
-                //Customer customerReq = new Customer();
-                //if (obj.gender == 'M')
-                //{
-                //    customerReq.TitleName = "Mr";
-                //    customerReq.Gender = "Male";
+                    }
+                    else if (obj.gender == 'F')
+                    {
+                        customerReq.TitleName = "Mr";
+                        customerReq.Gender = "Female";
+                    }
+                    else
+                    {
+                        customerReq.TitleName = "Mrs";
+                        customerReq.Gender = "Transgender";
+                    }
+                    customerReq.FirstName = obj.patient_name;
+                    customerReq.MobileNumber = obj.phone_no;
+                    customerReq.EmailID = obj.email_id ?? string.Empty;
 
-                //}
-                //else if (obj.gender == 'F')
-                //{
-                //    customerReq.TitleName = "Mr";
-                //    customerReq.Gender = "Female";
-                //}
-                //else
-                //{
-                //    customerReq.TitleName = "Mrs";
-                //    customerReq.Gender = "Transgender";
-                //}
-                //customerReq.FirstName = obj.patient_name;
-                //customerReq.MobileNumber = obj.phone_no;
-                //customerReq.EmailID = obj.email_id ?? string.Empty;
+                    if (obj.date_of_birth.HasValue)
+                    {
+                        DateTime dateOfBirth = obj.date_of_birth.Value;
+                        customerReq.DOBDay = dateOfBirth.Day.ToString("00");
+                        customerReq.DOBMonth = dateOfBirth.Month.ToString("00");
+                        customerReq.DOBYear = dateOfBirth.Year.ToString();
+                    }
+                    else
+                    {
+                        customerReq.DOBDay = null;
+                        customerReq.DOBMonth = null;
+                        customerReq.DOBYear = null;
+                    }
 
-                //if (obj.date_of_birth.HasValue)
-                //{
-                //    DateTime dateOfBirth = obj.date_of_birth.Value;
-                //    customerReq.DOBDay = dateOfBirth.Day.ToString("00");
-                //    customerReq.DOBMonth = dateOfBirth.Month.ToString("00");
-                //    customerReq.DOBYear = dateOfBirth.Year.ToString();
-                //}
-                //else
-                //{
-                //    customerReq.DOBDay = null;
-                //    customerReq.DOBMonth = null;
-                //    customerReq.DOBYear = null;
-                //}
+                    var customerResDTO = await _standardService.AddCustomer(customerReq);
 
-                //var customerResDTO = await _standardService.AddCustomer(customerReq);
-
-                //if(customerResDTO.Result == ResponseMessage.WS_SUCCESS)
-                //{
-                //    obj.CustomerCode =  System.Text.Json.JsonSerializer.Deserialize<long>(customerResDTO.Data.ToString());                   
-                //}
-                //else
-                //{
-                //    return new ResponseDTO(false, ResponseMessage.Failed);
-                //}
+                    if (customerResDTO.Result == ResponseMessage.WS_SUCCESS)
+                    {
+                        obj.CustomerCode = System.Text.Json.JsonSerializer.Deserialize<long>(customerResDTO.Data.ToString());
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, ResponseMessage.Failed);
+                    }
+                }
 
                 //create patient
                 if (obj.patient_id == 0)
                 {
-                    query = SignUpReqDTO.tbl_patients_insert(obj);
+                    query = SignUpReqDTO.tbl_patients_insert();
                 }
 
-                int c = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                int c = await _dp.Execute(query,obj, Ecom_db);
                 if (c == 0) return new ResponseDTO(false, ResponseMessage.Failed);
 
                 //get token and patient details
@@ -305,7 +335,7 @@ namespace chc_pharma_API.Service.User_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;  
+                ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
         }
@@ -446,21 +476,21 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
 
                 DeleteAddressReqDTO setPrimary = new DeleteAddressReqDTO();
-                setPrimary.patient_id= obj.patient_id;
+                setPrimary.patient_id = obj.patient_id;
                 setPrimary.address_id = obj.address_id;
                 if (obj.address_id == 0)
                 {
-                    query = AddandUpdateAddressReqDTO.address_insert(obj);
+                    query = AddandUpdateAddressReqDTO.address_insert();
 
                     a = await _dp.ExecuteAndGetId(query, connectionString: _config[App.Conn]);
                     obj.address_id = a;
                 }
                 else
                 {
-                    query = AddandUpdateAddressReqDTO.address_update(obj);
+                    query = AddandUpdateAddressReqDTO.address_update();
                     a = await _dp.Execute(query, connectionString: _config[App.Conn]);
                 }
-                if(a>0 && obj.is_primary)
+                if (a > 0 && obj.is_primary)
                 {
                     await set_primary_address(setPrimary);
                 }
@@ -630,7 +660,8 @@ namespace chc_pharma_API.Service.User_manager
 
                 if (Validation.FileValidation(obj.file) != null)
                 {
-                    return new ResponseDTO(false, Validation.FileValidation(obj.file));               }
+                    return new ResponseDTO(false, Validation.FileValidation(obj.file));
+                }
 
                 var extension = Path.GetExtension(obj.file.FileName).ToLowerInvariant();
                 var newFileName = obj.gu_id + extension;
@@ -817,9 +848,6 @@ namespace chc_pharma_API.Service.User_manager
             string query = string.Empty;
             try
             {
-
-
-
 
                 if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
                 if (obj.patient_id == 0) query = EMRPatientReqDTO.EMR_patients_insert();

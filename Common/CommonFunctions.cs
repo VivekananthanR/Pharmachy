@@ -8,6 +8,8 @@ using System.Text.Json;
 using System.Xml.Linq;
 using static System.Net.WebRequestMethods;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using App = chc_pharma_API.Common.AppSettingConstantVariables;
+
 
 namespace chc_pharma_API.Common
 {
@@ -15,7 +17,7 @@ namespace chc_pharma_API.Common
     {
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
-
+  
         #region Live or local
         public static bool DataOnLive()
         {

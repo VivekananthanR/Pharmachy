@@ -141,6 +141,18 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #endregion
 
 
+
+        #region HttpPost=api/Consultation/UploadPrescription
+        [HttpPost("UploadPrescription"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UploadPrescription([FromHeader] string Authorization, PatientPrescription obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.UploadPrescription(obj);
+        }
+        #endregion
+
+
         
         
          #region HttpPost=api/Consultation/UploadPrescriptionsList

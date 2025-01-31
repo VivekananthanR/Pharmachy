@@ -128,8 +128,30 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long previous_appointment_id { get; set; }
         public DateTime? next_date { get; set; }
         public bool later_pay { get; set; }
-        public float consult_fees { get; set; }
-        public float fees { get; set; }
+        public float? consult_fees { get; set; }
+
+
+        public float? injection_fee { get; set; }
+        public float? only_antibiotic_or_single_IV_fee { get; set; }
+        public float? iv_injection_fee { get; set; }
+        public float? blood_pressure_fee { get; set; }
+        public float? blood_sugar_fee { get; set; }
+        public float? dr_home_consultation_fee { get; set; }
+        public float? diet_consultation_fee { get; set; }
+        public float? dressing_fee { get; set; }
+        public float? ecg_fee { get; set; }
+        public float? nebuliser_fee { get; set; }
+        public float? pathology_fee { get; set; }
+        public string? physiotheraphy_consultation_id { get; set; }
+        public float? physiotheraphy_consultation_fee { get; set; }
+        public string? sutures_charges_id { get; set; }
+        public float? sutures_charges_fee { get; set; }
+        public float? total_amount { get; set; }
+        public float? balance_amount { get; set; }
+        public DateTime? appointment_date { get; set; }
+        public TimeSpan? appointment_time { get; set; }
+
+        public float? fees { get; set; }
         public float payed_amount { get; set; }
         public int mode_id { get; set; }
         public long created_by { get; set; }
@@ -139,22 +161,59 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
         public List<AppointmentDateReqDTO> appointmentDate { get; set; }
 
-        internal static string EMR_book_appointment_insert()
+//        internal static string EMR_book_appointment_insert()
+//        {
+//            return $@"INSERT INTO {Tbl.EMR_book_appointment}
+//                    (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees, fees, payed_amount, mode_id, created_by)
+//                    VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees, @fees, @payed_amount, @mode_id, @created_by);";
+//        }
+
+//        internal static string EMR_book_appointment_update()
+//        {
+//            return $@"UPDATE {Tbl.EMR_book_appointment}
+//SET specialty_type_id = @specialty_type_id, doctors_id = @doctors_id, patient_remarks =@patient_remarks, payment_remarks =@payment_remarks,
+//previous_appointment_id = @previous_appointment_id, next_date = @next_date, later_pay = @later_pay, consult_fees = @consult_fees, fees = @fees, payed_amount = @payed_amount,
+//mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
+//WHERE appointment_id = @appointment_id;";
+//        }
+         internal static string EMR_book_appointment_insert()
         {
             return $@"INSERT INTO {Tbl.EMR_book_appointment}
-                    (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees, fees, payed_amount, mode_id, created_by)
-                    VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees, @fees, @payed_amount, @mode_id, @created_by);";
+                    (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees,
+                    injection_fee, only_antibiotic_or_single_IV_fee, iv_injection_fee, blood_pressure_fee, blood_sugar_fee, dr_home_consultation_fee, 
+                    diet_consultation_fee, dressing_fee, ecg_fee, nebuliser_fee, pathology_fee, physiotheraphy_consultation_id, physiotheraphy_consultation_fee, 
+                    sutures_charges_id, sutures_charges_fee, total_amount, balance_amount, appointment_date, appointment_time,
+                    fees, payed_amount, mode_id, created_by)
+                    VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees,
+                    @injection_fee, @only_antibiotic_or_single_IV_fee, @iv_injection_fee, @blood_pressure_fee, @blood_sugar_fee, @dr_home_consultation_fee, 
+                    @diet_consultation_fee, @dressing_fee, @ecg_fee, @nebuliser_fee, @pathology_fee, @physiotheraphy_consultation_id, @physiotheraphy_consultation_fee, 
+                    @sutures_charges_id, @sutures_charges_fee, @total_amount, @balance_amount, @appointment_date, @appointment_time,
+                    @fees, @payed_amount, @mode_id, @created_by);";
         }
 
         internal static string EMR_book_appointment_update()
         {
             return $@"UPDATE {Tbl.EMR_book_appointment}
-SET specialty_type_id = @specialty_type_id, doctors_id = @doctors_id, patient_remarks =@patient_remarks, payment_remarks =@payment_remarks,
-previous_appointment_id = @previous_appointment_id, next_date = @next_date, later_pay = @later_pay, consult_fees = @consult_fees, fees = @fees, payed_amount = @payed_amount,
-mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
-WHERE appointment_id = @appointment_id;";
+                    SET specialty_type_id = @specialty_type_id, doctors_id = @doctors_id, patient_remarks =@patient_remarks, payment_remarks =@payment_remarks,
+                    previous_appointment_id = @previous_appointment_id, next_date = @next_date, later_pay = @later_pay, consult_fees = @consult_fees,
+                    injection_fee = @injection_fee, only_antibiotic_or_single_IV_fee = @only_antibiotic_or_single_IV_fee, iv_injection_fee = @iv_injection_fee,
+                    blood_pressure_fee = @blood_pressure_fee, blood_sugar_fee = @blood_sugar_fee, dr_home_consultation_fee = @dr_home_consultation_fee, 
+                    diet_consultation_fee = @diet_consultation_fee, dressing_fee = @dressing_fee, ecg_fee = @ecg_fee, nebuliser_fee = @nebuliser_fee,
+                    pathology_fee = @pathology_fee, physiotheraphy_consultation_id = @physiotheraphy_consultation_id, physiotheraphy_consultation_fee = @physiotheraphy_consultation_fee, 
+                    sutures_charges_id = @sutures_charges_id, sutures_charges_fee = @sutures_charges_fee, total_amount = @total_amount,
+                    balance_amount = @balance_amount, appointment_date = @appointment_date, appointment_time = @appointment_time,
+                    fees = @fees, payed_amount = @payed_amount,
+                    mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
+                    WHERE appointment_id = @appointment_id;";
         }
 
+
+        internal static string EMR_appointment_date_UpdatePayementStatus()
+        {
+            return $@"UPDATE {Tbl.EMR_appointment_date}
+                    SET appointment_status='Completed'
+                    WHERE appointment_id= @appointment_id;";
+        }
 
     }
     public class AppointmentDateReqDTO
@@ -205,6 +264,10 @@ WHERE appointment_id = @appointment_id;";
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
+
+        public string payment_method { get; set; }
+        public DateTime? payment_datetime { get; set; }
+        public string transaction_id { get; set; }
 
         #region Query
 
@@ -267,6 +330,52 @@ WHERE appointment_id = @appointment_id;";
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
         public List<PrescriptionImgReqDTO> fileList { get; set; }
+
+        #region Query
+
+        internal static string patient_prescription_insert()
+        {
+            return $@"INSERT INTO {Tbl.patient_prescription}
+                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status)
+                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status);";
+        }
+
+        internal static string patient_prescription_update()
+        {
+            return $@"UPDATE {Tbl.patient_prescription}
+                    SET patient_id = @patient_id, notes = @notes, is_consultation_booking = @is_consultation_booking,
+                    consultation_bookings_id = @consultation_bookings_id, status = @status
+                    WHERE patient_prescription_id = @patient_prescription_id;";
+        }
+
+        internal static string patient_prescription_select()
+        {
+            return $@"SELECT patient_prescription_id,
+                    gu_id,
+                    patient_id,
+                    notes,
+                    is_consultation_booking,
+                    consultation_bookings_id,
+                    status,
+                    created_datetime,
+                    is_active 
+                    FROM {Tbl.patient_prescription}
+                    WHERE (@patient_prescription_id = 0 OR patient_prescription_id = @patient_prescription_id)
+                    AND (@patient_id = 0 OR patient_id = @patient_id)
+                    AND (@consultation_bookings_id = 0 OR consultation_bookings_id = @consultation_bookings_id)";
+        }
+
+        #endregion
+    }
+     public class PatientPrescription : PrescriptionImgReqDTO
+    {
+        public Guid gu_id { get; set; }
+        public long patient_id { get; set; }
+        public string notes { get; set; }
+        public bool is_consultation_booking { get; set; }
+        public long? consultation_bookings_id { get; set; }
+        public string status { get; set; }
+
 
         #region Query
 

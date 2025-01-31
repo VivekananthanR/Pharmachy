@@ -22,6 +22,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<List<ConsultationBookingReqDTO>> BookConsultationArray(ConsultationBookingReqDTO obj);
         Task<ResponseDTO> BookConsultationObj(ConsultationBookingReqDTO obj);
         Task<ResponseDTO> UploadPrescriptions(PatientPrescriptionReqDTO obj);
+        Task<ResponseDTO> UploadPrescription(PatientPrescription obj);
         Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj);
 
 

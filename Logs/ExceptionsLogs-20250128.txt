@@ -1,0 +1,49 @@
+2025-01-28 17:53:41.885 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":1,"specialty_type_id":1,"doctors_id":1,"patient_remarks":"patient_remarks","payment_remarks":"payment_remarks","previous_appointment_id":0,"next_date":"2024-12-11T09:27:13.4010000Z","later_pay":true,"consult_fees":0,"injection_fee":0,"only_antibiotic_or_single_IV_fee":0,"iv_injection_fee":0,"blood_pressure_fee":0,"blood_sugar_fee":0,"dr_home_consultation_fee":0,"diet_consultation_fee":0,"dressing_fee":0,"ecg_fee":0,"nebuliser_fee":0,"pathology_fee":0,"physiotheraphy_consultation_id":0,"physiotheraphy_consultation_fee":0,"sutures_charges_id":0,"sutures_charges_fee":0,"total_amount":0,"balance_amount":0,"appointment_date":"2025-01-28T12:22:11.7390000Z","appointment_time":"14:00:00","fees":0,"payed_amount":0,"mode_id":0,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_date":"2024-12-11T09:27:13.4010000Z","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-11T10:16:02.4790000Z","appointment_time":"14:00:00","appointmentTimeSql":"14:00:00","appointment_status":"pending","reason":"reason","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'fees'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 492
+ClientConnectionId:0b249205-5e26-4abb-9113-d67eb3dd61bf
+Error Number:102,State:1,Class:15
+2025-01-28 17:54:30.087 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":1,"specialty_type_id":1,"doctors_id":1,"patient_remarks":"patient_remarks","payment_remarks":"payment_remarks","previous_appointment_id":0,"next_date":"2024-12-11T09:27:13.4010000Z","later_pay":true,"consult_fees":0,"injection_fee":0,"only_antibiotic_or_single_IV_fee":0,"iv_injection_fee":0,"blood_pressure_fee":0,"blood_sugar_fee":0,"dr_home_consultation_fee":0,"diet_consultation_fee":0,"dressing_fee":0,"ecg_fee":0,"nebuliser_fee":0,"pathology_fee":0,"physiotheraphy_consultation_id":0,"physiotheraphy_consultation_fee":0,"sutures_charges_id":0,"sutures_charges_fee":0,"total_amount":0,"balance_amount":0,"appointment_date":"2025-01-28T12:22:11.7390000Z","appointment_time":"14:00:00","fees":0,"payed_amount":0,"mode_id":0,"created_by":1,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_date":"2024-12-11T09:27:13.4010000Z","is_active":false,"appointmentDate":[{"id":0,"appointment_id":0,"appointment_date":"2024-12-11T10:16:02.4790000Z","appointment_time":"14:00:00","appointmentTimeSql":"14:00:00","appointment_status":"pending","reason":"reason","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"AppointmentDateReqDTO"}],"$type":"Book_appointmentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'fees'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.ERMBookAppointment(Book_appointmentReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 492
+ClientConnectionId:0b249205-5e26-4abb-9113-d67eb3dd61bf
+Error Number:102,State:1,Class:15
+2025-01-28 18:07:01.974 +05:30 [ERR] (New Error) => Object = {"appointment_id":0,"patient_id":0,"patient_name":null,"phone_no":null,"pageNumber":1,"pageSize":20,"offset":0,"sortColumn":"appointment_id","orderBy":"DESC","$type":"EMR_AppointmentDetailsReqDTO"} and Error = System.Data.DataException: Error parsing column 30 (appointment_date=28-Jan-25 12:22:11 PM - DateTime)
+ ---> System.InvalidCastException: Invalid cast from 'System.DateTime' to 'System.Collections.Generic.List`1[[chc_pharma_API.DTO.ReqDTO.AppointmentDateReqDTO, chc_pharma_API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+   at System.Convert.DefaultToType(IConvertible value, Type targetType, IFormatProvider provider)
+   at Deserialize0a4f3ee7-8a09-4541-a0a1-29b9c1746bc7(DbDataReader)
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3928
+   at Deserialize0a4f3ee7-8a09-4541-a0a1-29b9c1746bc7(DbDataReader)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer)
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Home_manager.HomeService.EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj)

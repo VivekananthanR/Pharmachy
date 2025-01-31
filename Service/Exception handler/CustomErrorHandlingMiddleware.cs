@@ -74,7 +74,7 @@ namespace chc_pharma_API.Service.Exception_handler
                         await memoryStream.CopyToAsync(originalBodyStream);
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
                     // Handle unexpected errors globally, if necessary
                     context.Response.StatusCode = 500;

@@ -208,10 +208,10 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-                if (obj.sub_category_id == 0) query = SubCategoryReqDTO.sub_category_insert(obj);
-                else query = SubCategoryReqDTO.sub_category_update(obj);
+                if (obj.sub_category_id == 0) query = SubCategoryReqDTO.sub_category_insert();
+                else query = SubCategoryReqDTO.sub_category_update();
 
-                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                int a = await _dp.Execute(query,obj, Ecom_db);
                 return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
@@ -508,7 +508,7 @@ namespace chc_pharma_API.Service.Home_manager
                         var param = new { appointment_id = item.appointment_id };
 
                         var appointmentDates = await _dp.SelectQuery<AppointmentDateReqDTO>(query, param, EMR_db);
-                        item.appointment_Date = appointmentDates?.ToList() ?? new List<AppointmentDateReqDTO>();
+                        item.appointment_Dates = appointmentDates?.ToList() ?? new List<AppointmentDateReqDTO>();
                     }
                 }
 

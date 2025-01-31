@@ -8,7 +8,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class SignUpReqDTO
     {
         public long patient_id { get; set; }
-        public long CustomerCode { get; set; }
+        public long? CustomerCode { get; set; }
         public string patient_name { get; set; }
         public string email_id { get; set; }
         public string phone_no { get; set; }
@@ -17,13 +17,21 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int otp { get; set; }
 
         #region Query
-        internal static string tbl_patients_insert(SignUpReqDTO obj)
+        internal static string tbl_patients_insert()
         {
             string query = $@"INSERT INTO {Tbl.patients} (CustomerCode,patient_name,email_id,phone_no,gender,date_of_birth,notifications,created_datetime,is_active) 
-                            VALUES ({obj.CustomerCode},'{obj.patient_name}','{obj.email_id}','{obj.phone_no}','{obj.gender}','{obj.date_of_birth}',1,GETDATE(),1);";
+                            VALUES (@CustomerCode,@patient_name,@email_id,@phone_no,@gender,@date_of_birth,1,GETDATE(),1);";
             return query;
 
         }
+
+        internal static string patients_update()
+        {
+            return $@"UPDATE {Tbl.patients}
+                    SET CustomerCode = @CustomerCode
+                    WHERE  phone_no= @phone_no AND is_active =1;";
+        }
+
         #endregion
     }
 
@@ -37,7 +45,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string check_no_select(SignUpReqDTO obj)
         {
-            string query = $@"SELECT phone_no,email_id FROM {Tbl.patients} WHERE phone_no='{obj.phone_no}' OR email_id='{obj.email_id}';";
+            string query = $@"SELECT phone_no,email_id,CustomerCode FROM {Tbl.patients} WHERE  (phone_no='{obj.phone_no}' OR email_id='{obj.email_id}') AND is_active =1;";
             return query;
         }
         internal static string Send_otp_insert(SignUpReqDTO obj)
@@ -223,20 +231,20 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
 
         #region Query 
-        internal static string address_insert(AddandUpdateAddressReqDTO obj)
+        internal static string address_insert()
         {
             string query = $@"INSERT INTO {Tbl.address} (patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, address_type_id, is_primary, created_datetime, is_active,address_name)
-                        VALUES({obj.patient_id}, '{obj.house_no_and_name}', '{obj.street_name}', '{obj.area_name}', '{obj.city}', {obj.state_id}, {obj.country_id}, '{obj.postal_code}', {obj.address_type_id}, {(obj.is_primary?1:0)}, GETDATE(), {(obj.is_active?1:0)},'{obj.address_name}');";
+                        VALUES(@patient_id, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @address_type_id, @is_primary, GETDATE(), @is_active,@address_name);";
             return query;
         }
-         internal static string address_update(AddandUpdateAddressReqDTO obj)
+         internal static string address_update()
         {
             string query = $@"UPDATE {Tbl.address}
-                            SET patient_id = {obj.patient_id}, house_no_and_name = '{obj.house_no_and_name}', street_name = '{obj.street_name}', 
-                            area_name = '{obj.area_name}', city = '{obj.city}', state_id = {obj.state_id}, country_id = {obj.country_id},
-                            postal_code = '{obj.postal_code}', address_type_id = {obj.address_type_id}, is_primary = {(obj.is_primary?1:0)},
-                            modified_datetime = GETDATE(), is_active = {(obj.is_active?1:0)}, address_name = '{obj.address_name}'
-                            WHERE address_id = {obj.address_id}; ";
+                            SET patient_id = @patient_id, house_no_and_name = @house_no_and_name, street_name = @street_name, 
+                            area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id,
+                            postal_code = @postal_code, address_type_id = @address_type_id, is_primary = @is_primary,
+                            modified_datetime = GETDATE(), is_active = @is_active, address_name = @address_name
+                            WHERE address_id = @address_id;";
             return query;
         }
 

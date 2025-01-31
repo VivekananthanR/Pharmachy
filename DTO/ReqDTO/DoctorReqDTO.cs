@@ -7,11 +7,13 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long doctors_id { get; set; }
         public long specialty_type_id { get; set; }
+        public string specialty_type { get; set; }
         public Guid gu_id { get; set; }
         public string doctor_name { get; set; }
         public string img_name { get; set; }
         public DateTime? date_of_birth { get; set; }
         public char gender { get; set; }
+        public double experience { get; set; }
         public string license_number { get; set; }
         public string qulification { get; set; }
         public bool is_available { get; set; }
@@ -39,10 +41,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_insert()
         {
             return $@"INSERT INTO {Tbl.doctors}
-                    (specialty_type_id, doctor_name, img_name, date_of_birth, gender, license_number, qulification, is_available, email_id,
+                    (specialty_type_id, doctor_name, img_name, date_of_birth, gender, experience, license_number, qulification, is_available, email_id,
                     phone_no, emerceny_avail, consult_type_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, 
                     location_latitude, location_longitude, fees)
-                    VALUES(@specialty_type_id, @doctor_name, @img_name, @date_of_birth, @gender, @license_number, @qulification, @is_available, @email_id,
+                    VALUES(@specialty_type_id, @doctor_name, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available, @email_id,
                     @phone_no, @emerceny_avail, @consult_type_id, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, 
                     @location_latitude, @location_longitude, @fees)";
         }
@@ -51,7 +53,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.doctors}
                     SET specialty_type_id = @specialty_type_id, doctor_name = @doctor_name, img_name = @img_name, date_of_birth = @date_of_birth,
-                    gender = @gender, license_number = @license_number, qulification = @qulification, is_available = @is_available, email_id = @email_id,
+                    gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available = @is_available, email_id = @email_id,
                     phone_no = @phone_no, emerceny_avail = @emerceny_avail, consult_type_id = @consult_type_id, house_no_and_name = @house_no_and_name,
                     street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, 
                     location_latitude = @location_latitude, location_longitude = @location_longitude, fees = @fees
@@ -60,39 +62,44 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_select()
         {
             return $@"SELECT 
-                    doctors_id,
-                    specialty_type_id,
-                    gu_id,
-                    doctor_name,
-                    img_name,
-                    date_of_birth,
-                    gender,
-                    license_number,
-                    qulification,
-                    is_available,
-                    email_id,
-                    phone_no,
-                    emerceny_avail,
-                    consult_type_id,
-                    house_no_and_name,
-                    street_name,
-                    area_name,
-                    city,
-                    state_id,
-                    country_id,
-                    postal_code,
-                    location_latitude,
-                    location_longitude,
-                    fees,
-                    created_datetime,
-                    deleted_datetime,
-                    is_active
-                    FROM {Tbl.doctors}
-                    WHERE (@doctors_id = 0 OR doctors_id = @doctors_id)
-                    AND (@specialty_type_id = 0 OR specialty_type_id = @specialty_type_id)
-                    AND (@doctor_name IS NULL OR doctor_name LIKE '%'+@doctor_name+'%')
-                    AND (@is_available IS NULL OR is_available = @is_available)
-                    AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')";
+            doctors_id,
+            a.specialty_type_id,
+            b.specialty_type,
+            a.gu_id,
+            doctor_name,
+            a.img_name,
+            date_of_birth,
+            gender,
+            experience,
+            license_number,
+            qulification,
+            is_available,
+            email_id,
+            phone_no,
+            emerceny_avail,
+            consult_type_id,
+            house_no_and_name,
+            street_name,
+            area_name,
+            city,
+            state_id,
+            country_id,
+            postal_code,
+            location_latitude,
+            location_longitude,
+            fees,
+            a.created_datetime,
+            a.deleted_datetime,
+            a.is_active
+        FROM {Tbl.doctors} AS a
+        LEFT JOIN {Tbl.doctors_specialty_type} AS b
+            ON a.specialty_type_id = b.specialty_type_id
+        WHERE (@doctors_id = 0 OR doctors_id = @doctors_id)
+            AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
+            AND ((@doctor_name IS NULL OR doctor_name LIKE '%' + @doctor_name + '%') OR (@specialty_type IS NULL OR b.specialty_type LIKE '%'+ @specialty_type +'%'))
+
+            AND (@is_available IS NULL OR is_available = @is_available)
+            AND (@phone_no IS NULL OR phone_no LIKE '%' + @phone_no + '%')";
         }
 
         #endregion

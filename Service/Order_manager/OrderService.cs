@@ -4,6 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
+using chc_pharma_API.IService.IPayment_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using System.IO;
@@ -15,17 +16,20 @@ namespace chc_pharma_API.Service.Order_manager
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         private readonly IStandardService _standardService;
+        private readonly IPaymentService _paymentService;
         private readonly IHomeService _homeService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService)
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService)
         {
             _dp = dp;
             _config = config;
             _standardService = standardService;
             _homeService = homeService;
+            _paymentService = paymentService;
+
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
@@ -267,6 +271,17 @@ namespace chc_pharma_API.Service.Order_manager
 
                     query = OrderItemsReqDTO.order_items_insert();
                     await _dp.Execute(query, Obj.orderItemsReqDTOs, Ecom_db);
+
+                    PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
+                    paymentReqDTO.order_id = Obj.order_id;
+                    paymentReqDTO.patient_id = Obj.patient_id;
+                    paymentReqDTO.payment_method = Obj.payment_method;
+                    paymentReqDTO.payment_datetime = Obj.payment_datetime;
+                    paymentReqDTO.payment_status = Obj.payment_status;
+                    paymentReqDTO.transaction_id = Obj.transaction_id;
+                    paymentReqDTO.amount = Obj.net_payable;
+
+                    await _paymentService.UpdatePayment(paymentReqDTO);
 
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }

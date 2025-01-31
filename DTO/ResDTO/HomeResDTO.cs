@@ -19,6 +19,29 @@ namespace chc_pharma_API.DTO.ResDTO
         public DateTime next_date { get; set; }
         public bool later_pay { get; set; }
         public double consult_fees { get; set; }
+
+
+        public double injection_fee { get; set; }
+        public double only_antibiotic_or_single_IV_fee { get; set; }
+        public double iv_injection_fee { get; set; }
+        public double blood_pressure_fee { get; set; }
+        public double blood_sugar_fee { get; set; }
+        public double dr_home_consultation_fee { get; set; }
+        public double diet_consultation_fee { get; set; }
+        public double dressing_fee { get; set; }
+        public double ecg_fee { get; set; }
+        public double nebuliser_fee { get; set; }
+        public double pathology_fee { get; set; }
+        public double physiotheraphy_consultation_id { get; set; }
+        public double physiotheraphy_consultation_fee { get; set; }
+        public double sutures_charges_id { get; set; }
+        public double sutures_charges_fee { get; set; }
+        public double total_amount { get; set; }
+        public double balance_amount { get; set; }
+        public DateTime appointment_date { get; set; }
+        public TimeSpan appointment_time { get; set; }
+
+
         public double fees { get; set; }
         public double payed_amount { get; set; }
         public int mode_id { get; set; }
@@ -36,7 +59,7 @@ namespace chc_pharma_API.DTO.ResDTO
         public int city_id { get; set; }
         public string pincode { get; set; }
         public bool is_active { get; set; }
-        public List<AppointmentDateReqDTO> appointment_Date {  get; set; } 
+        public List<AppointmentDateReqDTO> appointment_Dates {  get; set; } 
     }
 
 }

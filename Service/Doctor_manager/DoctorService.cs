@@ -175,22 +175,30 @@ namespace chc_pharma_API.Service.Doctor_manager
 
         public async Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj)
         {
-            string query = DoctorReqDTO.doctors_select();
-            var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
-            if (data != null && data.Count() > 0)
+            try
             {
-                DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
-                foreach (var d in data)
+                string query = DoctorReqDTO.doctors_select();
+                var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
+                if (data != null && data.Count() > 0)
                 {
-                    reqObj.doctors_id = d.doctors_id;
-                    d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
+                    DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
+                    foreach (var d in data)
+                    {
+                        reqObj.doctors_id = d.doctors_id;
+                        d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
 
-                    d.consult_type = (await _consultationService.GetConsultTypeArray())
-                                        .Where(a => a.consult_type_id == d.consult_type_id)
-                                        .Select(a => a.constult_type).FirstOrDefault();
+                        d.consult_type = (await _consultationService.GetConsultTypeArray())
+                                            .Where(a => a.consult_type_id == d.consult_type_id)
+                                            .Select(a => a.constult_type).FirstOrDefault();
+                    }
                 }
+                return data;
             }
-            return data;
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                return new List<DoctorReqDTO>();
+            }
         }
 
         public async Task<ResponseDTO> AddUpdateDoctorAvailableDay(DoctorAvailableReqDTO obj)

@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
+using chc_pharma_API.IService.IPayment_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
@@ -17,6 +18,7 @@ using chc_pharma_API.Service.Emr_manager;
 using chc_pharma_API.Service.Exception_handler;
 using chc_pharma_API.Service.Home_manager;
 using chc_pharma_API.Service.Order_manager;
+using chc_pharma_API.Service.Payment_manager;
 using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
@@ -78,6 +80,7 @@ builder.Services.AddScoped<IStandardService, StandardService>();
 builder.Services.AddScoped<IEmrMedicalService, EmrMedicalService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IClinicService, ClinicService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
 #endregion
 
 builder.Services.AddSingleton<StandardTokenResDTO>();

@@ -5,11 +5,11 @@ namespace chc_pharma_API.DTO.ReqDTO
 {
     public class OrderReqDTO
     {
-        public long order_id { get; set; }
-        public long patient_id { get; set; }
-        public long doctor_id { get; set; }
-        public long address_id { get; set; }
-        public long billing_address_id { get; set; }
+        public long? order_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? doctor_id { get; set; }
+        public long? address_id { get; set; }
+        public long? billing_address_id { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
         public DateTime? order_datetime { get; set; }
@@ -31,6 +31,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? canceled_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
+
+        public string payment_method { get; set; }
+        public DateTime? payment_datetime { get; set; }
+        public string transaction_id { get; set; }
         public List<OrderItemsReqDTO> orderItemsReqDTOs { get; set; }
 
 
@@ -90,7 +94,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderItemsReqDTO
     {
         public long order_item_id { get; set; }
-        public long order_id { get; set; }
+        public long? order_id { get; set; }
         public long ProductCode { get; set; }
         public int quantity { get; set; }
         public double mrp { get; set; }

@@ -178,18 +178,18 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<SubCategoryReqDTO> subCategoryList {  get; set; }
 
         #region Query 
-        internal static string sub_category_insert(SubCategoryReqDTO obj)
+        internal static string sub_category_insert()
         {
             string query = $@"INSERT INTO {Tbl.sub_category} (sub_category_title_id,main_sub_category_id, label_name,description,routerLink,priority,created_datetime)
-                                VALUES({obj.sub_category_title_id},{obj.main_sub_category_id},'{obj.label_name}','{obj.description}','{obj.routerLink}',{obj.priority},GETDATE());";
+                                VALUES(@sub_category_title_id,@main_sub_category_id,@label_name,@description,@routerLink,@priority,GETDATE());";
             return query;
         }
-        internal static string sub_category_update(SubCategoryReqDTO obj)
+        internal static string sub_category_update()
         {
             string query = $@"UPDATE {Tbl.sub_category} 
-                            SET sub_category_title_id={obj.sub_category_title_id}, main_sub_category_id={obj.main_sub_category_id}, label_name='{obj.label_name}',description='{obj.description}',
-                            routerLink='{obj.routerLink}',priority={obj.priority}
-                            WHERE sub_category_id={obj.sub_category_id};";
+                            SET sub_category_title_id=@sub_category_title_id, main_sub_category_id=@main_sub_category_id, label_name=@label_name,description=@description,
+                            routerLink=@routerLink,priority=@priority
+                            WHERE sub_category_id=@sub_category_id;";
             return query;
         }
 
@@ -392,7 +392,8 @@ WHERE product_img_id=@product_img_id;";
             string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
                                 AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
                                 AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
-                                AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)";
+                                AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)
+                                ADD a.is_active = 1";
 
             return $@"SELECT COUNT(1)  as totalRecord 
                 FROM tbl_book_appointment AS a
@@ -401,6 +402,9 @@ WHERE product_img_id=@product_img_id;";
                 WHERE {condition};
 SELECT appointment_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
                         next_date, later_pay, consult_fees, fees, payed_amount, mode_id, 
+a.injection_fee, a.only_antibiotic_or_single_IV_fee, a.iv_injection_fee, a.blood_pressure_fee, a.blood_sugar_fee, a.dr_home_consultation_fee, 
+a.diet_consultation_fee, a.dressing_fee, a.ecg_fee, a.nebuliser_fee, a.pathology_fee, a.physiotheraphy_consultation_id, a.physiotheraphy_consultation_fee, 
+a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a.appointment_date, a.appointment_time,
                         gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id,
                         state_id, city_id, pincode,a.is_active as is_active
                         FROM {Tbl.EMR_book_appointment} AS a

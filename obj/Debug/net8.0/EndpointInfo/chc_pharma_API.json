@@ -965,6 +965,170 @@
         }
       }
     },
+    "/api/Consultation/UploadPrescription": {
+      "post": {
+        "tags": [
+          "Consultation"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "gu_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "notes",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "is_consultation_booking",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "consultation_bookings_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prescription_img_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "patient_prescription_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "presciption_file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "created_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "deleted_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/UploadPrescriptionsList": {
       "post": {
         "tags": [
@@ -3474,6 +3638,102 @@
         }
       }
     },
+    "/api/Payment/AddandUpdatePayment": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Payment/GetPaymentDetails": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Standard/GetProducts": {
       "post": {
         "tags": [
@@ -5147,11 +5407,104 @@
           },
           "consult_fees": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "nullable": true
+          },
+          "injection_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "only_antibiotic_or_single_IV_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "iv_injection_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "blood_pressure_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "blood_sugar_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "dr_home_consultation_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "diet_consultation_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "dressing_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "ecg_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "nebuliser_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "pathology_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "physiotheraphy_consultation_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotheraphy_consultation_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "sutures_charges_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sutures_charges_fee": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "total_amount": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "balance_amount": {
+            "type": "number",
+            "format": "float",
+            "nullable": true
+          },
+          "appointment_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "appointment_time": {
+            "$ref": "#/components/schemas/TimeSpan"
           },
           "fees": {
             "type": "number",
-            "format": "float"
+            "format": "float",
+            "nullable": true
           },
           "payed_amount": {
             "type": "number",
@@ -5412,6 +5765,19 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "payment_method": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5857,6 +6223,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
           "gu_id": {
             "type": "string",
             "format": "uuid"
@@ -5876,6 +6246,10 @@
           },
           "gender": {
             "type": "string"
+          },
+          "experience": {
+            "type": "number",
+            "format": "double"
           },
           "license_number": {
             "type": "string",
@@ -6308,7 +6682,8 @@
           },
           "order_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "productCode": {
             "type": "integer",
@@ -6364,23 +6739,28 @@
         "properties": {
           "order_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "patient_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "doctor_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "address_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "billing_address_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "phone_no": {
             "type": "string",
@@ -6472,6 +6852,19 @@
           "is_active": {
             "type": "boolean"
           },
+          "payment_method": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true
+          },
           "orderItemsReqDTOs": {
             "type": "array",
             "items": {
@@ -6540,6 +6933,74 @@
               "$ref": "#/components/schemas/PrescriptionImgReqDTO"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PaymentReqDTO": {
+        "type": "object",
+        "properties": {
+          "payment_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "order_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "consultation_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "payment_method": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "modified_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "modified_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -7042,7 +7503,8 @@
           },
           "customerCode": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "patient_name": {
             "type": "string",
