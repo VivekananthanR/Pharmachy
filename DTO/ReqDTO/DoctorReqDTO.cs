@@ -32,6 +32,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public double fees { get; set; }
+        public string clinic_location_latitude { get; set; }
+        public string clinic_location_longitude { get; set; }
+        public string clinic_phone_no { get; set; }
+        public string clinic_house_no_and_name { get; set; }
+        public string clinic_street_name { get; set; }
+        public string clinic_area_name { get; set; }
+        public string clinic_city { get; set; }
+        public long main_city_id { get; set; }
+        public string main_city { get; set; }
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
@@ -62,44 +71,63 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_select()
         {
             return $@"SELECT 
-            doctors_id,
+            a.doctors_id,
             a.specialty_type_id,
             b.specialty_type,
             a.gu_id,
-            doctor_name,
-            a.img_name,
-            date_of_birth,
-            gender,
-            experience,
-            license_number,
-            qulification,
-            is_available,
-            email_id,
-            phone_no,
-            emerceny_avail,
-            consult_type_id,
-            house_no_and_name,
-            street_name,
-            area_name,
-            city,
-            state_id,
-            country_id,
-            postal_code,
-            location_latitude,
-            location_longitude,
-            fees,
+			doctor_name,
+			a.img_name,
+			a.date_of_birth,
+			a.gender,
+			a.experience,
+			a.license_number,
+			a.qulification,
+			a.is_available,
+			a.email_id,
+			a.phone_no,
+			a.emerceny_avail,
+			a.consult_type_id,
+			a.house_no_and_name,
+			a.street_name,
+			a.area_name,
+			a.city,
+			a.state_id,
+			a.country_id,
+            a.postal_code,
+            a.location_latitude,
+            a.location_longitude,
+            a.fees,
+			d.location_latitude AS clinic_location_latitude,
+			d.location_longitude AS clinic_location_longitude,
+			d.phone_no AS clinic_phone_no,
+			d.house_no_and_name  AS clinic_house_no_and_name,
+			d.street_name AS clinic_street_name,
+			d.area_name AS clinic_area_name,
+			d.city AS clinic_city,
+			e.city_id AS main_city,
+			e.city as main_city,
             a.created_datetime,
             a.deleted_datetime,
             a.is_active
-        FROM {Tbl.doctors} AS a
-        LEFT JOIN {Tbl.doctors_specialty_type} AS b
+        FROM tbl_doctors AS a
+        LEFT JOIN tbl_doctors_specialty_type AS b
             ON a.specialty_type_id = b.specialty_type_id
-        WHERE (@doctors_id = 0 OR doctors_id = @doctors_id)
+        LEFT JOIN tbl_clinic_doctor AS c
+            ON a.doctors_id = c.doctors_id
+        LEFT JOIN tbl_clinic_master AS d
+            ON c.clinic_id = d.clinic_id
+        LEFT JOIN tbl_city AS e
+            ON d.main_city_id = e.city_id
+        WHERE 
+            (@doctors_id = 0 OR a.doctors_id = @doctors_id)
             AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
-            AND ((@doctor_name IS NULL OR doctor_name LIKE '%' + @doctor_name + '%') OR (@specialty_type IS NULL OR b.specialty_type LIKE '%'+ @specialty_type +'%'))
-
-            AND (@is_available IS NULL OR is_available = @is_available)
-            AND (@phone_no IS NULL OR phone_no LIKE '%' + @phone_no + '%')";
+            AND ((@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
+                 AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%'))
+            AND (@is_available IS NULL OR a.is_available = @is_available)
+            AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
+            AND (@main_city_id = 0 OR e.city_id = @main_city_id)
+            AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
+            AND a.is_active = 1;";
         }
 
         #endregion
@@ -147,6 +175,40 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+
+    public class GetSpecialityType_SPReqDTO
+    {
+        public long specialty_type_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public string specialty_type { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+
+        // Calculate the offset based on page number and size
+        public int offset => (pageNumber - 1) * pageSize;
+
+        #region Query
+
+        // SQL Query to fetch specialty type data
+        internal static string doctors_specialty_type_select(GetSpecialityType_SPReqDTO obj)
+        {
+            string condition = "(@specialty_type_id = 0 OR specialty_type_id = @specialty_type_id)\r\n            AND (@gu_id IS NULL OR gu_id = @gu_id)\r\n            AND (@specialty_type IS NULL OR specialty_type LIKE '%' + @specialty_type + '%')";
+            string query = $@"SELECT COUNT(1)  as totalRecord 
+                FROM {Tbl.doctors_specialty_type} 
+                WHERE {condition};
+            SELECT specialty_type_id, gu_id, specialty_type, img_name, priority
+            FROM {Tbl.doctors_specialty_type}
+            WHERE {condition}
+            ORDER BY specialty_type_id";
+
+
+            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+        }
+
+        #endregion
+    }
+
+
     public class DoctorDayTimeReqDTO
     {
         public long day_time_id { get; set; }
@@ -186,44 +248,44 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
     public class AddSpecialityTypeReqDTO
+    {
+        public long specialty_type_id { get; set; }
+        public Guid gu_id { get; set; }
+        public string speciality_type { get; set; }
+        public long prority { get; set; }
+
+        #region Query
+        internal static string tbl_doctors_specialty_type_insert(AddSpecialityTypeReqDTO obj)
         {
-            public long specialty_type_id { get; set; }
-            public Guid gu_id { get; set; }
-            public string speciality_type { get; set; }
-            public long prority { get; set; }
-
-            #region Query
-            internal static string tbl_doctors_specialty_type_insert(AddSpecialityTypeReqDTO obj)
-            {
-                string query = $@"INSERT INTO {Tbl.doctors_specialty_type} (specialty_type,priority,created_datetime,is_active)
+            string query = $@"INSERT INTO {Tbl.doctors_specialty_type} (specialty_type,priority,created_datetime,is_active)
                             VALUES('{obj.speciality_type}',{obj.prority},GETDATE(),DEFAULT);";
-                return query;
-            }
-
-            internal static string tbl_doctors_specialty_type_Update(AddSpecialityTypeReqDTO obj)
-            {
-                string query = $@"UPDATE {Tbl.doctors_specialty_type} SET specialty_type = '{obj.speciality_type}', priority={obj.prority} 
-                                WHERE specialty_type_id={obj.specialty_type_id};";
-                return query;
-            }
-
-            internal static string tbl_doctors_specialty_type_select(string speciality_type)
-            {
-                string query = $"SELECT specialty_type_id,gu_id,specialty_type,img_name,priority FROM {Tbl.doctors_specialty_type} where is_active=1";
-                if (speciality_type != null && speciality_type != "")
-                {
-                    query += $" and specialty_type like'%{speciality_type}%';";
-                }
-                return query;
-            }
-            internal static string tbl_doctors_specialty_type_delete(long speciality_type_id)
-            {
-                string query = $@"UPDATE {Tbl.doctors_specialty_type} SET is_active=0,deleted_datetime=GETDATE()
-                            WHERE specialty_type_id={speciality_type_id};";
-                return query;
-            }
-
-            #endregion
-
+            return query;
         }
+
+        internal static string tbl_doctors_specialty_type_Update(AddSpecialityTypeReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.doctors_specialty_type} SET specialty_type = '{obj.speciality_type}', priority={obj.prority} 
+                                WHERE specialty_type_id={obj.specialty_type_id};";
+            return query;
+        }
+
+        internal static string tbl_doctors_specialty_type_select(string speciality_type)
+        {
+            string query = $"SELECT specialty_type_id,gu_id,specialty_type,img_name,priority FROM {Tbl.doctors_specialty_type} where is_active=1";
+            if (speciality_type != null && speciality_type != "")
+            {
+                query += $" and specialty_type like'%{speciality_type}%';";
+            }
+            return query;
+        }
+        internal static string tbl_doctors_specialty_type_delete(long speciality_type_id)
+        {
+            string query = $@"UPDATE {Tbl.doctors_specialty_type} SET is_active=0,deleted_datetime=GETDATE()
+                            WHERE specialty_type_id={speciality_type_id};";
+            return query;
+        }
+
+        #endregion
+
     }
+}

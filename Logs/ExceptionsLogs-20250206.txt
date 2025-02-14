@@ -1,0 +1,204 @@
+2025-02-06 10:08:59.904 +05:30 [ERR] (New Error) => Object = Insert Error 06-Feb-25 10:08:59 AM and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 661
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Standard_api.StandardService.AddProducts() in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 451
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 10:48:43.623 +05:30 [ERR] (New Error) => Object = Insert Error 06-Feb-25 10:48:43 AM and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 661
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Standard_api.StandardService.AddProducts() in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 451
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 15:20:04.303 +05:30 [ERR] (New Error) => Object = Insert Error 06-Feb-25 3:20:04 PM and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 661
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Standard_api.StandardService.AddProducts() in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Standard_api\StandardService.cs:line 451
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 15:20:32.727 +05:30 [ERR] (New Error) => Object = {"user_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","user_type_id":0,"user_name":null,"user_img":null,"phone_no":"abc@gmail.com","email_id":null,"password":"123","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"token":null,"expiryTime":0,"$type":"userReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.User_manager.UserService.EmrLogin(userReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 822
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 15:20:32.727 +05:30 [ERR] (New Error) => Object = {"user_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","user_type_id":0,"user_name":null,"user_img":null,"phone_no":"abc@gmail.com","email_id":null,"password":"123","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"token":null,"expiryTime":0,"$type":"userReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.User_manager.UserService.EmrLogin(userReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 822
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 15:20:57.067 +05:30 [ERR] (New Error) => Object = {"user_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","user_type_id":0,"user_name":null,"user_img":null,"phone_no":"abc@gmail.com","email_id":null,"password":"123","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"token":null,"expiryTime":0,"$type":"userReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.User_manager.UserService.EmrLogin(userReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 822
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 15:20:57.067 +05:30 [ERR] (New Error) => Object = {"user_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","user_type_id":0,"user_name":null,"user_img":null,"phone_no":"abc@gmail.com","email_id":null,"password":"123","created_by":0,"created_datetime":"0001-01-01T00:00:00.0000000","modified_by":0,"modified_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"token":null,"expiryTime":0,"$type":"userReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: SQL Network Interfaces, error: 26 - Error Locating Server/Instance Specified)
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.User_manager.UserService.EmrLogin(userReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 822
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:-1,State:0,Class:20
+2025-02-06 16:13:33.042 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":4,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'OFFSET'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:2efcfec5-beee-46d0-b8d9-7c203876d8c4
+Error Number:102,State:1,Class:15
+2025-02-06 16:14:13.395 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":4,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'OFFSET'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:2efcfec5-beee-46d0-b8d9-7c203876d8c4
+Error Number:102,State:1,Class:15
+2025-02-06 16:15:21.683 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":4,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'OFFSET'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:bc2115d1-8b3f-4421-932a-0916c36bba22
+Error Number:102,State:1,Class:15
+2025-02-06 16:33:53.008 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":4,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'OFFSET'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:3faea763-8e11-44ac-af5d-4e619961d641
+Error Number:102,State:1,Class:15
+2025-02-06 16:39:52.800 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":0,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The number of rows provided for a FETCH clause must be greater then zero.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.<>c__DisplayClass190_0.<ReadAsync>b__1(Task t)
+   at System.Data.SqlClient.SqlDataReader.InvokeRetryable[T](Func`2 moreFunc, TaskCompletionSource`1 source, IDisposable objectToDispose)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 452
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:02639423-5ef8-4bc7-b36b-fe2edbe8b982
+Error Number:10744,State:1,Class:15
+2025-02-06 16:40:02.610 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":0,"pageSize":1,"offset":-1,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The offset specified in a OFFSET clause may not be negative.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.<>c__DisplayClass190_0.<ReadAsync>b__1(Task t)
+   at System.Data.SqlClient.SqlDataReader.InvokeRetryable[T](Func`2 moreFunc, TaskCompletionSource`1 source, IDisposable objectToDispose)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 452
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 115
+ClientConnectionId:02639423-5ef8-4bc7-b36b-fe2edbe8b982
+Error Number:10742,State:1,Class:15
+2025-02-06 16:44:39.992 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":0,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'specialty_type_id'.
+Invalid column name 'gu_id'.
+Invalid column name 'specialty_type'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 116
+ClientConnectionId:ca5bcef5-48cf-4aae-9f90-15fcde69e40d
+Error Number:207,State:1,Class:16
+2025-02-06 16:44:42.165 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":0,"gu_id":null,"specialty_type":null,"pageNumber":1,"pageSize":0,"offset":0,"$type":"GetSpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'specialty_type_id'.
+Invalid column name 'gu_id'.
+Invalid column name 'specialty_type'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 116
+ClientConnectionId:ca5bcef5-48cf-4aae-9f90-15fcde69e40d
+Error Number:207,State:1,Class:16

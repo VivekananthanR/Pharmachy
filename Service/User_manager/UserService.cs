@@ -482,13 +482,13 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     query = AddandUpdateAddressReqDTO.address_insert();
 
-                    a = await _dp.ExecuteAndGetId(query, connectionString: _config[App.Conn]);
+                    a = await _dp.ExecuteAndGetId(query, obj,Ecom_db);
                     obj.address_id = a;
                 }
                 else
                 {
                     query = AddandUpdateAddressReqDTO.address_update();
-                    a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                    a = await _dp.Execute(query,obj,Ecom_db);
                 }
                 if (a > 0 && obj.is_primary)
                 {
@@ -849,9 +849,23 @@ namespace chc_pharma_API.Service.User_manager
             try
             {
 
+                query = EMRPatientReqDTO.EMR_patients_Select();
+                if((await _dp.SelectQuery<dynamic>(query,obj,EMR_db)).Any())
+                {
+                    return new ResponseDTO(false, "Phone No is Already Exists");
+                }
+
                 if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
-                if (obj.patient_id == 0) query = EMRPatientReqDTO.EMR_patients_insert();
-                else query = EMRPatientReqDTO.EMR_patients_update();
+
+
+                if (obj.patient_id == 0)
+                {
+                    query = EMRPatientReqDTO.EMR_patients_insert();
+                }
+                else
+                {
+                    query = EMRPatientReqDTO.EMR_patients_update();
+                }
                 int a = await _dp.Execute(query, obj, EMR_db);
                 return new ResponseDTO(a > 0, a > 0 ? (obj.patient_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }

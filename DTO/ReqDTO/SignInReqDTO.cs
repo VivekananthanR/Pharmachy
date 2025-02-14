@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Collections.Generic;
 using System.Reflection;
@@ -84,7 +85,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string Send_otp_insert(PatientLoginReqDTO obj)
         {            
             string query = $@"UPDATE {Tbl.patients} SET otp={obj.otp},expiry_datetime=DATEADD(MINUTE, 3, GETDATE())
-                WHERE phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}';";
+                WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1;";
             return query;
         }
 
@@ -92,7 +93,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"Update {Tbl.patients}
                     set phone_no= @newphone_no
-                    where phone_no= @phone_no";
+                    where phone_no= @phone_no AND is_active=1";
         }
 
         #endregion
@@ -227,6 +228,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int country_id { get; set; }
         public string postal_code { get; set; }
         public int address_type_id { get; set; }
+        public string address_type { get; set; }
         public bool is_primary { get; set; }
         public bool is_active { get; set; }
 
@@ -251,9 +253,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string address_select(long patient_id)
         {
             string query = $@"select address_id,address_name, patient_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code,
-                                address_type_id, is_primary, created_datetime, modified_datetime, is_active
-                                from {Tbl.address}
-                                where is_active=1 AND patient_id={patient_id};";
+                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active
+                                from {Tbl.address} as a
+								left join {Tbl.address_type} as b
+								on a.address_type_id = b.address_type_id
+                                where a.is_active=1 AND a.patient_id={patient_id};";
             return query;
         }
 
@@ -373,6 +377,14 @@ WHERE patient_id = @patient_id;";
                             AND  (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')";
             return query;
 
+        }
+
+        internal static string EMR_patients_Select()
+        {
+            return $@"select * from {Tbl.EMR_patients} 
+                        where phone_no= @phone_no
+                        AND (@patient_id = 0 OR patient_id = @patient_id)
+                        AND is_active = 1;";
         }
     }
 

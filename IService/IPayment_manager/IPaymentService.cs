@@ -10,5 +10,6 @@ namespace chc_pharma_API.IService.IPayment_manager
         Task<ResponseDTO> GetPaymentDetails(PaymentReqDTO obj);
         Task<List<PaymentReqDTO>> GetPaymentList(PaymentReqDTO obj);
         Task<PaymentReqDTO> GetPaymentObj(PaymentReqDTO obj);
+        Task<PaymentDetails> GetPaymentDetailsFromRazorpay(string paymentId);
     }
 }

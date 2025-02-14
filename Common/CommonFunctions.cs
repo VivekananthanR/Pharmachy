@@ -17,7 +17,10 @@ namespace chc_pharma_API.Common
     {
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
-  
+
+        public static string razorpaySecret = "AD4CztNyEwNGsPbILbNXrYMH";
+        public static string razorpayKey = "rzp_test_h2z4HOppJ7PKwQ";
+
         #region Live or local
         public static bool DataOnLive()
         {
@@ -25,6 +28,8 @@ namespace chc_pharma_API.Common
             //return true; // If its Live
         }
         #endregion
+
+
 
         #region Connectionstring for commonfunction
         public static string GetConnectionString(string db)

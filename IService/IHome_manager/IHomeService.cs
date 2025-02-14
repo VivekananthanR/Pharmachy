@@ -17,6 +17,9 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetSubCategory(long sub_category_title_id);
         Task<ResponseDTO> RemoveSubCategory(SubCategoryReqDTO obj);
         Task<ResponseDTO> GetProductList(GetProductListReqDTO obj);
+        Task<ResponseDTO> GlobalSearch(string searchdata);
+        Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);
+
         Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj);
         Task<ResponseDTO> AddUpdateProductImg(List<ProductImgReqDTO> obj);
 

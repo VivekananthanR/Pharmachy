@@ -362,6 +362,35 @@
         }
       }
     },
+    "/api/Clinic/GetClinicCity": {
+      "get": {
+        "tags": [
+          "Clinic"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/AddDays": {
       "post": {
         "tags": [
@@ -1847,6 +1876,54 @@
         }
       }
     },
+    "/api/Doctor/GetSpecialityType_SP": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetSpecialityType_SPReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetSpecialityType_SPReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetSpecialityType_SPReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Doctor/RemoveSpecialityType": {
       "get": {
         "tags": [
@@ -1906,6 +1983,72 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/DoctorReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/UploadImgDoctor": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "gu_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "img_file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "img_file": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -2338,6 +2481,102 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/EMRBillDeleteReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/EmrMedical/EMRDownLoadExcelAppointment": {
+      "post": {
+        "tags": [
+          "EmrMedical"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRDownLoadExcelAppointmentReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRDownLoadExcelAppointmentReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/EMRDownLoadExcelAppointmentReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/EmrMedical/EMRDeleteAppointment": {
+      "post": {
+        "tags": [
+          "EmrMedical"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAppointment"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAppointment"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAppointment"
               }
             }
           }
@@ -2913,6 +3152,92 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/GetProductListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/GlobalSearch": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "parameters": [
+          {
+            "name": "searchdata",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/SearchProductList": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchProductListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchProductListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchProductListReqDTO"
               }
             }
           }
@@ -5197,6 +5522,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "address_type": {
+            "type": "string",
+            "nullable": true
+          },
           "is_primary": {
             "type": "boolean"
           },
@@ -5694,6 +6023,14 @@
             "type": "string",
             "nullable": true
           },
+          "main_city_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
           "created_datetime": {
             "type": "string",
             "format": "date-time"
@@ -5718,6 +6055,10 @@
           "doctors_id": {
             "type": "integer",
             "format": "int64"
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
           },
           "patient_id": {
             "type": "integer",
@@ -6006,6 +6347,23 @@
           "address_id": {
             "type": "integer",
             "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeleteAppointment": {
+        "type": "object",
+        "properties": {
+          "appointment_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "modified_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_active": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -6321,6 +6679,42 @@
             "type": "number",
             "format": "double"
           },
+          "clinic_location_latitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_location_longitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_house_no_and_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_street_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
           "created_datetime": {
             "type": "string",
             "format": "date-time",
@@ -6359,6 +6753,20 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EMRDownLoadExcelAppointmentReqDTO": {
+        "type": "object",
+        "properties": {
+          "from_date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
@@ -6599,6 +7007,38 @@
       },
       "GetProductsReqDTO": {
         "type": "object",
+        "additionalProperties": false
+      },
+      "GetSpecialityType_SPReqDTO": {
+        "type": "object",
+        "properties": {
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
         "additionalProperties": false
       },
       "MedicalBillListReqDTO": {
@@ -7488,6 +7928,53 @@
             "nullable": true
           },
           "searchFor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchProductListReqDTO": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sub_category_title_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sub_category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "label_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
             "type": "string",
             "nullable": true
           }

@@ -93,7 +93,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             try
             {
                 query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_select(speciality_type);
-                var data = await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn]);
+                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).ToList();
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
@@ -103,6 +103,43 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+          public async Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetSpecialityType_SPReqDTO.doctors_specialty_type_select(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, dynamic>(query, obj, Ecom_db);
+
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                //var data = (await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).ToList();
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
+
+
+
+
         public async Task<ResponseDTO> RemoveSpecialityType(long speciality_type_id)
         {
             ErrorMessage = string.Empty;
@@ -140,6 +177,44 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        
+        public async Task<ResponseDTO> UploadImgDoctor(UploadImgReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (Validation.FileValidation(obj.img_file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+                }
+
+                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                var newFileName = obj.gu_id + extension;
+                var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\Profile_Img");
+                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                query = UploadImgReqDTO.doctors_insert();
+                var parameters = new
+                {
+                    gu_id = obj.gu_id,
+                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
+                };
+
+                int a = await _dp.Execute(query, parameters, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
 
         public async Task<ResponseDTO> GetDoctorList(DoctorReqDTO obj)
         {
@@ -196,7 +271,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                CommonFunctions.ILoging(obj, ex.ToString());
                 return new List<DoctorReqDTO>();
             }
         }

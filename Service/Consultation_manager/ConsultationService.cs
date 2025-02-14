@@ -257,6 +257,9 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                 if (obj.transaction_id != null && obj.transaction_id != "")
                 {
+                    //var data = await _paymentService.GetPaymentDetailsFromRazorpay(obj.transaction_id);
+                    //obj.payment_method = data?.Method;
+
                     PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
                     paymentReqDTO.consultation_bookings_id = obj.consultation_bookings_id;
                     paymentReqDTO.doctors_id = obj.doctors_id;
@@ -492,7 +495,6 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.appointment_id == 0)
                 {
                     c = await _dp.ExecuteAndGetId(query, obj, EMR_db);
-                    obj.appointment_id = c;
                 }
                 else c = await _dp.Execute(query, obj, EMR_db);
 
@@ -503,6 +505,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                         if (obj.appointmentDate[0].appointment_date != null)
                         {
                             obj.appointmentDate[0].appointment_id = c;
+                            obj.appointment_id = c;
                             await ReschedualAppointment(obj.appointmentDate[0]);
 
 

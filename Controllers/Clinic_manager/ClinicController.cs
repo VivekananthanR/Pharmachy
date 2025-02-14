@@ -68,11 +68,20 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         }
         #endregion
 
-         #region HttpPost=api/Clinic/GetEmployeeObj
+        #region HttpPost=api/Clinic/GetEmployeeObj
         [HttpPost("GetEmployeeObj")]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
         {
             return await _clinicService.GetEmployeeObj(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Clinic/GetClinicCity
+        [HttpGet("GetClinicCity")]
+        public async Task<ActionResult<ResponseDTO>> GetClinicCity()
+        {
+            return await _clinicService.GetClinicCity();
         }
         #endregion
 

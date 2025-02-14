@@ -32,6 +32,7 @@
         public static readonly string category_menu = "tbl_category_menu";
         public static readonly string sub_category_title = "tbl_sub_category_title";
         public static readonly string sub_category = "tbl_sub_category";
+        public static readonly string product_sub_category = "tbl_product_sub_category";
         public static readonly string product = "tbl_product";
         public static readonly string product_img = "tbl_product_img";
         public static readonly string cart = "tbl_cart";
@@ -49,9 +50,14 @@
 
         public static readonly string settings_legal = "tbl_settings_legal";
 
+        public static readonly string city = "tbl_city";
         public static readonly string clinic_master = "tbl_clinic_master";
         public static readonly string employee_type = "tbl_employee_type";
         public static readonly string employee_master = "tbl_employee_master";
+
+
+
+
 
         public static readonly string EMR_user_master = "tbl_user_master";
         public static readonly string EMR_patients = "tbl_patients";

@@ -32,9 +32,9 @@ namespace chc_pharma_API.DTO.ResDTO
         public double ecg_fee { get; set; }
         public double nebuliser_fee { get; set; }
         public double pathology_fee { get; set; }
-        public double physiotheraphy_consultation_id { get; set; }
+        public string physiotheraphy_consultation_id { get; set; }
         public double physiotheraphy_consultation_fee { get; set; }
-        public double sutures_charges_id { get; set; }
+        public string sutures_charges_id { get; set; }
         public double sutures_charges_fee { get; set; }
         public double total_amount { get; set; }
         public double balance_amount { get; set; }

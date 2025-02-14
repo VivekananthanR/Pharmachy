@@ -61,7 +61,7 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
     public class EMRBillDeleteReqDTO
     {
         public long? bill_id { get; set; }
-        public long? deleted_by {  get; set; }
+        public long? deleted_by { get; set; }
         public bool is_active { get; set; }
 
         internal static string EMR_medical_bill_update()
@@ -154,6 +154,149 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
         public double? total_amount { get; set; }
         public bool? is_active { get; set; }
     }
+
+
+    public class DeleteAppointment
+    {
+
+        public long appointment_id {  get; set; }
+        public long modified_by {  get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+
+        internal static string EMR_book_appointment_delete()
+        {
+            return $@"update {Tbl.EMR_book_appointment}
+                    set is_active = @is_active, modified_by =  @modified_by
+                    where appointment_id = @appointment_id";
+        }
+
+        #endregion
+    }
+
+
+    public class EMRDownLoadExcelAppointmentReqDTO
+    {
+        public DateTime from_date { get; set; }
+        public DateTime to_date { get; set; }
+
+        #region Query
+
+        internal static string AppointmentExcel_select()
+        {
+            return $@"WITH RankedAppointments AS (
+    SELECT 
+        appointment_id,
+        appointment_date,
+        appointment_time,
+        ROW_NUMBER() OVER (PARTITION BY appointment_id ORDER BY id DESC) AS row_num
+    FROM {Tbl.EMR_appointment_date}
+    WHERE is_active = 1
+)
+SELECT  
+    a.appointment_id,
+    a.patient_id,
+    b.patient_name,
+    b.phone_no,
+    a.doctors_id,
+    CASE
+        WHEN a.doctors_id = 1 THEN 'Dr. S. MOHAMED AKRAM'
+        WHEN a.doctors_id = 2 THEN 'Dr. SHYAM VIGNESH KUMAR'
+        WHEN a.doctors_id = 3 THEN 'Dr. P. Bharathi'
+        ELSE '' -- Optionally handle other cases
+    END AS 'doctors_name',
+    FORMAT(c.appointment_date, 'dd/MM/yyyy') AS 'appointment_date',
+    c.appointment_time ,
+    a.patient_remarks AS 'reason',
+    a.consult_fees AS 'consult_fees',
+	a.injection_fee,
+	a.only_antibiotic_or_single_IV_fee,
+	a.iv_injection_fee,
+	a.blood_pressure_fee,
+	a.blood_sugar_fee,
+	a.dr_home_consultation_fee,
+	a.diet_consultation_fee,
+	a.dressing_fee,
+	a.ecg_fee,
+	a.nebuliser_fee,
+	a.pathology_fee,
+	a.physiotheraphy_consultation_id,
+	a.physiotheraphy_consultation_fee,
+	a.sutures_charges_id,
+	a.sutures_charges_fee,
+	a.total_amount,
+	a.balance_amount,
+    a.fees AS 'fees',
+    a.payed_amount AS 'payed_amount',
+    FORMAT(a.created_datetime, 'dd/MM/yyyy hh:mm:ss') AS 'created_datetime'
+FROM  
+    {Tbl.EMR_book_appointment} AS a
+LEFT JOIN  
+    {Tbl.EMR_patients} AS b 
+    ON a.patient_id = b.patient_id
+LEFT JOIN  
+    RankedAppointments AS c 
+    ON a.appointment_id = c.appointment_id AND c.row_num = 1
+WHERE  
+    b.is_active = 1  
+    AND a.is_active = 1
+	AND (@from_date IS NULL OR @to_date IS NULL OR 
+(
+(c.appointment_date BETWEEN CAST(@from_date AS DATETIME) 
+                        AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))))
+OR
+(c.appointment_date is null AND (a.created_datetime BETWEEN CAST(@from_date AS DATETIME) AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))) )
+
+)
+)
+;";
+        }
+
+        #endregion
+    }
+
+
+
+    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
+    public class EMRDownLoadExcelAppointmentResDTO
+    {
+        public long appointment_id { get; set; }
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public long doctors_id { get; set; }
+        public string doctors_name { get; set; }
+        public string? appointment_date { get; set; }
+        public TimeSpan? appointment_time { get; set; }
+        public string reason { get; set; }
+        public double consult_fees { get; set; }
+        public double injection_fee { get; set; }
+        public double only_antibiotic_or_single_IV_fee { get; set; }
+        public double iv_injection_fee { get; set; }
+        public double blood_pressure_fee { get; set; }
+        public double blood_sugar_fee { get; set; }
+        public double dr_home_consultation_fee { get; set; }
+        public double diet_consultation_fee { get; set; }
+        public double dressing_fee { get; set; }
+        public double ecg_fee { get; set; }
+        public double nebuliser_fee { get; set; }
+        public double pathology_fee { get; set; }
+        public string physiotheraphy_consultation_id { get; set; }
+        public double physiotheraphy_consultation_fee { get; set; }
+        public string sutures_charges_id { get; set; }
+        public double sutures_charges_fee { get; set; }
+        public double total_amount { get; set; }
+        public double balance_amount { get; set; }
+        public double fees { get; set; }
+        public double payed_amount { get; set; }
+        public string? created_datetime { get; set; }
+    }
+
+
+
+
+
 
 
 }

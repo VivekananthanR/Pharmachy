@@ -211,7 +211,7 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj.sub_category_id == 0) query = SubCategoryReqDTO.sub_category_insert();
                 else query = SubCategoryReqDTO.sub_category_update();
 
-                int a = await _dp.Execute(query,obj, Ecom_db);
+                int a = await _dp.Execute(query, obj, Ecom_db);
                 return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
@@ -279,9 +279,9 @@ namespace chc_pharma_API.Service.Home_manager
         {
             string query = SubCategoryReqDTO.sub_category_select(sub_category_title_id);
             var data = (await _dp.SelectQuery<SubCategoryReqDTO>(query, connectionString: _config[App.Conn])).ToList();
-            if (data != null && data.Count > 0) 
+            if (data != null && data.Count > 0)
             {
-                foreach (var item in data) 
+                foreach (var item in data)
                 {
                     query = SubCategoryReqDTO.sub_category_select(sub_category_title_id, item.sub_category_id);
                     item.subCategoryList = (await _dp.SelectQuery<SubCategoryReqDTO>(query, connectionString: _config[App.Conn])).ToList();
@@ -303,6 +303,54 @@ namespace chc_pharma_API.Service.Home_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+        public async Task<ResponseDTO> GlobalSearch(string searchdata)
+        {
+            ErrorMessage = string.Empty;
+            try
+            {
+                var names = new List<GlobalSearchResDTO>();
+
+                // Define the SQL queries
+                var query = new List<string>{
+                    @"SELECT category_id as id, label_name as label, 'Category' as value_type, img_name, routerLink
+                      FROM tbl_category_menu
+                      WHERE label_name LIKE '%' + @label_name + '%' AND is_active = 1;",
+
+                    @"SELECT sub_category_id as id, label_name as label, 'Sub_Category' as value_type, img_name, routerLink
+                      FROM tbl_sub_category
+                      WHERE label_name LIKE '%' + @label_name + '%' AND is_active = 1;",
+
+                    @"SELECT ProductCode as id, ProductName as label, 'Product' as value_type, '' as img_name, '' as routerLink
+                      FROM tbl_product
+                      WHERE (ProductName LIKE '%' + @label_name + '%')
+                      OR (ManufacturerName LIKE '%' + @label_name + '%');"
+};
+                
+                foreach (var que in query)
+                {
+                    var data = (await _dp.SelectQuery<GlobalSearchResDTO>(que, new { label_name = searchdata }, Ecom_db)).ToList();
+                                        
+                    if (data.Count > 0)
+                    {
+                        names.AddRange(data); 
+                    }
+                }
+
+                //var randomNames = names.OrderBy(x => Guid.NewGuid()).Take(20).ToList();
+                return new ResponseDTO(names.Take(20));
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(searchdata, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
@@ -344,7 +392,46 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
+
+        public async Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = SearchProductListReqDTO.product_select(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, SearchProductListResDTO>(query, obj, Ecom_db);
+                if (data != null && data.Any())
+                {
+                    foreach (var item in data)
+                    {
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = item.ProductCode;
+                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
+                    }
+                }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+
+                return new ResponseDTO(response);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
         public async Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -355,14 +442,14 @@ namespace chc_pharma_API.Service.Home_manager
 
                 var data = (await _dp.SelectQuery<ProductList2ResDTO>(query, obj, Ecom_db)).FirstOrDefault();
 
-                if (data != null )
+                if (data != null)
                 {
-                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
-                        productimgObj.ProductCode = data.ProductCode;
-                        data.productImgReqDTOs = await GetProductImgList(productimgObj);
-                }  
+                    ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                    productimgObj.ProductCode = data.ProductCode;
+                    data.productImgReqDTOs = await GetProductImgList(productimgObj);
+                }
 
-                return  data ;
+                return data;
             }
             catch (Exception ex)
             {
@@ -529,6 +616,7 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
         #endregion
     }
 }

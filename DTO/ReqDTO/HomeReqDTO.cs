@@ -5,6 +5,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 {
     public class HomeReqDTO
     {
+
     }
 
     public class TokenValidationReqDTO
@@ -17,12 +18,12 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string patients_select()
         {
-            return $@"SELECT patient_id FROM {Tbl.patients} WHERE patient_id= @patient_id AND phone_no= @phone_no";
+            return $@"SELECT patient_id FROM {Tbl.patients} WHERE patient_id= @patient_id AND phone_no= @phone_no AND is_active = 1;";
         }
 
         internal static string EMR_user_master_select()
         {
-            return $@"SELECT user_id FROM {Tbl.EMR_user_master} WHERE user_id= @user_id AND phone_no= @phone_no;";
+            return $@"SELECT user_id FROM {Tbl.EMR_user_master} WHERE user_id= @user_id AND phone_no= @phone_no AND is_active = 1;";
         }
     }
 
@@ -106,6 +107,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
 
+        internal static string doctors_insert()
+        {
+            return $@"UPDATE {Tbl.doctors}
+                    SET img_name = @File_path
+                    WHERE gu_id = @gu_id;";
+        }
+
+
+
 
         #endregion
     }
@@ -175,7 +185,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
-        public List<SubCategoryReqDTO> subCategoryList {  get; set; }
+        public List<SubCategoryReqDTO> subCategoryList { get; set; }
 
         #region Query 
         internal static string sub_category_insert()
@@ -200,7 +210,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                                 WHERE sub_category_title_id={sub_category_title_id} AND main_sub_category_id is null ;";
             return query;
         }
-         internal static string sub_category_select(long sub_category_title_id,long main_sub_category_id)
+        internal static string sub_category_select(long sub_category_title_id, long main_sub_category_id)
         {
             string query = $@"SELECT sub_category_id,sub_category_title_id,main_sub_category_id,label_name,img_name,description,gu_id,routerLink,priority,created_datetime,deleted_datetime,is_active 
                                 FROM {Tbl.sub_category} 
@@ -218,6 +228,148 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+
+    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
+    public class SearchProductListResDTO : ProductList2ResDTO
+    {
+        //public int ProductCode { get; set; }
+        //public string ProductFullName { get; set; }
+        //public int category_id { get; set; }
+        public string category_label_name { get; set; }
+        public int sub_category_title_id { get; set; }
+        public string sub_category_title { get; set; }
+        //public int sub_category_id { get; set; }
+        public string sub_category_label_name { get; set; }
+        public int main_sub_category_id { get; set; }
+        public string main_sub_category_label_name { get; set; }
+    }
+
+
+    public class GlobalSearchResDTO
+    {
+        public int id { get; set; }
+        public string label { get; set; }
+        public string value_type { get; set; }
+        public string img_name { get; set; }
+        public string routerLink { get; set; }
+    }
+
+
+
+
+
+    public class SearchProductListReqDTO
+    {
+        public long category_id { get; set; }
+        public long sub_category_title_id { get; set; }
+        public long main_sub_category_id { get; set; }
+        public long sub_category_id { get; set; }
+        public string label_name { get; set; }
+
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        #region Query
+
+        internal static string product_select(SearchProductListReqDTO obj)
+        {
+            string tables = $@" {Tbl.category_menu} AS A
+                        INNER JOIN 
+                            {Tbl.sub_category_title} AS B ON A.category_id = B.category_id
+                        INNER JOIN 
+                            {Tbl.sub_category} AS C ON B.sub_category_title_id = C.sub_category_title_id 
+                            AND C.main_sub_category_id IS NULL
+                        INNER JOIN 
+                            {Tbl.sub_category} AS D ON C.sub_category_id = D.main_sub_category_id
+                        INNER JOIN 
+                            {Tbl.product_sub_category} AS E ON D.sub_category_id = E.sub_category_id
+                        INNER JOIN 
+                            {Tbl.product} AS F ON E.ProductCode = F.ProductCode";
+
+            string condition = $@" (@category_id = 0 OR A.category_id = @category_id)
+                          AND (@sub_category_title_id = 0 OR B.sub_category_title_id = @sub_category_title_id)
+                          AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)
+                          AND (@sub_category_id = 0 OR D.sub_category_id = @sub_category_id)
+                          AND (
+                                 (@label_name IS NULL OR A.label_name LIKE '%' + @label_name + '%') 
+                              OR (@label_name IS NULL OR B.title LIKE '%' + @label_name + '%') 
+                              OR (@label_name IS NULL OR C.label_name LIKE '%' + @label_name + '%')
+                              OR (@label_name IS NULL OR D.label_name LIKE '%' + @label_name + '%')
+                              OR (@label_name IS NULL OR F.ProductName LIKE '%' + @label_name + '%')
+                              OR (@label_name IS NULL OR F.ManufacturerName LIKE '%' + @label_name + '%')
+                           )
+                          AND E.is_active = 1 
+                          AND A.is_active = 1 
+                          AND B.is_active = 1 
+                          AND C.is_active = 1 
+                          AND D.is_active = 1";
+
+            // Select count query
+            string query = $@"SELECT COUNT(DISTINCT F.ProductCode) AS totalRecord 
+                      FROM {tables} 
+                      WHERE {condition};
+
+                      -- Select product details with ROW_NUMBER() to remove duplicates
+                      WITH RankedProducts AS (
+                          SELECT 
+                             F.ProductId,  F.ProductCode,  F.ProductName,  F.ProductFullName,  F.AlternateProductCode,  F.UnitDescription,  F.EANCode,  F.SeasonCode,  F.SeasonDescription,  F.ColorCode,  F.ColorName, 
+                             F.SizeCode,  F.SizeDescription,  F.ToonLabelCode,  F.ToonLabelDescription,  F.ManufacturerCode,  F.ManufacturerName,  F.ManufacturerCountryCode,  F.ManufacturerCountryName,
+                             F.DepartmentCode,  F.DepartmentName,  F.DeptAltCode,  F.DeptShortName,  F.ClassCode,  F.ClassName,    F.ClassShortName,  F.SubClassCode,  F.SubClassName, 
+                             F.SubClassShortName,  F.BrandCode,  F.BrandName,  F.AlternateBrandCode,  F.BrandShortName,  F.ArticleCode,  F.ArticleDescription,  F.ArticleNumber,  F.HSNCode,  F.HSNDescription, 
+                             F.EffectiveTaxPercentage,  F.CentralSalesTax,  F.LocalSalesTax,  F.TaxDescription,  F.SalesPrice,  F.MRP,  F.ActiveStatus,  F.CreatedOn,  F.ModifiedOn,  F.TaxCategoryCode,  F.WebActiveStatus,
+                             F.SaleUnit,  F.PurchaseUnit,  F.ScheduleCode,  F.ScheduleTypeCode,  F.ScheduleTypeDescription,  F.CombinationCode,  F.CombinationName,  F.PackageInformation,  F.HasMultipleUnits, 
+                             F.PriceUOMCode,  F.PriceUOMDescription,  F.StockUOMCode,  F.UOMDescription,  F.WebSalesPrice,  F.WebMRP,  F.ProtectedProduct,  F.DefaultDiscountPercentage,
+                              A.category_id,
+                              A.label_name AS category_label_name,
+                              B.sub_category_title_id,
+                              B.title AS sub_category_title,
+                              C.sub_category_id AS sub_category_id,
+                              C.label_name AS sub_category_label_name,
+                              D.sub_category_id AS main_sub_category_id,
+                              D.label_name AS main_sub_category_label_name,
+                              ROW_NUMBER() OVER (PARTITION BY F.ProductCode ORDER BY D.sub_category_id) AS rn
+                          FROM {tables}
+                          WHERE {condition}
+                      )
+                      SELECT 
+                          ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
+                            SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
+                            DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, ClassShortName, SubClassCode, SubClassName, 
+                            SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+                            EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
+                            SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
+                            PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage,
+                          category_id,
+                          category_label_name,
+                          sub_category_title_id,
+                          sub_category_title,
+                          sub_category_id,
+                          sub_category_label_name,
+                          main_sub_category_id,
+                          main_sub_category_label_name
+                      FROM RankedProducts
+                      WHERE rn = 1
+                      ORDER BY {obj.sortColumn} {obj.orderBy}";
+
+            // Add pagination if needed
+            if (obj.pageSize > 0)
+            {
+                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+            }
+
+            return query + ";";
+        }
+
+
+        #endregion
+
+    }
+
+
 
 
     public class GetProductListReqDTO
@@ -258,8 +410,8 @@ PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, 
 FROM {Tbl.product}
 WHERE {condition}
 ORDER BY {obj.sortColumn} {obj.orderBy}";
-            
-            return query += (obj.pageSize == 0)?"":" OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY"+";";
+
+            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
 
         }
 
@@ -393,7 +545,7 @@ WHERE product_img_id=@product_img_id;";
                                 AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
                                 AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
                                 AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)
-                                ADD a.is_active = 1";
+                                AND a.is_active = 1";
 
             return $@"SELECT COUNT(1)  as totalRecord 
                 FROM tbl_book_appointment AS a

@@ -41,5 +41,27 @@ namespace chc_pharma_API.Controllers.Emr_manager
             return await _emrMedicalService.EMRBillDelete(obj);
         }
         #endregion
+
+        #region HttpPost=api/EmrMedical/EMRDownLoadExcelAppointment
+        [HttpPost("EMRDownLoadExcelAppointment")]
+        public async Task<ActionResult<ResponseDTO>> EMRDownLoadExcelAppointment(EMRDownLoadExcelAppointmentReqDTO obj)
+        {
+            return await _emrMedicalService.EMRDownLoadExcelAppointment(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/EmrMedical/EMRDeleteAppointment
+        [HttpPost("EMRDeleteAppointment")]
+        public async Task<ActionResult<ResponseDTO>> EMRDeleteAppointment(DeleteAppointment obj)
+        {
+            return await _emrMedicalService.EMRDeleteAppointment(obj);
+        }
+        #endregion
+
+
+
+
+
     }
 }

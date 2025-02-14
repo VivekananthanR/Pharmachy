@@ -115,7 +115,6 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-
         
         #region HttpPost=api/Home/GetProductList
         [HttpPost("GetProductList")]
@@ -124,6 +123,37 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.GetProductList(obj);
         }
         #endregion
+
+
+
+
+
+        #region HttpGet=api/Home/GlobalSearch?=searchdata
+        [HttpGet("GlobalSearch")]
+        public async Task<ActionResult<ResponseDTO>> GlobalSearch(string searchdata)
+        {
+            return await _homeService.GlobalSearch(searchdata);
+        }
+        #endregion
+
+
+
+        
+
+        
+        #region HttpPost=api/Home/SearchProductList
+        [HttpPost("SearchProductList")]
+        public async Task<ActionResult<ResponseDTO>> SearchProductList(SearchProductListReqDTO obj)
+        {
+            return await _homeService.SearchProductList(obj);
+        }
+        #endregion
+
+
+
+
+
+
 
          
         #region HttpPost=api/Home/AddUpdateProductImg

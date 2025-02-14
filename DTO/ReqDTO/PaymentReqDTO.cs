@@ -2,6 +2,24 @@
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
+    public class PaymentDetails
+    {
+        public string Id { get; set; }
+        public string Entity { get; set; }
+        public long Amount { get; set; }
+        public string Currency { get; set; }
+        public string Status { get; set; }
+        public string OrderId { get; set; }
+        public string InvoiceId { get; set; }
+        public string Method { get; set; } // This is the property you're interested in
+        public long AmountRefunded { get; set; }
+        public bool Captured { get; set; }
+        public string Email { get; set; }
+        public string Contact { get; set; }
+        public string Description { get; set; }
+        public long CreatedAt { get; set; }
+    }
+
     public class PaymentReqDTO
     {
         public long payment_id { get; set; }

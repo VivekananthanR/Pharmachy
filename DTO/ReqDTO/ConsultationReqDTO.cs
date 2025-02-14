@@ -253,6 +253,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long consultation_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long doctors_id { get; set; }
+        public string? doctor_name {  get; set; }
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
         public long consultation_timings_id { get; set; }
@@ -260,14 +261,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set; }
         public string booking_status { get; set; }
-        public string payment_status { get; set; }
+        public string? payment_status { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
-
-        public string payment_method { get; set; }
+        public string? payment_method { get; set; }
         public DateTime? payment_datetime { get; set; }
-        public string transaction_id { get; set; }
+        public string? transaction_id { get; set; }
 
         #region Query
 
@@ -292,25 +292,34 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string consultation_bookings_select()
         {
-            return $@"SELECT consultation_bookings_id,
-                        gu_id,
-                        doctors_id,
-                        patient_id,
-                        consult_type_id,
-                        consultation_timings_id,
-                        booking_datetime,
-                        completed_datetime,
-                        cancel_datetime,
-                        booking_status,
-                        payment_status,
-                        amount,
-                        created_datetime,
-                        is_active 
-                        FROM tbl_consultation_bookings
-                        WHERE (@consultation_bookings_id = 0 OR consultation_bookings_id = @consultation_bookings_id)
-                        AND (@doctors_id = 0 OR doctors_id = @doctors_id)
-                        AND (@patient_id = 0 OR patient_id = @patient_id)
-                        AND (@booking_status IS NULL OR booking_status = @booking_status);";
+            return $@"SELECT a.consultation_bookings_id,
+                        a.gu_id,
+                        a.doctors_id,
+						c.doctor_name,
+                        a.patient_id,
+                        a.consult_type_id,
+                        a.consultation_timings_id,
+                        a.booking_datetime,
+                        a.completed_datetime,
+                        a.cancel_datetime,
+                        a.booking_status,
+                        a.payment_status,
+                        a.amount,
+						b.payment_method,
+						b.payment_datetime,
+						b.payment_status,
+						b.transaction_id,
+                        a.created_datetime,
+                        a.is_active 
+                        FROM tbl_consultation_bookings AS a
+						LEFT JOIN tbl_payment_details  AS b						
+						ON a.consultation_bookings_id = b.consultation_bookings_id
+						LEFT JOIN tbl_doctors AS c
+						ON a.doctors_id = c.doctors_id
+                        WHERE (@consultation_bookings_id = 0 OR a.consultation_bookings_id = @consultation_bookings_id)
+                        AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+                        AND (@patient_id = 0 OR a.patient_id = @patient_id)
+                        AND (@booking_status IS NULL OR a.booking_status = @booking_status);";
         }
 
         #endregion

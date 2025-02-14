@@ -5,7 +5,11 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IPayment_manager;
 using chc_pharma_API.IService.IToken;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using SharpCompress;
+using System.Net.Http;
+using System.Text;
 
 namespace chc_pharma_API.Service.Payment_manager
 {
@@ -17,6 +21,7 @@ namespace chc_pharma_API.Service.Payment_manager
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
+        private readonly HttpClient _httpClient;
 
         public PaymentService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
         {
@@ -25,6 +30,7 @@ namespace chc_pharma_API.Service.Payment_manager
             _tokenService = tokenService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _httpClient = new HttpClient();
         }
 
         public async Task<ResponseDTO> AddandUpdatePayment(PaymentReqDTO obj)
@@ -107,6 +113,37 @@ namespace chc_pharma_API.Service.Payment_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new PaymentReqDTO();
+        }
+
+        public async Task<PaymentDetails> GetPaymentDetailsFromRazorpay(string paymentId)
+        {
+            try
+            {
+                // Create the Razorpay API URL for fetching payment details
+                string url = $"https://api.razorpay.com/v1/payments/{paymentId}";
+
+                // Setup Basic Authentication with Razorpay Secret Key
+                var byteArray = Encoding.ASCII.GetBytes($"{CommonFunctions.razorpayKey}:{CommonFunctions.razorpaySecret}");
+                var content = new StringContent("", Encoding.UTF8, "application/json");
+
+                // Add Authorization header for Basic Authentication
+                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                // Make the API call to Razorpay
+                HttpResponseMessage response = await _httpClient.GetAsync(url);
+                response.EnsureSuccessStatusCode(); // Throws an exception if not successful
+
+                // Parse the response content into PaymentDetails object
+                string responseContent = await response.Content.ReadAsStringAsync();
+                var paymentDetails = JsonConvert.DeserializeObject<PaymentDetails>(responseContent);
+
+                return paymentDetails; // Return the payment details
+            }
+            catch (Exception ex)
+            {
+                // Log any errors
+                throw new Exception($"Error fetching payment details: {ex.Message}");
+            }
         }
 
 

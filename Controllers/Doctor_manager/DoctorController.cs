@@ -41,6 +41,14 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
         #endregion
 
+        #region HttpPost=api/Doctor/GetSpecialityType_SP
+        [HttpPost("GetSpecialityType_SP")]
+        public async Task<ActionResult<ResponseDTO>> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj)
+        {
+            return await _doctorService.GetSpecialityType_SP(obj);
+        }
+        #endregion
+
         #region HttpGet=api/Doctor/RemoveSpecialityType?speciality_type_id=
         [HttpGet("RemoveSpecialityType")]
         public async Task<ActionResult<ResponseDTO>> RemoveSpecialityType(long speciality_type_id)
@@ -55,6 +63,15 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         public async Task<ActionResult<ResponseDTO>> AddUpdateDoctor(DoctorReqDTO obj)
         {
             return await _doctorService.AddUpdateDoctor(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Doctor/UploadImgDoctor
+        [HttpPost("UploadImgDoctor")]
+        public async Task<ActionResult<ResponseDTO>> UploadImgDoctor(UploadImgReqDTO obj)
+        {
+            return await _doctorService.UploadImgDoctor(obj);
         }
         #endregion
 
