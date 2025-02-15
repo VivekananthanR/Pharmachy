@@ -345,7 +345,7 @@ namespace chc_pharma_API.Service.Home_manager
                 }
 
                 //var randomNames = names.OrderBy(x => Guid.NewGuid()).Take(20).ToList();
-                return new ResponseDTO(names.Take(20));
+                return new ResponseDTO(names.Take(12));
 
             }
             catch (Exception ex)
