@@ -446,7 +446,6 @@ namespace chc_pharma_API.Service.Standard_api
 
                                 }).OrderBy(x => x.ProductCode).ToList();
 
-
                                 query = $@"TRUNCATE TABLE {Tbl.product};";
                                 int ab = await _dp.Execute(query, null, Ecom_db);
 
@@ -456,6 +455,14 @@ namespace chc_pharma_API.Service.Standard_api
                                     int a = await _dp.Execute(query, productList, Ecom_db);
                                     if (a > 0)
                                     {
+                                        #region update Inventory amount
+
+                                        GetInventoryReqDTO obj = new GetInventoryReqDTO();
+                                        obj.Location = "2";
+                                        await GetInventory(obj);
+
+                                        #endregion
+
                                         return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
                                     }
                                 }
@@ -483,6 +490,7 @@ namespace chc_pharma_API.Service.Standard_api
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
         public async Task<StandardResDTO> SearchCustomer(SearchCustomerReqDTO obj)
         {
             string query = string.Empty;
@@ -502,7 +510,7 @@ namespace chc_pharma_API.Service.Standard_api
                 if (data != null && data.Result == ResponseMessage.WS_SUCCESS)
                 {
                     var Data = JsonSerializer.Deserialize<StandardAPIResponse>(data.Data);
-                    if(Data != null)
+                    if (Data != null)
                     {
                         if (data.Data is JsonElement dataElement && dataElement.TryGetProperty("Customer", out JsonElement Customer))
                         {
@@ -520,6 +528,100 @@ namespace chc_pharma_API.Service.Standard_api
             }
             return new StandardResDTO(ResponseMessage.WS_FAILURE, ResponseMessage.Failed);
         }
+
+        public async Task<ResponseDTO> GetInventory(GetInventoryReqDTO obj)
+        {
+            string query = string.Empty;
+            ErrorMessage = string.Empty;
+            try
+            {
+                var parameter = new
+                {
+                    Params = obj
+                };
+
+                ApiObj apiObj = new ApiObj();
+                apiObj.requestBody = parameter;
+                apiObj.methodName = StandardAPI.processData;
+                apiObj.serviceMethodName = StandardAPI.GetInventory;
+
+                var data = await CallAPI(apiObj);
+                if (data != null)
+                {
+
+                    if (data?.Data is JsonElement root &&
+                        root.TryGetProperty("Inventory", out JsonElement inventory) &&
+                        inventory.TryGetProperty("Items", out JsonElement items) &&
+                        items.TryGetProperty("Item", out JsonElement item))
+                    {
+                        var rawProductList = JsonSerializer.Deserialize<List<Dictionary<string, JsonElement>>>(item.GetRawText());
+
+                        if (rawProductList != null)
+                        {
+
+                            if (rawProductList != null)
+                            {
+                                // Convert the raw data into strongly-typed DTO objects
+                                var InventoryProductList = rawProductList.Select(item => new GetInventoryResDTO
+                                {
+                                    ProductCode = item.TryGetValue("ProductCode", out var productCodeElement) &&
+                                                  long.TryParse(productCodeElement.GetString(), out var productCode)
+                                                    ? productCode
+                                                    : 0,
+                                    MRP = item.TryGetValue("MRP", out var MRPElement) &&
+                                           double.TryParse(MRPElement.GetString(), out var MRP)
+                                             ? MRP
+                                             : 0,
+                                    SalesPrice = item.TryGetValue("SalesPrice", out var SalesPriceElement) &&
+                                                  double.TryParse(SalesPriceElement.GetString(), out var SalesPrice)
+                                                    ? SalesPrice
+                                                    : 0,
+
+                                    SaleUnit = item.TryGetValue("SaleUnit", out var SaleUnitElement) &&
+                                               double.TryParse(SaleUnitElement.GetString(), out var SaleUnit)
+                                                 ? SaleUnit
+                                                 : 0,
+                                    LastModifiedOn = item.TryGetValue("LastModifiedOn", out var LastModifiedOnElement) &&
+                                                      DateTime.TryParse(LastModifiedOnElement.GetString(), out var LastModifiedOn)
+                                                    ? LastModifiedOn
+                                                    : null,
+                                    PerUnitSalesPrice = item.TryGetValue("PerUnitSalesPrice", out var PerUnitSalesPriceElement) &&
+                                                          double.TryParse(PerUnitSalesPriceElement.GetString(), out var PerUnitSalesPrice)
+                                                            ? PerUnitSalesPrice
+                                                            : 0,
+
+
+                                }).OrderBy(x => x.ProductCode).ToList();
+
+                                if (InventoryProductList.Count() > 0)
+                                {
+                                    query = GetInventoryReqDTO.product_updateInventory();
+                                    int a = await _dp.Execute(query, InventoryProductList, Ecom_db);
+                                    if (a > 0)
+                                    {
+                                        return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+                                    }
+                                }
+                            }
+
+
+                        }
+                    }
+
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
 
         public async Task<StandardResDTO> AddCustomer(Customer obj)
         {
@@ -541,10 +643,10 @@ namespace chc_pharma_API.Service.Standard_api
                 if (data != null && data.Result == ResponseMessage.WS_SUCCESS)
                 {
                     //var Data = JsonSerializer.Deserialize<object>(data.Data);
-                        if (data.Data is JsonElement dataElement && dataElement.TryGetProperty("CustomerCode", out var CustomerCode))
-                        {
-                            data.Data = CustomerCode;
-                        }
+                    if (data.Data is JsonElement dataElement && dataElement.TryGetProperty("CustomerCode", out var CustomerCode))
+                    {
+                        data.Data = CustomerCode;
+                    }
                 }
                 return data;
 

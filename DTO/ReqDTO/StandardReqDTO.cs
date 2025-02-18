@@ -89,6 +89,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double WebMRP { get; set; }
         public string ProtectedProduct { get; set; }
         public double DefaultDiscountPercentage { get; set; }
+        public DateTime? LastModifiedOn {  get; set; }
+        public double PerUnitSalesPrice {  get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
         #region Query
@@ -120,6 +122,64 @@ VALUES
         public string SearchBy { get; set; }
         public string SearchFor { get; set; }
     }
+
+
+    public class GetInventoryReqDTO
+    {
+        public string Location{ get; set; } = string.Empty;
+        public string DateFilter{ get; set; } = string.Empty;
+        public string ProductCode{ get; set; } = string.Empty;
+
+        #region Query
+
+        internal static string product_updateInventory()
+        {
+            return $@"UPDATE {Tbl.product}
+                    set MRP= @MRP,
+                    SalesPrice = @SalesPrice,
+                    LastModifiedOn = @LastModifiedOn,
+                    SaleUnit = @SaleUnit,
+                    PerUnitSalesPrice = @PerUnitSalesPrice
+                    WHERE ProductCode =  @ProductCode";
+        }
+
+        #endregion
+    }
+
+
+    // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
+    public class GetInventoryResDTO
+    {
+        public long ProductCode { get; set; }
+        public string EANCode { get; set; }
+        public string ItemCode { get; set; }
+        public string ItemName { get; set; }
+        public string BatchDescription { get; set; }
+        public string ExpiryDate { get; set; }
+        public double MRP { get; set; }
+        public double Stock { get; set; }
+        public string StockUOM { get; set; }
+        public double SalesPrice { get; set; }
+        public double TaxRate { get; set; }
+        public DateTime? LastModifiedOn { get; set; }
+        public double SaleUnit { get; set; }
+        public double PerUnitSalesPrice { get; set; }
+        public string SizeDescription { get; set; }
+        public double SafetyStockPercentage { get; set; }
+        public string HSNCode { get; set; }
+        public string BrandName { get; set; }
+        public string DepartmentName { get; set; }
+        public string DivisionName { get; set; }
+        public string SeasonDescription { get; set; }
+        public string SupplierName { get; set; }
+        public string AlternateProductCodes { get; set; }
+        public string ArticleNumber { get; set; }
+        public string ProductCategoryName { get; set; }
+    }
+
+
+
+
 
     // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);
     public class Customer

@@ -1458,6 +1458,32 @@
     ]
   },
   {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
+    "Method": "GetLatLngFromAddress",
+    "RelativePath": "api/Geocoding/GetLatLngFromAddress",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "address",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddandUpdateCategory",
     "RelativePath": "api/Home/AddandUpdateCategory",
@@ -2214,7 +2240,7 @@
     ]
   },
   {
-    "ContainingType": "chc_pharma_API.Controllers.Payment_manager.PaymentController",
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.PaymentController",
     "Method": "AddandUpdatePayment",
     "RelativePath": "api/Payment/AddandUpdatePayment",
     "HttpMethod": "POST",
@@ -2240,7 +2266,7 @@
     ]
   },
   {
-    "ContainingType": "chc_pharma_API.Controllers.Payment_manager.PaymentController",
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.PaymentController",
     "Method": "GetPaymentDetails",
     "RelativePath": "api/Payment/GetPaymentDetails",
     "HttpMethod": "POST",
@@ -2299,6 +2325,32 @@
     "IsController": true,
     "Order": 0,
     "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Standard_api.StandardController",
+    "Method": "GetInventory",
+    "RelativePath": "api/Standard/GetInventory",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetInventoryReqDTO",
+        "IsRequired": true
+      }
+    ],
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",

@@ -4,7 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
-using chc_pharma_API.IService.IPayment_manager;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using System.IO;

@@ -2605,6 +2605,44 @@
         }
       }
     },
+    "/api/Geocoding/GetLatLngFromAddress": {
+      "get": {
+        "tags": [
+          "Geocoding"
+        ],
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/AddandUpdateCategory": {
       "post": {
         "tags": [
@@ -4184,6 +4222,54 @@
         }
       }
     },
+    "/api/Standard/GetInventory": {
+      "post": {
+        "tags": [
+          "Standard"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetInventoryReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetInventoryReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetInventoryReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Standard/AddCustomer": {
       "post": {
         "tags": [
@@ -5510,9 +5596,17 @@
             "type": "integer",
             "format": "int32"
           },
+          "state_name": {
+            "type": "string",
+            "nullable": true
+          },
           "country_id": {
             "type": "integer",
             "format": "int32"
+          },
+          "country_name": {
+            "type": "string",
+            "nullable": true
           },
           "postal_code": {
             "type": "string",
@@ -5523,6 +5617,14 @@
             "format": "int32"
           },
           "address_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "location_latitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "location_longitude": {
             "type": "string",
             "nullable": true
           },
@@ -6950,6 +7052,24 @@
         },
         "additionalProperties": false
       },
+      "GetInventoryReqDTO": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateFilter": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "GetProductListReqDTO": {
         "type": "object",
         "properties": {
@@ -7850,6 +7970,15 @@
             "nullable": true
           },
           "defaultDiscountPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "lastModifiedOn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "perUnitSalesPrice": {
             "type": "number",
             "format": "double"
           },

@@ -2,18 +2,12 @@
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
-using chc_pharma_API.Service.Standard_api;
-using Microsoft.IdentityModel.Tokens;
-using Newtonsoft.Json;
-using System.Globalization;
-using System.Linq;
-using System.Net.Security;
-using System.Text.Json;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using chc_pharma_API.Service.Common_manager;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
 {
@@ -23,16 +17,20 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;  
         private readonly IStandardService _standardService;
+        private readonly IGeocodingService _geocodingService;
+
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService)
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
             _standardService = standardService;
+            _geocodingService = geocodingService;
+
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
@@ -478,6 +476,16 @@ namespace chc_pharma_API.Service.User_manager
                 DeleteAddressReqDTO setPrimary = new DeleteAddressReqDTO();
                 setPrimary.patient_id = obj.patient_id;
                 setPrimary.address_id = obj.address_id;
+
+                var address = obj.house_no_and_name + ", " + obj.street_name + ", " + obj.area_name + ", " + obj.city + ", " + obj.postal_code;
+
+                var (lat, lng, err) =   await _geocodingService.GetLatLngFromAddressAsync(address);
+
+                if (err == null || err == "") {
+                    obj.location_latitude = lat.ToString();
+                    obj.location_longitude = lng.ToString();
+                }
+
                 if (obj.address_id == 0)
                 {
                     query = AddandUpdateAddressReqDTO.address_insert();

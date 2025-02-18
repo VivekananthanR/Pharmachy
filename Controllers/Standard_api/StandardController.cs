@@ -41,6 +41,13 @@ namespace chc_pharma_API.Controllers.Standard_api
             return await _standardService.SearchCustomer(obj);
         }
         #endregion
+        #region HttpPost=api/Standard/GetInventory
+        [HttpPost("GetInventory")]
+        public async Task<ActionResult<ResponseDTO>> GetInventory(GetInventoryReqDTO obj)
+        {
+            return await _standardService.GetInventory(obj);
+        }
+        #endregion
 
 
         #region HttpPost=api/Standard/AddCustomer

@@ -3,7 +3,7 @@ using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
-using chc_pharma_API.IService.IPayment_manager;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IToken;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
@@ -11,7 +11,7 @@ using SharpCompress;
 using System.Net.Http;
 using System.Text;
 
-namespace chc_pharma_API.Service.Payment_manager
+namespace chc_pharma_API.Service.Common_manager
 {
     public class PaymentService : IPaymentService
     {

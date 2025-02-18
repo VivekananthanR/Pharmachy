@@ -8,5 +8,6 @@
         public readonly static string GetProducts = "GetProducts";
         public readonly static string SearchCustomer = "SearchCustomer";
         public readonly static string AddCustomer = "AddCustomer";
+        public readonly static string GetInventory = "GetInventory";
     }
 }

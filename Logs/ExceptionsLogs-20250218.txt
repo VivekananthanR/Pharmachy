@@ -1,0 +1,20 @@
+2025-02-18 12:22:14.564 +05:30 [ERR] (New Error) => Object = {"Location":"2","DateFilter":"","ProductCode":"","$type":"GetInventoryReqDTO"} and Error = System.Text.Json.JsonException: The JSON value could not be converted to System.Collections.Generic.List`1[System.Collections.Generic.Dictionary`2[System.String,System.Text.Json.JsonElement]]. Path: $ | LineNumber: 0 | BytePositionInLine: 1.
+   at System.Text.Json.ThrowHelper.ThrowJsonException_DeserializeUnableToConvertValue(Type propertyType)
+   at System.Text.Json.Serialization.JsonCollectionConverter`2.OnTryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, TCollection& value)
+   at System.Text.Json.Serialization.JsonConverter`1.TryRead(Utf8JsonReader& reader, Type typeToConvert, JsonSerializerOptions options, ReadStack& state, T& value, Boolean& isPopulatedValue)
+   at System.Text.Json.Serialization.JsonConverter`1.ReadCore(Utf8JsonReader& reader, T& value, JsonSerializerOptions options, ReadStack& state)
+   at System.Text.Json.Serialization.Metadata.JsonTypeInfo`1.Deserialize(Utf8JsonReader& reader, ReadStack& state)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 utf8Json, JsonTypeInfo`1 jsonTypeInfo, Nullable`1 actualByteCount)
+   at System.Text.Json.JsonSerializer.ReadFromSpan[TValue](ReadOnlySpan`1 json, JsonTypeInfo`1 jsonTypeInfo)
+   at System.Text.Json.JsonSerializer.Deserialize[TValue](String json, JsonSerializerOptions options)
+   at chc_pharma_API.Service.Standard_api.StandardService.GetInventory(GetInventoryReqDTO obj)
+2025-02-18 19:56:15.461 +05:30 [ERR] (New Error) => Object = {"address_id":27,"patient_id":10030,"address_name":"OFFICE","house_no_and_name":"23","street_name":"3rd Floor, Wood Head centre, Sivaganga Main Rd","area_name":"Nungambakkam","city":"Chennai","state_id":2,"state_name":null,"country_id":1,"country_name":null,"postal_code":"600034","address_type_id":2,"address_type":null,"location_latitude":null,"location_longitude":null,"is_primary":false,"is_active":true,"$type":"AddandUpdateAddressReqDTO"} and Error = System.InvalidOperationException: The requested operation requires an element of type 'String', but the target element has type 'Number'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+   at chc_pharma_API.Service.Common_manager.GeocodingService.GetLatLngFromAddressAsync(String address) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\GeocodingService.cs:line 64
+   at chc_pharma_API.Service.User_manager.UserService.AddandUpdateAddress(AddandUpdateAddressReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 482
+2025-02-18 19:56:37.469 +05:30 [ERR] (New Error) => Object = {"address_id":27,"patient_id":10030,"address_name":"OFFICE","house_no_and_name":"23","street_name":"3rd Floor, Wood Head centre, Sivaganga Main Rd","area_name":"Nungambakkam","city":"Chennai","state_id":2,"state_name":null,"country_id":1,"country_name":null,"postal_code":"600034","address_type_id":2,"address_type":null,"location_latitude":null,"location_longitude":null,"is_primary":false,"is_active":true,"$type":"AddandUpdateAddressReqDTO"} and Error = System.InvalidOperationException: The requested operation requires an element of type 'String', but the target element has type 'Number'.
+   at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.GetString(Int32 index, JsonTokenType expectedType)
+   at chc_pharma_API.Service.Common_manager.GeocodingService.GetLatLngFromAddressAsync(String address) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\GeocodingService.cs:line 64
+   at chc_pharma_API.Service.User_manager.UserService.AddandUpdateAddress(AddandUpdateAddressReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 482

@@ -1,11 +1,11 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IHome_manager;
-using chc_pharma_API.IService.IPayment_manager;
+using chc_pharma_API.IService.ICommon_manager;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace chc_pharma_API.Controllers.Payment_manager
+namespace chc_pharma_API.Controllers.Common_manager
 {
     [Route("api/[controller]")]
     [ApiController]
