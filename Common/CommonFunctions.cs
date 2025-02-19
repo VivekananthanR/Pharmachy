@@ -206,7 +206,7 @@ namespace chc_pharma_API.Common
         #endregion
 
 
-       
+
         public static async Task<string> InsertImage(IFormFile File, string folderPath, string fileName)
         {
 
@@ -218,10 +218,7 @@ namespace chc_pharma_API.Common
                 string filePath = Path.Combine(folderPath, fileName);
 
                 // Check if the file already exists, and delete it if it does
-                if (System.IO.File.Exists(filePath))
-                {
-                    System.IO.File.Delete(filePath);
-                }
+                DeleteImage(filePath);
 
                 // Create and save the new file
                 using FileStream stream = new FileStream(filePath, FileMode.Create);
@@ -231,6 +228,19 @@ namespace chc_pharma_API.Common
 
             return "Image not Uploaded";
         }
+
+
+        public static bool DeleteImage(string filePath)
+        {
+            if (System.IO.File.Exists(filePath))
+            {
+                System.IO.File.Delete(filePath);
+                return true;
+            }
+
+            return false;
+        }
+
 
         public static async Task<int> checkDirectory(string Path)
         {

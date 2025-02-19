@@ -95,6 +95,19 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+         #region HttpPost=api/User/RemoveProfileImg
+        [HttpGet("RemoveProfileImg"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> RemoveProfileImg([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);            
+            return await _userService.RemoveProfileImg(claimResult.id);
+        }
+        #endregion
+
+
+
+
+
         #region HttpGet=api/User/AddressType
         [HttpGet("AddressType")]
         public async Task<ActionResult<ResponseDTO>> AddressType()

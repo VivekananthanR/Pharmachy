@@ -15,7 +15,7 @@ namespace chc_pharma_API.Service.User_manager
     {
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
-        private readonly ITokenService _tokenService;  
+        private readonly ITokenService _tokenService;
         private readonly IStandardService _standardService;
         private readonly IGeocodingService _geocodingService;
 
@@ -274,7 +274,7 @@ namespace chc_pharma_API.Service.User_manager
                     query = SignUpReqDTO.tbl_patients_insert();
                 }
 
-                int c = await _dp.Execute(query,obj, Ecom_db);
+                int c = await _dp.Execute(query, obj, Ecom_db);
                 if (c == 0) return new ResponseDTO(false, ResponseMessage.Failed);
 
                 //get token and patient details
@@ -479,9 +479,10 @@ namespace chc_pharma_API.Service.User_manager
 
                 var address = obj.house_no_and_name + ", " + obj.street_name + ", " + obj.area_name + ", " + obj.city + ", " + obj.postal_code;
 
-                var (lat, lng, err) =   await _geocodingService.GetLatLngFromAddressAsync(address);
+                var (lat, lng, err) = await _geocodingService.GetLatLngFromAddressAsync(address);
 
-                if (err == null || err == "") {
+                if (err == null || err == "")
+                {
                     obj.location_latitude = lat.ToString();
                     obj.location_longitude = lng.ToString();
                 }
@@ -490,13 +491,13 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     query = AddandUpdateAddressReqDTO.address_insert();
 
-                    a = await _dp.ExecuteAndGetId(query, obj,Ecom_db);
+                    a = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     obj.address_id = a;
                 }
                 else
                 {
                     query = AddandUpdateAddressReqDTO.address_update();
-                    a = await _dp.Execute(query,obj,Ecom_db);
+                    a = await _dp.Execute(query, obj, Ecom_db);
                 }
                 if (a > 0 && obj.is_primary)
                 {
@@ -659,12 +660,12 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
         public async Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj)
         {
             string query = string.Empty;
             try
             {
-
 
                 if (Validation.FileValidation(obj.file) != null)
                 {
@@ -696,6 +697,46 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+        public async Task<ResponseDTO> RemoveProfileImg(long patient_id)
+        {
+            string query = string.Empty;
+            try
+            {
+                query = $@"SELECT profile_img 
+                            FROM {Tbl.patients}
+                            WHERE patient_id = @patient_id;";
+
+
+                var filepath = (await _dp.SelectQuery<dynamic>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
+                if (filepath != null && filepath.profile_img != null)
+                {
+                    CommonFunctions.DeleteImage(Path.Combine(Directory.GetCurrentDirectory(), filepath.profile_img));
+                }
+
+
+                query = $@"UPDATE {Tbl.patients}
+                        SET profile_img = NULL
+                        WHERE patient_id =  @patient_id";
+
+                int removed = await _dp.Execute(query, new { patient_id = patient_id }, Ecom_db);
+                return new ResponseDTO(removed > 0, removed > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
 
         public async Task<bool> TokenValidation(TokenValidationReqDTO obj)
         {
@@ -858,7 +899,7 @@ namespace chc_pharma_API.Service.User_manager
             {
 
                 query = EMRPatientReqDTO.EMR_patients_Select();
-                if((await _dp.SelectQuery<dynamic>(query,obj,EMR_db)).Any())
+                if ((await _dp.SelectQuery<dynamic>(query, obj, EMR_db)).Any())
                 {
                     return new ResponseDTO(false, "Phone No is Already Exists");
                 }

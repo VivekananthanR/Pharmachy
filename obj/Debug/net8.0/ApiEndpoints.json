@@ -2950,6 +2950,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "RemoveProfileImg",
+    "RelativePath": "api/User/RemoveProfileImg",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
     "Method": "SetPrimaryAddress",
     "RelativePath": "api/User/SetPrimaryAddress",
     "HttpMethod": "POST",

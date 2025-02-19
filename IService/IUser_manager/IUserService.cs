@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
+using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IUser_manager
 {
@@ -15,6 +16,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);
         Task<ResponseDTO> ChangePatientPhoneNo(PatientLoginReqDTO obj, TokenClaim claimResult);
         Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj);
+        Task<ResponseDTO> RemoveProfileImg(long patient_id);
         Task<ResponseDTO> AddressType();
         Task<ResponseDTO> AddCountry(AddCountryReqDTO obj);
         Task<ResponseDTO> GetCountry(string country_name);
