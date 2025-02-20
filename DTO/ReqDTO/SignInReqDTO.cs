@@ -36,6 +36,25 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+
+    public class DeleteAccountReqDTO
+    {
+        public long? patient_id {  get; set; }
+        public string? phone_no {  get; set; }
+        public int otp { get; set; }
+
+
+        internal static string patients_delete()
+        {
+            return $@"Update {Tbl.patients}
+                    SET is_active = 0
+                    WHERE patient_id = @patient_id 
+                    AND phone_no = @phone_no";
+        }
+
+    }
+
+
     public class VerifyOtpReqDTO
     {
         public string phone_no { get; set; }

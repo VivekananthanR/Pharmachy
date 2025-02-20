@@ -2551,6 +2551,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "DeleteAccount",
+    "RelativePath": "api/User/DeleteAccount",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.DeleteAccountReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
     "Method": "DeleteAddress",
     "RelativePath": "api/User/DeleteAddress",
     "HttpMethod": "POST",
@@ -2657,7 +2688,7 @@
       },
       {
         "Name": "gu_id",
-        "Type": "System.Guid",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
       {
@@ -2667,7 +2698,7 @@
       },
       {
         "Name": "patient_id",
-        "Type": "System.Int64",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       }
     ],

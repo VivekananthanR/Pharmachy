@@ -29,6 +29,7 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+        
         //#region HttpPost=api/User/VerifyOtp
         //[HttpPost("VerifyOtp")]
         //public async Task<ActionResult<ResponseDTO>> VerifyOtp(VerifyOtpReqDTO obj)
@@ -83,6 +84,20 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.ChangePatientPhoneNo(obj,claimResult);
         }
         #endregion
+
+        #region HttpPost=api/User/DeleteAccount
+        [HttpPost("DeleteAccount"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> DeleteAccount([FromHeader] string Authorization, DeleteAccountReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            obj.phone_no = claimResult.phone_no;
+            return await _userService.DeleteAccount(obj);
+        }
+        #endregion
+
+
+
 
         #region HttpPost=api/User/EditPatientProfileImg
         [HttpPost("EditPatientProfileImg"), Authorize]

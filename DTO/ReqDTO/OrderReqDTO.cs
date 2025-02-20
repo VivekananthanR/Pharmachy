@@ -181,6 +181,12 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET quantity = @quantity
                     WHERE cart_id = @cart_id;";
         }
+
+        internal static string clearCart_delete()
+        {
+            return $@"DELETE {Tbl.cart}
+                    WHERE patient_id = @patient_id";
+        }
     }
 
     public class DeliveryReqDTO

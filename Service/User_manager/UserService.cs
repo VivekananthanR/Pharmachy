@@ -8,6 +8,7 @@ using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
 using chc_pharma_API.Service.Common_manager;
+using Microsoft.AspNetCore.Mvc;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
 {
@@ -817,6 +818,67 @@ namespace chc_pharma_API.Service.User_manager
                                 obj.phone_no = new_phone;
                                 data = await GetPatientDetails(obj);
                                 return new ResponseDTO(data);
+                            }
+                            else
+                            {
+                                return new ResponseDTO(false, ResponseMessage.Failed);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> DeleteAccount(DeleteAccountReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                PatientLoginReqDTO obj2 = new PatientLoginReqDTO();
+                obj2.phone_no = obj.phone_no;
+                obj2.otp = obj.otp;
+
+                if (obj.otp == 0)
+                {
+                    obj2.otp = CommonFunctions.GenerateOtp(6);
+
+                    #region send Otp to sms and email
+                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj2.otp + ".";
+                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
+                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj2.otp, "", "");
+                    #endregion
+                   
+                    query = PatientLoginReqDTO.Send_otp_insert(obj2);
+                    int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+
+                    return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
+                }
+                else
+                {
+                    var data = await GetPatientDetails(obj2);
+
+                    if (data == null && obj.otp != 0) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                    else
+                    {
+                        if (data.expiry_datetime < DateTime.Now)
+                        {
+                            return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                        }
+                        else
+                        {
+                            query = DeleteAccountReqDTO.patients_delete();
+                            int a = await _dp.Execute(query, obj, Ecom_db);
+
+                            if (a > 0)
+                            {
+                                return new ResponseDTO(true, "Account Deleted");
                             }
                             else
                             {

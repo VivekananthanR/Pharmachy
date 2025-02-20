@@ -1,0 +1,55 @@
+2025-02-20 11:43:43.581 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 667439","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 11:44:59.038 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 957481","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 11:45:43.049 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 333187","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 11:49:39.020 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 145883","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 11:50:39.105 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 322170","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 11:51:17.628 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 420679","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 15:11:00.819 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 499694","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 15:11:59.135 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 823255","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 15:15:03.037 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 788390","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 15:16:38.905 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 0","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157
+2025-02-20 15:18:07.334 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 138789","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
+   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
+   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
+   at System.Net.Mail.MailAddressCollection.Add(String addresses)
+   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 157

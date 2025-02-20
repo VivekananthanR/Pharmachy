@@ -51,6 +51,18 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
+        #region HttpGet=api/Order/ClearCartList
+        [HttpGet("ClearCartList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> ClearCartList([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+
+            return await _orderService.ClearCartList(claimResult.id);
+        }
+        #endregion
+
+
+
         #region HttpPost=api/Order/PlaceOrder
         [HttpPost("PlaceOrder"), Authorize]
         public async Task<ActionResult<ResponseDTO>> PlaceOrder([FromHeader] string Authorization, OrderReqDTO Obj)

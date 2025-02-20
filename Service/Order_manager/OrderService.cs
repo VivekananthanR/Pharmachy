@@ -42,9 +42,11 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
 
-                if (objList != null && objList.Count() > 0) {
-                    foreach (var item in objList) {
-                        changed = await AddUpdateCate(item);                        
+                if (objList != null && objList.Count() > 0)
+                {
+                    foreach (var item in objList)
+                    {
+                        changed = await AddUpdateCate(item);
                     }
                 }
                 else
@@ -107,9 +109,9 @@ namespace chc_pharma_API.Service.Order_manager
             {
                 if (obj.delivery_id == 0) query = DeliveryReqDTO.delivery_details_insert();
                 else query = DeliveryReqDTO.delivery_details_update();
-                changed =  await _dp.Execute(query, obj, Ecom_db);
+                changed = await _dp.Execute(query, obj, Ecom_db);
 
-                return new ResponseDTO(changed > 0, changed > 0 ? (obj.delivery_id == 0 ? ResponseMessage.Saved_Successfully: ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.delivery_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -168,6 +170,25 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> ClearCartList(long patient_id)
+        {
+
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = CardReqDTO.clearCart_delete();
+                int a = await _dp.Execute(query, new { patient_id = patient_id }, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? "Cart Clear" : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> GetDeliveryDetails(DeliveryReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -175,7 +196,7 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
                 query = DeliveryReqDTO.delivery_details_select();
-                var data = (await _dp.SelectQuery<DeliveryReqDTO>(query,obj, Ecom_db)).ToList();
+                var data = (await _dp.SelectQuery<DeliveryReqDTO>(query, obj, Ecom_db)).ToList();
                 return new ResponseDTO(data);
             }
             catch (Exception ex)

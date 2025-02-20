@@ -15,6 +15,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj);
         Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);
         Task<ResponseDTO> ChangePatientPhoneNo(PatientLoginReqDTO obj, TokenClaim claimResult);
+        Task<ResponseDTO> DeleteAccount(DeleteAccountReqDTO obj);
         Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj);
         Task<ResponseDTO> RemoveProfileImg(long patient_id);
         Task<ResponseDTO> AddressType();
