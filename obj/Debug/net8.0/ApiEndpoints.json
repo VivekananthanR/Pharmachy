@@ -2101,6 +2101,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "ClearCartList",
+    "RelativePath": "api/Order/ClearCartList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
     "Method": "GetCartList",
     "RelativePath": "api/Order/GetCartList",
     "HttpMethod": "GET",

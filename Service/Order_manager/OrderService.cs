@@ -293,16 +293,23 @@ namespace chc_pharma_API.Service.Order_manager
                     query = OrderItemsReqDTO.order_items_insert();
                     await _dp.Execute(query, Obj.orderItemsReqDTOs, Ecom_db);
 
-                    PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
-                    paymentReqDTO.order_id = Obj.order_id;
-                    paymentReqDTO.patient_id = Obj.patient_id;
-                    paymentReqDTO.payment_method = Obj.payment_method;
-                    paymentReqDTO.payment_datetime = Obj.payment_datetime;
-                    paymentReqDTO.payment_status = Obj.payment_status;
-                    paymentReqDTO.transaction_id = Obj.transaction_id;
-                    paymentReqDTO.amount = Obj.net_payable;
+                    if (Obj.transaction_id != null && Obj.transaction_id != "")
+                    {
 
-                    await _paymentService.UpdatePayment(paymentReqDTO);
+                        var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+                        Obj.payment_method = data?.Method;
+
+                        PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
+                        paymentReqDTO.order_id = Obj.order_id;
+                        paymentReqDTO.patient_id = Obj.patient_id;
+                        paymentReqDTO.payment_method = Obj.payment_method;
+                        paymentReqDTO.payment_datetime = Obj.payment_datetime;
+                        paymentReqDTO.payment_status = Obj.payment_status;
+                        paymentReqDTO.transaction_id = Obj.transaction_id;
+                        paymentReqDTO.amount = Obj.net_payable;
+
+                        await _paymentService.UpdatePayment(paymentReqDTO);
+                    }
 
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }

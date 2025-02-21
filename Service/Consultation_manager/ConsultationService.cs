@@ -257,8 +257,8 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                 if (obj.transaction_id != null && obj.transaction_id != "")
                 {
-                    //var data = await _paymentService.GetPaymentDetailsFromRazorpay(obj.transaction_id);
-                    //obj.payment_method = data?.Method;
+                    var data = await _paymentService.GetPaymentDetailsFromRazorpay(obj.transaction_id);
+                    obj.payment_method = data?.Method;
 
                     PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
                     paymentReqDTO.consultation_bookings_id = obj.consultation_bookings_id;
