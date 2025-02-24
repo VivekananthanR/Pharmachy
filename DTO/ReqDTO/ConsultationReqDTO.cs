@@ -161,22 +161,22 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
         public List<AppointmentDateReqDTO> appointmentDate { get; set; }
 
-//        internal static string EMR_book_appointment_insert()
-//        {
-//            return $@"INSERT INTO {Tbl.EMR_book_appointment}
-//                    (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees, fees, payed_amount, mode_id, created_by)
-//                    VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees, @fees, @payed_amount, @mode_id, @created_by);";
-//        }
+        //        internal static string EMR_book_appointment_insert()
+        //        {
+        //            return $@"INSERT INTO {Tbl.EMR_book_appointment}
+        //                    (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees, fees, payed_amount, mode_id, created_by)
+        //                    VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees, @fees, @payed_amount, @mode_id, @created_by);";
+        //        }
 
-//        internal static string EMR_book_appointment_update()
-//        {
-//            return $@"UPDATE {Tbl.EMR_book_appointment}
-//SET specialty_type_id = @specialty_type_id, doctors_id = @doctors_id, patient_remarks =@patient_remarks, payment_remarks =@payment_remarks,
-//previous_appointment_id = @previous_appointment_id, next_date = @next_date, later_pay = @later_pay, consult_fees = @consult_fees, fees = @fees, payed_amount = @payed_amount,
-//mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
-//WHERE appointment_id = @appointment_id;";
-//        }
-         internal static string EMR_book_appointment_insert()
+        //        internal static string EMR_book_appointment_update()
+        //        {
+        //            return $@"UPDATE {Tbl.EMR_book_appointment}
+        //SET specialty_type_id = @specialty_type_id, doctors_id = @doctors_id, patient_remarks =@patient_remarks, payment_remarks =@payment_remarks,
+        //previous_appointment_id = @previous_appointment_id, next_date = @next_date, later_pay = @later_pay, consult_fees = @consult_fees, fees = @fees, payed_amount = @payed_amount,
+        //mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
+        //WHERE appointment_id = @appointment_id;";
+        //        }
+        internal static string EMR_book_appointment_insert()
         {
             return $@"INSERT INTO {Tbl.EMR_book_appointment}
                     (patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id, next_date, later_pay, consult_fees,
@@ -253,7 +253,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long consultation_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long doctors_id { get; set; }
-        public string? doctor_name {  get; set; }
+        public string? doctor_name { get; set; }
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
         public long consultation_timings_id { get; set; }
@@ -376,7 +376,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
-     public class PatientPrescription : PrescriptionImgReqDTO
+    public class PatientPrescription : PrescriptionImgReqDTO
     {
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
@@ -428,7 +428,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long prescription_img_id { get; set; }
         public long patient_prescription_id { get; set; }
         public string presciption_file { get; set; }
-        public IFormFile file { get; set; }
+        public IFormFile? file { get; set; }
         public string file_name { get; set; }
         public int priority { get; set; }
         public DateTime? created_datetime { get; set; }
@@ -476,6 +476,35 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class GetTokenResDTO
+    {
+
+        public long consultation_bookings_id { get; set; }
+        public long patient_id { get; set; }
+        public int consult_type_id { get; set; }
+        public DateTime booking_datetime { get; set; }
+        public string booking_status { get; set; }
+        public TimeSpan consultation_time {  get; set; }
+
+
+
+        #region Query
+
+        internal static string consultation_bookings_Select()
+        {
+            return $@"SELECT a.consultation_bookings_id, a.patient_id, a.consult_type_id, a.booking_datetime, a.booking_status, b.consultation_time 
+                    FROM {Tbl.consultation_bookings} as a
+                    inner join {Tbl.consultation_timings} as b
+                    on a.consult_type_id = b.consultation_timings_id
+                        WHERE gu_id = @gu_id 
+                        AND a.is_active = 1;";
+        }
+
+        #endregion
+
+    }
+
 
 
 }

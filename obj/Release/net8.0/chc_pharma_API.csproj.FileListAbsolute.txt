@@ -80,3 +80,5 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\chc_pharm
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.build.endpoints.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.chc_pharma_API.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.upToDateCheck.txt
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\AgoraIO.dll
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Crc32.NET.dll

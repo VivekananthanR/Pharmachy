@@ -5,6 +5,8 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Ou
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.deps.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.runtimeconfig.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.pdb
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\AgoraIO.dll
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Crc32.NET.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Dapper.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Microsoft.AspNetCore.Authentication.JwtBearer.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Microsoft.Extensions.DependencyModel.dll

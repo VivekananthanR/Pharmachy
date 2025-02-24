@@ -105,6 +105,14 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.BookConsultation(obj);
         }
         #endregion
+
+        #region HttpGet=api/Consultation/GetAgoraToken?channelName=s&uid=
+        [HttpGet("GetAgoraToken")]
+        public async Task<ActionResult<ResponseDTO>> GetAgoraToken(string channelName)
+        {
+            return await _consultationService.GetAgoraToken(channelName);
+        }
+        #endregion
                         
         #region HttpPost=api/Consultation/BookConsultationList
         [HttpPost("BookConsultationList"), Authorize]
@@ -149,6 +157,16 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.patient_id = claimResult.id;
             return await _consultationService.UploadPrescription(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Consultation/UploadPreviousPrescription
+        [HttpPost("UploadPreviousPrescription"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UploadPreviousPrescription([FromHeader] string Authorization, PatientPrescription obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            return await _consultationService.UploadPreviousPrescription(obj);
         }
         #endregion
 

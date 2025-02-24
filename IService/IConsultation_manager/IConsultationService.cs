@@ -18,11 +18,13 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray();
         Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj);
         Task<ResponseDTO> BookConsultation(ConsultationBookingReqDTO obj);
+        Task<ResponseDTO> GetAgoraToken(string channelName);
         Task<ResponseDTO> BookConsultationList(ConsultationBookingReqDTO obj);
         Task<List<ConsultationBookingReqDTO>> BookConsultationArray(ConsultationBookingReqDTO obj);
         Task<ResponseDTO> BookConsultationObj(ConsultationBookingReqDTO obj);
         Task<ResponseDTO> UploadPrescriptions(PatientPrescriptionReqDTO obj);
         Task<ResponseDTO> UploadPrescription(PatientPrescription obj);
+        Task<ResponseDTO> UploadPreviousPrescription(PatientPrescription obj);
         Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj);
 
 

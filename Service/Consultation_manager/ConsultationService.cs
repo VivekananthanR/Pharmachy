@@ -5,8 +5,8 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IToken;
-using System.IO;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
+using AgoraIO.Rtc;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {
@@ -19,6 +19,9 @@ namespace chc_pharma_API.Service.Consultation_manager
         private readonly IPaymentService _paymentService;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
+
+        private readonly string _appId = "1d05a3640a8b434c95bf912e20e8d6cc";
+        private readonly string _appCertificate = "8415628d4da64344a57ee30199fd9b8f";
 
         public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IPaymentService paymentService)
         {
@@ -247,7 +250,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 {
                     query = ConsultationBookingReqDTO.consultation_bookings_insert();
                     obj.consultation_bookings_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
-                    changed = obj.consultation_bookings_id > 0 ? 1:0;
+                    changed = obj.consultation_bookings_id > 0 ? 1 : 0;
                 }
                 else
                 {
@@ -271,10 +274,10 @@ namespace chc_pharma_API.Service.Consultation_manager
                     paymentReqDTO.amount = obj.amount;
 
                     await _paymentService.UpdatePayment(paymentReqDTO);
-                    
+
                 }
 
-                return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.Booked: ResponseMessage.Failed);
+                return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.Booked : ResponseMessage.Failed);
 
             }
             catch (Exception ex)
@@ -284,6 +287,87 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
 
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<ResponseDTO> GetAgoraToken(string channelName)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = GetTokenResDTO.consultation_bookings_Select();
+                var data = (await _dp.SelectQuery<GetTokenResDTO>(query, new { gu_id = channelName }, Ecom_db)).FirstOrDefault();
+                if (data != null)
+                {
+                    var date = data.booking_datetime.ToString("yyyy-MM-dd");
+                    var time = data.consultation_time.ToString();
+
+                    if (!time.Contains("."))
+                    {
+                        time += ".000";
+                    }
+
+                    DateTime parsedDate = DateTime.ParseExact($"{date} {time}", "yyyy-MM-dd HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture);
+
+
+                    long booking_time = ((DateTimeOffset)parsedDate).ToUnixTimeSeconds();
+                    uint current_time = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+                    uint expiration_timestamp = (uint)booking_time + 1740; // 1740 is 29 minutes
+
+                    if (expiration_timestamp < current_time)
+                    {
+                        if (data.booking_status == "completed")
+                        {
+                            return new ResponseDTO(false, "Your Slot time is Expired");
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, "Your Slot time is Expired. Please Rescheduled your Time or Re-Book Your Slot");
+                        }
+                    }
+                    else if (booking_time > (current_time + 600)) // 600 is 10 minutes
+                    {
+                        return new ResponseDTO(false, $@"Please Wait {(booking_time - current_time + 600) / 60} Minutes");
+                    }
+
+                    string token = GenerateRtcToken(channelName, expiration_timestamp);
+
+                    return new ResponseDTO(new { Token = token });
+                }
+                else
+                {
+                    return new ResponseDTO(false, "Invalid Channel Name");
+                }
+            }
+            catch (Exception ex)
+            {
+                // Handle errors
+                CommonFunctions.ILoging(channelName, ex.ToString());
+                return new ResponseDTO(false, "Error generating token: " + ex.Message);
+            }
+        }
+
+
+        private string GenerateRtcToken(string channelName, uint expiration_timestamp)
+        {
+            //int expireTimeInSeconds = 3600;
+            // Calculate the expiration timestamp
+            //uint privilegeTs = (uint)(DateTime.UtcNow.AddSeconds(expireTimeInSeconds).Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
+            uint privilegeTs = expiration_timestamp;
+
+            // Generate the token using RtcTokenBuilder
+            RtcTokenBuilder obj = new RtcTokenBuilder();
+            return obj.BuildToken(
+                _appId,          // Your Agora App ID
+                _appCertificate, // Your Agora App Certificate
+                channelName,    // The channel name
+                true,           // Publisher flag (true if the user can publish streams)
+                privilegeTs      // Privilege expiration time
+            );
         }
 
 
@@ -446,6 +530,46 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+        
+        public async Task<ResponseDTO> UploadPreviousPrescription(PatientPrescription obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.patient_prescription_id == 0)
+                {
+                    query = PatientPrescriptionReqDTO.patient_prescription_insert();
+                    obj.patient_prescription_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                }
+                else
+                {
+                    query = PatientPrescriptionReqDTO.patient_prescription_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                if (obj.patient_prescription_id != 0)
+                {
+
+                    query = PrescriptionImgReqDTO.prescription_img_insert();
+                    int changed = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                    return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+                }
+                else
+                {
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj)
         {
@@ -509,7 +633,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                             await ReschedualAppointment(obj.appointmentDate[0]);
 
 
-                            if(obj.payed_amount == obj.total_amount)
+                            if (obj.payed_amount == obj.total_amount)
                             {
                                 await _dp.Execute(Book_appointmentReqDTO.EMR_appointment_date_UpdatePayementStatus(), obj, EMR_db);
                             }
