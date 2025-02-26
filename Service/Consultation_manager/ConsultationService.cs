@@ -56,6 +56,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
         public async Task<ResponseDTO> GetDaysList()
         {
             ErrorMessage = string.Empty;

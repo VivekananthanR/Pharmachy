@@ -48,7 +48,7 @@
               "RelativeDocumentMoniker": "Service\\Consultation_manager\\ConsultationService.cs",
               "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\ConsultationService.cs",
               "RelativeToolTip": "Service\\Consultation_manager\\ConsultationService.cs",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAAABwAAAAdAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACIAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-02-24T10:13:54.149Z",
               "EditorCaption": ""
@@ -63,8 +63,7 @@
               "RelativeToolTip": "DTO\\ResDTO\\ResponseDTO.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAA1AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-02-24T09:58:23.471Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-02-24T09:58:23.471Z"
             },
             {
               "$type": "Document",
@@ -76,8 +75,7 @@
               "RelativeToolTip": "IService\\IConsultation_manager\\IConsultationService.cs",
               "ViewState": "AgIAAAsAAAAAAAAAAIA8wBcAAABNAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-02-24T09:44:16.08Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-02-24T09:44:16.08Z"
             },
             {
               "$type": "Document",
@@ -89,8 +87,7 @@
               "RelativeToolTip": "DTO\\ReqDTO\\ConsultationReqDTO.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAALoBAAA+AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-02-24T04:49:08.573Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-02-24T04:49:08.573Z"
             },
             {
               "$type": "Document",
@@ -102,8 +99,7 @@
               "RelativeToolTip": "Controllers\\Consultation_manager\\ConsultationController.cs",
               "ViewState": "AgIAAI4AAAAAAAAAAIA0wKgAAABIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-02-22T05:59:52.89Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-02-22T05:59:52.89Z"
             }
           ]
         }
