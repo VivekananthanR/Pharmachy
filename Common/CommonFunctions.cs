@@ -18,8 +18,13 @@ namespace chc_pharma_API.Common
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
 
-        public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
-        public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
+        //Live
+        //public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
+        //public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
+
+        //Testing
+        public static string razorpayKey = "rzp_test_h2z4HOppJ7PKwQ";
+        public static string razorpaySecret = "AD4CztNyEwNGsPbILbNXrYMH";
 
         #region Live or local
         public static bool DataOnLive()

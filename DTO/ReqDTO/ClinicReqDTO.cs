@@ -55,7 +55,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     FROM {Tbl.clinic_master} as a
 					left join {Tbl.city} as b
 					on a.main_city_id = b.city_id
-                    WHERE (@clinic_id = 0 OR clinic_id = @clinic_id);";
+                    WHERE (@clinic_id = 0 OR clinic_id = @clinic_id)
+                    AND a.is_active  = 1 ;";
         }
 
         internal static string clinic_master_insert()

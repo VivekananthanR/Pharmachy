@@ -295,16 +295,16 @@ namespace chc_pharma_API.Service.Order_manager
 
                     if (Obj.transaction_id != null && Obj.transaction_id != "")
                     {
-
                         var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
-                        Obj.payment_method = data?.Method;
 
                         PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
                         paymentReqDTO.order_id = Obj.order_id;
                         paymentReqDTO.patient_id = Obj.patient_id;
-                        paymentReqDTO.payment_method = Obj.payment_method;
-                        paymentReqDTO.payment_datetime = Obj.payment_datetime;
-                        paymentReqDTO.payment_status = Obj.payment_status;
+
+                        paymentReqDTO.payment_method = data?.Method;
+                        paymentReqDTO.payment_datetime = DateTime.Now;
+                        
+                        paymentReqDTO.payment_status = "completed";
                         paymentReqDTO.transaction_id = Obj.transaction_id;
                         paymentReqDTO.amount = Obj.net_payable;
 

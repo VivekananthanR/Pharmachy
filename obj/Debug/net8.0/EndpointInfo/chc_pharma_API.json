@@ -7676,6 +7676,11 @@
             "format": "int64",
             "nullable": true
           },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "phone_no": {
             "type": "string",
             "nullable": true
@@ -7732,6 +7737,10 @@
           "verify_otp": {
             "type": "integer",
             "format": "int32"
+          },
+          "distance_km": {
+            "type": "string",
+            "nullable": true
           },
           "expected_arrival": {
             "type": "string",

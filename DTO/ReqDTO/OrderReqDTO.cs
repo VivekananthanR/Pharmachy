@@ -10,6 +10,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? doctor_id { get; set; }
         public long? address_id { get; set; }
         public long? billing_address_id { get; set; }
+        public long? clinic_id {  get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
         public DateTime? order_datetime { get; set; }
@@ -24,6 +25,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string order_status { get; set; }
         public string payment_status { get; set; }
         public int verify_otp { get; set; }
+        public string distance_km { get; set; }
         public DateTime? expected_arrival { get; set; }
         public DateTime? placed_datetime { get; set; }
         public DateTime? shipped_datetime { get; set; }
@@ -43,11 +45,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string orders_insert()
         {
             return $@"INSERT INTO {Tbl.orders}
-                    ( patient_id, doctor_id, address_id, billing_address_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
-                    delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status,
+                    ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
+                    delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km,
                     verify_otp, expected_arrival)
-                    VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
-                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status,
+                    VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
+                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km,
                     @verify_otp, DATEADD(MINUTE, 30, GETDATE()));";
         }
 
@@ -61,6 +63,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     doctor_id,
                     address_id,
                     billing_address_id,
+clinic_id,
                     phone_no,
                     alt_phone_no,
                     order_datetime,
@@ -73,6 +76,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     net_payable,
                     order_by,
                     order_status,
+                    distance_km,
                     payment_status,
                     verify_otp,
                     expected_arrival,
