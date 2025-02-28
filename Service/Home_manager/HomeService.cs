@@ -324,9 +324,23 @@ namespace chc_pharma_API.Service.Home_manager
                       FROM tbl_category_menu
                       WHERE label_name LIKE '%' + @label_name + '%' AND is_active = 1;",
 
-                    @"SELECT sub_category_id as id, label_name as label, 'Sub_Category' as value_type, img_name, routerLink
-                      FROM tbl_sub_category
-                      WHERE label_name LIKE '%' + @label_name + '%' AND is_active = 1;",
+                     @"SELECT a.sub_category_id as id, a.label_name as label, 'Main_Sub_Category' as value_type, a.img_name, a.routerLink, c.category_id as categoryId, a.sub_category_id as mainCategoryId, 0 as subCategoryID
+                      FROM tbl_sub_category as a
+					  LEFT JOIN tbl_sub_category_title as b
+					  on a.sub_category_title_id = b.sub_category_title_id
+					  LEFT JOIN tbl_category_menu as c
+					  ON b.category_id = c.category_id
+                      WHERE a.main_sub_category_id IS NULL AND a.label_name LIKE '%' + @label_name + '%' AND a.is_active = 1;",
+
+                    @"SELECT a.sub_category_id as id, a.label_name as label, 'Sub_Category' as value_type, a.img_name, a.routerLink, d.category_id as categoryId, a.main_sub_category_id as mainCategoryId, a.sub_category_id as subCategoryID
+                      FROM tbl_sub_category AS a
+					  LEFT JOIN tbl_sub_category AS b
+					  ON a.main_sub_category_id = b.sub_category_id AND A.main_sub_category_id IS NOT NULL
+					  LEFT JOIN tbl_sub_category_title as c
+					  ON b.sub_category_title_id = c.sub_category_title_id
+					  LEFT JOIN tbl_category_menu as d
+					  ON c.category_id = d.category_id
+                      WHERE a.main_sub_category_id IS NOT NULL AND a.label_name LIKE '%' + @label_name + '%' AND a.is_active = 1;",
 
                     @"SELECT ProductCode as id, ProductName as label, 'Product' as value_type, '' as img_name, '' as routerLink
                       FROM tbl_product

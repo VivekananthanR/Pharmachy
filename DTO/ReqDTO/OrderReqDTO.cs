@@ -57,13 +57,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             string condition = $@" WHERE (@order_id = 0 OR order_id = @order_id)
                                 AND (@patient_id= 0 OR patient_id = @patient_id)
-                                AND (@doctor_id = 0 OR doctor_id = @doctor_id) ";
+                                AND (@doctor_id = 0 OR doctor_id = @doctor_id)
+                                AND is_active = 1";
             return $@"SELECT order_id,
                     patient_id,
                     doctor_id,
                     address_id,
                     billing_address_id,
-clinic_id,
+                    clinic_id,
                     phone_no,
                     alt_phone_no,
                     order_datetime,
@@ -260,9 +261,9 @@ clinic_id,
     public class ReviewReqDTO
     {
         public long review_id { get; set; }
-        public long order_id { get; set; }
-        public long patient_id { get; set; }
-        public long delivery_id { get; set; }
+        public long? order_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? delivery_id { get; set; }
         public int order_ratings { get; set; }
         public int delivery_ratings { get; set; }
         public string notes { get; set; }
@@ -270,6 +271,15 @@ clinic_id,
         public bool is_active { get; set; }
 
         #region Query
+
+        internal static string tbl_review_select()
+        {
+            return $@"SELECT review_id 
+                    FROM {Tbl.review}
+                    WHERE review_id = @review_id 
+                    OR (order_id = @order_id AND (patient_id = @patient_id OR delivery_id = @delivery_id));";
+        }
+
 
         internal static string review_insert()
         {
@@ -283,7 +293,8 @@ clinic_id,
             return $@"UPDATE {Tbl.review}
                     SET order_id = @order_id, patient_id = @patient_id, delivery_id = @delivery_id, 
                     order_ratings = @order_ratings, delivery_ratings = @delivery_ratings, notes = @notes
-                    WHERE review_id = @review_id;";
+                    WHERE review_id = @review_id
+                    OR order_id = @order_id;";
         }
 
         internal static string review_select()

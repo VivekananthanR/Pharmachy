@@ -190,6 +190,17 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+        #region HttpGet=api/User/GetAddressObj?address_id=
+        [HttpGet("GetAddressObj"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetAddressObj([FromHeader] string Authorization, long address_id)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _userService.GetAddressObj(claimResult.id, address_id);
+        }
+        #endregion
+
+
+
         #region HttpPost=api/User/DeleteAddress
         [HttpPost("DeleteAddress"), Authorize]
         public async Task<ActionResult<ResponseDTO>> DeleteAddress([FromHeader] string Authorization,DeleteAddressReqDTO obj)

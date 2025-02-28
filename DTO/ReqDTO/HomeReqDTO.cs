@@ -253,6 +253,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string value_type { get; set; }
         public string img_name { get; set; }
         public string routerLink { get; set; }
+        public long? categoryId { get; set; }
+        public long? mainCategoryId { get; set; }
+        public long? subCategoryID { get; set; }
     }
 
 

@@ -549,6 +549,30 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+          public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
+
+                query = AddandUpdateAddressReqDTO.address_select();
+                var data = (await _dp.SelectQuery<AddandUpdateAddressReqDTO>(query, new {patient_id = patient_id, address_id = address_id}, Ecom_db)).FirstOrDefault();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
         public async Task<ResponseDTO> DeleteAddress(DeleteAddressReqDTO obj)
         {
             ErrorMessage = string.Empty;

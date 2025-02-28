@@ -128,8 +128,16 @@ namespace chc_pharma_API.Service.Order_manager
             int changed = 0;
             try
             {
-                if (obj.review_id == 0) query = ReviewReqDTO.review_insert();
-                else query = ReviewReqDTO.review_update();
+                query = ReviewReqDTO.tbl_review_select();
+                if((await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any())
+                {
+                    query = ReviewReqDTO.review_update();
+                }
+                else
+                {
+                    query = ReviewReqDTO.review_insert();
+                }
+
                 changed = await _dp.Execute(query, obj, Ecom_db);
 
                 return new ResponseDTO(changed > 0, changed > 0 ? (obj.review_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
@@ -223,6 +231,76 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
+        public async Task<ResponseDTO> CheckOrderInProgress(long patient_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"SELECT TOP 1 order_id,
+                    patient_id,
+                    doctor_id,
+                    address_id,
+                    billing_address_id,
+                    clinic_id,
+                    phone_no,
+                    alt_phone_no,
+                    order_datetime,
+                    amount,
+                    total_Tax_Percentage,
+                    total_Tax_Amount,
+                    delivery_charges,
+                    used_hw_coins,
+                    sub_total_amount,
+                    net_payable,
+                    order_by,
+                    order_status,
+                    distance_km,
+                    payment_status,
+                    verify_otp,
+                    expected_arrival,
+                    placed_datetime,
+                    shipped_datetime,
+                    delivered_datetime,
+                    canceled_datetime,
+                    deleted_datetime,
+                    is_active from tbl_orders
+                    WHERE patient_id = @patient_id
+                    AND delivered_datetime IS NULL
+                    AND canceled_datetime IS NULL
+                    AND is_active = 1
+                    ORDER BY order_id DESC;";
+
+                var data = (await _dp.SelectQuery<OrderReqDTO>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
+
+                if (data != null)
+                {
+                    query = OrderItemsReqDTO.order_items_select();
+                    data.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = data.order_id }, Ecom_db)).ToList();
+                    if (data.orderItemsReqDTOs.Count > 0)
+                    {
+                        foreach (var subItem in data.orderItemsReqDTOs)
+                        {
+                            GetProductListReqDTO obj2 = new GetProductListReqDTO();
+                            obj2.ProductCode = subItem.ProductCode;
+                            subItem.ProductList2ResDTO = await _homeService.GetProductListObj(obj2);
+                        }
+                    }
+
+                }
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
         public async Task<List<OrderReqDTO>> GetOrderArray(OrderReqDTO obj)
         {
             string query = OrderReqDTO.orders_select();
@@ -303,7 +381,7 @@ namespace chc_pharma_API.Service.Order_manager
 
                         paymentReqDTO.payment_method = data?.Method;
                         paymentReqDTO.payment_datetime = DateTime.Now;
-                        
+
                         paymentReqDTO.payment_status = "completed";
                         paymentReqDTO.transaction_id = Obj.transaction_id;
                         paymentReqDTO.amount = Obj.net_payable;

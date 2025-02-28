@@ -84,6 +84,18 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
+        #region HttpGet=api/Order/CheckOrderInProgress
+        [HttpGet("CheckOrderInProgress"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> CheckOrderInProgress([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _orderService.CheckOrderInProgress(claimResult.id);
+        }
+        #endregion
+
+
+
+
         #region HttpPost=api/Order/AddUpdateDeliveryDetails
         [HttpPost("AddUpdateDeliveryDetails")]
         public async Task<ActionResult<ResponseDTO>> AddUpdateDeliveryDetails(DeliveryReqDTO obj)
@@ -101,9 +113,11 @@ namespace chc_pharma_API.Controllers.Order_manager
         #endregion
         
         #region HttpPost=api/Order/AddUpdateReviews
-        [HttpPost("AddUpdateReviews")]
-        public async Task<ActionResult<ResponseDTO>> AddUpdateReviews(ReviewReqDTO obj)
+        [HttpPost("AddUpdateReviews"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateReviews([FromHeader] string Authorization, ReviewReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
             return await _orderService.AddUpdateReviews(obj);
         }
         #endregion

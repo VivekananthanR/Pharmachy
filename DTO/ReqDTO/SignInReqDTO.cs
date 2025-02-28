@@ -290,6 +290,22 @@ namespace chc_pharma_API.DTO.ReqDTO
                                 where a.is_active=1 AND a.patient_id={patient_id};";
             return query;
         }
+        internal static string address_select()
+        {
+            string query = $@"select address_id,address_name, patient_id, house_no_and_name, street_name, area_name, city, a.state_id,c.state_name, a.country_id, d.country_name, postal_code,
+                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active, a.location_latitude, a.location_longitude
+                                from {Tbl.address} as a
+								left join {Tbl.address_type} as b
+								on a.address_type_id = b.address_type_id
+                                left join {Tbl.state} as c 
+								on a.state_id = c.state_id
+								left join {Tbl.country} as d
+								on a.country_id = d.country_id
+                                where a.is_active=1 
+                                AND a.patient_id= @patient_id 
+                                AND address_id = @address_id;";
+            return query;
+        }
 
         #endregion
     }
