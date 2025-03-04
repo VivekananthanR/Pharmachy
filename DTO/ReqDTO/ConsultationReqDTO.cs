@@ -254,9 +254,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid gu_id { get; set; }
         public long doctors_id { get; set; }
         public string? doctor_name { get; set; }
+        public string img_name { get; set; }
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
         public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set; }
@@ -296,9 +298,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.gu_id,
                         a.doctors_id,
 						c.doctor_name,
+                        c.img_name,
                         a.patient_id,
                         a.consult_type_id,
                         a.consultation_timings_id,
+						d.consultation_time,
                         a.booking_datetime,
                         a.completed_datetime,
                         a.cancel_datetime,
@@ -316,11 +320,23 @@ namespace chc_pharma_API.DTO.ReqDTO
 						ON a.consultation_bookings_id = b.consultation_bookings_id
 						LEFT JOIN tbl_doctors AS c
 						ON a.doctors_id = c.doctors_id
+						LEFT JOIN tbl_consultation_timings as d
+						ON a.consultation_timings_id = d.consultation_timings_id
                         WHERE (@consultation_bookings_id = 0 OR a.consultation_bookings_id = @consultation_bookings_id)
                         AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
                         AND (@patient_id = 0 OR a.patient_id = @patient_id)
-                        AND (@booking_status IS NULL OR a.booking_status = @booking_status);";
+                        AND (@booking_status IS NULL OR a.booking_status = @booking_status)
+                        ORDER BY a.consultation_bookings_id DESC;";
         }
+
+
+        internal static string Reschedule_consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.consultation_bookings}
+                    SET booking_datetime = @booking_datetime, consultation_timings_id = @consultation_timings_id
+                    WHERE consultation_bookings_id = @consultation_bookings_id";
+        }
+
 
         #endregion
     }
@@ -485,7 +501,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int consult_type_id { get; set; }
         public DateTime booking_datetime { get; set; }
         public string booking_status { get; set; }
-        public TimeSpan consultation_time {  get; set; }
+        public TimeSpan consultation_time { get; set; }
 
 
 

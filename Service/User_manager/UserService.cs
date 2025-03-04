@@ -19,12 +19,13 @@ namespace chc_pharma_API.Service.User_manager
         private readonly ITokenService _tokenService;
         private readonly IStandardService _standardService;
         private readonly IGeocodingService _geocodingService;
+        private readonly IQikberrychatService _qikberrychatService;
 
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService)
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService)
         {
             _dp = dp;
             _config = config;
@@ -34,6 +35,7 @@ namespace chc_pharma_API.Service.User_manager
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _qikberrychatService = qikberrychatService;
         }
 
         //public async Task<ResponseDTO> VerifyOtp(SignUpReqDTO obj)
@@ -193,9 +195,12 @@ namespace chc_pharma_API.Service.User_manager
                     obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
-                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
-                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
-                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj.otp;
+
+                    await _qikberrychatService.ChcOtpForLogging(otpObj);
                     #endregion
 
                     query = VerifyOtpReqDTO.Send_otp_insert(obj);
@@ -282,6 +287,14 @@ namespace chc_pharma_API.Service.User_manager
                 PatientLoginReqDTO reqobj = new PatientLoginReqDTO();
                 reqobj.phone_no = obj.phone_no;
                 reqobj.otp = 0;
+
+                WelcomeMessageReqDTO welcomemsg = new WelcomeMessageReqDTO();
+                welcomemsg.phone_no = obj.phone_no;
+                welcomemsg.patient_name = obj.patient_name;
+
+                await _qikberrychatService.ChcWelcomMessage(welcomemsg);
+
+
                 return new ResponseDTO(await GetPatientDetails(reqobj));
             }
             catch (Exception ex)
@@ -308,9 +321,12 @@ namespace chc_pharma_API.Service.User_manager
                     obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
-                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
-                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
-                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj.otp;
+
+                    await _qikberrychatService.ChcOtpForLogging(otpObj);
                     #endregion
 
                     query = PatientLoginReqDTO.Send_otp_insert(obj);
@@ -805,9 +821,13 @@ namespace chc_pharma_API.Service.User_manager
                     obj.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
-                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj.otp + ".";
-                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
-                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj.otp, "", "");
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj.otp;
+
+                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+
                     #endregion
                     obj.phone_no = claimResult.phone_no;
                     query = PatientLoginReqDTO.Send_otp_insert(obj);
@@ -874,9 +894,13 @@ namespace chc_pharma_API.Service.User_manager
                     obj2.otp = CommonFunctions.GenerateOtp(6);
 
                     #region send Otp to sms and email
-                    string mess = "Hello from Healthwatch Telediagnostics! Your OTP for mobile validation is " + obj2.otp + ".";
-                    await CommonFunctions.SendSMS("", obj.phone_no, mess, "1207162347812252076");
-                    CommonFunctions.SendEmail("", "OTP for email updationg with HWConnect", "Your OTP for Email Updation with HWConnect is " + obj2.otp, "", "");
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj2.otp;
+
+                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+
                     #endregion
                    
                     query = PatientLoginReqDTO.Send_otp_insert(obj2);

@@ -168,10 +168,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             obj.patient_id = claimResult.id;
             return await _consultationService.UploadPreviousPrescription(obj);
         }
-        #endregion
-
-
-        
+        #endregion                
         
          #region HttpPost=api/Consultation/UploadPrescriptionsList
         [HttpPost("UploadPrescriptionsList"), Authorize]
@@ -184,19 +181,22 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #endregion
 
 
+        #region HttpGet=api/Consultation/CancelConsultationByPatient?consultation_bookings_id=
+        [HttpGet("CancelConsultationByPatient"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> CancelConsultationByPatient(long consultation_bookings_id)
+        {
+            return await _consultationService.CancelConsultationByPatient(consultation_bookings_id);
+        }
+        #endregion
 
 
-
-
-
-
-
-
-
-
-
-
-
+        #region HttpPost=api/Consultation/RescheduleConsultationByPatient
+        [HttpPost("RescheduleConsultationByPatient"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> RescheduleConsultationByPatient(ConsultationBookingReqDTO obj)
+        {
+            return await _consultationService.RescheduleConsultationByPatient(obj);
+        }
+        #endregion
 
 
 

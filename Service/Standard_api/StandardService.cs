@@ -21,6 +21,7 @@ namespace chc_pharma_API.Service.Standard_api
 
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
+
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 

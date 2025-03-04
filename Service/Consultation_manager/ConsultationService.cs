@@ -355,12 +355,8 @@ namespace chc_pharma_API.Service.Consultation_manager
 
         private string GenerateRtcToken(string channelName, uint expiration_timestamp)
         {
-            //int expireTimeInSeconds = 3600;
-            // Calculate the expiration timestamp
-            //uint privilegeTs = (uint)(DateTime.UtcNow.AddSeconds(expireTimeInSeconds).Subtract(new DateTime(1970, 1, 1))).TotalSeconds;
             uint privilegeTs = expiration_timestamp;
 
-            // Generate the token using RtcTokenBuilder
             RtcTokenBuilder obj = new RtcTokenBuilder();
             return obj.BuildToken(
                 _appId,          // Your Agora App ID
@@ -531,7 +527,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> UploadPreviousPrescription(PatientPrescription obj)
         {
             ErrorMessage = string.Empty;
@@ -594,6 +590,49 @@ namespace chc_pharma_API.Service.Consultation_manager
                     }
                 }
                 return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> CancelConsultationByPatient(long consultation_bookings_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"UPDATE tbl_consultation_bookings
+                            SET cancel_datetime = GETDATE(), booking_status ='canceled'
+                            WHERE consultation_bookings_id = @consultation_bookings_id;";
+
+                var updated = await _dp.Execute(query, new { consultation_bookings_id = consultation_bookings_id }, Ecom_db);
+                return new ResponseDTO(updated > 0, updated > 0 ? "Appointment Canceled" : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(consultation_bookings_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> RescheduleConsultationByPatient(ConsultationBookingReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = ConsultationBookingReqDTO.Reschedule_consultation_bookings_update();
+                var updated = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(updated > 0, updated > 0 ? "Your Appointment is Rescheduled" : ResponseMessage.Failed);
+
             }
             catch (Exception ex)
             {

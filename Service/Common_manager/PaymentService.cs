@@ -15,9 +15,11 @@ namespace chc_pharma_API.Service.Common_manager
 {
     public class PaymentService : IPaymentService
     {
+
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
+
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");

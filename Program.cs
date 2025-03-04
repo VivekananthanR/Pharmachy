@@ -82,6 +82,7 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IGeocodingService, GeocodingService>();
+builder.Services.AddScoped<IQikberrychatService, QikberrychatService>();
 #endregion
 
 builder.Services.AddSingleton<StandardTokenResDTO>();

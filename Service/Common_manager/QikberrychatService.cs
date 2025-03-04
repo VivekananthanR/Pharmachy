@@ -1,0 +1,661 @@
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.ICommon_manager;
+using chc_pharma_API.IService.IDapper;
+using chc_pharma_API.IService.IToken;
+using chc_pharma_API.Service.Standard_api;
+using Microsoft.OpenApi.Writers;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using static System.Net.Mime.MediaTypeNames;
+
+namespace chc_pharma_API.Service.Common_manager
+{
+    public class QikberrychatService : IQikberrychatService
+    {
+
+        private readonly IDapperSqlService _dp;
+        private readonly IConfiguration _config;
+
+        public string ErrorMessage = string.Empty;
+        public string EMR_db = CommonFunctions.GetConnectionString("emr");
+        public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
+
+        private readonly IHttpClientFactory _httpClientFactory;
+
+        public QikberrychatService(IDapperSqlService dp, IConfiguration config, IHttpClientFactory httpClientFactory)
+        {
+            _dp = dp;
+            _config = config;
+
+            EMR_db = CommonFunctions.GetConnectionString("emr");
+            Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _httpClientFactory = httpClientFactory;
+        }
+
+        public async Task<ResponseDTO> ChcWelcomMessage(WelcomeMessageReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "welcome_msg";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91"+obj.phone_no;
+                sMSReqDTO.template_id = "1107173838812988016"; //CHC Welcome msg
+                sMSReqDTO.message = "Vanakkam and welcome to CHC Pharmacy! Enjoy authentic medicine, essentials, free home delivery, CHC Coins on purchases and more!";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        
+        public async Task<ResponseDTO> ChcOtpForLogging(ChcOtpForLoggingReqDTO obj)
+        {
+            try
+            {
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91"+obj.phone_no;
+                sMSReqDTO.template_id = "1107173838787487103"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! The OTP is {obj.otp} for logging in to your CHC Pharmacy account. Do NOT share it with anyone.";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> ChcOrderConfirmation(ChcOrderConfirmationReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "order_confirmation";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173838828906238"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy is confirmed and will be delivered by {obj.deliveryed_by}. Call 74-3003-3003 for assistance.";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> ChcDispatchConfirmation(ChcDispatchConfirmationReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "dispatch_confirmation";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173838875124163"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy has been dispatched and will be delivered by {obj.deliveryed_by}. See you soon!";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+                
+        public async Task<ResponseDTO> ChcDeliveryConfirmation(ChcDeliveryConfirmationReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = obj.delivery_address });
+                parameters.Add(new Parameter { type = "text", text = obj.google_review_link });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "order_delivery_confirmation";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173838894363937"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy is delivered (to {obj.delivery_address}). Please rate and review us: https://maps.app.goo.gl/TxgudyvWG2BDpwhj9";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        
+                
+        public async Task<ResponseDTO> ChcInvoiceForPatient(ChcInvoiceForPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> headerparameters = new List<Parameter>();
+                headerparameters.Add(new Parameter { type = "document", document = new Document {link=obj.invoice_link,filename=obj.file_name } });
+
+
+                List<Parameter> bodyparameters = new List<Parameter>();
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.order_id });
+
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "bill_for_walk_in_patient";
+                whatsappBasicReqDTO.headerParameters = headerparameters;
+                whatsappBasicReqDTO.bodyParameters = bodyparameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+               
+                
+        public async Task<ResponseDTO> ChcOnlineAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> bodyparameters = new List<Parameter>();
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
+
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "online_appointments"; ;
+                whatsappBasicReqDTO.bodyParameters = bodyparameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<ResponseDTO> ChcClinicAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                parameters.Add(new Parameter { type = "text", text = obj.google_location });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "clinic_appointment_patient";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173838925980338"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! Your appointment at CHC Pharmacy Clinic is confirmed for {obj.booking_date} at {obj.booking_time}. Directions: {obj.google_location}";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+        
+        public async Task<ResponseDTO> ChcOnlineAppointmentsDoctor(ChcOnlineAppointmentsDoctorReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                parameters.Add(new Parameter { type = "text", text = obj.app_link });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "online_appointment_doctor";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173839226570831"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! You have a new online appointment for {obj.booking_date} at {obj.booking_time}. Manage your appointments in the CHC Pharmacy Doctors App.";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> ChcClinicAppointmentsDoctor(ChcClinicAppointmentsDoctorReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_first_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_last_name });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                parameters.Add(new Parameter { type = "text", text = obj.app_link });
+                parameters.Add(new Parameter { type = "text", text = obj.direction_link});
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "clinic_appointment_doctor";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173839215515235"; 
+                sMSReqDTO.message = $"Vanakkam! You have a new appointment at CHC Pharmacy Clinic for {obj.booking_date} at {obj.booking_time}. Manage appointment in the CHC Pharmacy Doctors App.";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+
+        
+        public async Task<ResponseDTO> ChcReminderClinicAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "reminder_clinic_appointment";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> ChcReminderOnlineAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "reminder_online_appointment_patient";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                sMSReqDTO.to = "+91" + obj.phone_no;
+                sMSReqDTO.template_id = "1107173839373504051";
+                sMSReqDTO.message = $"Vanakkam! You have an online appointment today with our {obj.booking_date} at {obj.booking_time}. Please be available for the call at the scheduled time. See you soon! - CHC Pharmacy";
+
+                await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
+
+
+
+
+
+        #region Whatsapp API Method
+        public async Task<WhatsappResDTO> WhatsappMessageCallAPI(WhatsappBasicReqDTO obj)
+        {
+            string query = string.Empty;
+            try
+            {
+                List<Component> components = new List<Component>();
+
+                if (obj.headerParameters != null && obj.headerParameters.Count() > 0)
+                {
+                    components.Add(new Component { type = "header", parameters = obj.headerParameters });
+                }
+                if (obj.bodyParameters != null && obj.bodyParameters.Count() > 0)
+                {
+                    components.Add(new Component { type = "body", parameters = obj.bodyParameters });
+
+                }
+
+                Template template = new Template();
+                template.name = obj.template_name;
+                template.language = "en";
+                template.components = components;
+
+                WhatsappReqDTO whatsappReqDTO = new WhatsappReqDTO();
+
+                whatsappReqDTO.to_contact = "+91" + obj.phone_no;
+                whatsappReqDTO.type = "template";
+                whatsappReqDTO.template = template;
+
+
+
+
+                var client = _httpClientFactory.CreateClient();
+
+                var jsonRequestBody = JsonSerializer.Serialize(whatsappReqDTO);
+
+                var content = new StringContent(jsonRequestBody, Encoding.UTF8, "application/json");
+
+                client.DefaultRequestHeaders.Add("QIKCHAT-API-KEY", _config["Qikberrychat:QIKCHAT-API-KEY"]);
+
+
+                var apiUrl = "https://api.qikchat.in/v1/messages";
+                var response = await client.PostAsync(apiUrl, content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+
+                    var tokenResponse = JsonSerializer.Deserialize<WhatsappResDTO>(responseBody);
+
+                    if (tokenResponse != null && tokenResponse.status && tokenResponse.data != null)
+                    {
+                        return new WhatsappResDTO(tokenResponse.data);
+                    }
+
+                    return new WhatsappResDTO(false, ResponseMessage.Failed);
+                }
+                else
+                {
+                    var errorResponse = await response.Content.ReadAsStringAsync();
+                    return new WhatsappResDTO(false, "API call failed: " + errorResponse);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new WhatsappResDTO(false, ErrorMessage);
+        }
+        #endregion
+
+        #region SMS API Method
+        public async Task<SMSResDTO> SMSMessageCallAPI(SMSReqDTO obj)
+        {
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var jsonRequestBody = JsonSerializer.Serialize(obj);
+                var content = new StringContent(jsonRequestBody, Encoding.UTF8, "application/json");
+
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _config["Qikberrychat:Bearer-Token"]);
+
+                var apiUrl = "https://rest.qikberry.ai/v1/sms/messages";
+                var response = await client.PostAsync(apiUrl, content);
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var tokenResponse = JsonSerializer.Deserialize<SMSResDTO>(responseBody);
+
+                    if (tokenResponse != null && tokenResponse.error == null)
+                    {
+                        return tokenResponse; // ✅ Successfully parsed response
+                    }
+                    return new SMSResDTO("false", new Error { to = "Unexpected API response" });
+                }
+                else
+                {
+                    return new SMSResDTO("false", new Error { to = "API call failed: " + responseBody });
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                return new SMSResDTO("false", new Error { to = ResponseMessage.Please_Try_Again });
+            }
+        }
+
+
+        #endregion
+
+
+
+
+    }
+}
