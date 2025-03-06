@@ -2529,8 +2529,60 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcClinicAppointmentsDoctor",
-    "RelativePath": "api/Qikberrychat/ChcClinicAppointmentsDoctor",
+    "Method": "Chc_Appointment_Canceled_To_Doctor",
+    "RelativePath": "api/Qikberrychat/Chc_Appointment_Canceled_To_Doctor",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ChcAppointmentCanceledToDoctorReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "ChcAppointmentCChc_Appointment_Canceled_To_PatientanceledToPatient",
+    "RelativePath": "api/Qikberrychat/Chc_Appointment_Canceled_To_Patient",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ChcAppointmentCanceledToPatientReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Clinic_Appointments_Doctor",
+    "RelativePath": "api/Qikberrychat/Chc_Clinic_Appointments_Doctor",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2555,8 +2607,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcClinicAppointmentsPatient",
-    "RelativePath": "api/Qikberrychat/ChcClinicAppointmentsPatient",
+    "Method": "Chc_Clinic_Appointments_Patient",
+    "RelativePath": "api/Qikberrychat/Chc_Clinic_Appointments_Patient",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2581,8 +2633,60 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcDeliveryConfirmation",
-    "RelativePath": "api/Qikberrychat/ChcDeliveryConfirmation",
+    "Method": "Chc_Coin_Credit",
+    "RelativePath": "api/Qikberrychat/Chc_Coin_Credit",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Chc_Coin_CreditReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Coins_Redemption",
+    "RelativePath": "api/Qikberrychat/Chc_Coins_Redemption",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Chc_Coins_RedemptionReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Delivery_Confirmation",
+    "RelativePath": "api/Qikberrychat/Chc_Delivery_Confirmation",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2607,8 +2711,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcDispatchConfirmation",
-    "RelativePath": "api/Qikberrychat/ChcDispatchConfirmation",
+    "Method": "Chc_Dispatch_Confirmation",
+    "RelativePath": "api/Qikberrychat/Chc_Dispatch_Confirmation",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2633,8 +2737,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcInvoiceForPatient",
-    "RelativePath": "api/Qikberrychat/ChcInvoiceForPatient",
+    "Method": "Chc_Invoice_For_Patient",
+    "RelativePath": "api/Qikberrychat/Chc_Invoice_For_Patient",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2659,8 +2763,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcOnlineAppointmentsDoctor",
-    "RelativePath": "api/Qikberrychat/ChcOnlineAppointmentsDoctor",
+    "Method": "Chc_Online_Appointments_Doctor",
+    "RelativePath": "api/Qikberrychat/Chc_Online_Appointments_Doctor",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2685,8 +2789,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcOnlineAppointmentsPatient",
-    "RelativePath": "api/Qikberrychat/ChcOnlineAppointmentsPatient",
+    "Method": "Chc_Online_Appointments_Patient",
+    "RelativePath": "api/Qikberrychat/Chc_Online_Appointments_Patient",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2711,8 +2815,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcOrderConfirmation",
-    "RelativePath": "api/Qikberrychat/ChcOrderConfirmation",
+    "Method": "Chc_Order_Confirmation",
+    "RelativePath": "api/Qikberrychat/Chc_Order_Confirmation",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2737,8 +2841,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcOtpForLogging",
-    "RelativePath": "api/Qikberrychat/ChcOtpForLogging",
+    "Method": "Chc_Otp_For_Logging",
+    "RelativePath": "api/Qikberrychat/Chc_Otp_For_Logging",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2763,8 +2867,60 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcReminderClinicAppointmentPatient",
-    "RelativePath": "api/Qikberrychat/ChcReminderClinicAppointmentPatient",
+    "Method": "Chc_Payment_Confirm",
+    "RelativePath": "api/Qikberrychat/Chc_Payment_Confirm",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Chc_Payment_ConfirmReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Reminder_Clinic_Appointment_Doctor",
+    "RelativePath": "api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Doctor",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ChcReminderClinicAppointmentDoctorReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Reminder_Clinic_Appointment_Patient",
+    "RelativePath": "api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Patient",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2789,8 +2945,34 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcReminderOnlineAppointmentPatient",
-    "RelativePath": "api/Qikberrychat/ChcReminderOnlineAppointmentPatient",
+    "Method": "Chc_Reminder_Online_Appointment_Doctor",
+    "RelativePath": "api/Qikberrychat/Chc_Reminder_Online_Appointment_Doctor",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ChcReminderOnlineAppointmentDoctorReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Reminder_Online_Appointment_Patient",
+    "RelativePath": "api/Qikberrychat/Chc_Reminder_Online_Appointment_Patient",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
@@ -2815,8 +2997,8 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
-    "Method": "ChcWelcomMessage",
-    "RelativePath": "api/Qikberrychat/ChcWelcomMessage",
+    "Method": "Chc_Welcom_Message",
+    "RelativePath": "api/Qikberrychat/Chc_Welcom_Message",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,

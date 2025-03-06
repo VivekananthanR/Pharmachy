@@ -23,6 +23,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string postal_code { get; set; }
         public long main_city_id {  get; set; }
         public string? main_city { get; set; }
+        public string direction_link {  get; set; }
+        public string google_review_link {  get; set; }
         public DateTime created_datetime { get; set; }
         public bool is_active {  get; set; }
 
@@ -50,6 +52,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     postal_code,
                     created_datetime,
                     main_city_id,
+                    a.direction_link,
+                    a.google_review_link,
 					b.city as main_city,
                     a.is_active
                     FROM {Tbl.clinic_master} as a
@@ -63,9 +67,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.clinic_master}
                     (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id,
-                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id)
+                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, google_review_link)
                     VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id,
-                    @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id);";
+                    @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link, @google_review_link);";
         }
 
         internal static string clinic_master_update()
@@ -74,7 +78,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude,
                     location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id,
                     house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
-                    country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id
+                    country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link
                     WHERE clinic_id = @clinic_id";
         }
 

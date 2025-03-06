@@ -94,12 +94,70 @@
         public string booking_date { get; set; }
         public string booking_time { get; set; }
     }
+    
+    public class ChcReminderOnlineAppointmentDoctorReqDTO
+    {
+        public string phone_no { get; set; }
+        public string doctor_name {  get; set; }
+        public string booking_date { get; set; }
+        public string booking_time { get; set; }
+        public string app_link { get; set; }
+    }
+
+    
+    public class ChcReminderClinicAppointmentDoctorReqDTO
+    {
+        public string phone_no { get; set; }
+        public string doctor_name {  get; set; }
+        public string booking_time { get; set; }
+        public string direction_link { get; set; }
+    }
 
 
+    public class ChcAppointmentCanceledToPatientReqDTO
+    {
+        public string phone_no { get; set; }
+        public string patient_name { get; set; }
+        public string speciality_type {  get; set; }
+        public string booking_date { get; set; }
+        public string booking_time { get; set; }
+    }
+    
 
+    public class ChcAppointmentCanceledToDoctorReqDTO
+    {
+        public string phone_no { get; set; }
+        public string doctor_name { get; set; }
+        public string patient_name { get; set; }
+        public string constult_type {  get; set; }
+        public string booking_date { get; set; }
+        public string booking_time { get; set; }
+    }
+    
 
-
-
+    public class Chc_Coin_CreditReqDTO
+    {
+        public string phone_no { get; set; }
+        public string patient_name { get; set; }
+        public string no_coins_credit {  get; set; }
+        public string order_id { get; set; }
+        public string total_balance { get; set; }
+    }
+    public class Chc_Payment_ConfirmReqDTO
+    {
+        public string phone_no { get; set; }
+        public string patient_name { get; set; }
+        public string amount {  get; set; }
+        public string payment_type { get; set; }
+    }
+     public class Chc_Coins_RedemptionReqDTO
+    {
+        public string phone_no { get; set; }
+        public string patient_name { get; set; }
+        public string redeemed_coins {  get; set; }
+        public string order_id { get; set; }
+        public string total_balance { get; set; }
+    }
 
 
 

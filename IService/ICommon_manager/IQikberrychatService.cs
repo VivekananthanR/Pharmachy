@@ -5,18 +5,25 @@ namespace chc_pharma_API.IService.ICommon_manager
 {
     public interface IQikberrychatService
     {
-        Task<ResponseDTO> ChcWelcomMessage(WelcomeMessageReqDTO obj);
-        Task<ResponseDTO> ChcOtpForLogging(ChcOtpForLoggingReqDTO obj);
-        Task<ResponseDTO> ChcOrderConfirmation(ChcOrderConfirmationReqDTO obj);
-        Task<ResponseDTO> ChcDispatchConfirmation(ChcDispatchConfirmationReqDTO obj);
-        Task<ResponseDTO> ChcDeliveryConfirmation(ChcDeliveryConfirmationReqDTO obj);
-        Task<ResponseDTO> ChcInvoiceForPatient(ChcInvoiceForPatientReqDTO obj);
-        Task<ResponseDTO> ChcOnlineAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj);
-        Task<ResponseDTO> ChcClinicAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj);
-        Task<ResponseDTO> ChcOnlineAppointmentsDoctor(ChcOnlineAppointmentsDoctorReqDTO obj);
-        Task<ResponseDTO> ChcClinicAppointmentsDoctor(ChcClinicAppointmentsDoctorReqDTO obj);
-        Task<ResponseDTO> ChcReminderClinicAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj);
-        Task<ResponseDTO> ChcReminderOnlineAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Welcom_Message(WelcomeMessageReqDTO obj);
+        Task<ResponseDTO> Chc_Otp_For_Logging(ChcOtpForLoggingReqDTO obj);
+        Task<ResponseDTO> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj);
+        Task<ResponseDTO> Chc_Dispatch_Confirmation(ChcDispatchConfirmationReqDTO obj);
+        Task<ResponseDTO> Chc_Delivery_Confirmation(ChcDeliveryConfirmationReqDTO obj);
+        Task<ResponseDTO> Chc_Invoice_For_Patient(ChcInvoiceForPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Online_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Clinic_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Online_Appointments_Doctor(ChcOnlineAppointmentsDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Clinic_Appointments_Doctor(ChcClinicAppointmentsDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Reminder_Online_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Reminder_Online_Appointment_Doctor(ChcReminderOnlineAppointmentDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Doctor(ChcReminderClinicAppointmentDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Appointment_Canceled_To_Patient(ChcAppointmentCanceledToPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Appointment_Canceled_To_Doctor(ChcAppointmentCanceledToDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Coin_Credit(Chc_Coin_CreditReqDTO obj);
+        Task<ResponseDTO> Chc_Payment_Confirm(Chc_Payment_ConfirmReqDTO obj);
+        Task<ResponseDTO> Chc_Coins_Redemption(Chc_Coins_RedemptionReqDTO obj);
 
 
 

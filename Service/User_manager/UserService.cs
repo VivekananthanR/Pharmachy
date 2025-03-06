@@ -200,7 +200,7 @@ namespace chc_pharma_API.Service.User_manager
                     otpObj.phone_no = obj.phone_no;
                     otpObj.otp = obj.otp;
 
-                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
                     #endregion
 
                     query = VerifyOtpReqDTO.Send_otp_insert(obj);
@@ -292,7 +292,7 @@ namespace chc_pharma_API.Service.User_manager
                 welcomemsg.phone_no = obj.phone_no;
                 welcomemsg.patient_name = obj.patient_name;
 
-                await _qikberrychatService.ChcWelcomMessage(welcomemsg);
+                await _qikberrychatService.Chc_Welcom_Message(welcomemsg);
 
 
                 return new ResponseDTO(await GetPatientDetails(reqobj));
@@ -326,7 +326,7 @@ namespace chc_pharma_API.Service.User_manager
                     otpObj.phone_no = obj.phone_no;
                     otpObj.otp = obj.otp;
 
-                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
                     #endregion
 
                     query = PatientLoginReqDTO.Send_otp_insert(obj);
@@ -826,7 +826,7 @@ namespace chc_pharma_API.Service.User_manager
                     otpObj.phone_no = obj.phone_no;
                     otpObj.otp = obj.otp;
 
-                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
 
                     #endregion
                     obj.phone_no = claimResult.phone_no;
@@ -899,7 +899,7 @@ namespace chc_pharma_API.Service.User_manager
                     otpObj.phone_no = obj.phone_no;
                     otpObj.otp = obj2.otp;
 
-                    await _qikberrychatService.ChcOtpForLogging(otpObj);
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
 
                     #endregion
                    

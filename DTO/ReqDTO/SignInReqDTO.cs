@@ -71,7 +71,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string Send_otp_insert(SignUpReqDTO obj)
         {
             string query = $@"INSERT INTO {Tbl.otp_verification} (phone_no,email_id,otp,expiry_datetime,created_datetime)
-                            VALUES('{obj.phone_no}','{obj.email_id}',{obj.otp},DATEADD(MINUTE, 3, GETDATE()),GETDATE())";
+                            VALUES('{obj.phone_no}','{obj.email_id}',{obj.otp},DATEADD(MINUTE, 10, GETDATE()),GETDATE())";
             return query;
         }
 
@@ -103,7 +103,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string Send_otp_insert(PatientLoginReqDTO obj)
         {            
-            string query = $@"UPDATE {Tbl.patients} SET otp={obj.otp},expiry_datetime=DATEADD(MINUTE, 3, GETDATE())
+            string query = $@"UPDATE {Tbl.patients} SET otp={obj.otp},expiry_datetime=DATEADD(MINUTE, 10, GETDATE())
                 WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1;";
             return query;
         }

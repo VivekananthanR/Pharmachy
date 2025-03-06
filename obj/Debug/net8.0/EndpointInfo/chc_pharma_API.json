@@ -4471,7 +4471,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcWelcomMessage": {
+    "/api/Qikberrychat/Chc_Welcom_Message": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4519,7 +4519,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcOtpForLogging": {
+    "/api/Qikberrychat/Chc_Otp_For_Logging": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4567,7 +4567,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcOrderConfirmation": {
+    "/api/Qikberrychat/Chc_Order_Confirmation": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4615,7 +4615,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcDispatchConfirmation": {
+    "/api/Qikberrychat/Chc_Dispatch_Confirmation": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4663,7 +4663,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcDeliveryConfirmation": {
+    "/api/Qikberrychat/Chc_Delivery_Confirmation": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4711,7 +4711,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcInvoiceForPatient": {
+    "/api/Qikberrychat/Chc_Invoice_For_Patient": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4759,7 +4759,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcOnlineAppointmentsPatient": {
+    "/api/Qikberrychat/Chc_Online_Appointments_Patient": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4807,7 +4807,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcClinicAppointmentsPatient": {
+    "/api/Qikberrychat/Chc_Clinic_Appointments_Patient": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4855,7 +4855,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcOnlineAppointmentsDoctor": {
+    "/api/Qikberrychat/Chc_Online_Appointments_Doctor": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4903,7 +4903,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcClinicAppointmentsDoctor": {
+    "/api/Qikberrychat/Chc_Clinic_Appointments_Doctor": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4951,7 +4951,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcReminderClinicAppointmentPatient": {
+    "/api/Qikberrychat/Chc_Reminder_Online_Appointment_Patient": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -4999,7 +4999,7 @@
         }
       }
     },
-    "/api/Qikberrychat/ChcReminderOnlineAppointmentPatient": {
+    "/api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Patient": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -5019,6 +5019,342 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/ChcReminderClinicAppointmentPatientReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Reminder_Online_Appointment_Doctor": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderOnlineAppointmentDoctorReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderOnlineAppointmentDoctorReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderOnlineAppointmentDoctorReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Doctor": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderClinicAppointmentDoctorReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderClinicAppointmentDoctorReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcReminderClinicAppointmentDoctorReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Appointment_Canceled_To_Patient": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToPatientReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToPatientReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToPatientReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Appointment_Canceled_To_Doctor": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToDoctorReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToDoctorReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcAppointmentCanceledToDoctorReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Coin_Credit": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coin_CreditReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coin_CreditReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coin_CreditReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Payment_Confirm": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Payment_ConfirmReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Payment_ConfirmReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Payment_ConfirmReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Coins_Redemption": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coins_RedemptionReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coins_RedemptionReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Chc_Coins_RedemptionReqDTO"
               }
             }
           }
@@ -7145,6 +7481,62 @@
         },
         "additionalProperties": false
       },
+      "ChcAppointmentCanceledToDoctorReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "constult_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_time": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChcAppointmentCanceledToPatientReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "speciality_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_time": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ChcClinicAppointmentsDoctorReqDTO": {
         "type": "object",
         "properties": {
@@ -7349,6 +7741,28 @@
         },
         "additionalProperties": false
       },
+      "ChcReminderClinicAppointmentDoctorReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_time": {
+            "type": "string",
+            "nullable": true
+          },
+          "direction_link": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ChcReminderClinicAppointmentPatientReqDTO": {
         "type": "object",
         "properties": {
@@ -7365,6 +7779,106 @@
             "nullable": true
           },
           "booking_time": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChcReminderOnlineAppointmentDoctorReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_date": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_time": {
+            "type": "string",
+            "nullable": true
+          },
+          "app_link": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Chc_Coin_CreditReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "no_coins_credit": {
+            "type": "string",
+            "nullable": true
+          },
+          "order_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "total_balance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Chc_Coins_RedemptionReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "redeemed_coins": {
+            "type": "string",
+            "nullable": true
+          },
+          "order_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "total_balance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Chc_Payment_ConfirmReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_type": {
             "type": "string",
             "nullable": true
           }
@@ -7447,6 +7961,14 @@
             "format": "int64"
           },
           "main_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "direction_link": {
+            "type": "string",
+            "nullable": true
+          },
+          "google_review_link": {
             "type": "string",
             "nullable": true
           },

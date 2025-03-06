@@ -338,10 +338,64 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
 
+
         #endregion
     }
 
+    public class AppointmentBookingResDTO
+    {
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public long? doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public string doctor_phone_no { get; set; }
+        public long? specialty_type_id { get; set; }
+        public string specialty_type { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan consultation_time { get; set; }
+        public string direction_link {  get; set; }
 
+        internal static string appointmentBooking_trigger_message()
+        {
+            return $@"
+                    SELECT a.patient_id,
+                    b.patient_name,
+                    b.phone_no,
+                    a.doctors_id,
+                    c.doctor_name,
+                    c.phone_no as doctor_phone_no,
+                    d.specialty_type_id,
+                    d.specialty_type,
+                    a.booking_datetime,
+                    a.consultation_timings_id,
+                    g.consultation_time,
+                    f.direction_link
+
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+
+                    LEFT JOIN {Tbl.doctors} AS c
+                    ON a.doctors_id = c.doctors_id
+
+                    LEFT JOIN {Tbl.doctors_specialty_type} AS d
+                    ON c.specialty_type_id = d.specialty_type_id
+
+                    LEFT JOIN {Tbl.clinic_doctor} AS e
+                    ON c.doctors_id = e.doctors_id
+
+                    LEFT JOIN {Tbl.clinic_master} AS f
+                    ON e.clinic_id = f.clinic_id
+
+                    LEFT JOIN {Tbl.consultation_timings} AS g
+                    ON a.consultation_timings_id = g.consultation_timings_id
+
+                    WHERE consultation_bookings_id = @consultation_bookings_id;";
+        }
+
+    }
 
     public class PatientPrescriptionReqDTO
     {

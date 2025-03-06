@@ -18,116 +18,179 @@ namespace chc_pharma_API.Controllers.Common_manager
             _qikberrychatService = qikberrychatService;
         }
 
-        #region HttpPost=api/Qikberrychat/ChcWelcomMessage
-        [HttpPost("ChcWelcomMessage")]
-        public async Task<ActionResult<ResponseDTO>> ChcWelcomMessage(WelcomeMessageReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Welcom_Message
+        [HttpPost("Chc_Welcom_Message")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Welcom_Message(WelcomeMessageReqDTO obj)
         {
-            return await _qikberrychatService.ChcWelcomMessage(obj);
+            return await _qikberrychatService.Chc_Welcom_Message(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcOtpForLogging
-        [HttpPost("ChcOtpForLogging")]
-        public async Task<ActionResult<ResponseDTO>> ChcOtpForLogging(ChcOtpForLoggingReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Otp_For_Logging
+        [HttpPost("Chc_Otp_For_Logging")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Otp_For_Logging(ChcOtpForLoggingReqDTO obj)
         {
-            return await _qikberrychatService.ChcOtpForLogging(obj);
+            return await _qikberrychatService.Chc_Otp_For_Logging(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcOrderConfirmation
-        [HttpPost("ChcOrderConfirmation")]
-        public async Task<ActionResult<ResponseDTO>> ChcOrderConfirmation(ChcOrderConfirmationReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Order_Confirmation
+        [HttpPost("Chc_Order_Confirmation")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj)
         {
-            return await _qikberrychatService.ChcOrderConfirmation(obj);
+            return await _qikberrychatService.Chc_Order_Confirmation(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcDispatchConfirmation
-        [HttpPost("ChcDispatchConfirmation")]
-        public async Task<ActionResult<ResponseDTO>> ChcDispatchConfirmation(ChcDispatchConfirmationReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Dispatch_Confirmation
+        [HttpPost("Chc_Dispatch_Confirmation")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Dispatch_Confirmation(ChcDispatchConfirmationReqDTO obj)
         {
-            return await _qikberrychatService.ChcDispatchConfirmation(obj);
+            return await _qikberrychatService.Chc_Dispatch_Confirmation(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcDeliveryConfirmation
-        [HttpPost("ChcDeliveryConfirmation")]
-        public async Task<ActionResult<ResponseDTO>> ChcDeliveryConfirmation(ChcDeliveryConfirmationReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Delivery_Confirmation
+        [HttpPost("Chc_Delivery_Confirmation")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Delivery_Confirmation(ChcDeliveryConfirmationReqDTO obj)
         {
-            return await _qikberrychatService.ChcDeliveryConfirmation(obj);
+            return await _qikberrychatService.Chc_Delivery_Confirmation(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcInvoiceForPatient
-        [HttpPost("ChcInvoiceForPatient")]
-        public async Task<ActionResult<ResponseDTO>> ChcInvoiceForPatient(ChcInvoiceForPatientReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Invoice_For_Patient
+        [HttpPost("Chc_Invoice_For_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Invoice_For_Patient(ChcInvoiceForPatientReqDTO obj)
         {
-            return await _qikberrychatService.ChcInvoiceForPatient(obj);
+            return await _qikberrychatService.Chc_Invoice_For_Patient(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcOnlineAppointmentsPatient
-        [HttpPost("ChcOnlineAppointmentsPatient")]
-        public async Task<ActionResult<ResponseDTO>> ChcOnlineAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Online_Appointments_Patient
+        [HttpPost("Chc_Online_Appointments_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Online_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj)
         {
-            return await _qikberrychatService.ChcOnlineAppointmentsPatient(obj);
+            return await _qikberrychatService.Chc_Online_Appointments_Patient(obj);
         }
         #endregion
         
 
-        #region HttpPost=api/Qikberrychat/ChcClinicAppointmentsPatient
-        [HttpPost("ChcClinicAppointmentsPatient")]
-        public async Task<ActionResult<ResponseDTO>> ChcClinicAppointmentsPatient(ChcOnlineAppointmentsPatientReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Clinic_Appointments_Patient
+        [HttpPost("Chc_Clinic_Appointments_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Clinic_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj)
         {
-            return await _qikberrychatService.ChcClinicAppointmentsPatient(obj);
+            return await _qikberrychatService.Chc_Clinic_Appointments_Patient(obj);
         }
         #endregion
 
 
-        #region HttpPost=api/Qikberrychat/ChcOnlineAppointmentsDoctor
-        [HttpPost("ChcOnlineAppointmentsDoctor")]
-        public async Task<ActionResult<ResponseDTO>> ChcOnlineAppointmentsDoctor(ChcOnlineAppointmentsDoctorReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Online_Appointments_Doctor
+        [HttpPost("Chc_Online_Appointments_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Online_Appointments_Doctor(ChcOnlineAppointmentsDoctorReqDTO obj)
         {
-            return await _qikberrychatService.ChcOnlineAppointmentsDoctor(obj);
+            return await _qikberrychatService.Chc_Online_Appointments_Doctor(obj);
         }
         #endregion
 
         
-        #region HttpPost=api/Qikberrychat/ChcClinicAppointmentsDoctor
-        [HttpPost("ChcClinicAppointmentsDoctor")]
-        public async Task<ActionResult<ResponseDTO>> ChcClinicAppointmentsDoctor(ChcClinicAppointmentsDoctorReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Clinic_Appointments_Doctor
+        [HttpPost("Chc_Clinic_Appointments_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Clinic_Appointments_Doctor(ChcClinicAppointmentsDoctorReqDTO obj)
         {
-            return await _qikberrychatService.ChcClinicAppointmentsDoctor(obj);
+            return await _qikberrychatService.Chc_Clinic_Appointments_Doctor(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Reminder_Online_Appointment_Patient
+        [HttpPost("Chc_Reminder_Online_Appointment_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Reminder_Online_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Reminder_Online_Appointment_Patient(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Patient
+        [HttpPost("Chc_Reminder_Clinic_Appointment_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Reminder_Clinic_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Reminder_Clinic_Appointment_Patient(obj);
+        }
+        #endregion
+
+        
+        #region HttpPost=api/Qikberrychat/Chc_Reminder_Online_Appointment_Doctor
+        [HttpPost("Chc_Reminder_Online_Appointment_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Reminder_Online_Appointment_Doctor(ChcReminderOnlineAppointmentDoctorReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Reminder_Online_Appointment_Doctor(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Reminder_Clinic_Appointment_Doctor
+        [HttpPost("Chc_Reminder_Clinic_Appointment_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Reminder_Clinic_Appointment_Doctor(ChcReminderClinicAppointmentDoctorReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Reminder_Clinic_Appointment_Doctor(obj);
         }
         #endregion
 
 
 
-        #region HttpPost=api/Qikberrychat/ChcReminderClinicAppointmentPatient
-        [HttpPost("ChcReminderClinicAppointmentPatient")]
-        public async Task<ActionResult<ResponseDTO>> ChcReminderClinicAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Appointment_Canceled_To_Patient
+        [HttpPost("Chc_Appointment_Canceled_To_Patient")]
+        public async Task<ActionResult<ResponseDTO>> ChcAppointmentCChc_Appointment_Canceled_To_PatientanceledToPatient(ChcAppointmentCanceledToPatientReqDTO obj)
         {
-            return await _qikberrychatService.ChcReminderClinicAppointmentPatient(obj);
+            return await _qikberrychatService.Chc_Appointment_Canceled_To_Patient(obj);
         }
         #endregion
 
-               
+        
 
-        #region HttpPost=api/Qikberrychat/ChcReminderOnlineAppointmentPatient
-        [HttpPost("ChcReminderOnlineAppointmentPatient")]
-        public async Task<ActionResult<ResponseDTO>> ChcReminderOnlineAppointmentPatient(ChcReminderClinicAppointmentPatientReqDTO obj)
+        #region HttpPost=api/Qikberrychat/Chc_Appointment_Canceled_To_Doctor
+        [HttpPost("Chc_Appointment_Canceled_To_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Appointment_Canceled_To_Doctor(ChcAppointmentCanceledToDoctorReqDTO obj)
         {
-            return await _qikberrychatService.ChcReminderOnlineAppointmentPatient(obj);
+            return await _qikberrychatService.Chc_Appointment_Canceled_To_Doctor(obj);
         }
         #endregion
 
 
+        #region HttpPost=api/Qikberrychat/Chc_Coin_Credit
+        [HttpPost("Chc_Coin_Credit")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Coin_Credit(Chc_Coin_CreditReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Coin_Credit(obj);
+        }
+        #endregion
+
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Payment_Confirm
+        [HttpPost("Chc_Payment_Confirm")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Payment_Confirm(Chc_Payment_ConfirmReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Payment_Confirm(obj);
+        }
+        #endregion
+
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Coins_Redemption
+        [HttpPost("Chc_Coins_Redemption")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Coins_Redemption(Chc_Coins_RedemptionReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Coins_Redemption(obj);
+        }
+        #endregion
 
 
 

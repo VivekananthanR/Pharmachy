@@ -7,6 +7,8 @@ using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IToken;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 using AgoraIO.Rtc;
+using System.Globalization;
+using System.Security.Cryptography;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {
@@ -17,18 +19,20 @@ namespace chc_pharma_API.Service.Consultation_manager
         private readonly ITokenService _tokenService;
         public string ErrorMessage = string.Empty;
         private readonly IPaymentService _paymentService;
+        private readonly IQikberrychatService _iqberrychatService;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         private readonly string _appId = "1d05a3640a8b434c95bf912e20e8d6cc";
         private readonly string _appCertificate = "8415628d4da64344a57ee30199fd9b8f";
 
-        public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IPaymentService paymentService)
+        public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IPaymentService paymentService, IQikberrychatService iqberrychatService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
             _paymentService = paymentService;
+            _iqberrychatService = iqberrychatService;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
@@ -239,7 +243,6 @@ namespace chc_pharma_API.Service.Consultation_manager
 
 
 
-
         public async Task<ResponseDTO> BookConsultation(ConsultationBookingReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -247,6 +250,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             try
             {
                 int changed = 0;
+
                 if (obj.consultation_bookings_id == 0)
                 {
                     query = ConsultationBookingReqDTO.consultation_bookings_insert();
@@ -275,8 +279,108 @@ namespace chc_pharma_API.Service.Consultation_manager
                     paymentReqDTO.amount = obj.amount;
 
                     await _paymentService.UpdatePayment(paymentReqDTO);
-
                 }
+
+
+                var t = Task.Run(async delegate
+                {
+                    query = AppointmentBookingResDTO.appointmentBooking_trigger_message();
+                    var res = (await _dp.SelectQuery<AppointmentBookingResDTO>(query, new { consultation_bookings_id = obj.consultation_bookings_id }, Ecom_db)).FirstOrDefault();
+                    if (res != null)
+                    {
+                        await Task.Delay(1000);
+
+                        if (obj.consult_type_id == 1) //Online
+                        {
+                            #region Patient
+                            if (res.phone_no != null && res.phone_no != "")
+                            {
+                                ChcOnlineAppointmentsPatientReqDTO oap = new ChcOnlineAppointmentsPatientReqDTO();
+                                oap.phone_no = res.phone_no;
+                                oap.patient_name = res.patient_name;
+                                oap.specility_type = res.specialty_type;
+                                oap.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                oap.booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                await _iqberrychatService.Chc_Online_Appointments_Patient(oap);
+                            }
+
+
+                            #endregion
+
+                            #region Doctor
+                            if (res.doctor_phone_no != null && res.doctor_phone_no != "")
+                            {
+
+                                ChcOnlineAppointmentsDoctorReqDTO oad = new ChcOnlineAppointmentsDoctorReqDTO();
+
+                                oad.phone_no = res.doctor_phone_no;
+                                oad.doctor_name = res.doctor_name;
+                                oad.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                oad.booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                oad.app_link = CommonFunctions.app_link_android;
+
+                                await _iqberrychatService.Chc_Online_Appointments_Doctor(oad);
+                            }
+
+                            #endregion
+
+                        }
+                        else //clinic
+                        {
+                            #region Patient
+                            if (res.phone_no != null && res.phone_no != "")
+                            {
+                                ChcOnlineAppointmentsPatientReqDTO cap = new ChcOnlineAppointmentsPatientReqDTO();
+                                cap.phone_no = res.phone_no;
+                                cap.patient_name = res.patient_name;
+                                cap.specility_type = res.specialty_type;
+                                cap.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                cap.booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                cap.google_location = res.direction_link;
+
+                                await _iqberrychatService.Chc_Clinic_Appointments_Patient(cap);
+                            }
+                            #endregion
+
+                            #region Doctor
+                            if (res.doctor_phone_no != null && res.doctor_phone_no != "")
+                            {
+                                ChcClinicAppointmentsDoctorReqDTO cad = new ChcClinicAppointmentsDoctorReqDTO();
+                                cad.phone_no = res.doctor_phone_no;
+                                cad.doctor_name = res.doctor_name;
+                                cad.patient_first_name = res.patient_name;
+                                cad.patient_last_name = "";
+                                cad.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                cad.booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                cad.app_link = CommonFunctions.app_link_android;
+                                cad.direction_link = res.direction_link;
+
+                                await _iqberrychatService.Chc_Clinic_Appointments_Doctor(cad);
+                            }
+                            #endregion
+
+                        }
+
+                        if (obj.transaction_id != null && obj.transaction_id != "")
+                        {
+                            #region Payment received message
+                            if (res.phone_no != null && res.phone_no != "")
+                            {
+                                Chc_Payment_ConfirmReqDTO pc = new Chc_Payment_ConfirmReqDTO();
+                                pc.phone_no = res.phone_no;
+                                pc.patient_name = res.patient_name;
+                                pc.amount = obj.amount.ToString();
+                                pc.payment_type = obj.payment_method;
+
+                                await _iqberrychatService.Chc_Payment_Confirm(pc);
+                            }
+                            #endregion
+                        }
+
+                    }
+
+                });
+
 
                 return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.Booked : ResponseMessage.Failed);
 

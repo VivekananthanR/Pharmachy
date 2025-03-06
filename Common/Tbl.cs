@@ -52,6 +52,7 @@
 
         public static readonly string city = "tbl_city";
         public static readonly string clinic_master = "tbl_clinic_master";
+        public static readonly string clinic_doctor = "tbl_clinic_doctor";
         public static readonly string employee_type = "tbl_employee_type";
         public static readonly string employee_master = "tbl_employee_master";
 
