@@ -82,6 +82,22 @@ namespace chc_pharma_API.Service.Common_manager
         {
             try
             {
+
+                #region Whatsapp API calling
+
+                List<Parameter> bodyparameters = new List<Parameter>();
+                bodyparameters.Add(new Parameter { type = "text", text = obj.otp.ToString() });
+
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "otp_for_logging"; ;
+                whatsappBasicReqDTO.bodyParameters = bodyparameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
                 #region SMS API Calling
 
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();

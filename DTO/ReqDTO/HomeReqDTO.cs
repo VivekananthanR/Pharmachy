@@ -373,6 +373,99 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
+    public class Get_Product_List_Master_ResDTO
+    {
+        public long ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public long ManufacturerCode { get; set; }
+        public string ManufacturerName { get; set; }
+        public long HSNCode { get; set; }
+        public double EffectiveTaxPercentage { get; set; }
+        public double CentralSalesTax { get; set; }
+        public double LocalSalesTax { get; set; }
+        public double SaleUnit { get; set; }
+        public double SalesPrice { get; set; }
+        public double MRP { get; set; }
+        public long CombinationCode { get; set; }
+        public string CombinationName { get; set; }
+        public double PurchaseUnit { get; set; }
+        public double PerUnitSalesPrice { get; set; }
+        public double DefaultDiscountPercentage { get; set; }
+        public string description { get; set; }
+        public List<SubCategoryResDTO> SubCategories { get; set; }
+
+        public List<featuresResDTO> featuresResDTOs { get; set; }
+
+
+
+        #region Query
+
+        internal static string product_select()
+        {
+            return $@"SELECT ProductCode,
+                        ProductName,
+                        ManufacturerCode,
+                        ManufacturerName,
+                        HSNCode,
+                        EffectiveTaxPercentage,
+                        CentralSalesTax,
+                        LocalSalesTax,
+                        SaleUnit,
+                        SalesPrice,
+                        MRP,
+                        CombinationCode,
+                        CombinationName,
+                        PurchaseUnit,
+                        PerUnitSalesPrice,
+                        DefaultDiscountPercentage,
+                        description	
+                        FROM {Tbl.product}";
+        }
+
+        #endregion
+
+    }
+
+    public class SubCategoryResDTO
+    {
+        public long sub_category_id { get; set; }
+        public string label_name { get; set; }
+
+        #region Query
+
+        internal static string sub_category_select()
+        {
+            return $@"SELECT 
+                        a.sub_category_id,
+                        a.label_name
+                    FROM {Tbl.sub_category} AS a
+                    LEFT JOIN {Tbl.product_sub_category} AS b
+                        ON a.sub_category_id = b.sub_category_id
+                    WHERE a.main_sub_category_id IS NOT NULL
+                    AND b.ProductCode = @ProductCode;";
+        }
+
+        #endregion
+    }
+
+    public class featuresResDTO
+    {
+        public long features_id { get; set; }
+        public string features { get; set; }
+
+        #region Query
+
+        internal static string product_features_select()
+        {
+            return $@"SELECT features_id,
+                    features
+                    FROM {Tbl.product_features}
+                    WHERE ProductCode = @ProductCode;";
+        }
+
+        #endregion
+
+    }
 
 
 

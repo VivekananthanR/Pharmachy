@@ -4,6 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
+using ZstdSharp.Unsafe;
 using static System.Net.Mime.MediaTypeNames;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
@@ -274,6 +275,29 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> Get_Sub_Category_Master()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"SELECT sub_category_id,label_name,img_name
+                                FROM {Tbl.sub_category}
+                                WHERE main_sub_category_id IS NOT NULL
+                                AND is_active  = 1 
+                                ORDER BY label_name";
+
+                var data = await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db);
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<List<SubCategoryReqDTO>> subCategory(long sub_category_title_id)
         {
@@ -397,6 +421,35 @@ namespace chc_pharma_API.Service.Home_manager
 
 
                 return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetProductListReqDTO.product_select();
+                var data = (await _dp.SelectQuery<Get_Product_List_Master_ResDTO>(query, connectionString :Ecom_db)).ToList();
+                if (data != null && data.Any()) {
+                    foreach (var item in data) {
+                        item.SubCategories = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = obj.ProductCode }, Ecom_db)).ToList();
+                        item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(),new { ProductCode = obj.ProductCode },Ecom_db)).ToList();
+                    }
+
+                }
+                return new ResponseDTO(data);
+
+
+
             }
             catch (Exception ex)
             {

@@ -35,6 +35,7 @@
         public static readonly string product_sub_category = "tbl_product_sub_category";
         public static readonly string product = "tbl_product";
         public static readonly string product_img = "tbl_product_img";
+        public static readonly string product_features = "tbl_product_features";
         public static readonly string cart = "tbl_cart";
 
 

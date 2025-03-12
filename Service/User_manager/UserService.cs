@@ -490,9 +490,7 @@ namespace chc_pharma_API.Service.User_manager
                 int a = 0;
                 if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
 
-                DeleteAddressReqDTO setPrimary = new DeleteAddressReqDTO();
-                setPrimary.patient_id = obj.patient_id;
-                setPrimary.address_id = obj.address_id;
+              
 
                 var address = obj.house_no_and_name + ", " + obj.street_name + ", " + obj.area_name + ", " + obj.city + ", " + obj.postal_code;
 
@@ -516,6 +514,9 @@ namespace chc_pharma_API.Service.User_manager
                     query = AddandUpdateAddressReqDTO.address_update();
                     a = await _dp.Execute(query, obj, Ecom_db);
                 }
+                DeleteAddressReqDTO setPrimary = new DeleteAddressReqDTO();
+                setPrimary.patient_id = obj.patient_id;
+                setPrimary.address_id = obj.address_id;
                 if (a > 0 && obj.is_primary)
                 {
                     await set_primary_address(setPrimary);
