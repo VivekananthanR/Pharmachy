@@ -275,19 +275,73 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        public async Task<ResponseDTO> Get_Sub_Category_Master()
+        public async Task<ResponseDTO> Get_Category_Master()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {               
+                query = $@"SELECT category_id,label_name,img_name
+                        FROM {Tbl.category_menu}
+                        WHERE category_id NOT IN (3,4)
+                        AND is_active =1
+                        ORDER BY priority ASC";
+
+                var data = await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db);
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        } 
+        
+        public async Task<ResponseDTO> Get_Main_Sub_Category_Master(long category_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {               
+                query = $@"SELECT a.sub_category_id,a.label_name,a.img_name 
+                            FROM {Tbl.sub_category} AS a
+                            RIGHT JOIN {Tbl.sub_category_title} AS b
+                            ON a.sub_category_title_id = b.sub_category_title_id
+                            WHERE main_sub_category_id IS NULL
+                            AND a.is_active = 1
+                            AND b.category_id = @category_id
+                            ORDER BY a.label_name ASC";
+
+                var data = await _dp.SelectQuery<dynamic>(query, new { category_id  = category_id }, Ecom_db);
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+         public async Task<ResponseDTO> Get_Sub_Category_Master(Get_Sub_Category_MasterReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = $@"SELECT sub_category_id,label_name,img_name
-                                FROM {Tbl.sub_category}
-                                WHERE main_sub_category_id IS NOT NULL
-                                AND is_active  = 1 
-                                ORDER BY label_name";
+                var subCategoryIds = string.Join(",", obj.sub_category_id);
 
-                var data = await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db);
+                query = $@"SELECT sub_category_id, label_name, img_name
+                           FROM {Tbl.sub_category}
+                           WHERE is_active = 1
+                           AND main_sub_category_id IS NOT NULL
+                           AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_category_id, ','))
+                           ORDER BY label_name ASC";
+
+                var parameters = new { sub_category_id = subCategoryIds }; // Pass as string
+                var data = await _dp.SelectQuery<dynamic>(query, parameters, Ecom_db);
 
                 return new ResponseDTO(data);
             }
@@ -431,22 +485,31 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
         
-        public async Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ResDTO obj)
+        public async Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = GetProductListReqDTO.product_select();
-                var data = (await _dp.SelectQuery<Get_Product_List_Master_ResDTO>(query, connectionString :Ecom_db)).ToList();
+                query = Get_Product_List_Master_ResDTO.product_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query,obj, connectionString :Ecom_db);
                 if (data != null && data.Any()) {
                     foreach (var item in data) {
-                        item.SubCategories = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = obj.ProductCode }, Ecom_db)).ToList();
-                        item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(),new { ProductCode = obj.ProductCode },Ecom_db)).ToList();
+                        item.SubCategories = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(),new { ProductCode = item.ProductCode },Ecom_db)).ToList();
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = item.ProductCode;
+                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
                     }
 
                 }
-                return new ResponseDTO(data);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                return new ResponseDTO(response);
 
 
 

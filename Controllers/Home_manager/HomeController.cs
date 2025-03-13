@@ -104,12 +104,31 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.GetSubCategory(sub_category_title_id);
         }
         #endregion
-        
-        #region HttpGet=api/Home/Get_Sub_Category_Master
-        [HttpGet("Get_Sub_Category_Master")]
-        public async Task<ActionResult<ResponseDTO>> Get_Sub_Category_Master()
+
+
+
+
+        #region HttpGet=api/Home/Get_Category_Master
+        [HttpGet("Get_Category_Master")]
+        public async Task<ActionResult<ResponseDTO>> Get_Category_Master()
         {
-            return await _homeService.Get_Sub_Category_Master();
+            return await _homeService.Get_Category_Master();
+        }
+        #endregion
+
+        #region HttpGet=api/Home/Get_Main_Sub_Category_Master?category_id=
+        [HttpGet("Get_Main_Sub_Category_Master")]
+        public async Task<ActionResult<ResponseDTO>> Get_Main_Sub_Category_Master(long category_id)
+        {
+            return await _homeService.Get_Main_Sub_Category_Master(category_id);
+        }
+        #endregion
+
+         #region HttpPost=api/Home/Get_Sub_Category_Master
+        [HttpPost("Get_Sub_Category_Master")]
+        public async Task<ActionResult<ResponseDTO>> Get_Sub_Category_Master(Get_Sub_Category_MasterReqDTO obj)
+        {
+            return await _homeService.Get_Sub_Category_Master(obj);
         }
         #endregion
 
@@ -133,7 +152,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpPost=api/Home/Get_Product_List_Master
         [HttpPost("Get_Product_List_Master")]
-        public async Task<ActionResult<ResponseDTO>> Get_Product_List_Master(Get_Product_List_Master_ResDTO obj)
+        public async Task<ActionResult<ResponseDTO>> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
         {
             return await _homeService.Get_Product_List_Master(obj);
         }

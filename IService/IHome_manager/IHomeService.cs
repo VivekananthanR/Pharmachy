@@ -15,10 +15,12 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> AddandUpdateSubCategory(SubCategoryReqDTO obj);
         Task<ResponseDTO> UploadImgSubCategory(UploadImgReqDTO obj);
         Task<ResponseDTO> GetSubCategory(long sub_category_title_id);
-        Task<ResponseDTO> Get_Sub_Category_Master();
+        Task<ResponseDTO> Get_Category_Master();
+        Task<ResponseDTO> Get_Main_Sub_Category_Master(long category_id);
+        Task<ResponseDTO> Get_Sub_Category_Master(Get_Sub_Category_MasterReqDTO obj);
         Task<ResponseDTO> RemoveSubCategory(SubCategoryReqDTO obj);
         Task<ResponseDTO> GetProductList(GetProductListReqDTO obj);
-        Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ResDTO obj);
+        Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj);
         Task<ResponseDTO> GlobalSearch(string searchdata);
         Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);
 

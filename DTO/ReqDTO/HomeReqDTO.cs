@@ -171,6 +171,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+    public class Get_Sub_Category_MasterReqDTO
+    {
+        public List<long> sub_category_id { get;set;}
+    }
+
     public class SubCategoryReqDTO
     {
         public long sub_category_id { get; set; }
@@ -373,13 +378,31 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
+
+
+
+
+    public class Get_Product_List_Master_ReqDTO
+    {
+        public long ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public string ManufacturerName { get; set; }
+
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+
+    }
     public class Get_Product_List_Master_ResDTO
     {
         public long ProductCode { get; set; }
         public string ProductName { get; set; }
         public long ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
-        public long HSNCode { get; set; }
+        public string HSNCode { get; set; }
         public double EffectiveTaxPercentage { get; set; }
         public double CentralSalesTax { get; set; }
         public double LocalSalesTax { get; set; }
@@ -391,35 +414,53 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double PurchaseUnit { get; set; }
         public double PerUnitSalesPrice { get; set; }
         public double DefaultDiscountPercentage { get; set; }
+        public DateTime? created_datetime { get; set; }
         public string description { get; set; }
         public List<SubCategoryResDTO> SubCategories { get; set; }
-
         public List<featuresResDTO> featuresResDTOs { get; set; }
-
-
+        public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
         #region Query
 
-        internal static string product_select()
+        internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
-            return $@"SELECT ProductCode,
-                        ProductName,
-                        ManufacturerCode,
-                        ManufacturerName,
-                        HSNCode,
-                        EffectiveTaxPercentage,
-                        CentralSalesTax,
-                        LocalSalesTax,
-                        SaleUnit,
-                        SalesPrice,
-                        MRP,
-                        CombinationCode,
-                        CombinationName,
-                        PurchaseUnit,
-                        PerUnitSalesPrice,
-                        DefaultDiscountPercentage,
-                        description	
-                        FROM {Tbl.product}";
+            string condition = $@" (@ProductCode = 0 OR ProductCode = @ProductCode)
+                            AND (@ProductName IS NULL OR ProductName = @ProductName)
+                            AND (@ManufacturerName IS NULL OR ManufacturerName = @ManufacturerName)";
+
+            string query = $@"
+                            SELECT COUNT(DISTINCT ProductCode) AS totalRecord 
+                                                  FROM {Tbl.product}
+                                                  WHERE {condition};
+                            SELECT DISTINCT ProductCode,
+                                                ProductName,
+                                                ManufacturerCode,
+                                                ManufacturerName,
+                                                HSNCode,
+                                                EffectiveTaxPercentage,
+                                                CentralSalesTax,
+                                                LocalSalesTax,
+                                                SaleUnit,
+                                                SalesPrice,
+                                                MRP,
+                                                CombinationCode,
+                                                CombinationName,
+                                                PurchaseUnit,
+                                                PerUnitSalesPrice,
+                                                DefaultDiscountPercentage,
+                                                created_datetime,
+                                                description	
+                                                FROM {Tbl.product}
+                                                WHERE {condition}
+                                                ORDER BY ProductCode asc";
+
+            // Add pagination if needed
+            if (obj.pageSize > 0)
+            {
+                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+            }
+
+            return query;
         }
 
         #endregion
