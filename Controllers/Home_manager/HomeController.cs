@@ -159,9 +159,6 @@ namespace chc_pharma_API.Controllers.Home_manager
         #endregion
 
 
-
-
-
         #region HttpGet=api/Home/GlobalSearch?=searchdata
         [HttpGet("GlobalSearch")]
         public async Task<ActionResult<ResponseDTO>> GlobalSearch(string searchdata)
@@ -169,9 +166,6 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.GlobalSearch(searchdata);
         }
         #endregion
-
-
-
         
 
         
@@ -182,13 +176,6 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.SearchProductList(obj);
         }
         #endregion
-
-
-
-
-
-
-
          
         #region HttpPost=api/Home/AddUpdateProductImg
         [HttpPost("AddUpdateProductImg")]
@@ -197,20 +184,6 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.AddUpdateProductImg(obj);
         }
         #endregion
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
         #region HttpPost=api/Home/AddandUpdateSettings
@@ -239,6 +212,23 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.RemoveSettings(obj);
         }
         #endregion
+
+
+
+        
+        #region HttpPost=api/Home/Add_and_Update_Product_Master
+        [HttpPost("Add_and_Update_Product_Master")]
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj)
+        {
+            return await _homeService.Add_and_Update_Product_Master(obj);
+        }
+        #endregion
+
+
+
+
+
+
 
 
         #region EMR

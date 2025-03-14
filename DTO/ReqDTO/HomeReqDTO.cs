@@ -173,7 +173,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class Get_Sub_Category_MasterReqDTO
     {
-        public List<long> sub_category_id { get;set;}
+        public List<long> sub_category_id { get; set; }
     }
 
     public class SubCategoryReqDTO
@@ -416,7 +416,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double DefaultDiscountPercentage { get; set; }
         public DateTime? created_datetime { get; set; }
         public string description { get; set; }
-        public List<SubCategoryResDTO> SubCategories { get; set; }
+        public long categories_id { get; set; }
+        public List<SubCategoryResDTO> mainSubCategories { get; set; }
+        public List<SubCategoryResDTO> subCategories { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
@@ -469,8 +471,12 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class SubCategoryResDTO
     {
+        public long category_id { get; set; }
+        public string category_label_name { get; set; }
+        public long main_sub_category_id { get; set; }
+        public string main_sub_category_lable_name { get; set; }
         public long sub_category_id { get; set; }
-        public string label_name { get; set; }
+        public string sub_category_lable_name { get; set; }
 
         #region Query
 
@@ -478,12 +484,22 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"SELECT 
                         a.sub_category_id,
-                        a.label_name
+                        a.label_name AS sub_category_lable_name,
+						a.main_sub_category_id,
+						c.label_name AS main_sub_category_lable_name,
+						e.category_id,
+						e.label_name AS category_label_name
                     FROM {Tbl.sub_category} AS a
-                    LEFT JOIN {Tbl.product_sub_category} AS b
+                    LEFT JOIN {Tbl.product_sub_category} AS b					
                         ON a.sub_category_id = b.sub_category_id
+					LEFT JOIN {Tbl.sub_category} AS c
+						ON a.main_sub_category_id = c.sub_category_id AND c.main_sub_category_id IS NULL
+					LEFT JOIN {Tbl.sub_category_title} AS d
+						ON c.sub_category_title_id = d.sub_category_title_id
+					LEFT JOIN {Tbl.category_menu} AS e
+						ON d.category_id = e.category_id
                     WHERE a.main_sub_category_id IS NOT NULL
-                    AND b.ProductCode = @ProductCode;";
+                    AND b.ProductCode =  @ProductCode;";
         }
 
         #endregion
@@ -493,6 +509,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long features_id { get; set; }
         public string features { get; set; }
+        public long created_by {  get; set; }
 
         #region Query
 
@@ -663,6 +680,52 @@ WHERE product_img_id=@product_img_id;";
         #endregion
     }
 
+    public class Add_and_Update_Product_MasterReqDTO
+    {
+        public long? ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public long ManufacturerCode { get; set; }
+        public string ManufacturerName { get; set; }
+        public long HSNCode { get; set; }
+        public double EffectiveTaxPercentage { get; set; }
+        public double CentralSalesTax { get; set; }
+        public double LocalSalesTax { get; set; }
+        public long SaleUnit { get; set; }
+        public double SalesPrice { get; set; }
+        public double MRP { get; set; }
+        public long CombinationCode { get; set; }
+        public string CombinationName { get; set; }
+        public double PurchaseUnit { get; set; }
+        public double PerUnitSalesPrice { get; set; }
+        public double DefaultDiscountPercentage { get; set; }
+        public string description { get; set; }
+        public long created_by { get; set; }
+        public long[] sub_category { get; set; }
+        public List<featuresResDTO> featuresResDTOs { get; set; }
+
+        #region Query
+
+        internal static string product_insert()
+        {
+            return $@"INSERT INTO {Tbl.product}
+                        (ProductName, ManufacturerCode, ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
+                        SaleUnit, SalesPrice, MRP, CombinationCode, CombinationName, PurchaseUnit, PerUnitSalesPrice, DefaultDiscountPercentage,
+                        description, created_by)
+                        VALUES(@ProductName, @ManufacturerCode, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
+                         @SaleUnit, @SalesPrice, @MRP, @CombinationCode, @CombinationName, @PurchaseUnit, @PerUnitSalesPrice, @DefaultDiscountPercentage,
+                         @description, @created_by);";
+        }
+
+        internal static string product_sub_category_insert()
+        {
+            return $@" INSERT INTO {Tbl.product_sub_category}
+                        (ProductCode, sub_category_id, created_by)
+                        VALUES (ProductCode, sub_category_id, created_by)";
+        }
+
+        #endregion
+
+    }
     public class EMR_AppointmentDetailsReqDTO
     {
         public long appointment_id { get; set; }

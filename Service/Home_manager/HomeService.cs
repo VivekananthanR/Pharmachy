@@ -494,8 +494,23 @@ namespace chc_pharma_API.Service.Home_manager
                 query = Get_Product_List_Master_ResDTO.product_select(obj);
                 var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query,obj, connectionString :Ecom_db);
                 if (data != null && data.Any()) {
+
                     foreach (var item in data) {
-                        item.SubCategories = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        var categoriesList = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
+                        if(categoriesList != null && categoriesList.Any())
+                        {
+                            item.categories_id = categoriesList[0].category_id;
+                        }
+
+                        item.mainSubCategories = categoriesList.GroupBy(x => x.main_sub_category_id).Select(g => new SubCategoryResDTO
+                        {
+                            main_sub_category_id = g.Key,
+                            main_sub_category_lable_name = g.First().main_sub_category_lable_name
+                        }).ToList();
+
+                        item.subCategories = categoriesList;
+
                         item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(),new { ProductCode = item.ProductCode },Ecom_db)).ToList();
                         ProductImgReqDTO productimgObj = new ProductImgReqDTO();
                         productimgObj.ProductCode = item.ProductCode;
@@ -510,8 +525,6 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
                 return new ResponseDTO(response);
-
-
 
             }
             catch (Exception ex)
@@ -705,6 +718,66 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+         public async Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj.ProductCode == null || obj.ProductCode == 0)
+                {
+                    query = Add_and_Update_Product_MasterReqDTO.product_insert();
+                    obj.ProductCode = Convert.ToInt64(await _dp.ExecuteAndGetId(query, obj, Ecom_db));
+                }
+                else
+                {
+
+                }
+
+                if(obj.sub_category.Length > 0)
+                {
+
+                    foreach(var category in obj.sub_category)
+                    {
+                        
+                    }
+                        query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
+                }
+
+                query = $@"INSERT INTO tbl_product
+                        (ProductCode ProductName,ManufacturerCode,ManufacturerName,HSNCode,EffectiveTaxPercentage,CentralSalesTax,LocalSalesTax,
+                        SaleUnit,SalesPrice,MRP,CombinationCode,CombinationName,PurchaseUnit,PerUnitSalesPrice,DefaultDiscountPercentage,
+                        description,created_by)
+                        VALUES(ProductName,ManufacturerCode,ManufacturerName,HSNCode,EffectiveTaxPercentage,CentralSalesTax,LocalSalesTax,
+                        SaleUnit,SalesPrice,MRP,CombinationCode,CombinationName,PurchaseUnit,PerUnitSalesPrice,DefaultDiscountPercentage,
+                        description,1);
+
+
+                        INSERT INTO tbl_product_sub_category
+                        (ProductCode,sub_category_id,created_by)
+                        VALUES(1,2,1);
+
+                        INSERT INTO tbl_product_features
+                        (ProductCode,features,created_by)
+                        VALUES(1,'FEATURES',1)
+                        ";
+
+
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
 
         #region EMR
         public async Task<ResponseDTO> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj)

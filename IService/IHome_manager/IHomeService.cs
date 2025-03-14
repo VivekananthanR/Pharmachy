@@ -33,6 +33,7 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj);
         Task<ResponseDTO> GetSettings();
         Task<ResponseDTO> RemoveSettings(AddandUpdateSettingsReqDTO obj);
+        Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj);
         Task<ResponseDTO> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj);
 
     }
