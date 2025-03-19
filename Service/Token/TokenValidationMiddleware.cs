@@ -63,6 +63,7 @@ namespace chc_pharma_API.Service.Token
                     TokenValidationReqDTO tokenValidationReqDTO = new TokenValidationReqDTO();
                     tokenValidationReqDTO.patient_id = id;
                     tokenValidationReqDTO.user_id = id;
+                    tokenValidationReqDTO.emp_id = id;
                     tokenValidationReqDTO.gu_id = guId;
                     tokenValidationReqDTO.phone_no = claims["phone_no"];
                     tokenValidationReqDTO.token_type = claims["token_type"];

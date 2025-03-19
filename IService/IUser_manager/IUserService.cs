@@ -11,6 +11,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> SignUp(SignUpReqDTO obj);
         //Task<ResponseDTO> VerifyOtp(VerifyOtpReqDTO obj);
         Task<ResponseDTO> PatientLogin(PatientLoginReqDTO obj);
+        Task<ResponseDTO> MasterEmployeeLogin(MasterEmployeeLoginReqDTO obj);
         Task<ResponseDTO> GetPatientDetails(TokenClaim claimResult);
         Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj);
         Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);

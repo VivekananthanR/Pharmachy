@@ -63,22 +63,21 @@ namespace chc_pharma_API.Service.Token
                         var responseBody = await response.Content.ReadAsStringAsync(stoppingToken);
                         var tokenResponse = JsonSerializer.Deserialize<TokenResponse>(responseBody);
 
-                        if (tokenResponse?.Response?.Result == "SUCCESS" &&
-                            !string.IsNullOrEmpty(tokenResponse.Response.Access_Token))
+                        if (tokenResponse?.Response?.Result == "SUCCESS" && !string.IsNullOrEmpty(tokenResponse.Response.Access_Token))
                         {
                             bool tokennull = (_tokenService.Token==null);
 
                             var token = tokenResponse.Response.Access_Token;
                             _tokenService.UpdateToken(token);
 
-                            if(tokennull)
-                            {
-                                var t = Task.Run(async delegate
-                                {
-                                    await Task.Delay(5000);
-                                    await ScheduleAddProductsAtMidnight(stoppingToken);
-                                });
-                            }
+                            //if(tokennull)
+                            //{
+                            //    var t = Task.Run(async delegate
+                            //    {
+                            //        await Task.Delay(5000);
+                            //        await ScheduleAddProductsAtMidnight(stoppingToken);
+                            //    });
+                            //}
                         }
                     }
                     else

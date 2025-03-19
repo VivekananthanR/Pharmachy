@@ -43,7 +43,7 @@ namespace chc_pharma_API.Common
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (string.IsNullOrEmpty(extension) ||
-                (extension != ".pdf" && extension != ".png" && extension != ".jpg" && extension != ".jpeg"))
+                (extension != ".pdf" && extension != ".png" && extension != ".jpg" && extension != ".jpeg" && extension != ".svg"))
                 return "Invalid file type";
 
             return null;

@@ -1664,6 +1664,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "Add_and_Update_Product_Master",
+    "RelativePath": "api/Home/Add_and_Update_Product_Master",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Add_and_Update_Product_MasterReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddandUpdateCategory",
     "RelativePath": "api/Home/AddandUpdateCategory",
     "HttpMethod": "POST",
@@ -3741,6 +3767,32 @@
         "Name": "state_name",
         "Type": "System.String",
         "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "MasterEmployeeLogin",
+    "RelativePath": "api/User/MasterEmployeeLogin",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.MasterEmployeeLoginReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [

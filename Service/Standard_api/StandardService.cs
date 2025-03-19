@@ -76,13 +76,14 @@ namespace chc_pharma_API.Service.Standard_api
 
                 var client = _httpClientFactory.CreateClient();
 
+                // Increase the timeout to 5 minutes (300 seconds)
+                client.Timeout = TimeSpan.FromSeconds(600);
                 var jsonRequestBody = JsonSerializer.Serialize(obj.requestBody);
 
                 var content = new StringContent(jsonRequestBody, Encoding.UTF8, "application/json");
 
                 client.DefaultRequestHeaders.Add("SERVICE_METHODNAME", obj.serviceMethodName);
                 client.DefaultRequestHeaders.Add("AUTHORIZATION", _tokenService.Token);
-
                 // Send a POST request
                 var apiUrl = StandardAPI.url + obj.methodName; // Replace with the actual API URL
                 var response = await client.PostAsync(apiUrl, content);

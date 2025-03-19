@@ -1,5 +1,4 @@
-﻿
-using chc_pharma_API.Common;
+﻿using chc_pharma_API.Common;
 
 namespace chc_pharma_API.DTO.ResDTO
 {
@@ -13,8 +12,8 @@ namespace chc_pharma_API.DTO.ResDTO
 
         public ResponseDTO(object data) 
         {
-            //Data = CommonFunctions.DataOnLive() ? ResponseEncrypt.EncryptData(data) : data;
-            Data = ResponseEncrypt.EncryptData(data);
+            Data = CommonFunctions.DataOnLive() ? ResponseEncrypt.EncryptData(data) : data;
+            //Data = ResponseEncrypt.EncryptData(data);
         } 
         public ResponseDTO(object data,bool encrpt) 
         {

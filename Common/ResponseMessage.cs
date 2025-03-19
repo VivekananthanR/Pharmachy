@@ -20,7 +20,7 @@
         public static string Access_Denied = "Access Denied";
         public static string Please_Try_Again = "Please Try Again";
 
-        public static string OTP_sended = "OTP sended your phone no";
+        public static string OTP_sended = "OTP sent your phone no";
         public static string OTP_is_verified = "OTP is Verified";
         public static string OTP_is_Expiry = "OTP is Expired Please Resend";
         public static string Invalid_OTP = "Invalid OTP";

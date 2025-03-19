@@ -1,8 +1,10 @@
 ﻿using chc_pharma_API.Common;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
+using static System.Net.WebRequestMethods;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -117,6 +119,68 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class MasterEmployeeLoginReqDTO
+    {
+
+        public string phone_no { get; set; }
+        public string password {  get; set; }
+        public bool login_with_otp {  get; set; }
+        public int otp { get; set; }
+        
+        #region Query
+        internal static string employee_master_select()
+        {
+            return $@"SELECT emp_id,
+                    emp_code,
+                    gu_id,
+                    a.emp_type_id,
+                    b.emp_type,
+                    emp_name,
+                    password,
+                    otp,
+                    date_of_birth,
+                    phone_no,
+                    email_id,
+                    expiry_datetime,
+                    a.is_active
+                    FROM {Tbl.employee_master} AS a
+                    LEFT JOIN {Tbl.employee_type} AS b
+                    ON a.emp_type_id = b.emp_type_id
+                    WHERE (email_id = @phone_no OR phone_no = @phone_no)
+                    AND a.is_active = 1";
+
+        }
+
+        internal static string Send_otp_insert()
+        {
+            return $@"UPDATE {Tbl.employee_master}
+                    SET otp= @otp,expiry_datetime=DATEADD(MINUTE, 10, GETDATE())
+                    WHERE (phone_no = @phone_no OR email_id = @phone_no ) OR is_active = 1";
+        }
+
+        #endregion
+    }
+    public class MasterEmployeeLoginResDTO
+    {
+        public long emp_id { get; set; }
+        public string emp_code { get; set; }
+        public Guid? gu_id { get; set; }
+        public int emp_type_id { get; set; }
+        public string emp_type { get; set; }
+        public string emp_name { get; set; }
+        public string password { get; set; }
+        public int otp { get; set; }
+        public DateTime? date_of_birth { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public DateTime? expiry_datetime { get; set; }
+        public bool is_active { get; set; }
+        public string token { get; set; }
+        public int expiryTime { get; set; }
+
+    }
+
 
     public class EditPatientReqDTO
     {

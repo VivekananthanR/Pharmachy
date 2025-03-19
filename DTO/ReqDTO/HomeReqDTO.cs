@@ -1,5 +1,6 @@
 ﻿using chc_pharma_API.Common;
 using Microsoft.VisualBasic;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -12,6 +13,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long patient_id { get; set; }
         public long user_id { get; set; }
+        public long emp_id { get; set; }
         public string phone_no { get; set; }
         public Guid gu_id { get; set; }
         public string token_type { get; set; }
@@ -24,6 +26,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string EMR_user_master_select()
         {
             return $@"SELECT user_id FROM {Tbl.EMR_user_master} WHERE user_id= @user_id AND phone_no= @phone_no AND is_active = 1;";
+        }
+
+        internal static string employee_master_select()
+        {
+            return $@"SELECT emp_code
+                    FROM {Tbl.employee_master}
+                    WHERE emp_id = @emp_id 
+                    AND phone_no = @phone_no 
+                    AND is_active = 1";
         }
     }
 
@@ -421,6 +432,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<SubCategoryResDTO> subCategories { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+        public bool is_active { get; set; }
 
         #region Query
 
@@ -451,7 +463,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                                                 PerUnitSalesPrice,
                                                 DefaultDiscountPercentage,
                                                 created_datetime,
-                                                description	
+                                                description,
+					                            is_active
                                                 FROM {Tbl.product}
                                                 WHERE {condition}
                                                 ORDER BY ProductCode asc";
@@ -509,7 +522,8 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long features_id { get; set; }
         public string features { get; set; }
-        public long created_by {  get; set; }
+        public long created_by { get; set; }
+        public long ProductCode { get; set; }
 
         #region Query
 
@@ -682,7 +696,7 @@ WHERE product_img_id=@product_img_id;";
 
     public class Add_and_Update_Product_MasterReqDTO
     {
-        public long? ProductCode { get; set; }
+        public long ProductCode { get; set; }
         public string ProductName { get; set; }
         public long ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
@@ -700,8 +714,10 @@ WHERE product_img_id=@product_img_id;";
         public double DefaultDiscountPercentage { get; set; }
         public string description { get; set; }
         public long created_by { get; set; }
-        public long[] sub_category { get; set; }
+        public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
+        public List<productimgReqDTO> productimgReqDTOs {  get; set; }
+        public bool is_active { get; set; }
 
         #region Query
 
@@ -710,20 +726,97 @@ WHERE product_img_id=@product_img_id;";
             return $@"INSERT INTO {Tbl.product}
                         (ProductName, ManufacturerCode, ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
                         SaleUnit, SalesPrice, MRP, CombinationCode, CombinationName, PurchaseUnit, PerUnitSalesPrice, DefaultDiscountPercentage,
-                        description, created_by)
+                        description, created_by, is_active)
                         VALUES(@ProductName, @ManufacturerCode, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
                          @SaleUnit, @SalesPrice, @MRP, @CombinationCode, @CombinationName, @PurchaseUnit, @PerUnitSalesPrice, @DefaultDiscountPercentage,
-                         @description, @created_by);";
+                         @description, @created_by , @is_active);";
+        }
+
+        internal static string product_update()
+        {
+            return $@"UPDATE {Tbl.product}
+                        SET ProductName = @ProductName, ManufacturerCode = @ManufacturerCode, ManufacturerName = @ManufacturerName, HSNCode = @HSNCode,
+                        EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
+                        SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
+                        PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
+                        description = @description, created_by = @created_by ,is_active = @is_active
+                        WHERE ProductCode = @ProductCode";
         }
 
         internal static string product_sub_category_insert()
         {
-            return $@" INSERT INTO {Tbl.product_sub_category}
+            return $@"INSERT INTO {Tbl.product_sub_category}
                         (ProductCode, sub_category_id, created_by)
-                        VALUES (ProductCode, sub_category_id, created_by)";
+                        VALUES (@ProductCode, @sub_category_id, @created_by)";
+        }
+
+        internal static string product_sub_category_delete()
+        {
+            return $@"DELETE {Tbl.product_sub_category}
+                        WHERE ProductCode = @ProductCode
+                        AND sub_category_id NOT IN (SELECT value FROM STRING_SPLIT(@sub_category, ','))"; 
+        }
+
+        internal static string product_features_insert()
+        {
+            return $@" INSERT INTO {Tbl.product_features}
+                        (ProductCode,features,created_by)
+                        VALUES(@ProductCode, @features, @created_by);";
+        }
+        internal static string product_features_update()
+        {
+            return $@"UPDATE {Tbl.product_features}
+                    SET ProductCode = @ProductCode, features = @features
+                    WHERE features_id = @features_id;";
+        }
+
+        internal static string product_features_delete()
+        {
+            return $@"DELETE {Tbl.product_features}
+                    WHERE ProductCode = @ProductCode
+                    AND features_id NOT IN(SELECT value FROM STRING_SPLIT(@features_id, ','))";
+        } 
+
+        internal static string product_img_select()
+        {
+            return $@"SELECT img_name 
+                    FROM {Tbl.product_img}
+                    WHERE ProductCode = @ProductCode
+                    AND product_img_id NOT IN(SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
+        }
+
+        internal static string product_img_delete()
+        {
+            return $@"DELETE {Tbl.product_img}
+                    WHERE ProductCode = @ProductCode
+                    AND product_img_id NOT IN (SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
         }
 
         #endregion
+
+    }
+
+    public class productimgReqDTO
+    {
+        public long product_img_id { get; set; }
+        public string img_file { get; set; }
+        public long ProductCode { get; set; }
+        public string img_name { get; set; }
+        public int priority { get; set; }
+
+
+        #region Query
+
+        #endregion
+
+    }
+
+
+    public class product_sub_category_ReqDTO
+    {
+        public long ProductCode { get; set; }
+        public long sub_category_id { get; set; }
+        public long created_by { get; set; }
 
     }
     public class EMR_AppointmentDetailsReqDTO

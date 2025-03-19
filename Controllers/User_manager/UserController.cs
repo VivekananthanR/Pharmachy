@@ -45,6 +45,14 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.PatientLogin(obj);
         }
         #endregion
+        
+        #region HttpPost=api/User/MasterEmployeeLogin
+        [HttpPost("MasterEmployeeLogin")]
+        public async Task<ActionResult<ResponseDTO>> MasterEmployeeLogin(MasterEmployeeLoginReqDTO obj)
+        {
+            return await _userService.MasterEmployeeLogin(obj);
+        }
+        #endregion
 
 
         #region HttpGet=api/User/GetPatientDetails

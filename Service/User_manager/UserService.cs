@@ -355,6 +355,89 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        
+        public async Task<ResponseDTO> MasterEmployeeLogin(MasterEmployeeLoginReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_Details);
+                MasterEmployeeLoginResDTO data = await GetEmployeeDetails(obj);
+                if (data == null) return new ResponseDTO(false, ResponseMessage.Access_Denied);
+                
+                if (obj.login_with_otp)
+                {
+                    if (obj.otp == 0)
+                    {
+                        obj.otp = CommonFunctions.GenerateOtp(6);
+
+                        #region send Otp to sms and email
+
+                        ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                        otpObj.phone_no = obj.phone_no;
+                        otpObj.otp = obj.otp;
+
+                        await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                        #endregion
+
+                        query = MasterEmployeeLoginReqDTO.Send_otp_insert();
+                        int a = await _dp.Execute(query,obj,Ecom_db);
+                        return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
+                    }
+
+                    if (obj.otp != data.otp) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                    else
+                    {
+                        if (data.expiry_datetime < DateTime.Now)
+                        {
+                            return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                        }
+                        else
+                        {
+                            return new ResponseDTO(data);
+                        }
+                    }
+                }
+                else
+                {
+                    if(obj.password == data.password)
+                    {
+                        return new ResponseDTO(data);
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, "Incorrect Password");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
+        public async Task<MasterEmployeeLoginResDTO> GetEmployeeDetails(MasterEmployeeLoginReqDTO obj)
+        {
+            string query = MasterEmployeeLoginReqDTO.employee_master_select();
+            MasterEmployeeLoginResDTO data = (await _dp.SelectQuery<MasterEmployeeLoginResDTO>(query,obj,Ecom_db)).FirstOrDefault();
+            if (data != null)
+            {
+                var tokenDetails = _tokenService.GetToken(data.emp_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.ECOM);
+                data.token = tokenDetails.Token;
+                data.expiryTime = tokenDetails.ExpiryTime;
+            }
+            return data;
+        }
+
+        
+
         public async Task<PatientLoginResDTO> GetPatientDetails(PatientLoginReqDTO obj)
         {
             string query = PatientLoginReqDTO.tbl_patients_select(obj);
@@ -790,7 +873,11 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.token_type == CommonFunctions.ECOM)
                 {
                     query = TokenValidationReqDTO.patients_select();
-                    valid = (await _dp.SelectQuery<dynamic>(query, obj, connectionString: _config[App.Conn])).Any();
+                    bool check_patient_valid = (await _dp.SelectQuery<dynamic>(query, obj, connectionString: _config[App.Conn])).Any();
+
+                    query = TokenValidationReqDTO.employee_master_select();
+                    bool check_employee_valid = (await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any();
+                    valid = check_patient_valid || check_employee_valid;
                 }
                 if (obj.token_type == CommonFunctions.EMR)
                 {

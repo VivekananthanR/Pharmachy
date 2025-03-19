@@ -1,7 +1,10 @@
-﻿using chc_pharma_API.DTO.ReqDTO;
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.Service.Home_manager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -151,7 +154,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
 
         #region HttpPost=api/Home/Get_Product_List_Master
-        [HttpPost("Get_Product_List_Master")]
+        [HttpPost("Get_Product_List_Master"), Authorize]
         public async Task<ActionResult<ResponseDTO>> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
         {
             return await _homeService.Get_Product_List_Master(obj);
@@ -212,22 +215,16 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.RemoveSettings(obj);
         }
         #endregion
-
-
-
         
         #region HttpPost=api/Home/Add_and_Update_Product_Master
-        [HttpPost("Add_and_Update_Product_Master")]
-        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj)
+        [HttpPost("Add_and_Update_Product_Master"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Master([FromHeader] string Authorization,Add_and_Update_Product_MasterReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
             return await _homeService.Add_and_Update_Product_Master(obj);
         }
         #endregion
-
-
-
-
-
 
 
 

@@ -3939,6 +3939,54 @@
         }
       }
     },
+    "/api/Home/Add_and_Update_Product_Master": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_MasterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_MasterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_MasterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/EMRAppointmentDetails": {
       "post": {
         "tags": [
@@ -5864,6 +5912,54 @@
         }
       }
     },
+    "/api/User/MasterEmployeeLogin": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterEmployeeLoginReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterEmployeeLoginReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterEmployeeLoginReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/User/GetPatientDetails": {
       "get": {
         "tags": [
@@ -7145,6 +7241,109 @@
           "deleted_datetime": {
             "type": "string",
             "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Add_and_Update_Product_MasterReqDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "hsnCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "effectiveTaxPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "centralSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "localSalesTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "saleUnit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "combinationCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "combinationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchaseUnit": {
+            "type": "number",
+            "format": "double"
+          },
+          "perUnitSalesPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "defaultDiscountPercentage": {
+            "type": "number",
+            "format": "double"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sub_category": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "featuresResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/featuresResDTO"
+            },
+            "nullable": true
+          },
+          "productimgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/productimgReqDTO"
+            },
+            "nullable": true
           },
           "is_active": {
             "type": "boolean"
@@ -9243,6 +9442,27 @@
         },
         "additionalProperties": false
       },
+      "MasterEmployeeLoginReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "login_with_otp": {
+            "type": "boolean"
+          },
+          "otp": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "MedicalBillListReqDTO": {
         "type": "object",
         "properties": {
@@ -10494,6 +10714,54 @@
           "phone_no": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "featuresResDTO": {
+        "type": "object",
+        "properties": {
+          "features_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "features": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "productimgReqDTO": {
+        "type": "object",
+        "properties": {
+          "product_img_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "img_file": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "img_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
