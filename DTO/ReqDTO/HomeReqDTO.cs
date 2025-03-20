@@ -398,7 +398,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long ProductCode { get; set; }
         public string ProductName { get; set; }
         public string ManufacturerName { get; set; }
-
+        public string imageStatus { get; set; }
+        public string subCategoryStatus { get; set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
         public int offset => (pageNumber - 1) * pageSize;
@@ -410,6 +411,8 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class Get_Product_List_Master_ResDTO
     {
         public long ProductCode { get; set; }
+        public long imageCount { get; set; }
+        public long subCategoryCount { get; set; }
         public string ProductName { get; set; }
         public long ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
@@ -433,50 +436,136 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
         public bool is_active { get; set; }
+        public bool with_prescription { get; set; }
 
         #region Query
 
+        //internal static string product_select(Get_Product_List_Master_ReqDTO obj)
+        //{
+        //    string condition = $@" (@ProductCode = 0 OR ProductCode = @ProductCode)
+        //                    AND (@ProductName IS NULL OR ProductName LIKE '%' + @ProductName + '%')
+        //                    AND (@ManufacturerName IS NULL OR ManufacturerName LIKE '%' + @ManufacturerName + '%')";
+
+        //    string query = $@"SELECT COUNT(DISTINCT ProductCode) AS totalRecord 
+        //                                          FROM {Tbl.product}
+        //                                          WHERE {condition};
+        //                    SELECT DISTINCT ProductCode,
+        //                                        ProductName,
+        //                                        ManufacturerCode,
+        //                                        ManufacturerName,
+        //                                        HSNCode,
+        //                                        EffectiveTaxPercentage,
+        //                                        CentralSalesTax,
+        //                                        LocalSalesTax,
+        //                                        SaleUnit,
+        //                                        SalesPrice,
+        //                                        MRP,
+        //                                        CombinationCode,
+        //                                        CombinationName,
+        //                                        PurchaseUnit,
+        //                                        PerUnitSalesPrice,
+        //                                        DefaultDiscountPercentage,
+        //                                        created_datetime,
+        //                                        description,
+        //                         is_active
+        //                                        FROM {Tbl.product}
+        //                                        WHERE {condition}
+        //                                        ORDER BY ProductCode asc";
+
+        //    // Add pagination if needed
+        //    if (obj.pageSize > 0)
+        //    {
+        //        query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+        //    }
+
+        //    return query;
+        //}
+
+
+
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
-            string condition = $@" (@ProductCode = 0 OR ProductCode = @ProductCode)
-                            AND (@ProductName IS NULL OR ProductName = @ProductName)
-                            AND (@ManufacturerName IS NULL OR ManufacturerName = @ManufacturerName)";
+            string condition = $@" (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                                  AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
+                                  AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')";
 
-            string query = $@"
-                            SELECT COUNT(DISTINCT ProductCode) AS totalRecord 
-                                                  FROM {Tbl.product}
-                                                  WHERE {condition};
-                            SELECT DISTINCT ProductCode,
-                                                ProductName,
-                                                ManufacturerCode,
-                                                ManufacturerName,
-                                                HSNCode,
-                                                EffectiveTaxPercentage,
-                                                CentralSalesTax,
-                                                LocalSalesTax,
-                                                SaleUnit,
-                                                SalesPrice,
-                                                MRP,
-                                                CombinationCode,
-                                                CombinationName,
-                                                PurchaseUnit,
-                                                PerUnitSalesPrice,
-                                                DefaultDiscountPercentage,
-                                                created_datetime,
-                                                description,
-					                            is_active
-                                                FROM {Tbl.product}
-                                                WHERE {condition}
-                                                ORDER BY ProductCode asc";
+
+
+            string query = $@"SELECT COUNT(DISTINCT a.ProductCode) AS totalRecord
+FROM {Tbl.product} AS a
+LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
+LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
+WHERE {condition}
+  AND (
+    (@subCategoryStatus = 'both' OR (
+      (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode)) OR
+      (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode))
+    ))
+  AND (
+    (@imageStatus = 'both' OR (
+      (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode)) OR
+      (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode))
+    ))
+  ));
+
+SELECT 
+    a.ProductCode,
+    COUNT(DISTINCT b.product_sub_category_id) AS subCategoryCount,
+    COUNT(DISTINCT c.product_img_id) AS imageCount,
+    a.ProductName,
+    a.ManufacturerCode,
+    a.ManufacturerName,
+    a.HSNCode,
+    a.EffectiveTaxPercentage,
+    a.CentralSalesTax,
+    a.LocalSalesTax,
+    a.SaleUnit,
+    a.SalesPrice,
+    a.MRP,
+    a.CombinationCode,
+    a.CombinationName,
+    a.PurchaseUnit,
+    a.PerUnitSalesPrice,
+    a.DefaultDiscountPercentage,
+    a.created_datetime,
+    a.description,
+    a.is_active,
+a.with_prescription 
+FROM {Tbl.product} AS a
+LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
+LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
+WHERE {condition}
+  AND (
+    (@subCategoryStatus = 'both' OR (
+      (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode)) OR
+      (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode))
+    ))
+  )
+  AND (
+    (@imageStatus = 'both' OR (
+      (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode)) OR
+      (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode))
+    ))
+  )
+GROUP BY 
+    a.ProductCode, a.ProductName, a.ManufacturerCode, a.ManufacturerName, a.HSNCode, 
+    a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.SaleUnit, 
+    a.SalesPrice, a.MRP, a.CombinationCode, a.CombinationName, a.PurchaseUnit, 
+    a.PerUnitSalesPrice, a.DefaultDiscountPercentage, a.created_datetime, 
+    a.description, a.is_active, a.with_prescription
+ORDER BY a.ProductCode ASC";
 
             // Add pagination if needed
             if (obj.pageSize > 0)
             {
-                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY ;";
             }
 
             return query;
+
         }
+            
+
 
         #endregion
 
@@ -713,6 +802,7 @@ WHERE product_img_id=@product_img_id;";
         public double PerUnitSalesPrice { get; set; }
         public double DefaultDiscountPercentage { get; set; }
         public string description { get; set; }
+        public bool with_prescription { get; set; }
         public long created_by { get; set; }
         public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
@@ -726,10 +816,10 @@ WHERE product_img_id=@product_img_id;";
             return $@"INSERT INTO {Tbl.product}
                         (ProductName, ManufacturerCode, ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
                         SaleUnit, SalesPrice, MRP, CombinationCode, CombinationName, PurchaseUnit, PerUnitSalesPrice, DefaultDiscountPercentage,
-                        description, created_by, is_active)
+                        description, created_by, with_prescription, is_active)
                         VALUES(@ProductName, @ManufacturerCode, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
                          @SaleUnit, @SalesPrice, @MRP, @CombinationCode, @CombinationName, @PurchaseUnit, @PerUnitSalesPrice, @DefaultDiscountPercentage,
-                         @description, @created_by , @is_active);";
+                         @description, @created_by , @with_prescription, @is_active);";
         }
 
         internal static string product_update()
@@ -739,7 +829,7 @@ WHERE product_img_id=@product_img_id;";
                         EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
                         SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
-                        description = @description, created_by = @created_by ,is_active = @is_active
+                        description = @description, created_by = @created_by ,is_active = @is_active, with_prescription = @with_prescription
                         WHERE ProductCode = @ProductCode";
         }
 

@@ -1671,6 +1671,11 @@
     "Order": 0,
     "Parameters": [
       {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.Add_and_Update_Product_MasterReqDTO",
         "IsRequired": true

@@ -3944,6 +3944,15 @@
         "tags": [
           "Home"
         ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -7319,6 +7328,9 @@
             "type": "string",
             "nullable": true
           },
+          "with_prescription": {
+            "type": "boolean"
+          },
           "created_by": {
             "type": "integer",
             "format": "int64"
@@ -9401,6 +9413,14 @@
             "nullable": true
           },
           "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "subCategoryStatus": {
             "type": "string",
             "nullable": true
           },
