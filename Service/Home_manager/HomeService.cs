@@ -841,10 +841,18 @@ namespace chc_pharma_API.Service.Home_manager
                     {
 
                         List<long> product_img_ids = new List<long>();
+                        int valueIndex = 0;
                         foreach (var img in obj.productimgReqDTOs)
                         {
                             if (img.product_img_id != 0)
                             {
+                                int value = ++valueIndex;
+                                query = $@"UPDATE tbl_product_img
+                                        SET priority = @priority
+                                        WHERE product_img_id = @product_img_id";
+
+                                await _dp.Execute(query, new { priority = value, product_img_id = img.product_img_id },Ecom_db);
+
                                 product_img_ids.Add(img.product_img_id);
                             }
                         }

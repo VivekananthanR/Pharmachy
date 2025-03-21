@@ -1,5 +1,0 @@
-2025-01-09 10:33:16.006 +05:30 [ERR] (New Error) => Object = {"to":"","subject":"OTP for email updationg with HWConnect","body":"Your OTP for Email Updation with HWConnect is 793736","CC":"","Bcc":""} and Error = System.ArgumentException: The value cannot be an empty string. (Parameter 'addresses')
-   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)
-   at System.ArgumentException.ThrowIfNullOrEmpty(String argument, String paramName)
-   at System.Net.Mail.MailAddressCollection.Add(String addresses)
-   at chc_pharma_API.Common.CommonFunctions.SendEmail(String to, String subject, String body, String CC, String Bcc) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Common\CommonFunctions.cs:line 150
