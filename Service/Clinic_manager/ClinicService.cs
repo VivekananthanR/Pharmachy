@@ -32,13 +32,27 @@ namespace chc_pharma_API.Service.Clinic_manager
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
+            int changed = 0;
             try
             {
-                if (obj.clinic_id == 0) query = ClinicReqDTO.clinic_master_insert();
-                else query = ClinicReqDTO.clinic_master_update();
+                if (obj.clinic_id == 0)
+                {
+                    query = ClinicReqDTO.clinic_master_insert();
+                    obj.clinic_id =  await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    changed = 1;
+                }
+                else
+                {
+                    query = ClinicReqDTO.clinic_master_update();
+                    changed = await _dp.Execute(query, obj, Ecom_db);
+                }
 
-                int changed = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(changed > 0, changed > 0 ? (obj.clinic_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                if (obj.clinic_id > 0 && changed > 0) {
+                    return new ResponseDTO(true, obj.clinic_id.ToString());
+                }
+                else{
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+                }
             }
             catch (Exception ex)
             {

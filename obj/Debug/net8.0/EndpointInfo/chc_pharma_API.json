@@ -8323,6 +8323,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "state_name": {
+            "type": "string",
+            "nullable": true
+          },
           "country_id": {
             "type": "integer",
             "format": "int32"

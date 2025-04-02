@@ -21,7 +21,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         }
 
         #region HttpPost=api/Clinic/AddUpdateClinic
-        [HttpPost("AddUpdateClinic")]
+        [HttpPost("AddUpdateClinic"), Authorize]
         public async Task<ActionResult<ResponseDTO>> AddUpdateClinic(ClinicReqDTO obj)
         {
             return await _clinicService.AddUpdateClinic(obj);
@@ -29,7 +29,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
         #region HttpPost=api/Clinic/GetClinics
-        [HttpPost("GetClinics")]
+        [HttpPost("GetClinics"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetClinics(ClinicReqDTO obj)
         {
             return await _clinicService.GetClinics(obj);
@@ -61,7 +61,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
         #region HttpPost=api/Clinic/GetEmployeeList
-        [HttpPost("GetEmployeeList")]
+        [HttpPost("GetEmployeeList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeList(AddUpdateEmployeeReqDTO obj)
         {
             return await _clinicService.GetEmployeeList(obj);

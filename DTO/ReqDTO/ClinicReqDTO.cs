@@ -19,6 +19,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string area_name { get; set; }
         public string city { get; set; }
         public long state_id { get; set; }
+        public string state_name { get; set; }
         public int country_id { get; set; }
         public string postal_code { get; set; }
         public long main_city_id {  get; set; }
@@ -47,8 +48,9 @@ namespace chc_pharma_API.DTO.ReqDTO
                     street_name,
                     area_name,
                     a.city,
-                    state_id,
-                    country_id,
+                    a.state_id,
+                    c.state_name,
+                    c.country_id,
                     postal_code,
                     created_datetime,
                     main_city_id,
@@ -59,7 +61,17 @@ namespace chc_pharma_API.DTO.ReqDTO
                     FROM {Tbl.clinic_master} as a
 					left join {Tbl.city} as b
 					on a.main_city_id = b.city_id
-                    WHERE (@clinic_id = 0 OR clinic_id = @clinic_id)
+                    LEFT JOIN {Tbl.state} AS c
+                    ON  a.state_id = c.state_id
+                    WHERE ((@clinic_id = 0 OR clinic_id = @clinic_id)
+					AND ( (@clinic_name IS NULL) OR ((clinic_name LIKE '%'+ @clinic_name+'%')
+					OR (house_no_and_name LIKE '%'+ @clinic_name+'%')
+					OR (street_name LIKE '%'+ @clinic_name+'%')
+					OR (area_name LIKE '%'+ @clinic_name+'%')
+					OR (a.city LIKE '%'+ @clinic_name+'%')
+					OR (b.city LIKE '%'+ @clinic_name+'%')
+					OR (c.state_name LIKE '%'+ @clinic_name+'%')))
+					)
                     AND a.is_active  = 1 ;";
         }
 
