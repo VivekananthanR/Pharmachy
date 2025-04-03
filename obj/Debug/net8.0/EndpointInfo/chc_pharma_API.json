@@ -8351,6 +8351,10 @@
             "type": "string",
             "nullable": true
           },
+          "clinic_type": {
+            "type": "string",
+            "nullable": true
+          },
           "created_datetime": {
             "type": "string",
             "format": "date-time"
