@@ -53,9 +53,11 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
         
         #region HttpPost=api/Clinic/AddUpdateEmployee
-        [HttpPost("AddUpdateEmployee")]
-        public async Task<ActionResult<ResponseDTO>> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj)
+        [HttpPost("AddUpdateEmployee"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateEmployee([FromHeader] string Authorization, AddUpdateEmployeeReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
             return await _clinicService.AddUpdateEmployee(obj);
         }
         #endregion
@@ -67,6 +69,16 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.GetEmployeeList(obj);
         }
         #endregion
+
+        #region HttpGet=api/Clinic/GetEmployeeNameList?EmployeeName=
+        [HttpGet("GetEmployeeNameList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeNameList(string EmployeeName)
+        {
+            return await _clinicService.GetEmployeeNameList(EmployeeName);
+        }
+        #endregion
+
+
 
         #region HttpPost=api/Clinic/GetEmployeeObj
         [HttpPost("GetEmployeeObj")]

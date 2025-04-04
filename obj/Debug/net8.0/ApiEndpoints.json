@@ -50,6 +50,11 @@
     "Order": 0,
     "Parameters": [
       {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateEmployeeReqDTO",
         "IsRequired": true
@@ -151,6 +156,32 @@
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateEmployeeReqDTO",
         "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "GetEmployeeNameList",
+    "RelativePath": "api/Clinic/GetEmployeeNameList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "EmployeeName",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [

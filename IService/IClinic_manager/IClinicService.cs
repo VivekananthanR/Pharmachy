@@ -13,6 +13,7 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<List<EmployeeTypeReqDTO>> GetEmployeeTypeList(EmployeeTypeReqDTO obj);
         Task<ResponseDTO> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj);
         Task<ResponseDTO> GetEmployeeList(AddUpdateEmployeeReqDTO obj);
+        Task<ResponseDTO> GetEmployeeNameList(string EmployeeName);
         Task<ResponseDTO> GetEmployeeObj(AddUpdateEmployeeReqDTO obj);
         Task<ResponseDTO> GetClinicCity();
     }

@@ -129,6 +129,25 @@ namespace chc_pharma_API.Service.Clinic_manager
             return data;
         }
 
+
+        public async Task<ResponseDTO> GetEmployeeNameList(string EmployeeName)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateEmployeeReqDTO.employee_master_name_select();
+                var data = (await _dp.SelectQuery<dynamic>(query, new { emp_name = EmployeeName }, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> AddUpdateEmployee(AddUpdateEmployeeReqDTO obj)
         {
             ErrorMessage = string.Empty;
