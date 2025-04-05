@@ -100,6 +100,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Change_Employee_Account_Status",
+    "RelativePath": "api/Clinic/Change_Employee_Account_Status",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateEmployeeReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "GetClinicCity",
     "RelativePath": "api/Clinic/GetClinicCity",
     "HttpMethod": "GET",

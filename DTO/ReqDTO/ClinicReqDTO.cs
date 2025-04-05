@@ -139,6 +139,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long clinic_id { get; set; }
         public long emp_type_id { get; set; }
         public string profile_img { get; set; }
+        public string gender { get; set; }
         public string emp_code { get; set; }
         public string emp_name { get; set; }
         public string password { get; set; }
@@ -158,6 +159,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string location_longitude { get; set; }
         public long? created_by { get; set; }
         public DateTime created_datetime { get; set; }
+        public long deleted_by { get; set; }
         public DateTime deleted_datetime { get; set; }
         public bool is_active { get; set; }
 
@@ -166,14 +168,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.employee_master}
                     (clinic_id, emp_type_id, profile_img, emp_code, emp_name, password, date_of_birth, phone_no, email_id, house_no_and_name, street_name, area_name, city, 
-                    state_id, country_id, postal_code, shift_type, blood_group, created_by)
+                    state_id, country_id, postal_code, shift_type, blood_group, created_by, gender)
                     VALUES(@clinic_id, @emp_type_id, @profile_img, @emp_code, @emp_name, @password, @date_of_birth, @phone_no, @email_id, @house_no_and_name, @street_name, @area_name, @city, 
-                    @state_id, @country_id, @postal_code, @shift_type, @blood_group, @created_by);";
+                    @state_id, @country_id, @postal_code, @shift_type, @blood_group, @created_by, @gender);";
         }
         internal static string employee_master_update()
         {
             return $@"UPDATE {Tbl.employee_master}
-                    SET clinic_id = @clinic_id, emp_type_id = @emp_type_id, profile_img = @profile_img, emp_code = @emp_code, emp_name = @emp_name, password = @password,
+                    SET clinic_id = @clinic_id, emp_type_id = @emp_type_id, profile_img = @profile_img, emp_code = @emp_code, emp_name = @emp_name, password = @password, gender = @gender,
                     date_of_birth = @date_of_birth, phone_no = @phone_no, email_id = @email_id, house_no_and_name = @house_no_and_name, street_name = @street_name, created_by = @created_by,
                     area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code , shift_type = @shift_type, blood_group = @blood_group
                     WHERE emp_id = @emp_id";
@@ -197,6 +199,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     city,
                     state_id,
                     country_id,
+                    gender,
                     postal_code,
                     blood_group,
                     shift_type,
@@ -217,12 +220,18 @@ created_by,
                     profile_img,
                     emp_name,
                     email_id,
-                    phone_no
+                    phone_no,
+                    is_active
                     FROM {Tbl.employee_master}
-                    WHERE is_active = 1
-                    AND (@emp_name IS NULL OR emp_name = @emp_name)";
+                    WHERE (@emp_name IS NULL OR emp_name = @emp_name)";
         }
 
+        internal static string Employee_status_change_update()
+        {
+            return $@"UPDATE tbl_employee_master
+                    SET is_active = @is_active, deleted_by = @deleted_by, deleted_datetime = getdate()
+                    where emp_id = @emp_id";
+        }
         #endregion
     }
 

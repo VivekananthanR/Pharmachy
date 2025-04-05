@@ -38,7 +38,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 if (obj.clinic_id == 0)
                 {
                     query = ClinicReqDTO.clinic_master_insert();
-                    obj.clinic_id =  await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    obj.clinic_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     changed = 1;
                 }
                 else
@@ -47,10 +47,12 @@ namespace chc_pharma_API.Service.Clinic_manager
                     changed = await _dp.Execute(query, obj, Ecom_db);
                 }
 
-                if (obj.clinic_id > 0 && changed > 0) {
+                if (obj.clinic_id > 0 && changed > 0)
+                {
                     return new ResponseDTO(true, obj.clinic_id.ToString());
                 }
-                else{
+                else
+                {
                     return new ResponseDTO(false, ResponseMessage.Failed);
                 }
             }
@@ -96,7 +98,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 else query = EmployeeTypeReqDTO.employee_type_update();
 
                 int changed = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(changed > 0, changed > 0 ? (obj.emp_type_id   == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.emp_type_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -197,8 +199,30 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-                if(obj.emp_id == 0)  
-                return new ResponseDTO((await GetEmployee(obj)).FirstOrDefault());
+                if (obj.emp_id != 0)
+                {
+                    return new ResponseDTO((await GetEmployee(obj)).FirstOrDefault());
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> Change_Employee_Account_Status(AddUpdateEmployeeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.emp_id != 0)
+                {
+                    query = AddUpdateEmployeeReqDTO.Employee_status_change_update();
+                    int change = await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(change > 0, change > 0 ? ( obj.is_active ? "Account Activated":"Account Deactivated") : ResponseMessage.Failed);
+                }
             }
             catch (Exception ex)
             {

@@ -79,12 +79,21 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
-
         #region HttpPost=api/Clinic/GetEmployeeObj
-        [HttpPost("GetEmployeeObj")]
+        [HttpPost("GetEmployeeObj"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
         {
             return await _clinicService.GetEmployeeObj(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Clinic/Change_Employee_Account_Status
+        [HttpPost("Change_Employee_Account_Status"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Change_Employee_Account_Status([FromHeader] string Authorization, AddUpdateEmployeeReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.deleted_by = claimResult.id;
+            return await _clinicService.Change_Employee_Account_Status(obj);
         }
         #endregion
 
