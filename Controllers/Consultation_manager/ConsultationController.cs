@@ -205,8 +205,8 @@ namespace chc_pharma_API.Controllers.Consultation_manager
 
                 
         #region HttpPost=api/Consultation/ERMBookAppointment
-        [HttpPost("ERMBookAppointment")]
-        public async Task<ActionResult<ResponseDTO>> ERMBookAppointment(Book_appointmentReqDTO obj)
+        [HttpPost("ERMBookAppointment"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> ERMBookAppointment([FromHeader] string Authorization, Book_appointmentReqDTO obj)
         {
             return await _consultationService.ERMBookAppointment(obj);
         }

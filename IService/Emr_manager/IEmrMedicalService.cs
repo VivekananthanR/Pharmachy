@@ -10,5 +10,6 @@ namespace chc_pharma_API.IService.Emr_manager
         Task<ResponseDTO> EMRBillDelete(EMRBillDeleteReqDTO obj);
         Task<ResponseDTO> EMRDownLoadExcelAppointment(EMRDownLoadExcelAppointmentReqDTO obj);
         Task<ResponseDTO> EMRDeleteAppointment(DeleteAppointment obj);
+        Task<ResponseDTO> EMRClinicDetails(long clinic_id);
     }
 }

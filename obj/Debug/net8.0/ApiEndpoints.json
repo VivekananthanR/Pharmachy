@@ -131,6 +131,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Get_User_Type_Permissions",
+    "RelativePath": "api/Clinic/Get_User_Type_Permissions",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "GetClinicCity",
     "RelativePath": "api/Clinic/GetClinicCity",
     "HttpMethod": "GET",
@@ -264,6 +290,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.EmployeeTypeReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Save_User_Type_Permissions",
+    "RelativePath": "api/Clinic/Save_User_Type_Permissions",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.MasterCategory_ResDTO[]",
         "IsRequired": true
       }
     ],
@@ -484,6 +536,11 @@
     "IsController": true,
     "Order": 0,
     "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.Book_appointmentReqDTO",
@@ -1648,6 +1705,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Emr_manager.EmrMedicalController",
+    "Method": "EMRClinicDetails",
+    "RelativePath": "api/EmrMedical/EMRClinicDetails",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "clinic_id",
+        "Type": "System.Int64",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Emr_manager.EmrMedicalController",
     "Method": "EMRDeleteAppointment",
     "RelativePath": "api/EmrMedical/EMRDeleteAppointment",
     "HttpMethod": "POST",
@@ -2620,6 +2703,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.ReviewReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "OrderDetails",
+    "RelativePath": "api/Order/OrderDetails",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.OrderDetailsReqDTO",
         "IsRequired": true
       }
     ],

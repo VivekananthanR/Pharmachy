@@ -318,4 +318,58 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+    public class OrderDetailsReqDTO
+    {
+        public long order_id { get; set; }
+        public string patient_name { get; set; }
+        public string order_status { get; set; }
+        public long clinic_id { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        internal static string orders_select(OrderDetailsReqDTO obj)
+        {
+            string condition = $@" a.is_active = 1
+                    AND (@order_id = 0 OR order_id = @order_id)
+                    AND (@patient_name IS NULL OR patient_name = @patient_name)
+                    AND (@order_status = 'ALL' OR order_status = @order_status)
+                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
+                    AND  (@from_date IS NULL OR @to_date IS NULL OR
+                    (order_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+
+
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+               FROM {Tbl.orders} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                WHERE {condition};
+                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status, distance_km
+                    FROM {Tbl.orders} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    WHERE {condition}
+                    ORDER BY {obj.sortColumn} {obj.orderBy}
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+    }
+
+    public class OrderDetailsResDTO
+    {
+        public long order_id { get; set; }
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public double net_payable { get; set; }
+        public DateTime order_datetime { get; set; }
+        public string order_status { get; set; }
+        public string payment_status { get; set; }
+        public double distance_km {  get; set; }
+    }
+
 }

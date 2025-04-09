@@ -249,5 +249,44 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        
+        public async Task<ResponseDTO> Get_User_Type_Permissions()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateEmployeeReqDTO.Get_User_Type_Permissions();
+                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> Save_User_Type_Permissions(MasterCategory_ResDTO[] obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+               foreach(var item in obj)
+               {
+                   query = MasterCategory_ResDTO.master_category_Update();
+                    await _dp.Execute(query, item, Ecom_db);
+               }
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
     }
 }

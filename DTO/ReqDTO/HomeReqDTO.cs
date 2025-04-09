@@ -912,6 +912,7 @@ WHERE product_img_id=@product_img_id;";
     public class EMR_AppointmentDetailsReqDTO
     {
         public long appointment_id { get; set; }
+        public long clinic_id { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
@@ -926,6 +927,7 @@ WHERE product_img_id=@product_img_id;";
         internal static string EMR_book_appointment_select(EMR_AppointmentDetailsReqDTO obj)
         {
             string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
+                                AND (@clinic_id = 0 OR clinic_id = @clinic_id)
                                 AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
                                 AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
                                 AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)
@@ -936,7 +938,7 @@ WHERE product_img_id=@product_img_id;";
                 LEFT JOIN tbl_patients AS P
                 ON a.patient_id = p.patient_id
                 WHERE {condition};
-SELECT appointment_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
+SELECT appointment_id, clinic_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
                         next_date, later_pay, consult_fees, fees, payed_amount, mode_id, 
 a.injection_fee, a.only_antibiotic_or_single_IV_fee, a.iv_injection_fee, a.blood_pressure_fee, a.blood_sugar_fee, a.dr_home_consultation_fee, 
 a.diet_consultation_fee, a.dressing_fee, a.ecg_fee, a.nebuliser_fee, a.pathology_fee, a.physiotheraphy_consultation_id, a.physiotheraphy_consultation_fee, 

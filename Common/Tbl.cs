@@ -56,6 +56,7 @@
         public static readonly string clinic_doctor = "tbl_clinic_doctor";
         public static readonly string employee_type = "tbl_employee_type";
         public static readonly string employee_master = "tbl_employee_master";
+        public static readonly string master_category = "tbl_master_category";
 
 
 
@@ -67,6 +68,7 @@
         public static readonly string EMR_appointment_date = "tbl_appointment_date";
         public static readonly string EMR_bill_prescriptions = "tbl_bill_prescriptions";
         public static readonly string EMR_medical_bill = "tbl_medical_bill";
+        public static readonly string EMR_clinic_master = "tbl_clinic_master";
     }
 
 }

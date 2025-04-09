@@ -131,6 +131,16 @@ namespace chc_pharma_API.Controllers.Order_manager
         #endregion
 
 
+                 
+        #region HttpPost=api/Order/OrderDetails
+        [HttpPost("OrderDetails")]
+        public async Task<ActionResult<ResponseDTO>> OrderDetails(OrderDetailsReqDTO obj)
+        {
+            return await _orderService.OrderDetails(obj);
+        }
+        #endregion
+
+
 
 
     }

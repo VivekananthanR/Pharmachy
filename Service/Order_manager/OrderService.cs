@@ -404,6 +404,31 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        
+        public async Task<ResponseDTO> OrderDetails(OrderDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = OrderDetailsReqDTO.orders_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, OrderDetailsResDTO>(query,obj,Ecom_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
 
     }
 }

@@ -153,5 +153,22 @@ namespace chc_pharma_API.Service.Emr_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> EMRClinicDetails(long clinic_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = userReqDTO.EMR_clinic_master_select();
+                var data = await _dp.SelectQuery<ClinicReqDTO>(query, new { clinic_id = clinic_id }, EMR_db);
+                return new ResponseDTO(clinic_id == 0 ? data.ToList():data.FirstOrDefault(), false);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(clinic_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
     }
 }

@@ -180,6 +180,7 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
     {
         public DateTime from_date { get; set; }
         public DateTime to_date { get; set; }
+        public long clinic_id { get; set; }
 
         #region Query
 
@@ -240,6 +241,7 @@ LEFT JOIN
     ON a.appointment_id = c.appointment_id AND c.row_num = 1
 WHERE  
     b.is_active = 1  
+    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
     AND a.is_active = 1
 	AND (@from_date IS NULL OR @to_date IS NULL OR 
 (

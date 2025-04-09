@@ -132,6 +132,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string employee_master_select()
         {
             return $@"SELECT emp_id,
+                    clinic_id,
                     emp_code,
                     gu_id,
                     a.emp_type_id,
@@ -159,11 +160,22 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE (phone_no = @phone_no OR email_id = @phone_no ) OR is_active = 1";
         }
 
+        internal static string clinic_master_select()
+        {
+            return $@"SELECT clinic_id, gu_id, clinic_name, gst_no, cin, dl_no, fssai_no, incharge_emp_id, location_latitude, location_longitude,
+                    phone_no, alt_phone_no, email_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, main_city_id,
+                    direction_link, google_review_link, clinic_type 
+                    FROM {Tbl.clinic_master}
+                    WHERE is_active = 1 
+                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)";
+        }
+
         #endregion
     }
     public class MasterEmployeeLoginResDTO
     {
         public long emp_id { get; set; }
+        public long clinic_id { get; set; }
         public string emp_code { get; set; }
         public Guid? gu_id { get; set; }
         public int emp_type_id { get; set; }
@@ -171,6 +183,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string emp_name { get; set; }
         public string password { get; set; }
         public int otp { get; set; }
+        public ClinicReqDTO clinicRes { get; set; }
         public DateTime? date_of_birth { get; set; }
         public string phone_no { get; set; }
         public string email_id { get; set; }
@@ -416,6 +429,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class userReqDTO
     {
         public long user_id { get; set; }
+        public long clinic_id { get; set; }
         public Guid gu_id { get; set; }
         public int user_type_id { get; set; }
         public string user_name { get; set; }
@@ -423,6 +437,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public string password { get; set; }  
+        public ClinicReqDTO clinicRes { get; set; }
         public long created_by { get; set; }
         public DateTime created_datetime { get; set; }
         public long modified_by { get; set; }
@@ -434,10 +449,22 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region query
         internal static string user_master_login()
         {
-            return $@"SELECT user_id,gu_id,user_type_id,user_name,user_img,phone_no,email_id,password,created_by,created_datetime,modified_by,modified_datetime,is_active 
+            return $@"SELECT user_id,clinic_id,gu_id,user_type_id,user_name,user_img,phone_no,email_id,password,created_by,created_datetime,modified_by,modified_datetime,is_active 
                     FROM {Tbl.EMR_user_master}
                     WHERE (phone_no=@phone_no OR email_id=@phone_no OR user_name = @phone_no) AND password=@password;";
         }
+
+
+        internal static string EMR_clinic_master_select()
+        {
+            return $@"SELECT clinic_id, gu_id, clinic_name, gst_no, cin, dl_no, fssai_no, incharge_emp_id, location_latitude, location_longitude,
+                    phone_no, alt_phone_no, email_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, main_city_id,
+                    direction_link, google_review_link, clinic_type 
+                    FROM {Tbl.EMR_clinic_master}
+                    WHERE is_active = 1 
+                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)";
+        }
+
         #endregion
     }
     public class EMRPatientReqDTO

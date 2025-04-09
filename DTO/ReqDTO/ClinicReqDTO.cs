@@ -127,7 +127,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"SELECT emp_type_id, emp_type, created_datetime, is_active
                     FROM {Tbl.employee_type}
-                    WHERE @emp_type_id = 0 OR emp_type_id = @emp_type_id;";
+                    WHERE is_active = 1 AND @emp_type_id = 0 OR emp_type_id = @emp_type_id;";
         }
         #endregion
     }
@@ -163,7 +163,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime deleted_datetime { get; set; }
         public bool is_active { get; set; }
 
+
         #region Query
+        internal static string Get_User_Type_Permissions()
+        {
+            return $@"SELECT category_id,label_name,router_link,priority,permissions_category FROM {Tbl.master_category}
+                    WHERE is_active = 1
+                    ORDER BY priority";
+        }
         internal static string employee_master_insert()
         {
             return $@"INSERT INTO {Tbl.employee_master}
@@ -228,7 +235,7 @@ created_by,
 
         internal static string Employee_status_change_update()
         {
-            return $@"UPDATE tbl_employee_master
+            return $@"UPDATE {Tbl.employee_master}
                     SET is_active = @is_active, deleted_by = @deleted_by, deleted_datetime = getdate()
                     where emp_id = @emp_id";
         }
@@ -248,6 +255,30 @@ created_by,
         internal static string city_select()
         {
             return $@"SELECT city_id,city,priority,is_active FROM {Tbl.city};";
+        }
+
+        #endregion
+    }
+
+
+    public class MasterCategory_ResDTO
+    {
+        public int category_id { get; set; }
+        public string label_name { get; set; }
+        public string router_link { get; set; }
+        public string permissions_category { get; set; }
+        public long created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+        public int priority { get; set; }
+
+        #region Query
+
+        internal static string master_category_Update()
+        {
+            return $@"UPDATE {Tbl.master_category}
+                        SET permissions_category = @permissions_category
+                        WHERE category_id = @category_id";
         }
 
         #endregion

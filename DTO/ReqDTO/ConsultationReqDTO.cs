@@ -120,6 +120,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class Book_appointmentReqDTO
     {
         public long appointment_id { get; set; }
+        public long? clinic_id { get; set; }
         public long patient_id { get; set; }
         public long specialty_type_id { get; set; }
         public long doctors_id { get; set; }
@@ -183,12 +184,12 @@ namespace chc_pharma_API.DTO.ReqDTO
                     injection_fee, only_antibiotic_or_single_IV_fee, iv_injection_fee, blood_pressure_fee, blood_sugar_fee, dr_home_consultation_fee, 
                     diet_consultation_fee, dressing_fee, ecg_fee, nebuliser_fee, pathology_fee, physiotheraphy_consultation_id, physiotheraphy_consultation_fee, 
                     sutures_charges_id, sutures_charges_fee, total_amount, balance_amount, appointment_date, appointment_time,
-                    fees, payed_amount, mode_id, created_by)
+                    fees, payed_amount, mode_id, created_by, clinic_id)
                     VALUES(@patient_id, @specialty_type_id, @doctors_id, @patient_remarks, @payment_remarks, @previous_appointment_id, @next_date, @later_pay, @consult_fees,
                     @injection_fee, @only_antibiotic_or_single_IV_fee, @iv_injection_fee, @blood_pressure_fee, @blood_sugar_fee, @dr_home_consultation_fee, 
                     @diet_consultation_fee, @dressing_fee, @ecg_fee, @nebuliser_fee, @pathology_fee, @physiotheraphy_consultation_id, @physiotheraphy_consultation_fee, 
                     @sutures_charges_id, @sutures_charges_fee, @total_amount, @balance_amount, @appointment_date, @appointment_time,
-                    @fees, @payed_amount, @mode_id, @created_by);";
+                    @fees, @payed_amount, @mode_id, @created_by, @clinic_id);";
         }
 
         internal static string EMR_book_appointment_update()
@@ -203,7 +204,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     sutures_charges_id = @sutures_charges_id, sutures_charges_fee = @sutures_charges_fee, total_amount = @total_amount,
                     balance_amount = @balance_amount, appointment_date = @appointment_date, appointment_time = @appointment_time,
                     fees = @fees, payed_amount = @payed_amount,
-                    mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date
+                    mode_id = @mode_id, modified_by = @modified_by, modified_date = @modified_date, clinic_id = @clinic_id
                     WHERE appointment_id = @appointment_id;";
         }
 

@@ -98,7 +98,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
-        #region HttpPost=api/Clinic/GetClinicCity
+        #region HttpGet=api/Clinic/GetClinicCity
         [HttpGet("GetClinicCity")]
         public async Task<ActionResult<ResponseDTO>> GetClinicCity()
         {
@@ -107,7 +107,24 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
+        #region HttpGet=api/Clinic/Get_User_Type_Permissions
+        [HttpGet("Get_User_Type_Permissions"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Get_User_Type_Permissions([FromHeader] string Authorization)
+        {
+            return await _clinicService.Get_User_Type_Permissions();
+        }
+        #endregion
 
+        #region HttpPost=api/Clinic/Save_User_Type_Permissions
+        [HttpPost("Save_User_Type_Permissions"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Save_User_Type_Permissions(MasterCategory_ResDTO[] obj)
+        {
+            return await _clinicService.Save_User_Type_Permissions(obj);
+        }
+        #endregion
+
+
+        
 
 
     }

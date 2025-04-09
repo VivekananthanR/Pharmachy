@@ -1,5 +1,6 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IClinic_manager
 {
@@ -17,5 +18,7 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> GetEmployeeObj(AddUpdateEmployeeReqDTO obj);
         Task<ResponseDTO> Change_Employee_Account_Status(AddUpdateEmployeeReqDTO obj);
         Task<ResponseDTO> GetClinicCity();
+        Task<ResponseDTO> Get_User_Type_Permissions();
+        Task<ResponseDTO> Save_User_Type_Permissions(MasterCategory_ResDTO[] obj);
     }
 }

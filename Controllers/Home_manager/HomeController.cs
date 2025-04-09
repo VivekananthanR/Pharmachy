@@ -231,7 +231,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         #region EMR
 
         #region HttpPost=api/Home/EMRAppointmentDetails
-        [HttpPost("EMRAppointmentDetails")]
+        [HttpPost("EMRAppointmentDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj)
         {
             return await _homeService.EMRAppointmentDetails(obj);

@@ -403,6 +403,8 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     if(obj.password == data.password)
                     {
+                        query = MasterEmployeeLoginReqDTO.clinic_master_select();
+                        data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault();
                         return new ResponseDTO(data);
                     }
                     else
@@ -419,10 +421,6 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
-
-
-
         public async Task<MasterEmployeeLoginResDTO> GetEmployeeDetails(MasterEmployeeLoginReqDTO obj)
         {
             string query = MasterEmployeeLoginReqDTO.employee_master_select();
@@ -435,8 +433,6 @@ namespace chc_pharma_API.Service.User_manager
             }
             return data;
         }
-
-        
 
         public async Task<PatientLoginResDTO> GetPatientDetails(PatientLoginReqDTO obj)
         {
@@ -1070,6 +1066,11 @@ namespace chc_pharma_API.Service.User_manager
                 if (data != null)
                 {
                     if (data.is_active == false) new ResponseDTO(false, ResponseMessage.Access_Denied);
+
+
+
+                    query = userReqDTO.EMR_clinic_master_select();
+                    data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault() ;
 
                     var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.EMR);
                     data.token = tokenDetails.Token;
