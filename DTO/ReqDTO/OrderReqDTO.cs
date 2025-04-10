@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using Microsoft.AspNetCore.Http.HttpResults;
 using System;
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -28,6 +29,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string distance_km { get; set; }
         public DateTime? expected_arrival { get; set; }
         public DateTime? placed_datetime { get; set; }
+        public DateTime? confirmed_datetime { get; set; }
         public DateTime? shipped_datetime { get; set; }
         public DateTime? delivered_datetime { get; set; }
         public DateTime? canceled_datetime { get; set; }
@@ -81,7 +83,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     payment_status,
                     verify_otp,
                     expected_arrival,
-                    placed_datetime,
+                    placed_datetime,confirmed_datetime,
                     shipped_datetime,
                     delivered_datetime,
                     canceled_datetime,
@@ -336,7 +338,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             string condition = $@" a.is_active = 1
                     AND (@order_id = 0 OR order_id = @order_id)
-                    AND (@patient_name IS NULL OR patient_name = @patient_name)
+                    AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
                     AND (@order_status = 'ALL' OR order_status = @order_status)
                     AND (@clinic_id = 0 OR clinic_id = @clinic_id)
                     AND  (@from_date IS NULL OR @to_date IS NULL OR
@@ -357,6 +359,38 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ORDER BY {obj.sortColumn} {obj.orderBy}
                     OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
+
+        internal static string orders_select()
+        {
+            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no,
+                    c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
+                    placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
+                    sub_total_amount as total, delivery_charges, used_hw_coins, net_payable, payment_status,
+                    delivery_id,emp_id,e.phone_no as delivery_boy_phone_no,e.location_latitude as delivery_boy_latitude,
+                    e.emp_id, e.location_longitude as delivery_boy_longitude
+                    FROM {Tbl.orders} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    LEFT JOIN {Tbl.address} AS c
+                    ON a.address_id = c.address_id
+                    LEFT JOIN {Tbl.state} AS d
+                    ON c.state_id = d.state_id
+                    LEFT JOIN {Tbl.delivery_details} AS e
+                    ON a.order_id = e.order_id
+                    where a.is_active = 1 AND a.order_id = @order_id";
+        }
+
+        internal static string order_items_select()
+        {
+            return $@"SELECT order_item_id, a.ProductCode,b.ProductName,b.ProductFullName, quantity, a.mrp, a.centralSalesTax, a.localSalesTax, a.effectiveTaxPercentage,
+                    a.tax_amount,a.taxable_amount,a.total_price
+                    FROM {Tbl.order_items} AS a
+                    LEFT JOIN {Tbl.product} AS b
+                    ON a.ProductCode = b.ProductCode
+                    WHERE a.is_active = 1
+                    AND a.order_id = @order_id;";
+        }
+
     }
 
     public class OrderDetailsResDTO
@@ -370,6 +404,58 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string order_status { get; set; }
         public string payment_status { get; set; }
         public double distance_km {  get; set; }
+    }
+
+    public class OrderDetailsResDTO2
+    {
+       public long order_id { get; set; }
+        public DateTime? order_datetime { get; set; }
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public string alt_phone_no { get; set; }
+        public long? address_id { get; set; }
+        public string address_name { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string state_name { get; set; }
+        public string postal_code { get; set; }
+        public string distance_km { get; set; }
+        public DateTime? placed_datetime { get; set; }
+        public DateTime? confirmed_datetime { get; set; }
+        public DateTime? shipped_datetime { get; set; }
+        public DateTime? delivered_datetime { get; set; }
+        public DateTime? canceled_datetime { get; set; }
+        public string order_status { get; set; }
+        public List<OrderItemDetails> orderItemDetails { get; set; }
+        public double? total { get; set; }
+        public double? delivery_charges { get; set; }
+        public double? used_hw_coins { get; set; }
+        public double? net_payable { get; set; }
+        public string payment_status { get; set; }
+        public long? delivery_id { get; set; }
+        public long? emp_id { get; set; }
+        public string delivery_boy_phone_no { get; set; }
+        public string delivery_boy_latitude { get; set; }
+        public string delivery_boy_longitude {  get; set; }
+    }
+
+    public class OrderItemDetails
+    {
+        public long order_item_id { get; set; }
+        public long ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public string ProductFullName { get; set; }
+        public int quantity { get; set; }
+        public double mrp { get; set; }
+        public double centralSalesTax { get; set; }
+        public double localSalesTax { get; set; }
+        public double effectiveTaxPercentage { get; set; }
+        public double tax_amount { get; set; }
+        public double taxable_amount { get; set; }
+        public double total_price {  get; set; }
     }
 
 }

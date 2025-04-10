@@ -8,6 +8,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid gu_id { get; set; }
         public string clinic_name { get; set; }
         public string gst_no { get; set; }
+        public string cin{ get; set; }
+        public string dl_no { get; set; } 
+       public string fssai_no { get; set; }
         public long incharge_emp_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
@@ -150,7 +153,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string street_name { get; set; }
         public string area_name { get; set; }
         public string city { get; set; }
-        public long state_id { get; set; }
+        public long? state_id { get; set; }
         public int country_id { get; set; }
         public string postal_code { get; set; }
         public string shift_type { get; set; }

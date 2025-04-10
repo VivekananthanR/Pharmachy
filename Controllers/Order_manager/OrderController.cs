@@ -133,10 +133,20 @@ namespace chc_pharma_API.Controllers.Order_manager
 
                  
         #region HttpPost=api/Order/OrderDetails
-        [HttpPost("OrderDetails")]
+        [HttpPost("OrderDetails"),Authorize]
         public async Task<ActionResult<ResponseDTO>> OrderDetails(OrderDetailsReqDTO obj)
         {
             return await _orderService.OrderDetails(obj);
+        }
+        #endregion
+
+
+
+        #region HttpGet=api/Order/GetOrderDetails?order_id=
+        [HttpGet("GetOrderDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetOrderDetails(long order_id)
+        {
+            return await _orderService.GetOrderDetails(order_id);
         }
         #endregion
 

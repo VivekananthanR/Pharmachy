@@ -260,7 +260,7 @@ namespace chc_pharma_API.Service.Order_manager
                     payment_status,
                     verify_otp,
                     expected_arrival,
-                    placed_datetime,
+                    placed_datetime,confirmed_datetime,
                     shipped_datetime,
                     delivered_datetime,
                     canceled_datetime,
@@ -424,6 +424,31 @@ namespace chc_pharma_API.Service.Order_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        
+        public async Task<ResponseDTO> GetOrderDetails(long order_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = OrderDetailsReqDTO.orders_select();
+                var data = (await _dp.SelectQuery<OrderDetailsResDTO2>(query, new {order_id = order_id},Ecom_db)).FirstOrDefault();
+               if(data!= null)
+                {
+                    query = OrderDetailsReqDTO.order_items_select();
+                    data.orderItemDetails = (await _dp.SelectQuery<OrderItemDetails>(query, new { order_id = order_id }, Ecom_db)).ToList();
+                }
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(order_id, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);

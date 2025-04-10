@@ -4891,6 +4891,45 @@
         }
       }
     },
+    "/api/Order/GetOrderDetails": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Payment/AddandUpdatePayment": {
       "post": {
         "tags": [
@@ -7525,7 +7564,8 @@
           },
           "state_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "country_id": {
             "type": "integer",
@@ -8598,6 +8638,18 @@
             "nullable": true
           },
           "gst_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "cin": {
+            "type": "string",
+            "nullable": true
+          },
+          "dl_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "fssai_no": {
             "type": "string",
             "nullable": true
           },
@@ -10145,6 +10197,11 @@
             "nullable": true
           },
           "placed_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "confirmed_datetime": {
             "type": "string",
             "format": "date-time",
             "nullable": true
