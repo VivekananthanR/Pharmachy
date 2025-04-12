@@ -283,7 +283,26 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("", ex.ToString());
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetEmployeeListBaseOnRoleReqDTO.employee_master_select();
+                var data = (await _dp.SelectQuery<GetEmployeeListBaseOnRoleResDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);

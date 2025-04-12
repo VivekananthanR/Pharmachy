@@ -1097,11 +1097,11 @@ namespace chc_pharma_API.Service.User_manager
             try
             {
 
-                query = EMRPatientReqDTO.EMR_patients_Select();
-                if ((await _dp.SelectQuery<dynamic>(query, obj, EMR_db)).Any())
-                {
-                    return new ResponseDTO(false, "Phone No is Already Exists");
-                }
+                //query = EMRPatientReqDTO.EMR_patients_Select();
+                //if ((await _dp.SelectQuery<dynamic>(query, obj, EMR_db)).Any())
+                //{
+                //    return new ResponseDTO(false, "Phone No is Already Exists");
+                //}
 
                 if (obj.patient_name == null) return new ResponseDTO(false, "Enter User Name");
 

@@ -476,12 +476,12 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public char gender { get; set; }
-        public DateTime date_of_birth { get; set; }
-        public int age { get; set; }
+        public DateTime? date_of_birth { get; set; }
+        public int? age { get; set; }
         public string address { get; set; }
-        public long country_id { get; set; }
-        public long state_id { get; set; }
-        public long city_id { get; set; }
+        public long? country_id { get; set; }
+        public long? state_id { get; set; }
+        public long? city_id { get; set; }
         public string pincode { get; set; }
         public long? created_by { get; set; }
         public DateTime? created_datetime { get; set; }

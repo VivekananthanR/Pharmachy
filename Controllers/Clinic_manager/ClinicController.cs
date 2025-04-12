@@ -122,6 +122,14 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.Save_User_Type_Permissions(obj);
         }
         #endregion
+                
+        #region HttpPost=api/Clinic/GetEmployeeListBaseOnRole
+        [HttpPost("GetEmployeeListBaseOnRole"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
+        {
+            return await _clinicService.GetEmployeeListBaseOnRole(obj);
+        }
+        #endregion
 
 
         

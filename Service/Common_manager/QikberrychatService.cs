@@ -222,7 +222,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
-                whatsappBasicReqDTO.template_name = "order_delivery_confirmation";
+                whatsappBasicReqDTO.template_name = "order_delivery_confirm";
                 whatsappBasicReqDTO.bodyParameters = parameters;
 
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);

@@ -19,5 +19,6 @@ namespace chc_pharma_API.IService.IOrder_manager
         Task<ResponseDTO> GetReview(ReviewReqDTO obj);
         Task<ResponseDTO> OrderDetails(OrderDetailsReqDTO obj);
         Task<ResponseDTO> GetOrderDetails(long order_id);
+        Task<ResponseDTO> UpdateOrderDetails(UpdateOrderDetailsReqDTO obj);
     }
 }

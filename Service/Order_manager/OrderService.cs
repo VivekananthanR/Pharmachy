@@ -18,17 +18,19 @@ namespace chc_pharma_API.Service.Order_manager
         private readonly IStandardService _standardService;
         private readonly IPaymentService _paymentService;
         private readonly IHomeService _homeService;
+        private readonly IQikberrychatService _iqberrychatService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService)
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService)
         {
             _dp = dp;
             _config = config;
             _standardService = standardService;
             _homeService = homeService;
             _paymentService = paymentService;
+            _iqberrychatService = iqberrychatService;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
@@ -129,7 +131,7 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
                 query = ReviewReqDTO.tbl_review_select();
-                if((await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any())
+                if ((await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).Any())
                 {
                     query = ReviewReqDTO.review_update();
                 }
@@ -404,7 +406,7 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> OrderDetails(OrderDetailsReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -412,7 +414,7 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
                 query = OrderDetailsReqDTO.orders_select(obj);
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, OrderDetailsResDTO>(query,obj,Ecom_db);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, OrderDetailsResDTO>(query, obj, Ecom_db);
                 var response = new
                 {
                     totalCount = totalCount,
@@ -429,8 +431,8 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
-        
+
+
         public async Task<ResponseDTO> GetOrderDetails(long order_id)
         {
             ErrorMessage = string.Empty;
@@ -438,8 +440,8 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
                 query = OrderDetailsReqDTO.orders_select();
-                var data = (await _dp.SelectQuery<OrderDetailsResDTO2>(query, new {order_id = order_id},Ecom_db)).FirstOrDefault();
-               if(data!= null)
+                var data = (await _dp.SelectQuery<OrderDetailsResDTO2>(query, new { order_id = order_id }, Ecom_db)).FirstOrDefault();
+                if (data != null)
                 {
                     query = OrderDetailsReqDTO.order_items_select();
                     data.orderItemDetails = (await _dp.SelectQuery<OrderItemDetails>(query, new { order_id = order_id }, Ecom_db)).ToList();
@@ -449,6 +451,86 @@ namespace chc_pharma_API.Service.Order_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(order_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> UpdateOrderDetails(UpdateOrderDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.delivery_id != null && obj.delivery_id != 0)
+                {
+                    query = UpdateOrderDetailsReqDTO.delivery_details_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+                else
+                {
+                    if (obj.emp_id != null && obj.emp_id != 0)
+                    {
+                        query = UpdateOrderDetailsReqDTO.delivery_details_insert();
+                        await _dp.Execute(query, obj, Ecom_db);
+                    }
+                }
+
+                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+
+                obj.past_datetime = obj.past_datetime == null ? DateTime.Now : obj.past_datetime;
+                if (obj.order_status == "confirmed")
+                {
+                    query = UpdateOrderDetailsReqDTO.orders_update_confirmation();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    ChcOrderConfirmationReqDTO cOC = new ChcOrderConfirmationReqDTO();
+                    cOC.phone_no = data.phone_no;
+                    cOC.patient_name = data.patient_name;
+                    cOC.deliveryed_by = data.clinic_name+" "+data.clinic_location+" ("+ data.emp_name+")";
+                    cOC.order_id = data.order_id.ToString();
+                    await _iqberrychatService.Chc_Order_Confirmation(cOC);
+                }
+                else if (obj.order_status == "shipped")
+                {
+                    query = UpdateOrderDetailsReqDTO.orders_update_shipped();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
+                    cDC.phone_no = data.phone_no;
+                    cDC.patient_name = data.patient_name;
+                    cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                    cDC.order_id = data.order_id.ToString();
+                    await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
+                }
+                else if (obj.order_status == "delivered")
+                {
+                    query = UpdateOrderDetailsReqDTO.orders_update_delivered();
+                    await _dp.Execute(query, obj, Ecom_db);
+
+                    ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                    cDC.phone_no = data.phone_no;
+                    cDC.patient_name = data.patient_name;
+                    cDC.order_id = data.order_id.ToString();
+                    cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name + " " + data.city + " " + data.postal_code;
+                    cDC.google_review_link = data.google_review_link;
+                    await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
+                }
+                else if (obj.order_status == "cancelled")
+                {
+                    query = UpdateOrderDetailsReqDTO.orders_update_cancelled();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+                else
+                {
+                    query = UpdateOrderDetailsReqDTO.orders_update_remarks();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);

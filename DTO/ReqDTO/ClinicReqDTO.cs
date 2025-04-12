@@ -287,4 +287,40 @@ created_by,
         #endregion
     }
 
+    public class GetEmployeeListBaseOnRoleReqDTO
+    {
+        public long clinic_id { get; set; }
+        public long emp_type_id { get; set; }
+        public string emp_type { get; set; }
+
+        #region Query
+
+        internal static string employee_master_select()
+        {
+            return $@"select emp_id,a.gu_id,a.clinic_id,a.emp_type_id,profile_img,emp_code,emp_name,phone_no, emp_type
+                    FROM {Tbl.employee_master} AS a
+                    LEFT JOIN {Tbl.employee_type} AS b
+                    ON a.emp_type_id = b.emp_type_id
+                    WHERE a.is_active = 1
+                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
+                    AND (@emp_type_id = 0 OR a.emp_type_id = @emp_type_id)
+                    AND (@emp_type IS NULL OR emp_type = @emp_type);";
+        }
+
+        #endregion
+    }
+
+    public class GetEmployeeListBaseOnRoleResDTO
+    {
+       public long emp_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long clinic_id { get; set; }
+        public long emp_type_id { get; set; }
+        public string profile_img { get; set; }
+        public string emp_code { get; set; }
+        public string emp_name { get; set; }
+        public string phone_no { get; set; }
+        public string emp_type { get; set; }
+    }
+
 }

@@ -351,7 +351,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
                 WHERE {condition};
-                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status, distance_km
+                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
@@ -362,12 +362,11 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no,
+            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks,
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
                     placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
                     sub_total_amount as total, delivery_charges, used_hw_coins, net_payable, payment_status,
-                    delivery_id,emp_id,e.phone_no as delivery_boy_phone_no,e.location_latitude as delivery_boy_latitude,
-                    e.emp_id, e.location_longitude as delivery_boy_longitude
+                    delivery_id,e.emp_id,e.phone_no as delivery_boy_phone_no,f.location_latitude as delivery_boy_latitude, f.location_longitude as delivery_boy_longitude
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
@@ -377,6 +376,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ON c.state_id = d.state_id
                     LEFT JOIN {Tbl.delivery_details} AS e
                     ON a.order_id = e.order_id
+                    LEFT JOIN {Tbl.employee_master} AS f
+					ON e.emp_id = f.emp_id
                     where a.is_active = 1 AND a.order_id = @order_id";
         }
 
@@ -396,6 +397,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderDetailsResDTO
     {
         public long order_id { get; set; }
+        public long clinic_id { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
@@ -440,6 +442,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string delivery_boy_phone_no { get; set; }
         public string delivery_boy_latitude { get; set; }
         public string delivery_boy_longitude {  get; set; }
+        public string remarks { get; set; }
     }
 
     public class OrderItemDetails
@@ -458,4 +461,106 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double total_price {  get; set; }
     }
 
+    public class UpdateOrderDetailsReqDTO
+    {
+        public long order_id { get; set; }
+        public long? delivery_id { get; set; }
+        public DateTime? past_datetime { get; set; }
+        public long? emp_id { get; set; }
+        public long clinic_id { get; set; }
+        public string delivery_boy_phone_no { get; set; }
+        public string order_status { get; set; }
+        public string payment_status { get; set; }
+        public string remarks { get; set; }
+
+        #region Query
+
+        internal static string delivery_details_insert()
+        {
+            return $@"INSERT INTO {Tbl.delivery_details}
+                    (clinic_id, emp_id, order_id, phone_no, delivery_status)
+                    VALUES(@clinic_id, @emp_id, @order_id, @delivery_boy_phone_no, @order_status)";
+        }
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, order_id = @order_id, phone_no = @delivery_boy_phone_no, delivery_status = @order_status
+                    WHERE delivery_id = @delivery_id";
+        }
+
+        internal static string orders_update_confirmation()
+        {
+            return $@"UPDATE {Tbl.orders}
+            SET order_status = @order_status, payment_status = @payment_status, confirmed_datetime = @past_datetime,remarks = @remarks, shipped_datetime = null, delivered_datetime = null, canceled_datetime = null
+            WHERE order_id = @order_id";
+        }
+        internal static string orders_update_shipped()
+        {
+            return $@"UPDATE {Tbl.orders}
+            SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, shipped_datetime = @past_datetime, delivered_datetime = null, canceled_datetime = null
+            WHERE order_id = @order_id";
+        }
+        internal static string orders_update_delivered()
+        {
+            return $@"UPDATE {Tbl.orders}
+            SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, delivered_datetime = @past_datetime, canceled_datetime = null
+            WHERE order_id = @order_id";
+        }
+         internal static string orders_update_cancelled()
+        {
+            return $@"UPDATE {Tbl.orders}
+            SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, canceled_datetime = @past_datetime
+            WHERE order_id = @order_id";
+        }
+          internal static string orders_update_remarks()
+        {
+            return $@"UPDATE {Tbl.orders}
+            SET payment_status = @payment_status, remarks = @remarks
+            WHERE order_id = @order_id";
+        }
+
+        #endregion
+    }
+
+    public class OrderDetailsMessage
+    {
+        public long order_id { get; set; }
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public long address_id { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+        public string clinic_name { get; set; }
+        public string clinic_location { get; set; }
+        public string google_review_link { get; set; }
+        public long? emp_id { get; set; }
+        public string emp_name { get; set; }
+        public string phone_no { get; set; }
+
+        #region Query
+        internal static string orders_select()
+        {
+            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,
+            c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no
+             FROM {Tbl.orders} AS a
+            LEFT JOIN {Tbl.delivery_details} AS b
+            ON a.order_id = b.order_id
+            LEFT JOIN {Tbl.address} AS c
+            ON a.address_id = c.address_id
+            LEFT JOIN {Tbl.patients} AS d
+            ON a.patient_id = d.patient_id
+            LEFT JOIN {Tbl.employee_master} AS e
+            ON b.emp_id = e.emp_id
+            LEFT JOIN {Tbl.clinic_master} AS f
+            ON a.clinic_id = f.clinic_id
+            WHERE a.is_active = 1
+            AND a.order_id = @order_id";
+        }
+
+        #endregion
+    }
 }
