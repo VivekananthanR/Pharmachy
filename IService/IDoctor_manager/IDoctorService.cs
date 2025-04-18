@@ -13,6 +13,9 @@ namespace chc_pharma_API.IService.IDoctor_manager
         Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj);
         Task<ResponseDTO> UploadImgDoctor(UploadImgReqDTO obj);
         Task<ResponseDTO> GetDoctorList(DoctorReqDTO obj);
+        Task<ResponseDTO> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj);
+        Task<ResponseDTO> EditGetDoctorDetails(long doctor_id);
+        Task<ResponseDTO> Change_Doctor_Account_Status(DoctorReqDTO obj);
         Task<ResponseDTO> GetDoctorObj(DoctorReqDTO obj);
         Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj);
         Task<ResponseDTO> AddUpdateDoctorAvailableDay(DoctorAvailableReqDTO obj);
@@ -21,5 +24,6 @@ namespace chc_pharma_API.IService.IDoctor_manager
         Task<ResponseDTO> AddUpdateDoctorAvailableDayTime(DoctorDayTimeReqDTO obj);
         Task<ResponseDTO> GetDoctorAvailableDayTimeList(DoctorDayTimeReqDTO obj);
         Task<List<DoctorDayTimeReqDTO>> GetDoctorAvailableDayTimeArray(DoctorDayTimeReqDTO obj);
+        Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj);
     }
 }

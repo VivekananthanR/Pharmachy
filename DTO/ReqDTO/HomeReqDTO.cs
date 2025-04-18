@@ -927,9 +927,9 @@ WHERE product_img_id=@product_img_id;";
         internal static string EMR_book_appointment_select(EMR_AppointmentDetailsReqDTO obj)
         {
             string condition = $@" (@patient_id = 0 OR a.patient_id = @patient_id)
-                                AND (@clinic_id = 0 OR clinic_id = @clinic_id)
+                                AND (@clinic_id = 0 OR a.clinic_id = @clinic_id)
                                 AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
-                                AND (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')
+                                AND (@phone_no IS NULL OR P.phone_no LIKE '%'+@phone_no+'%')
                                 AND (@appointment_id = 0 OR a.appointment_id = @appointment_id)
                                 AND a.is_active = 1";
 
@@ -938,16 +938,18 @@ WHERE product_img_id=@product_img_id;";
                 LEFT JOIN tbl_patients AS P
                 ON a.patient_id = p.patient_id
                 WHERE {condition};
-SELECT appointment_id, clinic_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
+SELECT appointment_id, a.clinic_id, a.patient_id as patient_id, specialty_type_id, doctors_id, patient_remarks, payment_remarks, previous_appointment_id,
                         next_date, later_pay, consult_fees, fees, payed_amount, mode_id, 
 a.injection_fee, a.only_antibiotic_or_single_IV_fee, a.iv_injection_fee, a.blood_pressure_fee, a.blood_sugar_fee, a.dr_home_consultation_fee, 
 a.diet_consultation_fee, a.dressing_fee, a.ecg_fee, a.nebuliser_fee, a.pathology_fee, a.physiotheraphy_consultation_id, a.physiotheraphy_consultation_fee, 
 a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a.appointment_date, a.appointment_time,
-                        gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id,
-                        state_id, city_id, pincode,a.is_active as is_active
+                        P.gu_id, patient_name, profile_img, P.phone_no, P.email_id, gender, date_of_birth, age, address, P.country_id,
+                        P.state_id, city_id, pincode,a.is_active as is_active, d.area_name as clinic_location
                         FROM {Tbl.EMR_book_appointment} AS a
                         LEFT JOIN {Tbl.EMR_patients} AS P
                         ON a.patient_id=p.patient_id
+                        LEFT JOIN {Tbl.EMR_clinic_master} AS d
+                        ON a.clinic_id = d.clinic_id
                         WHERE {condition} 
                         ORDER BY {obj.sortColumn} {obj.orderBy}
                         OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";

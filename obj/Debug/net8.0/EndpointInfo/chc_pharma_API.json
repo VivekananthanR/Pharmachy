@@ -2670,6 +2670,141 @@
         }
       }
     },
+    "/api/Doctor/GetAvailableDoctorList": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/EditGetDoctorDetails": {
+      "get": {
+        "tags": [
+          "Doctor"
+        ],
+        "parameters": [
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/Change_Doctor_Account_Status": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Doctor/GetDoctorObj": {
       "post": {
         "tags": [
@@ -2882,6 +3017,54 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/DoctorDayTimeReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/GetDoctorCurrentAvailableList": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDoctorCurrentAvailableListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDoctorCurrentAvailableListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDoctorCurrentAvailableListReqDTO"
               }
             }
           }
@@ -9437,8 +9620,13 @@
             "type": "string",
             "nullable": true
           },
-          "is_available": {
-            "type": "boolean"
+          "is_available_at_clinic": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_available_on_call": {
+            "type": "boolean",
+            "nullable": true
           },
           "email_id": {
             "type": "string",
@@ -9477,11 +9665,13 @@
           },
           "state_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "country_id": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "postal_code": {
             "type": "string",
@@ -9529,7 +9719,8 @@
           },
           "main_city_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "main_city": {
             "type": "string",
@@ -9546,7 +9737,8 @@
             "nullable": true
           },
           "is_active": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true
           },
           "doctorAvailableList": {
             "type": "array",
@@ -9779,6 +9971,81 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetAvailableDoctorListReqDTO": {
+        "type": "object",
+        "properties": {
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_at_clinic": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_on_call": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetDoctorCurrentAvailableListReqDTO": {
+        "type": "object",
+        "properties": {
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "day_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           }
         },
         "additionalProperties": false

@@ -1,10 +1,13 @@
 ﻿using chc_pharma_API.DTO.ResDTO;
+using Nancy;
 using Serilog;
 using System.Collections.Specialized;
+using System.IO;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using static System.Net.WebRequestMethods;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -257,5 +260,8 @@ namespace chc_pharma_API.Common
             }
             return 1;
         }
+
+        
+
     }
 }

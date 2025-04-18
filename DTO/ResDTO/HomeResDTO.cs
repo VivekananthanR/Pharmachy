@@ -10,7 +10,7 @@ namespace chc_pharma_API.DTO.ResDTO
     public class EMR_AppointmentDetailsResDTO
     {
         public int appointment_id { get; set; }
-        public long clinic_id { get; set; }
+        public long? clinic_id { get; set; }
         public int patient_id { get; set; }
         public int specialty_type_id { get; set; }
         public int doctors_id { get; set; }
@@ -59,7 +59,9 @@ namespace chc_pharma_API.DTO.ResDTO
         public int state_id { get; set; }
         public int city_id { get; set; }
         public string pincode { get; set; }
+        public string clinic_location { get; set; }
         public bool is_active { get; set; }
+
         public List<AppointmentDateReqDTO> appointment_Dates {  get; set; } 
     }
 

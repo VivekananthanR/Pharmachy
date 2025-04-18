@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDoctor_manager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -68,7 +69,7 @@ namespace chc_pharma_API.Controllers.Doctor_manager
 
 
         #region HttpPost=api/Doctor/UploadImgDoctor
-        [HttpPost("UploadImgDoctor")]
+        [HttpPost("UploadImgDoctor"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UploadImgDoctor(UploadImgReqDTO obj)
         {
             return await _doctorService.UploadImgDoctor(obj);
@@ -77,10 +78,36 @@ namespace chc_pharma_API.Controllers.Doctor_manager
 
 
         #region HttpPost=api/Doctor/GetDoctorList
-        [HttpPost("GetDoctorList")]
+        [HttpPost("GetDoctorList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetDoctorList(DoctorReqDTO obj)
         {
             return await _doctorService.GetDoctorList(obj);
+        }
+        #endregion
+
+        
+        #region HttpPost=api/Doctor/GetAvailableDoctorList
+        [HttpPost("GetAvailableDoctorList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)
+        {
+            return await _doctorService.GetAvailableDoctorList(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Doctor/EditGetDoctorDetails?=doctor_id
+        [HttpGet("EditGetDoctorDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> EditGetDoctorDetails(long doctor_id)
+        {
+            return await _doctorService.EditGetDoctorDetails(doctor_id);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Doctor/Change_Doctor_Account_Status
+        [HttpPost("Change_Doctor_Account_Status"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Change_Doctor_Account_Status(DoctorReqDTO obj)
+        {
+            return await _doctorService.Change_Doctor_Account_Status(obj);
         }
         #endregion
 
@@ -121,6 +148,14 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         public async Task<ActionResult<ResponseDTO>> GetDoctorAvailableDayTimeList(DoctorDayTimeReqDTO obj)
         {
             return await _doctorService.GetDoctorAvailableDayTimeList(obj);
+        }
+        #endregion
+
+         #region HttpPost=api/Doctor/GetDoctorCurrentAvailableList
+        [HttpPost("GetDoctorCurrentAvailableList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj)
+        {
+            return await _doctorService.GetDoctorCurrentAvailableList(obj);
         }
         #endregion
 

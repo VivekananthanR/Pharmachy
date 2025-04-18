@@ -1,0 +1,19 @@
+2025-04-12 09:48:50.143 +05:30 [ERR] (New Error) => Object = {"order_id":10053,"delivery_id":2,"past_datetime":"2025-04-12T09:48:34.2596344+05:30","emp_id":3,"clinic_id":3,"delivery_boy_phone_no":"9344966283","order_status":"delivered","payment_status":"completed","remarks":"summa kjhkjhkh","$type":"UpdateOrderDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Order_manager.OrderService.UpdateOrderDetails(UpdateOrderDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 510
+2025-04-12 09:51:47.892 +05:30 [ERR] (New Error) => Object = {"order_id":10053,"delivery_id":2,"past_datetime":"2025-04-11T16:30:12.2400000","emp_id":3,"clinic_id":3,"delivery_boy_phone_no":"9344966283","order_status":"confirmed","payment_status":"completed","remarks":"summa kjhkjhkh","$type":"UpdateOrderDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Order_manager.OrderService.UpdateOrderDetails(UpdateOrderDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 487
+2025-04-12 09:53:06.733 +05:30 [ERR] (New Error) => Object = {"order_id":10053,"delivery_id":2,"past_datetime":"2025-04-11T16:30:12.2400000","emp_id":3,"clinic_id":3,"delivery_boy_phone_no":"9344966283","order_status":"confirmed","payment_status":"completed","remarks":"summa kjhkjhkh","$type":"UpdateOrderDetailsReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Order_manager.OrderService.UpdateOrderDetails(UpdateOrderDetailsReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 487
+2025-04-12 14:41:23.564 +05:30 [ERR] (New Error) => Object = 10053 and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'emp_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderDetails(Int64 order_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 443
+ClientConnectionId:ab199e9e-1791-49d6-9412-b7718cd71a71
+Error Number:209,State:1,Class:16

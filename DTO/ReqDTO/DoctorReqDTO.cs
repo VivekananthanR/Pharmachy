@@ -16,7 +16,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double experience { get; set; }
         public string license_number { get; set; }
         public string qulification { get; set; }
-        public bool is_available { get; set; }
+        public bool? is_available_at_clinic { get; set; }
+        public bool? is_available_on_call { get; set; }
         public string email_id { get; set; }
         public string phone_no { get; set; }
         public bool emerceny_avail { get; set; }
@@ -26,8 +27,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string street_name { get; set; }
         public string area_name { get; set; }
         public string city { get; set; }
-        public long state_id { get; set; }
-        public int country_id { get; set; }
+        public long? state_id { get; set; }
+        public int? country_id { get; set; }
         public string postal_code { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
@@ -39,33 +40,30 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string clinic_street_name { get; set; }
         public string clinic_area_name { get; set; }
         public string clinic_city { get; set; }
-        public long main_city_id { get; set; }
+        public long? main_city_id { get; set; }
         public string main_city { get; set; }
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
-        public bool is_active { get; set; }
+        public bool? is_active { get; set; }
         public List<DoctorAvailableReqDTO> doctorAvailableList { get; set; }
 
         #region Query
         internal static string doctors_insert()
         {
             return $@"INSERT INTO {Tbl.doctors}
-                    (specialty_type_id, doctor_name, img_name, date_of_birth, gender, experience, license_number, qulification, is_available, email_id,
-                    phone_no, emerceny_avail, consult_type_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, 
-                    location_latitude, location_longitude, fees)
-                    VALUES(@specialty_type_id, @doctor_name, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available, @email_id,
-                    @phone_no, @emerceny_avail, @consult_type_id, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, 
-                    @location_latitude, @location_longitude, @fees)";
+                    (specialty_type_id, doctor_name, img_name, date_of_birth, gender, experience, license_number, qulification, is_available_at_clinic, is_available_on_call, email_id,
+                    phone_no, emerceny_avail, consult_type_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees)
+                    VALUES(@specialty_type_id, @doctor_name, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available_at_clinic, @is_available_on_call, @email_id,
+                    @phone_no, @emerceny_avail, @consult_type_id, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees)";
         }
 
         internal static string doctors_update()
         {
             return $@"UPDATE {Tbl.doctors}
                     SET specialty_type_id = @specialty_type_id, doctor_name = @doctor_name, img_name = @img_name, date_of_birth = @date_of_birth,
-                    gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available = @is_available, email_id = @email_id,
-                    phone_no = @phone_no, emerceny_avail = @emerceny_avail, consult_type_id = @consult_type_id, house_no_and_name = @house_no_and_name,
-                    street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, 
-                    location_latitude = @location_latitude, location_longitude = @location_longitude, fees = @fees
+                    gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available_at_clinic = @is_available_at_clinic, email_id = @email_id,
+                    phone_no = @phone_no, emerceny_avail = @emerceny_avail, consult_type_id = @consult_type_id, house_no_and_name = @house_no_and_name, is_available_on_call = @is_available_on_call,
+                    street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
                     WHERE doctors_id =@doctors_id;";
         }
         internal static string doctors_select()
@@ -82,7 +80,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 			a.experience,
 			a.license_number,
 			a.qulification,
-			a.is_available,
+			a.is_available_at_clinic,
 			a.email_id,
 			a.phone_no,
 			a.emerceny_avail,
@@ -97,6 +95,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.location_latitude,
             a.location_longitude,
             a.fees,
+            a.is_available_on_call,
 			d.location_latitude AS clinic_location_latitude,
 			d.location_longitude AS clinic_location_longitude,
 			d.phone_no AS clinic_phone_no,
@@ -123,7 +122,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
             AND ((@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
                  AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%'))
-            AND (@is_available IS NULL OR a.is_available = @is_available)
+            AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
             AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
             AND (@main_city_id = 0 OR e.city_id = @main_city_id)
             AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
@@ -287,5 +286,176 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
 
+    }
+
+    public class GetAvailableDoctorListReqDTO
+    {
+        public long doctors_id { get; set; }
+        public long specialty_type_id { get; set; }
+        public string doctor_name { get; set; }
+        public string specialty_type { get; set; }
+        public bool? is_available_at_clinic { get; set; }
+        public string phone_no { get; set; }
+        public long main_city_id { get; set; }
+        public string main_city { get; set; }
+        public bool? is_available_on_call { get; set; }
+        public bool? is_active { get; set; }
+
+
+        #region Query
+
+        internal static string doctors_specialty_type_select()
+        {
+            return $@"SELECT a.doctors_id,a.doctor_name,a.is_available_at_clinic,a.is_available_on_call,a.is_active FROM {Tbl.doctors} AS a
+ LEFT JOIN {Tbl.doctors_specialty_type} AS b
+     ON a.specialty_type_id = b.specialty_type_id
+ LEFT JOIN {Tbl.clinic_doctor} AS c
+     ON a.doctors_id = c.doctors_id
+ LEFT JOIN {Tbl.clinic_master} AS d
+     ON c.clinic_id = d.clinic_id
+ LEFT JOIN {Tbl.city} AS e
+     ON d.main_city_id = e.city_id
+ WHERE 
+     (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+     AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
+     AND ((@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
+          AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%'))
+     AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
+     AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
+     AND (@main_city_id = 0 OR e.city_id = @main_city_id)
+     AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
+	 AND (@is_available_on_call IS NULL OR a.is_available_on_call = @is_available_on_call)
+     AND  (@is_active IS NULL OR a.is_active = @is_active);";
+        }
+
+
+        #endregion
+    }
+
+    public class GetAvailableDoctorListResDTO
+    {
+        public long doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public bool is_available_at_clinic { get; set; }
+        public bool is_available_on_call { get; set; }
+        public bool is_active { get; set; }
+    }
+
+
+    public class GetEditDoctorDetails
+    {
+        public long doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public DateTime? date_of_birth { get; set; }
+        public string gender { get; set; }
+        public int? consult_type_id { get; set; }
+        public long? specialty_type_id { get; set; }
+        public double? fees { get; set; }
+        public string license_number { get; set; }
+        public string qulification { get; set; }
+        public double? experience { get; set; }
+        public string phone_no { get; set; }
+        public string email_id {  get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public long? state_id { get; set; }
+        public long country_id { get; set; }
+        public string postal_code { get; set; }
+        public string img_name { get; set; }
+        public bool is_available_at_clinic { get; set; }
+        public bool is_available_on_call { get; set; }
+        public bool emerceny_avail{  get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+        internal static string Edit_doctors_select()
+        {
+            return $@"SELECT a.doctors_id,
+                    a.doctor_name,
+                    a.date_of_birth,
+                    a.gender,
+                    a.consult_type_id,
+                    a.specialty_type_id,
+                    a.fees,
+                    a.license_number,
+                    a.qulification,
+                    a.experience,
+                    a.phone_no,
+                    a.email_id,
+                    a.house_no_and_name,
+                    a.street_name,
+                    a.area_name,
+                    a.city,
+                    a.state_id,
+                    a.country_id,
+                    a.postal_code,
+                    a.img_name,
+                    a.is_available_at_clinic,
+                    a.is_available_on_call,
+                    a.emerceny_avail,
+                    a.is_active
+                    FROM {Tbl.doctors} AS a
+                    WHERE a.doctors_id = @doctor_id;";
+        }
+
+        #endregion
+
+    }
+
+    public class GetDoctorCurrentAvailableListResDTO
+    {
+        public int day_id { get; set; }
+        public string day_type { get; set; }
+        public long? available_id { get; set; }
+        public int? consult_type_id { get; set; }
+        public List<GetDoctorCurrentAvailableTimingListResDTO> getDoctorTimingListResDTOs { get; set; }
+    }
+
+    public class GetDoctorCurrentAvailableTimingListResDTO
+    {
+        public long? available_id { get; set; }
+        public long? day_time_id { get; set; }
+        public long? consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? clinic_id { get; set; }
+    }
+    public class GetDoctorCurrentAvailableListReqDTO
+    {
+        public int consult_type_id { get; set;}
+        public long doctors_id { get; set; }
+        public int? day_id {  get; set; }
+        public long? available_id { get; set;}
+        public long? clinic_id { get; set;}
+
+        #region Query
+        internal static string days_select()
+        {
+            return $@"SELECT a.day_id,
+                        a.day_type, 
+                        b.available_id,
+                        b.consult_type_id
+                        FROM {Tbl.days} AS a
+                        LEFT JOIN {Tbl.doctor_available} AS b
+                        ON a.day_id = b.day_id AND (b.consult_type_id = @consult_type_id AND b.doctors_id = @doctors_id AND b.is_active = 1)
+                        WHERE (@day_id is null OR a.day_id = @day_id);";
+        }
+
+        internal static string consultation_timings_select()    
+        {
+            return $@"select b.available_id,
+                    b.day_time_id,
+                    a.consultation_timings_id,
+                    a.consultation_time,
+                    b.clinic_id 
+                    from {Tbl.consultation_timings} as a
+                    left join {Tbl.doctor_day_time} as b
+                    on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and( @clinic_id IS NULL OR  b.clinic_id = @clinic_id) and b.available_id = @available_id)  
+                    where a.is_active = 1 and a.priority_for_doctor_consulting is not null
+                    order by priority_for_doctor_consulting ;";
+        }
+
+        #endregion
     }
 }

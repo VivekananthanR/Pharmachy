@@ -1068,7 +1068,6 @@ namespace chc_pharma_API.Service.User_manager
                     if (data.is_active == false) new ResponseDTO(false, ResponseMessage.Access_Denied);
 
 
-
                     query = userReqDTO.EMR_clinic_master_select();
                     data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault() ;
 

@@ -1,0 +1,14 @@
+2025-04-02 16:51:49.671 +05:30 [ERR] (New Error) => Object = {"clinic_id":0,"gu_id":"00000000-0000-0000-0000-000000000000","clinic_name":null,"gst_no":null,"incharge_emp_id":0,"location_latitude":null,"location_longitude":null,"phone_no":null,"alt_phone_no":null,"email_id":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":0,"state_name":null,"country_id":0,"postal_code":null,"main_city_id":0,"main_city":null,"direction_link":null,"google_review_link":null,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"ClinicReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'country_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Clinic_manager.ClinicService.GetClinicList(ClinicReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 85
+   at chc_pharma_API.Service.Clinic_manager.ClinicService.GetClinics(ClinicReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 72
+ClientConnectionId:f966d667-b23a-4f22-9f23-b3846eaaa32a
+Error Number:209,State:1,Class:16

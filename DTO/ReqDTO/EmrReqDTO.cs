@@ -230,7 +230,9 @@ SELECT
 	a.balance_amount,
     a.fees AS 'fees',
     a.payed_amount AS 'payed_amount',
-    FORMAT(a.created_datetime, 'dd/MM/yyyy hh:mm:ss') AS 'created_datetime'
+    FORMAT(a.created_datetime, 'dd/MM/yyyy hh:mm:ss') AS 'created_datetime',
+    d.clinic_id,
+    d.area_name AS clinic_location 
 FROM  
     {Tbl.EMR_book_appointment} AS a
 LEFT JOIN  
@@ -239,9 +241,11 @@ LEFT JOIN
 LEFT JOIN  
     RankedAppointments AS c 
     ON a.appointment_id = c.appointment_id AND c.row_num = 1
+LEFT JOIN {Tbl.EMR_clinic_master} AS d
+    ON a.clinic_id = d.clinic_id
 WHERE  
     b.is_active = 1  
-    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
+    AND (@clinic_id = 0 OR a.clinic_id = @clinic_id)
     AND a.is_active = 1
 	AND (@from_date IS NULL OR @to_date IS NULL OR 
 (
@@ -292,6 +296,8 @@ OR
         public double balance_amount { get; set; }
         public double fees { get; set; }
         public double payed_amount { get; set; }
+        public long? clinic_id { get; set; }
+        public string clinic_location { get; set; }
         public string? created_datetime { get; set; }
     }
 

@@ -5,7 +5,10 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Doctor_manager
@@ -162,13 +165,91 @@ namespace chc_pharma_API.Service.Doctor_manager
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
+            int changed = 0;
             try
             {
-                if (obj.doctors_id == 0) query = DoctorReqDTO.doctors_insert();
-                else query = DoctorReqDTO.doctors_update();
+                long doctor_id = obj.doctors_id;
+                var base64String = obj.img_name;
+                obj.img_name = obj.img_name.Contains("Resources") ? obj.img_name : null;
+                //obj.img_name = null;
 
-                int changed = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(changed > 0, changed > 0 ? (obj.doctors_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                if (obj.doctors_id == 0)
+                {
+                    query = DoctorReqDTO.doctors_insert();
+                    obj.doctors_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    if(obj.doctors_id != 0)
+                    {
+                        changed = 1;
+                    }
+                }
+                else
+                {
+                    query = DoctorReqDTO.doctors_update();
+                    changed = await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
+                    //if (changed > 0 && !string.IsNullOrWhiteSpace(base64String))
+                {
+                    // Extract MIME type (if present)
+                    string mimeType = "image/jpeg"; // Default MIME type
+                    string fileExtension = ".jpg"; // Default extension
+
+                    var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
+                    if (match.Success)
+                    {
+                        mimeType = match.Groups[1].Value;
+                        base64String = base64String.Substring(match.Value.Length); // Remove prefix
+                    }
+
+                    // Map MIME type to file extension
+                    var mimeToExtensionMap = new Dictionary<string, string>
+                                {
+                                    { "image/png", ".png" },
+                                    { "image/jpeg", ".jpg" },
+                                    { "image/jpg", ".jpg" },
+                                    { "image/gif", ".gif" },
+                                    { "image/webp", ".webp" },
+                                    { "image/svg+xml", ".svg" }
+                                };
+
+                    if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                    {
+                        fileExtension = ext;
+                    }
+
+                    byte[] imageBytes;
+
+                    try
+                    {
+                        imageBytes = Convert.FromBase64String(base64String);
+                    }
+                    catch (FormatException ex)
+                    {
+                        CommonFunctions.ILoging(obj, ex.ToString());
+                        ErrorMessage = ResponseMessage.Please_Try_Again;
+                        return new ResponseDTO(false, "Image can't Upload");
+                    }
+
+                    // Convert Byte Array to Stream (without using 'using' to keep the stream open)
+                    var stream = new MemoryStream(imageBytes);
+
+                    // Create IFormFile from MemoryStream
+                    IFormFile imageFile = new FormFile(stream, 0, imageBytes.Length, "file", $"ProductImage_{obj.doctors_id}_{1}{fileExtension}")
+                    {
+                        Headers = new HeaderDictionary(),
+                        ContentType = mimeType
+                    };
+
+                    UploadImgReqDTO uploadImgReqDTO = new UploadImgReqDTO
+                    {
+                        id = obj.doctors_id,
+                        img_file = imageFile
+                    };
+                    await UploadImgDoctor(uploadImgReqDTO);
+                }
+
+                return new ResponseDTO(changed > 0, changed > 0 ? (doctor_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -189,8 +270,14 @@ namespace chc_pharma_API.Service.Doctor_manager
                     return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
                 }
 
+                query = $@"select gu_id from tbl_doctors
+                            where doctors_id = @doctors_id;";
+
+                var data = (await _dp.SelectQuery<Guid>(query, new { doctors_id = obj.id }, Ecom_db)).FirstOrDefault();
+                
+
                 var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                var newFileName = obj.gu_id + extension;
+                var newFileName = data + extension;
                 var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\Profile_Img");
                 string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
                 if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
@@ -198,7 +285,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 query = UploadImgReqDTO.doctors_insert();
                 var parameters = new
                 {
-                    gu_id = obj.gu_id,
+                    gu_id = data,
                     File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
                 };
 
@@ -231,6 +318,72 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        
+
+        public async Task<ResponseDTO> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetAvailableDoctorListReqDTO.doctors_specialty_type_select();
+                var data = (await _dp.SelectQuery<GetAvailableDoctorListResDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> EditGetDoctorDetails(long doctor_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetEditDoctorDetails.Edit_doctors_select();
+                var data = (await _dp.SelectQuery<GetEditDoctorDetails>(query, new { doctor_id = doctor_id }, Ecom_db)).FirstOrDefault();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(doctor_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> Change_Doctor_Account_Status(DoctorReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.doctors_id == 0) return new ResponseDTO(false, "Invalid Doctor Id");
+
+                if (obj.is_active == null || obj.is_active == false) obj.deleted_datetime = DateTime.Now;
+                else obj.deleted_datetime = null;
+
+                query = $@"UPDATE {Tbl.doctors}
+                           SET is_active = @is_active , deleted_datetime = @deleted_datetime
+                           WHERE doctors_id = @doctors_id;";
+
+                int changed = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.is_active!= null && obj.is_active == true ? "Account Activated" : "Account Deactivated") : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
         public async Task<ResponseDTO> GetDoctorObj(DoctorReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -384,13 +537,39 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
         public async Task<List<DoctorDayTimeReqDTO>> GetDoctorAvailableDayTimeArray(DoctorDayTimeReqDTO obj)
         {
             string query = DoctorDayTimeReqDTO.doctor_day_time_select();
             var data = (await _dp.SelectQuery<DoctorDayTimeReqDTO>(query, obj, Ecom_db)).ToList();
             return data;
         }
+        
+        public async Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetDoctorCurrentAvailableListReqDTO.days_select();
+                var data = (await _dp.SelectQuery<GetDoctorCurrentAvailableListResDTO>(query,obj,Ecom_db)).ToList();
+                if (data.Count > 0) {
+
+                    foreach (var d in data) {
+                        obj.available_id = d.available_id;
+                        query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
+                        d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query,obj,Ecom_db)).ToList();
+                     }
+                }
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
 
     }
 }
