@@ -1,10 +1,12 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
+using chc_pharma_API.Service.Common_manager;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -20,16 +22,18 @@ namespace chc_pharma_API.Service.Doctor_manager
         private readonly IConfiguration _config;
         private readonly IConsultationService _consultationService;
         private readonly ITokenService _tokenService;
+        private readonly IQikberrychatService _qikberrychatService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public DoctorService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IConsultationService consultationService)
+        public DoctorService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IConsultationService consultationService, IQikberrychatService qikberrychatService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
             _consultationService = consultationService;
+            _qikberrychatService = qikberrychatService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
         }
@@ -108,7 +112,7 @@ namespace chc_pharma_API.Service.Doctor_manager
         }
 
 
-          public async Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj)
+        public async Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
@@ -177,7 +181,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 {
                     query = DoctorReqDTO.doctors_insert();
                     obj.doctors_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
-                    if(obj.doctors_id != 0)
+                    if (obj.doctors_id != 0)
                     {
                         changed = 1;
                     }
@@ -189,7 +193,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 }
 
                 if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
-                    //if (changed > 0 && !string.IsNullOrWhiteSpace(base64String))
+                //if (changed > 0 && !string.IsNullOrWhiteSpace(base64String))
                 {
                     // Extract MIME type (if present)
                     string mimeType = "image/jpeg"; // Default MIME type
@@ -258,7 +262,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> UploadImgDoctor(UploadImgReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -274,7 +278,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                             where doctors_id = @doctors_id;";
 
                 var data = (await _dp.SelectQuery<Guid>(query, new { doctors_id = obj.id }, Ecom_db)).FirstOrDefault();
-                
+
 
                 var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
                 var newFileName = data + extension;
@@ -318,7 +322,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
 
         public async Task<ResponseDTO> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)
         {
@@ -337,7 +341,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> EditGetDoctorDetails(long doctor_id)
         {
             ErrorMessage = string.Empty;
@@ -355,7 +359,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> Change_Doctor_Account_Status(DoctorReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -372,7 +376,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                            WHERE doctors_id = @doctors_id;";
 
                 int changed = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(changed > 0, changed > 0 ? (obj.is_active!= null && obj.is_active == true ? "Account Activated" : "Account Deactivated") : ResponseMessage.Failed);
+                return new ResponseDTO(changed > 0, changed > 0 ? (obj.is_active != null && obj.is_active == true ? "Account Activated" : "Account Deactivated") : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -543,7 +547,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             var data = (await _dp.SelectQuery<DoctorDayTimeReqDTO>(query, obj, Ecom_db)).ToList();
             return data;
         }
-        
+
         public async Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -551,16 +555,108 @@ namespace chc_pharma_API.Service.Doctor_manager
             try
             {
                 query = GetDoctorCurrentAvailableListReqDTO.days_select();
-                var data = (await _dp.SelectQuery<GetDoctorCurrentAvailableListResDTO>(query,obj,Ecom_db)).ToList();
-                if (data.Count > 0) {
+                var data = (await _dp.SelectQuery<GetDoctorCurrentAvailableListResDTO>(query, obj, Ecom_db)).ToList();
+                if (data.Count > 0)
+                {
 
-                    foreach (var d in data) {
+                    foreach (var d in data)
+                    {
                         obj.available_id = d.available_id;
                         query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
-                        d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query,obj,Ecom_db)).ToList();
-                     }
+                        d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query, obj, Ecom_db)).ToList();
+                    }
                 }
                 return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> UpdateDoctorAvailableTime(UpdateDoctorAvailableTimeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.available_id == null)
+                {
+                    query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
+                    obj.available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                    if(obj.available_id != null)
+                    {
+                        query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
+                        await _dp.Execute(query, obj, Ecom_db);
+                    }
+                }
+                else
+                {
+                    query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
+                    int changed = await _dp.Execute(query, obj, Ecom_db);
+                    if(changed == 0)
+                    {
+                        query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
+                        await _dp.Execute(query, obj, Ecom_db);
+                    }                    
+                }
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> DoctorLogin(DoctorLoginReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+
+                query = DoctorLoginReqDTO.doctors_select();
+                var data = (await _dp.SelectQuery<DoctorLoginResDTO>(query,obj,Ecom_db)).FirstOrDefault();
+                if (data == null) return new ResponseDTO(false, ResponseMessage.Access_Denied);
+
+                if (obj.otp == null || obj.otp == 0)
+                {
+                    obj.otp = CommonFunctions.GenerateOtp(6);
+
+                    #region send Otp to sms and email
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj.otp;
+
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    #endregion
+
+                    query = DoctorLoginReqDTO.doctors_insert();
+                    int a = await _dp.Execute(query, obj,Ecom_db);
+                    return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
+                }
+                else
+                {
+                    if (obj.otp != data.otp) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                    else
+                    {
+                        if (data.expiry_datetime < DateTime.Now)
+                        {
+                            return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                        }
+                        else
+                        {
+                            return new ResponseDTO(data);
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {

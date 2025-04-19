@@ -3093,6 +3093,102 @@
         }
       }
     },
+    "/api/Doctor/UpdateDoctorAvailableTime": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorAvailableTimeReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorAvailableTimeReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorAvailableTimeReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/DoctorLogin": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorLoginReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorLoginReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorLoginReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/EmrMedical/EMRAddAndUpdateBill": {
       "post": {
         "tags": [
@@ -8748,7 +8844,8 @@
         "properties": {
           "otp": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "phone_no": {
             "type": "string",
@@ -9569,6 +9666,21 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DoctorLoginReqDTO": {
+        "type": "object",
+        "properties": {
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "otp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11570,6 +11682,48 @@
             "type": "number",
             "format": "double",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateDoctorAvailableTimeReqDTO": {
+        "type": "object",
+        "properties": {
+          "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "day_time_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "day_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

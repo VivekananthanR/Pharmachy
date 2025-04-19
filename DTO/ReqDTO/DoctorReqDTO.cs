@@ -1,5 +1,7 @@
 ﻿using chc_pharma_API.Common;
 using Microsoft.OpenApi.Writers;
+using static System.Net.WebRequestMethods;
+using System.Reflection;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -458,4 +460,83 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class UpdateDoctorAvailableTimeReqDTO
+    {
+        public long? available_id { get; set; }
+        public int consult_type_id { get; set; }
+        public long? doctors_id {  get; set; }
+        public long? clinic_id { get; set; }
+        public long day_time_id { get; set; }
+        public int? day_id { get; set; }
+        public long? consultation_timings_id { get; set; }
+        public bool is_active { get; set; }
+
+
+        #region Query
+
+        internal static string doctor_day_time_update()
+        {
+            return $@"UPDATE {Tbl.doctor_day_time}
+                    SET available_id = @available_id, consultation_timings_id = @consultation_timings_id,
+                    clinic_id = @clinic_id, is_active = @is_active
+                    WHERE (day_time_id = @day_time_id)  
+                    OR (available_id = @available_id AND consultation_timings_id = @consultation_timings_id)";
+        }
+
+
+        internal static string doctor_day_time_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctor_day_time}
+                    (available_id, consultation_timings_id,  clinic_id)
+                    VALUES(@available_id, @consultation_timings_id, @clinic_id)";
+        }
+
+        internal static string doctor_available_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctor_available}
+                    (doctors_id, day_id, consult_type_id)
+                    VALUES(@doctors_id, @day_id, @consult_type_id)";
+        }
+
+        #endregion
+
+    }
+
+    public class DoctorLoginReqDTO
+    {
+        public string phone_no { get; set; }
+        public int? otp { get; set; }
+
+        #region Query
+
+        internal static string doctors_select()
+        {
+            return $@"SELECT doctors_id,doctor_name,img_name,date_of_birth,gender,license_number,otp,expiry_datetime 
+                    FROM {Tbl.doctors}
+                    WHERE phone_no = @phone_no
+                    AND is_active = 1";
+        }
+
+        internal static string doctors_insert()
+        {
+            return $@"UPDATE {Tbl.doctors}
+                    SET otp = @otp,expiry_datetime=DATEADD(MINUTE, 10, GETDATE())
+                    WHERE phone_no=@phone_no AND is_active = 1;";
+        }
+
+        #endregion
+    }
+    public class DoctorLoginResDTO
+    {
+        public long doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public string img_name { get; set; }
+        public DateTime? date_of_birth { get; set; }
+        public char gender { get; set; }
+        public string license_number { get; set; }
+        public int? otp { get; set; }
+        public DateTime? expiry_datetime { get; set; }
+    }
+
 }

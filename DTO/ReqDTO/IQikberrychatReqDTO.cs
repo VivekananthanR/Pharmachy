@@ -12,7 +12,7 @@
 
      public class ChcOtpForLoggingReqDTO
     {
-        public int otp { get; set; }
+        public int? otp { get; set; }
         public string phone_no { get; set; }
     }
 
