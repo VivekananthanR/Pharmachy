@@ -512,7 +512,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string doctors_select()
         {
-            return $@"SELECT doctors_id,doctor_name,img_name,date_of_birth,gender,license_number,otp,expiry_datetime 
+            return $@"SELECT doctors_id,doctor_name,img_name,date_of_birth,gender,license_number,otp,expiry_datetime, is_available_at_clinic, is_available_on_call
                     FROM {Tbl.doctors}
                     WHERE phone_no = @phone_no
                     AND is_active = 1";
@@ -537,6 +537,97 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string license_number { get; set; }
         public int? otp { get; set; }
         public DateTime? expiry_datetime { get; set; }
+        public bool is_available_at_clinic { get; set; }
+        public bool is_available_on_call { get; set; }
+    }
+
+    public class TapToOnlineOfflineReqDTO
+    {
+        public long doctors_id { get; set; }
+        public bool is_available_on_call { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+
+        #region Query
+
+
+        internal static string doctors_select()
+        {
+            return $@"SELECT doctors_id 
+                    FROM {Tbl.doctors}
+                    WHERE doctors_id = @doctors_id AND is_active = 1;";
+        }
+
+        internal static string doctors_update()
+        {
+            return $@"UPDATE {Tbl.doctors}
+                    SET location_latitude = @location_latitude, location_longitude= @location_longitude, is_available_on_call = @is_available_on_call
+                    WHERE doctors_id = @doctors_id";
+        }
+
+
+        internal static string doctors_available_tranc_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctors_available_tranc}
+                (doctors_id, is_available_on_call, location_latitude, location_longitude)
+                VALUES(@doctors_id, @is_available_on_call, @location_latitude, @location_longitude)";
+        }
+
+        #endregion
+    }
+
+    public class GetUpComingAppointmentListReqDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public long? doctors_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public string booking_status { get; set; }
+        public string payment_status { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public char gender { get; set; }
+        public int? consult_type_id { get; set; }
+        public string constult_type { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? clinic_id { get; set; }
+        public string clinic_name { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string direction_link { get; set; }
+
+        #region Query
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT a.consultation_bookings_id, a.gu_id, a.booking_datetime, a.booking_status, a.payment_status, a.doctors_id,
+                    b.patient_id, b.patient_name, b.phone_no, b.gender,
+                    c.consult_type_id,c.constult_type,
+                    d.consultation_timings_id,d.consultation_time,
+                    e.clinic_id,e.clinic_name,e.house_no_and_name, e.street_name, e.area_name, e.city, e.direction_link
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    LEFT JOIN {Tbl.consult_type} AS c
+                    ON a.consult_type_id = c.consult_type_id
+                    LEFT JOIN {Tbl.consultation_timings} AS d
+                    ON a.consultation_timings_id = d.consultation_timings_id
+                    LEFT JOIN {Tbl.clinic_master} AS e
+                    ON a.clinic_id = e.clinic_id
+                    WHERE 
+                    doctors_id = @doctors_id and a.is_active = 0
+                    AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
+                    AND (@patient_name IS NULL OR b.patient_name LIKE '%' + @patient_name + '%')
+                    AND a.booking_datetime = @booking_datetime
+                    AND a.booking_status = 'booking'";
+        }
+        
+        #endregion
+
     }
 
 }

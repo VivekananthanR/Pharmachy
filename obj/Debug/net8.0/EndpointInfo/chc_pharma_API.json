@@ -3189,6 +3189,54 @@
         }
       }
     },
+    "/api/Doctor/TapToOnlineOffline": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TapToOnlineOfflineReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TapToOnlineOfflineReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TapToOnlineOfflineReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/EmrMedical/EMRAddAndUpdateBill": {
       "post": {
         "tags": [
@@ -11601,6 +11649,27 @@
             "items": {
               "$ref": "#/components/schemas/SubCategoryReqDTO"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TapToOnlineOfflineReqDTO": {
+        "type": "object",
+        "properties": {
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "is_available_on_call": {
+            "type": "boolean"
+          },
+          "location_latitude": {
+            "type": "string",
+            "nullable": true
+          },
+          "location_longitude": {
+            "type": "string",
             "nullable": true
           }
         },

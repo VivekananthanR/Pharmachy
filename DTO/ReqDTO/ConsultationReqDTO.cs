@@ -271,6 +271,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? payment_method { get; set; }
         public DateTime? payment_datetime { get; set; }
         public string? transaction_id { get; set; }
+        public long? clinic_id { get; set; }
 
         #region Query
 
@@ -278,9 +279,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.consultation_bookings}
                     (doctors_id, patient_id, consult_type_id, consultation_timings_id,
-                    booking_datetime, booking_status, payment_status, amount)
+                    booking_datetime, booking_status, payment_status, amount, clinic_id)
                     VALUES(@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id, 
-                    @booking_datetime, @booking_status, @payment_status, @amount);";
+                    @booking_datetime, @booking_status, @payment_status, @amount, @clinic_id);";
         }
 
         internal static string consultation_bookings_update()
@@ -289,7 +290,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
                     consultation_timings_id = @consultation_timings_id,	booking_datetime = @booking_datetime,
                     completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime, booking_status = @booking_status,	
-                    payment_status = @payment_status, amount = @amount
+                    payment_status = @payment_status, amount = @amount, clinic_id = @clinic_id
                     WHERE consultation_bookings_id = @consultation_bookings_id;";
         }
 
@@ -315,13 +316,14 @@ namespace chc_pharma_API.DTO.ReqDTO
 						b.payment_status,
 						b.transaction_id,
                         a.created_datetime,
+                        a.clinic_id,
                         a.is_active 
-                        FROM tbl_consultation_bookings AS a
-						LEFT JOIN tbl_payment_details  AS b						
+                        FROM {Tbl.consultation_bookings} AS a
+						LEFT JOIN {Tbl.payment_details}  AS b						
 						ON a.consultation_bookings_id = b.consultation_bookings_id
-						LEFT JOIN tbl_doctors AS c
+						LEFT JOIN {Tbl.doctors} AS c
 						ON a.doctors_id = c.doctors_id
-						LEFT JOIN tbl_consultation_timings as d
+						LEFT JOIN {Tbl.consultation_timings} as d
 						ON a.consultation_timings_id = d.consultation_timings_id
                         WHERE (@consultation_bookings_id = 0 OR a.consultation_bookings_id = @consultation_bookings_id)
                         AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)

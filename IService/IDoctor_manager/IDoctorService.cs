@@ -27,5 +27,7 @@ namespace chc_pharma_API.IService.IDoctor_manager
         Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj);
         Task<ResponseDTO> UpdateDoctorAvailableTime(UpdateDoctorAvailableTimeReqDTO obj);
         Task<ResponseDTO> DoctorLogin(DoctorLoginReqDTO obj);
+        Task<ResponseDTO> TapToOnlineOffline(TapToOnlineOfflineReqDTO obj);
+        Task<ResponseDTO> GetUpComingAppointmentList(GetUpComingAppointmentListReqDTO obj);
     }
 }

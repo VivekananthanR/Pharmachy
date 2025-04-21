@@ -1711,6 +1711,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
+    "Method": "TapToOnlineOffline",
+    "RelativePath": "api/Doctor/TapToOnlineOffline",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.TapToOnlineOfflineReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
     "Method": "UpdateDoctorAvailableTime",
     "RelativePath": "api/Doctor/UpdateDoctorAvailableTime",
     "HttpMethod": "POST",

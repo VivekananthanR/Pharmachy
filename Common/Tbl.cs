@@ -15,6 +15,7 @@
         public static readonly string doctors_specialty_type = "tbl_doctors_specialty_type";
         public static readonly string doctor_available = "tbl_doctor_available";
         public static readonly string doctor_day_time = "tbl_doctor_day_time";
+        public static readonly string doctors_available_tranc = "tbl_doctors_available_tranc";
         public static readonly string days = "tbl_days";
 
         public static readonly string consultation_timings = "tbl_consultation_timings";

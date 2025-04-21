@@ -166,8 +166,6 @@ namespace chc_pharma_API.Controllers.Doctor_manager
             return await _doctorService.UpdateDoctorAvailableTime(obj);
         }
         #endregion
-
-
                    
         #region HttpPost=api/Doctor/DoctorLogin
         [HttpPost("DoctorLogin")]
@@ -177,8 +175,25 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
         #endregion
 
+        #region HttpPost=api/Doctor/TapToOnlineOffline
+        [HttpPost("TapToOnlineOffline")]
+        public async Task<ActionResult<ResponseDTO>> TapToOnlineOffline(TapToOnlineOfflineReqDTO obj)
+        {
+            return await _doctorService.TapToOnlineOffline(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Doctor/GetUpComingAppointmentList
+        [HttpPost("GetUpComingAppointmentList")]
+        public async Task<ActionResult<ResponseDTO>> GetUpComingAppointmentList(GetUpComingAppointmentListReqDTO obj)
+        {
+            return await _doctorService.GetUpComingAppointmentList(obj);
+        }
+        #endregion
 
 
+
+        
 
 
 

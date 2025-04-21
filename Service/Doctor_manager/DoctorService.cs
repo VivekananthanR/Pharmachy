@@ -8,6 +8,7 @@ using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.Service.Common_manager;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -657,6 +658,61 @@ namespace chc_pharma_API.Service.Doctor_manager
                         }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        public async Task<ResponseDTO> TapToOnlineOffline(TapToOnlineOfflineReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj.location_latitude ==  null || obj.location_longitude == null || obj.location_latitude == "" || obj.location_longitude == "")
+                {
+                    return new ResponseDTO(false, "Please Turn On location");
+                }
+
+                if(obj.doctors_id == 0) return new ResponseDTO(false, "Invalid Doctor Id");
+
+                if(!(await _dp.SelectQuery<dynamic>(TapToOnlineOfflineReqDTO.doctors_select(),obj,Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Access Denied");
+                }
+
+                query = TapToOnlineOfflineReqDTO.doctors_update();
+                await _dp.Execute(query, obj, Ecom_db);
+
+                query = TapToOnlineOfflineReqDTO.doctors_available_tranc_insert();
+                await _dp.Execute(query, obj, Ecom_db);
+
+                return new ResponseDTO(true, "");
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ResponseDTO> GetUpComingAppointmentList(GetUpComingAppointmentListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetUpComingAppointmentListReqDTO.consultation_bookings_select();
+                var data = (await _dp.SelectQuery<GetUpComingAppointmentListReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
             }
             catch (Exception ex)
             {
