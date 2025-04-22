@@ -1664,21 +1664,30 @@
         }
       }
     },
-    "/api/Consultation/CancelConsultationByPatient": {
-      "get": {
+    "/api/Consultation/CancelConsultation": {
+      "post": {
         "tags": [
           "Consultation"
         ],
-        "parameters": [
-          {
-            "name": "consultation_bookings_id",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelConsultationReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelConsultationReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelConsultationReqDTO"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -3209,6 +3218,54 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/TapToOnlineOfflineReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/GetUpComingAppointmentList": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetUpComingAppointmentListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetUpComingAppointmentListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetUpComingAppointmentListReqDTO"
               }
             }
           }
@@ -8561,6 +8618,24 @@
         },
         "additionalProperties": false
       },
+      "CancelConsultationReqDTO": {
+        "type": "object",
+        "properties": {
+          "consultation_bookings_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelled_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CardReqDTO": {
         "type": "object",
         "properties": {
@@ -9247,6 +9322,11 @@
           },
           "transaction_id": {
             "type": "string",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           }
         },
@@ -10333,6 +10413,100 @@
             "type": "integer",
             "format": "int32",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetUpComingAppointmentListReqDTO": {
+        "type": "object",
+        "properties": {
+          "consultation_bookings_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "booking_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "booking_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string"
+          },
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "constult_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "consultation_time": {
+            "$ref": "#/components/schemas/TimeSpan"
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "house_no_and_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "street_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "direction_link": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

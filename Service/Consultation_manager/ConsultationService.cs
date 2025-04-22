@@ -704,23 +704,58 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> CancelConsultationByPatient(long consultation_bookings_id)
+        public async Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = $@"UPDATE tbl_consultation_bookings
-                            SET cancel_datetime = GETDATE(), booking_status ='canceled'
-                            WHERE consultation_bookings_id = @consultation_bookings_id;";
+                if (obj.reason == null || obj.reason == "")
+                {
+                    return new ResponseDTO(false, "Please Enter Reason");
+                }
 
-                var updated = await _dp.Execute(query, new { consultation_bookings_id = consultation_bookings_id }, Ecom_db);
+                query = CancelConsultationReqDTO.consultation_bookings_update();
+
+                var updated = await _dp.Execute(query, obj, Ecom_db);
+                if (updated > 0)
+                {
+                    var t = Task.Run(async delegate
+                    {
+                        query = CancelConsultationReqDTO.consultation_bookings_select();
+                        var data = (await _dp.SelectQuery<CancelConsultationResDTO>(query, obj, Ecom_db)).FirstOrDefault();
+
+                        if (obj.cancelled_by == "patient")
+                        {
+                            ChcAppointmentCanceledToPatientReqDTO cACTP = new ChcAppointmentCanceledToPatientReqDTO();
+                            cACTP.phone_no = data.patient_phone_no;
+                            cACTP.patient_name = data.patient_name;
+                            cACTP.speciality_type = data.specialty_type;
+                            cACTP.booking_date = data.booking_datetime != null ? data.booking_datetime.Value.ToString("dd-MM-yyyy") : null; ;
+                            cACTP.booking_time = DateTime.Today.Add(data.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+
+                            await _iqberrychatService.Chc_Appointment_Canceled_To_Patient(cACTP);
+                        }
+                        else
+                        {
+                            ChcAppointmentCanceledToDoctorReqDTO cACTD = new ChcAppointmentCanceledToDoctorReqDTO();
+                            cACTD.phone_no = data.doctor_phone_no;
+                            cACTD.doctor_name = data.doctor_name;
+                            cACTD.patient_name = data.patient_phone_no;
+                            cACTD.constult_type = data.constult_type;
+                            cACTD.booking_date = data.booking_datetime != null ? data.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                            cACTD.booking_time = DateTime.Today.Add(data.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+
+                            await _iqberrychatService.Chc_Appointment_Canceled_To_Doctor(cACTD);
+                        }
+                    });
+                }
                 return new ResponseDTO(updated > 0, updated > 0 ? "Appointment Canceled" : ResponseMessage.Failed);
 
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(consultation_bookings_id, ex.ToString());
+                CommonFunctions.ILoging(obj.consultation_bookings_id, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
 

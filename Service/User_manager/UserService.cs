@@ -132,20 +132,20 @@ namespace chc_pharma_API.Service.User_manager
 
                 #region Check the Mobile no and email Id is unique 
                 query = VerifyOtpReqDTO.check_no_select(obj);
-                var validation = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
+                var validation = (await _dp.SelectQuery<dynamic>(query, connectionString:Ecom_db)).FirstOrDefault();
                 if (validation != null)
                 {
                     if (validation.phone_no == obj.phone_no)
                     {
-                        if ((validation.CustomerCode == null || validation.CustomerCode == 0) && obj.CustomerCode)
-                        {
-                            query = SignUpReqDTO.patients_update();
-                            await _dp.Execute(query, obj, Ecom_db);
-                        }
-                        else
-                        {
-                            obj.CustomerCode = validation.CustomerCode;
-                        }
+                        //if ((validation.CustomerCode == null || validation.CustomerCode == 0) && obj.CustomerCode)
+                        //{
+                        //    query = SignUpReqDTO.patients_update();
+                        //    await _dp.Execute(query, obj, Ecom_db);
+                        //}
+                        //else
+                        //{
+                        //    obj.CustomerCode = validation.CustomerCode;
+                        //}
 
                         return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
                     }

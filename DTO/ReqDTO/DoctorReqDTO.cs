@@ -619,10 +619,10 @@ namespace chc_pharma_API.DTO.ReqDTO
                     LEFT JOIN {Tbl.clinic_master} AS e
                     ON a.clinic_id = e.clinic_id
                     WHERE 
-                    doctors_id = @doctors_id and a.is_active = 0
+                    doctors_id = @doctors_id and a.is_active = 1
                     AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
                     AND (@patient_name IS NULL OR b.patient_name LIKE '%' + @patient_name + '%')
-                    AND a.booking_datetime = @booking_datetime
+                    AND CAST(a.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
                     AND a.booking_status = 'booking'";
         }
         

@@ -181,11 +181,11 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #endregion
 
 
-        #region HttpGet=api/Consultation/CancelConsultationByPatient?consultation_bookings_id=
-        [HttpGet("CancelConsultationByPatient"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> CancelConsultationByPatient(long consultation_bookings_id)
+        #region HttpPost=api/Consultation/CancelConsultation
+        [HttpPost("CancelConsultation")]
+        public async Task<ActionResult<ResponseDTO>> CancelConsultation(CancelConsultationReqDTO obj)
         {
-            return await _consultationService.CancelConsultationByPatient(consultation_bookings_id);
+            return await _consultationService.CancelConsultation(obj);
         }
         #endregion
 

@@ -578,6 +578,53 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
+    public class CancelConsultationReqDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public string cancelled_by { get; set; }
+        public string reason { get; set; }
 
+        #region Query
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT a.booking_datetime,
+                    b.patient_name, b.phone_no as patient_phone_no,
+                    c.doctor_name, c.phone_no as doctor_phone_no,
+                    d.specialty_type, e.constult_type, f.consultation_time
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    LEFT JOIN {Tbl.doctors} AS c
+                    ON a.doctors_id = c.doctors_id
+                    LEFT JOIN {Tbl.doctors_specialty_type} AS d
+                    ON c.specialty_type_id = d.specialty_type_id
+                    LEFT JOIN {Tbl.consult_type} AS e
+                    ON a.consult_type_id = e.consult_type_id
+                    LEFT JOIN {Tbl.consultation_timings} AS f
+                    ON a.consultation_timings_id = f.consultation_timings_id
+                    WHERE consultation_bookings_id = @consultation_bookings_id";
+        }
+        internal static string consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.consultation_bookings}
+                            SET cancel_datetime = GETDATE(), booking_status ='cancelled', cancelled_by = @cancelled_by, reason = @reason
+                            WHERE consultation_bookings_id = @consultation_bookings_id;";
+        }
+
+        #endregion
+    }
+
+    public class CancelConsultationResDTO
+    {
+        public DateTime? booking_datetime { get; set; }
+        public string patient_name { get; set; }
+        public string patient_phone_no { get; set; }
+        public string doctor_name { get; set; }
+        public string doctor_phone_no { get; set; }
+        public string specialty_type { get; set; }
+        public string constult_type { get; set; }
+        public TimeSpan consultation_time { get; set; }
+    }
 
 }

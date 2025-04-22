@@ -530,16 +530,16 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
-    "Method": "CancelConsultationByPatient",
-    "RelativePath": "api/Consultation/CancelConsultationByPatient",
-    "HttpMethod": "GET",
+    "Method": "CancelConsultation",
+    "RelativePath": "api/Consultation/CancelConsultation",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
       {
-        "Name": "consultation_bookings_id",
-        "Type": "System.Int64",
-        "IsRequired": false
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.CancelConsultationReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -1668,6 +1668,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.GetSpecialityType_SPReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
+    "Method": "GetUpComingAppointmentList",
+    "RelativePath": "api/Doctor/GetUpComingAppointmentList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetUpComingAppointmentListReqDTO",
         "IsRequired": true
       }
     ],
