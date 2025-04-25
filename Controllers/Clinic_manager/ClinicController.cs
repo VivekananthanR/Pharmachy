@@ -29,7 +29,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
         #region HttpPost=api/Clinic/GetClinics
-        [HttpPost("GetClinics"), Authorize]
+        [HttpPost("GetClinics")]
         public async Task<ActionResult<ResponseDTO>> GetClinics(ClinicReqDTO obj)
         {
             return await _clinicService.GetClinics(obj);

@@ -191,6 +191,17 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
         #endregion
 
+        #region HttpPost=api/Doctor/GetPastAppointmentList
+        [HttpPost("GetPastAppointmentList")]
+        public async Task<ActionResult<ResponseDTO>> GetPastAppointmentList(GetPastAppointmentListReqDTO obj)
+        {
+            return await _doctorService.GetPastAppointmentList(obj);
+        }
+        #endregion
+
+
+
+
 
 
 

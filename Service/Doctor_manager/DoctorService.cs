@@ -585,13 +585,27 @@ namespace chc_pharma_API.Service.Doctor_manager
             {
                 if (obj.available_id == null)
                 {
+                    query = UpdateDoctorAvailableTimeReqDTO.doctor_available_select();
+                    obj.available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
+                    if(obj.available_id == 0)
+                    {
                     query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
                     obj.available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
-
-                    if(obj.available_id != null)
+                    }
+                    else
                     {
-                        query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
-                        await _dp.Execute(query, obj, Ecom_db);
+                        await _dp.Execute(UpdateDoctorAvailableTimeReqDTO.doctor_available_update(), obj, Ecom_db);
+                    }
+
+                    if (obj.available_id != null)
+                    {
+                        query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
+                        int changed = await _dp.Execute(query, obj, Ecom_db);
+                        if (changed == 0)
+                        {
+                            query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
                     }
                 }
                 else
@@ -713,6 +727,25 @@ namespace chc_pharma_API.Service.Doctor_manager
                 var data = (await _dp.SelectQuery<GetUpComingAppointmentListReqDTO>(query, obj, Ecom_db)).ToList();
                 return new ResponseDTO(data);
 
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
+        
+        public async Task<ResponseDTO> GetPastAppointmentList(GetPastAppointmentListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetPastAppointmentListReqDTO.consultation_bookings_select();
+                var data = (await _dp.SelectQuery<GetPastAppointmentListResDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
             }
             catch (Exception ex)
             {

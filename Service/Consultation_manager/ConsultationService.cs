@@ -441,7 +441,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     string token = GenerateRtcToken(channelName, expiration_timestamp);
 
-                    return new ResponseDTO(new { Token = token });
+                    return new ResponseDTO(new { token = token });
                 }
                 else
                 {

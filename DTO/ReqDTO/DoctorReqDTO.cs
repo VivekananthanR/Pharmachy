@@ -475,6 +475,11 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #region Query
 
+        internal static string doctor_available_select()
+        {
+            return $@"select available_id from {Tbl.doctor_available}
+                    where doctors_id = @doctors_id AND day_id = @day_id AND consult_type_id = @consult_type_id";
+        }
         internal static string doctor_day_time_update()
         {
             return $@"UPDATE {Tbl.doctor_day_time}
@@ -497,6 +502,13 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"INSERT INTO {Tbl.doctor_available}
                     (doctors_id, day_id, consult_type_id)
                     VALUES(@doctors_id, @day_id, @consult_type_id)";
+        }
+
+        internal static string doctor_available_update()
+        {
+            return $@"UPDATE {Tbl.doctor_available}
+                    SET is_active = 1
+                    WHERE available_id = @available_id";
         }
 
         #endregion
@@ -628,6 +640,70 @@ namespace chc_pharma_API.DTO.ReqDTO
         
         #endregion
 
+    }
+
+    public class GetPastAppointmentListReqDTO
+    {
+        public long doctors_id{ get; set; }
+        public int? consult_type_id { get; set; }
+        public string patient_name { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+
+        #region Query
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT a.consultation_bookings_id, a.gu_id, a.booking_datetime, a.booking_status, a.payment_status, a.doctors_id,
+                    b.patient_id, b.patient_name, b.phone_no, b.gender,
+                    c.consult_type_id,c.constult_type,
+                    d.consultation_timings_id,d.consultation_time,
+                    e.clinic_id,e.clinic_name,e.house_no_and_name, e.street_name, e.area_name, e.city, e.direction_link
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    LEFT JOIN {Tbl.consult_type} AS c
+                    ON a.consult_type_id = c.consult_type_id
+                    LEFT JOIN {Tbl.consultation_timings} AS d
+                    ON a.consultation_timings_id = d.consultation_timings_id
+                    LEFT JOIN {Tbl.clinic_master} AS e
+                    ON a.clinic_id = e.clinic_id
+                    WHERE 
+                    doctors_id = @doctors_id and a.is_active = 1
+                    AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
+                    AND (@patient_name IS NULL OR b.patient_name LIKE '%' + @patient_name + '%')
+                    AND a.booking_status <> 'booking'
+					AND (@from_date IS NULL OR @to_date IS NULL OR 
+					(a.booking_datetime BETWEEN CAST(@from_date AS DATETIME) 
+                    AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))) )";
+        }
+
+        #endregion
+    }
+
+    public class GetPastAppointmentListResDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public string booking_status { get; set; }
+        public string payment_status { get; set; }
+        public long? doctors_id { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public char gender { get; set; }
+        public int? consult_type_id { get; set; }
+        public string constult_type { get; set; }
+        public long? consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long clinic_id { get; set; }
+        public string clinic_name { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string direction_link { get; set; }
     }
 
 }

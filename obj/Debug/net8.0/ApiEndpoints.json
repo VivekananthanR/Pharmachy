@@ -1633,6 +1633,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
+    "Method": "GetPastAppointmentList",
+    "RelativePath": "api/Doctor/GetPastAppointmentList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetPastAppointmentListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
     "Method": "GetSpecialityType",
     "RelativePath": "api/Doctor/GetSpecialityType",
     "HttpMethod": "GET",
@@ -2671,6 +2697,80 @@
         "StatusCode": 200
       }
     ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "RegisterToken",
+    "RelativePath": "api/Notifications/register-token",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.Controllers.Common_manager.RegisterTokenRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "SendToDevice",
+    "RelativePath": "api/Notifications/send-to-device",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.Controllers.Common_manager.DeviceNotificationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "SendToDevices",
+    "RelativePath": "api/Notifications/send-to-devices",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.Controllers.Common_manager.MultiDeviceNotificationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "TestTokenFlow",
+    "RelativePath": "api/Notifications/test",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "UnregisterToken",
+    "RelativePath": "api/Notifications/unregister-token",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.Controllers.Common_manager.UnregisterTokenRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",

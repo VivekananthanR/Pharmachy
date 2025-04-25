@@ -83,8 +83,10 @@ builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IGeocodingService, GeocodingService>();
 builder.Services.AddScoped<IQikberrychatService, QikberrychatService>();
+builder.Services.AddScoped<IDeviceTokenService, DeviceTokenService>();
 #endregion
 
+builder.Services.AddSingleton<FirebaseNotificationService>();
 builder.Services.AddSingleton<StandardTokenResDTO>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<StandardTokenService>();

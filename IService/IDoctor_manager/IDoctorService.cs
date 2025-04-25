@@ -29,5 +29,6 @@ namespace chc_pharma_API.IService.IDoctor_manager
         Task<ResponseDTO> DoctorLogin(DoctorLoginReqDTO obj);
         Task<ResponseDTO> TapToOnlineOffline(TapToOnlineOfflineReqDTO obj);
         Task<ResponseDTO> GetUpComingAppointmentList(GetUpComingAppointmentListReqDTO obj);
+        Task<ResponseDTO> GetPastAppointmentList(GetPastAppointmentListReqDTO obj);
     }
 }

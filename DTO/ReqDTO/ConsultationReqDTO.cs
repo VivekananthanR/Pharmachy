@@ -568,8 +568,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"SELECT a.consultation_bookings_id, a.patient_id, a.consult_type_id, a.booking_datetime, a.booking_status, b.consultation_time 
                     FROM {Tbl.consultation_bookings} as a
-                    inner join {Tbl.consultation_timings} as b
-                    on a.consult_type_id = b.consultation_timings_id
+                    LEFT join {Tbl.consultation_timings} as b
+                    on a.consultation_timings_id = b.consultation_timings_id
                         WHERE gu_id = @gu_id 
                         AND a.is_active = 1;";
         }
