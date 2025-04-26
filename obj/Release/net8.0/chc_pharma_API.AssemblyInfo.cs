@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("chc_pharma_API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bab6bd8024447ee57a91f56f4a259481ac33db74")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c75e22caf11dcf1f1e7027d8fda77912d63c8965")]
 [assembly: System.Reflection.AssemblyProductAttribute("chc_pharma_API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("chc_pharma_API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

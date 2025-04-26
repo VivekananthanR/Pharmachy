@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace chc_pharma_API.Controllers.Clinic_manager
 {
@@ -130,6 +131,35 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.GetEmployeeListBaseOnRole(obj);
         }
         #endregion
+
+        #region HttpPost=api/Clinic/DeliveryPersonLogin
+        [HttpPost("DeliveryPersonLogin")]
+        public async Task<ActionResult<ResponseDTO>> DeliveryPersonLogin(DeliveryPersonLoginReqDTO obj)
+        {
+            return await _clinicService.DeliveryPersonLogin(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Clinic/UpcomingDeliveryList
+        [HttpGet("UpcomingDeliveryList"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> UpcomingDeliveryList([FromHeader] string Authorization)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _clinicService.UpcomingDeliveryList(claimResult.id);
+        }
+        #endregion
+
+
+        //#region HttpGet=api/Clinic/StartDelivery
+        //[HttpGet("StartDelivery"),Authorize]
+        //public async Task<ActionResult<ResponseDTO>> StartDelivery(StartDeliveryReqDTO obj)
+        //{
+        //    TokenClaim claimResult = Validation.ClaimValues(Authorization);
+        //    return await _clinicService.StartDelivery(obj);
+        //}
+        //#endregion
+
+
 
 
         

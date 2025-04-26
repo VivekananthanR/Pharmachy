@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using static System.Net.WebRequestMethods;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -8,9 +9,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid gu_id { get; set; }
         public string clinic_name { get; set; }
         public string gst_no { get; set; }
-        public string cin{ get; set; }
-        public string dl_no { get; set; } 
-       public string fssai_no { get; set; }
+        public string cin { get; set; }
+        public string dl_no { get; set; }
+        public string fssai_no { get; set; }
         public long incharge_emp_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
@@ -25,13 +26,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string state_name { get; set; }
         public int country_id { get; set; }
         public string postal_code { get; set; }
-        public long main_city_id {  get; set; }
+        public long main_city_id { get; set; }
         public string? main_city { get; set; }
-        public string direction_link {  get; set; }
-        public string google_review_link {  get; set; }
+        public string direction_link { get; set; }
+        public string google_review_link { get; set; }
         public string clinic_type { get; set; }
         public DateTime created_datetime { get; set; }
-        public bool is_active {  get; set; }
+        public bool is_active { get; set; }
 
         #region Query
 
@@ -312,7 +313,7 @@ created_by,
 
     public class GetEmployeeListBaseOnRoleResDTO
     {
-       public long emp_id { get; set; }
+        public long emp_id { get; set; }
         public Guid gu_id { get; set; }
         public long clinic_id { get; set; }
         public long emp_type_id { get; set; }
@@ -323,4 +324,89 @@ created_by,
         public string emp_type { get; set; }
     }
 
+    public class DeliveryPersonLoginReqDTO
+    {
+        public string phone_no { get; set; }
+        public int? otp { get; set; }
+    }
+
+    public class DeliveryPersonLoginResDTO
+    {
+        public long emp_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long clinic_id { get; set; }
+        public int? emp_type_id { get; set; }
+        public string profile_img { get; set; }
+        public string emp_code { get; set; }
+        public string emp_name { get; set; }
+        public DateTime? date_of_birth { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public int otp { get; set; }
+        public DateTime expiry_datetime { get; set; }
+        public string token { get; set; }
+        public int expiryTime { get; set; }
+
+        internal static string employee_master_select()
+        {
+            return $@"SELECT emp_id, gu_id, clinic_id, emp_type_id, profile_img, emp_code, emp_name, date_of_birth, phone_no, email_id, otp, expiry_datetime 
+                    FROM {Tbl.employee_master}
+                    WHERE phone_no = @phone_no
+                    AND is_active = 1;";
+        }
+    }
+
+    public class UpcomingDeliveryListResDTO
+    {
+        public long delivery_id { get; set; }
+        public long? order_id { get; set; }
+        public DateTime? order_datetime { get; set; }
+        public DateTime? expected_arrival { get; set; }
+        public string order_status { get; set; }
+        public string payment_status { get; set; }
+        public string phone_no { get; set; }
+        public string alt_phone_no { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public long? address_id { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+
+        #region Query
+
+        internal static string delivery_details_select()
+        {
+            return $@"SELECT a.delivery_id, a.order_id,
+                    b.order_datetime, b.expected_arrival, b.order_status, b.payment_status,  b.phone_no, b.alt_phone_no,
+                    c.patient_id, c.patient_name,
+                    d.address_id, d.house_no_and_name, d.street_name, d.area_name, d.city, d.postal_code, d.location_latitude, d.location_longitude
+                    FROM {Tbl.delivery_details} AS a
+                    LEFT JOIN {Tbl.orders} AS b
+                    ON a.order_id = b.order_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON b.patient_id = c.patient_id
+                    LEFT JOIN {Tbl.address} AS d
+                    ON b.address_id = d.address_id
+                    WHERE a.emp_id = a.emp_id
+                    AND (b.order_status = 'confirmed' OR b.order_status = 'shipped')
+                    AND a.is_active = 1
+                    AND b.is_active = 1
+                    AND c.is_active = 1";
+        }
+
+        #endregion
+    }
+
+    public class StartDeliveryReqDTO
+    {       
+        public long delivery_id { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+        public string delivery_status { get; set; }
+    }
 }

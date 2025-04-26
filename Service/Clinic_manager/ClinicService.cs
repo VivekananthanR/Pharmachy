@@ -2,9 +2,11 @@
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IClinic_manager;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IStandard_api;
+using chc_pharma_API.IService.IToken;
 using chc_pharma_API.Service.Home_manager;
 using System.Reflection.Metadata.Ecma335;
 
@@ -16,16 +18,20 @@ namespace chc_pharma_API.Service.Clinic_manager
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         public string ErrorMessage = string.Empty;
+        private readonly IQikberrychatService _qikberrychatService;
+        private readonly ITokenService _tokenService;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public ClinicService(IDapperSqlService dp, IConfiguration config)
+        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService)
         {
             _dp = dp;
             _config = config;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _qikberrychatService = qikberrychatService;
+            _tokenService = tokenService;
         }
 
         public async Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj)
@@ -221,7 +227,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 {
                     query = AddUpdateEmployeeReqDTO.Employee_status_change_update();
                     int change = await _dp.Execute(query, obj, Ecom_db);
-                    return new ResponseDTO(change > 0, change > 0 ? ( obj.is_active ? "Account Activated":"Account Deactivated") : ResponseMessage.Failed);
+                    return new ResponseDTO(change > 0, change > 0 ? (obj.is_active ? "Account Activated" : "Account Deactivated") : ResponseMessage.Failed);
                 }
             }
             catch (Exception ex)
@@ -249,7 +255,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> Get_User_Type_Permissions()
         {
             ErrorMessage = string.Empty;
@@ -273,11 +279,11 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-               foreach(var item in obj)
-               {
-                   query = MasterCategory_ResDTO.master_category_Update();
+                foreach (var item in obj)
+                {
+                    query = MasterCategory_ResDTO.master_category_Update();
                     await _dp.Execute(query, item, Ecom_db);
-               }
+                }
                 return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
 
             }
@@ -288,7 +294,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -307,5 +313,89 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> DeliveryPersonLogin(DeliveryPersonLoginReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+
+                DeliveryPersonLoginResDTO data = await GetEmployeeDetails(obj);
+                if (data == null || data.emp_type_id != 4) return new ResponseDTO(false, ResponseMessage.Access_Denied);
+                
+                if (obj.otp == null || obj.otp == 0)
+                {
+                    obj.otp = CommonFunctions.GenerateOtp(6);
+
+                    #region send Otp to sms and email
+
+                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                    otpObj.phone_no = obj.phone_no;
+                    otpObj.otp = obj.otp;
+
+                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    #endregion
+
+                    query = MasterEmployeeLoginReqDTO.Send_otp_insert();
+                    int a = await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
+                }
+
+                if (obj.otp != data.otp) return new ResponseDTO(false, ResponseMessage.Invalid_OTP);
+                else
+                {
+                    if (data.expiry_datetime < DateTime.Now)
+                    {
+                        return new ResponseDTO(false, ResponseMessage.OTP_is_Expiry);
+                    }
+                    else
+                    {
+                        return new ResponseDTO(data);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<DeliveryPersonLoginResDTO> GetEmployeeDetails(DeliveryPersonLoginReqDTO obj)
+        {
+            string query = DeliveryPersonLoginResDTO.employee_master_select();
+            DeliveryPersonLoginResDTO data = (await _dp.SelectQuery<DeliveryPersonLoginResDTO>(query, obj, Ecom_db)).FirstOrDefault();
+            if (data != null)
+            {
+                var tokenDetails = _tokenService.GetToken(data.emp_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.ECOM);
+                data.token = tokenDetails.Token;
+                data.expiryTime = tokenDetails.ExpiryTime;
+            }
+            return data;
+        }
+
+
+        public async Task<ResponseDTO> UpcomingDeliveryList(long emp_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = UpcomingDeliveryListResDTO.delivery_details_select();
+                var data = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { emp_id = emp_id }, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(emp_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
     }
 }

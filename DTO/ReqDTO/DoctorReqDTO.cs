@@ -524,7 +524,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string doctors_select()
         {
-            return $@"SELECT doctors_id,doctor_name,img_name,date_of_birth,gender,license_number,otp,expiry_datetime, is_available_at_clinic, is_available_on_call
+            return $@"SELECT doctors_id, gu_id, doctor_name, img_name, date_of_birth, gender, license_number, otp, expiry_datetime, is_available_at_clinic, is_available_on_call
                     FROM {Tbl.doctors}
                     WHERE phone_no = @phone_no
                     AND is_active = 1";
@@ -542,6 +542,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class DoctorLoginResDTO
     {
         public long doctors_id { get; set; }
+        public Guid? gu_id { get; set; }
         public string doctor_name { get; set; }
         public string img_name { get; set; }
         public DateTime? date_of_birth { get; set; }
