@@ -405,8 +405,62 @@ created_by,
     public class StartDeliveryReqDTO
     {       
         public long delivery_id { get; set; }
+        public long order_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
-        public string delivery_status { get; set; }
+
+        #region Query
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET start_location = (@location_latitude+', '+@location_longitude),location_latitude = @location_latitude,
+                    location_longitude = @location_longitude, delivery_status = 'shipped', taking_datetime = GETDATE()
+                    WHERE delivery_id = @delivery_id;";
+        }
+
+        internal static string orders_update()
+        {
+            return $@"UPDATE {Tbl.orders}
+                        SET order_status = 'shipped', shipped_datetime = GETDATE()
+                        WHERE order_id = @order_id;";
+        }
+
+        #endregion
+    }
+
+    public class EndDeliveryReqDTO
+    {
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+        public long delivery_id { get; set; }
+        public long order_id { get; set; }
+        public int? verify_otp { get; set; }
+
+        #region Query
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = 'completed', completed_datetime = GETDATE()
+                    WHERE delivery_id = @delivery_id AND order_id = @order_id;";
+        }
+
+
+        internal static string orders_update()
+        {
+            return $@"UPDATE {Tbl.orders}
+                    SET delivered_datetime = GETDATE(), order_status = 'completed'
+                    WHERE order_id = @order_id;";
+        }
+
+        internal static string orders_select()
+        {
+            return $@"SELECT order_id FROM {Tbl.orders}
+                        WHERE verify_otp = @verify_otp AND order_id = @order_id";
+        }
+
+        #endregion
+
     }
 }

@@ -237,7 +237,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
         public async Task<ResponseDTO> GetClinicCity()
         {
             ErrorMessage = string.Empty;
@@ -255,7 +254,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
         public async Task<ResponseDTO> Get_User_Type_Permissions()
         {
             ErrorMessage = string.Empty;
@@ -294,7 +292,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
         public async Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -324,7 +321,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                 DeliveryPersonLoginResDTO data = await GetEmployeeDetails(obj);
                 if (data == null || data.emp_type_id != 4) return new ResponseDTO(false, ResponseMessage.Access_Denied);
-                
+
                 if (obj.otp == null || obj.otp == 0)
                 {
                     obj.otp = CommonFunctions.GenerateOtp(6);
@@ -375,8 +372,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return data;
         }
-
-
         public async Task<ResponseDTO> UpcomingDeliveryList(long emp_id)
         {
             ErrorMessage = string.Empty;
@@ -394,6 +389,61 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> StartDelivery(StartDeliveryReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = StartDeliveryReqDTO.delivery_details_update();
+                await _dp.Execute(query, obj, Ecom_db);
+
+                query = StartDeliveryReqDTO.orders_update();
+                await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(true, "Delivery Started");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> EndDelivery(EndDeliveryReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj.verify_otp == null || obj.verify_otp == 0)
+                {
+                    return new ResponseDTO(false, "Please Enter OTP");
+                }
+
+                if ((await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.orders_select(),obj,Ecom_db)).Any())
+                {
+                    query = EndDeliveryReqDTO.delivery_details_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    query = EndDeliveryReqDTO.orders_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, "Thank You for Delivery");
+                }
+                else
+                {
+                    return new ResponseDTO(false, "Please Enter Valid OTP");
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
 
 
 
