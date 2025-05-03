@@ -8,6 +8,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class DoctorReqDTO
     {
         public long doctors_id { get; set; }
+        public long? clinic_id { get; set; }
         public long specialty_type_id { get; set; }
         public string specialty_type { get; set; }
         public Guid gu_id { get; set; }
@@ -105,19 +106,20 @@ namespace chc_pharma_API.DTO.ReqDTO
 			d.street_name AS clinic_street_name,
 			d.area_name AS clinic_area_name,
 			d.city AS clinic_city,
+            d.clinic_id,
 			e.city_id AS main_city,
 			e.city as main_city,
             a.created_datetime,
             a.deleted_datetime,
             a.is_active
         FROM tbl_doctors AS a
-        LEFT JOIN tbl_doctors_specialty_type AS b
+        LEFT JOIN {Tbl.doctors_specialty_type} AS b
             ON a.specialty_type_id = b.specialty_type_id
-        LEFT JOIN tbl_clinic_doctor AS c
+        LEFT JOIN {Tbl.clinic_doctor} AS c
             ON a.doctors_id = c.doctors_id
-        LEFT JOIN tbl_clinic_master AS d
+        LEFT JOIN {Tbl.clinic_master} AS d
             ON c.clinic_id = d.clinic_id
-        LEFT JOIN tbl_city AS e
+        LEFT JOIN {Tbl.city} AS e
             ON d.main_city_id = e.city_id
         WHERE 
             (@doctors_id = 0 OR a.doctors_id = @doctors_id)

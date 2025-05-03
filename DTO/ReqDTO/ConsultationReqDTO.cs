@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Xml.Serialization;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -625,6 +626,45 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string specialty_type { get; set; }
         public string constult_type { get; set; }
         public TimeSpan consultation_time { get; set; }
+    }
+
+    public class GetDoctorAvailableTimeingListReqDTO
+    {
+        public DateTime? booking_datetime { get; set; }
+        public string day_type { get; set; }
+        public long doctors_id { get; set; }
+        public long? clinic_id { get; set; }    
+        public int consult_type_id { get; set; }
+        public long? available_id { get; set; }
+
+        #region Query
+        internal static string days_select()
+        {
+            return $@"SELECT b.available_id
+                    FROM {Tbl.days} AS a
+                    LEFT JOIN {Tbl.doctor_available} AS b
+                    ON a.day_id = b.day_id AND (b.consult_type_id = @consult_type_id AND b.doctors_id = @doctors_id AND b.is_active = 1)
+                    WHERE a.day_type = @day_type";
+        }
+
+        internal static string consultation_timings_select()
+        {
+            return $@"select 
+                    a.consultation_timings_id,
+                    a.consultation_time,
+                    CASE
+                        WHEN (day_time_id IS NOT NULL AND (c.booking_datetime is null or(c.booking_datetime is not null and c.cancel_datetime is not null)) ) THEN 'Available'    
+                        ELSE 'Not Available'
+                    END AS is_available
+                    from {Tbl.consultation_timings} as a
+                    left join {Tbl.doctor_day_time} as b
+                    on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and (@clinic_id IS NULL OR b.clinic_id = @clinic_id) and b.available_id = @available_id)  
+                    LEFT JOIN {Tbl.consultation_bookings} AS c
+                    ON b.consultation_timings_id = c.consultation_timings_id AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    where a.is_active = 1 and a.priority_for_doctor_consulting is not null
+                    order by priority_for_doctor_consulting";
+        }
+        #endregion
     }
 
 }

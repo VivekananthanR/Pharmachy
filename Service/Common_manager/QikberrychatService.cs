@@ -174,10 +174,11 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.otp });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
-                whatsappBasicReqDTO.template_name = "dispatch_confirmation";
+                whatsappBasicReqDTO.template_name = "dispatch_confirm";
                 whatsappBasicReqDTO.bodyParameters = parameters;
 
 
@@ -190,8 +191,8 @@ namespace chc_pharma_API.Service.Common_manager
 
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
-                sMSReqDTO.template_id = "1107173838875124163"; //CHC Welcome msg
-                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy has been dispatched and will be delivered by {obj.deliveryed_by}. See you soon!";
+                sMSReqDTO.template_id = "1107174625680023723";                
+                 sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy has been dispatched and will be delivered by {obj.deliveryed_by} and Your Delivery Authentication Code (DAC) #{obj.otp}.See you soon!";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 

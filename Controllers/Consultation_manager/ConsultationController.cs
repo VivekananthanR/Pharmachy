@@ -198,12 +198,14 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpPost=api/Consultation/GetDoctorAvailableTimeingList
+        [HttpPost("GetDoctorAvailableTimeingList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj)
+        {
+            return await _consultationService.GetDoctorAvailableTimeingList(obj);
+        }
+        #endregion
 
-
-
-
-
-                
         #region HttpPost=api/Consultation/ERMBookAppointment
         [HttpPost("ERMBookAppointment"), Authorize]
         public async Task<ActionResult<ResponseDTO>> ERMBookAppointment([FromHeader] string Authorization, Book_appointmentReqDTO obj)
@@ -220,10 +222,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.ERMReschedulAppointment(obj);
         }
         #endregion
-
-
-
-
 
 
     }

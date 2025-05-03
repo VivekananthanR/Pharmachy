@@ -9,6 +9,8 @@ using App = chc_pharma_API.Common.AppSettingConstantVariables;
 using AgoraIO.Rtc;
 using System.Globalization;
 using System.Security.Cryptography;
+using ZstdSharp.Unsafe;
+using Google.Apis.Json;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {
@@ -771,6 +773,30 @@ namespace chc_pharma_API.Service.Consultation_manager
                 query = ConsultationBookingReqDTO.Reschedule_consultation_bookings_update();
                 var updated = await _dp.Execute(query, obj, Ecom_db);
                 return new ResponseDTO(updated > 0, updated > 0 ? "Your Appointment is Rescheduled" : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.consult_type_id == 1) obj.clinic_id = null;
+                query = GetDoctorAvailableTimeingListReqDTO.days_select();
+                obj.available_id = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
+                obj.available_id = obj.available_id == 0 ? null : obj.available_id;
+                query = GetDoctorAvailableTimeingListReqDTO.consultation_timings_select();
+                var data = (await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
 
             }
             catch (Exception ex)

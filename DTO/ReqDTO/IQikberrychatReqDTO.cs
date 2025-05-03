@@ -29,6 +29,7 @@
         public string phone_no { get; set; }
         public string patient_name { get; set; }
         public string order_id {  get; set; }
+        public string otp { get; set; }
         public string deliveryed_by { get; set; }
     }
 

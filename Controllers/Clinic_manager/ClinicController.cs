@@ -150,8 +150,8 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
-        #region HttpGet=api/Clinic/StartDelivery
-        [HttpGet("StartDelivery"), Authorize]
+        #region HttpPost=api/Clinic/StartDelivery
+        [HttpPost("StartDelivery"), Authorize]
         public async Task<ActionResult<ResponseDTO>> StartDelivery([FromHeader] string Authorization, StartDeliveryReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
@@ -159,9 +159,9 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         }
         #endregion
 
-        
-        #region HttpGet=api/Clinic/EndDelivery
-        [HttpGet("EndDelivery"), Authorize]
+
+        #region HttpPost=api/Clinic/EndDelivery
+        [HttpPost("EndDelivery"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EndDelivery([FromHeader] string Authorization, EndDeliveryReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);

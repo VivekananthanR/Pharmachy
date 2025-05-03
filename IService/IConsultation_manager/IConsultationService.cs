@@ -28,6 +28,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj);
         Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj);
         Task<ResponseDTO> RescheduleConsultationByPatient(ConsultationBookingReqDTO obj);
+        Task<ResponseDTO> GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj);
 
 
 
