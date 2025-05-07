@@ -58,6 +58,7 @@
         public static readonly string employee_type = "tbl_employee_type";
         public static readonly string employee_master = "tbl_employee_master";
         public static readonly string master_category = "tbl_master_category";
+        public static readonly string push_notification = "tbl_push_notification";
 
 
 

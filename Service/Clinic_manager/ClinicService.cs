@@ -400,6 +400,9 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                 query = StartDeliveryReqDTO.orders_update();
                 await _dp.Execute(query, obj, Ecom_db);
+
+
+
                 return new ResponseDTO(true, "Delivery Started");
             }
             catch (Exception ex)
@@ -416,18 +419,23 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-                if(obj.verify_otp == null || obj.verify_otp == 0)
+
+                if(obj.order_status == "delivered")
                 {
-                    return new ResponseDTO(false, "Please Enter OTP");
+                    if (obj.verify_otp == null || obj.verify_otp == 0)
+                    {
+                        return new ResponseDTO(false, "Please Enter OTP");
+                    }
                 }
 
-                if ((await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.orders_select(),obj,Ecom_db)).Any())
+                if (obj.order_status == "hold" || (await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.orders_select(),obj,Ecom_db)).Any())
                 {
-                    query = EndDeliveryReqDTO.delivery_details_update();
+                    query = EndDeliveryReqDTO.delivery_details_update(obj);
                     await _dp.Execute(query, obj, Ecom_db);
-                    query = EndDeliveryReqDTO.orders_update();
+                    query = EndDeliveryReqDTO.orders_update(obj);
                     await _dp.Execute(query, obj, Ecom_db);
-                    return new ResponseDTO(true, "Thank You for Delivery");
+                    if (obj.order_status == "delivered") return new ResponseDTO(true, "Thank You for Delivery");
+                    else return new ResponseDTO("Delivery Hold");
                 }
                 else
                 {
@@ -443,6 +451,88 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        
+        public async Task<ResponseDTO> DeliveryHistoryList(long emp_id, string order_status)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = $@"SELECT a.delivery_id, a.order_id,
+                    b.order_datetime, b.expected_arrival, b.order_status, A.delivery_status, b.payment_status,  b.phone_no, b.alt_phone_no, b.delivered_datetime, b.canceled_datetime, b.hold_reason, b.hold_reason_id, b.delivered_by_id,
+                    c.patient_id, c.patient_name,
+                    d.address_id, d.house_no_and_name, d.street_name, d.area_name, d.city, d.postal_code, d.location_latitude, d.location_longitude
+                    FROM tbl_delivery_details AS a
+                    LEFT JOIN tbl_orders AS b
+                    ON a.order_id = b.order_id
+                    LEFT JOIN tbl_patients AS c
+                    ON b.patient_id = c.patient_id
+                    LEFT JOIN tbl_address AS d
+                    ON b.address_id = d.address_id
+                    WHERE a.emp_id = a.emp_id
+                    AND (
+					(@order_status is null AND ((b.order_status = 'delivered' OR b.order_status = 'hold' )OR (a.delivery_status = 'delivered' OR a.delivery_status = 'hold')))
+					OR
+					(b.order_status = @order_status OR A.delivery_status = @order_status)
+					)
+                    AND a.is_active = 1
+                    AND b.is_active = 1
+                    AND c.is_active = 1";
+                var data = (await _dp.SelectQuery<dynamic>(query, new { order_status = order_status }, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(emp_id+", "+order_status, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ResponseDTO> GetOrderHoldReasonList()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = "SELECT hold_reason_id, hold_reason FROM tbl_order_hold_reasons WHERE is_active = 1 ORDER BY PRIORITY;";
+                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ResponseDTO> OrderDeliveredByList()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = "SELECT delivered_by_id, delivered_by FROM tbl_delivered_by WHERE is_active = 1;";
+                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
 
 
 

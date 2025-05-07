@@ -131,6 +131,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "DeliveryHistoryList",
+    "RelativePath": "api/Clinic/DeliveryHistoryList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "DeliveryPersonLogin",
     "RelativePath": "api/Clinic/DeliveryPersonLogin",
     "HttpMethod": "POST",
@@ -376,6 +407,46 @@
         "IsRequired": true
       }
     ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "GetOrderHoldReasonList",
+    "RelativePath": "api/Clinic/GetOrderHoldReasonList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "OrderDeliveredByList",
+    "RelativePath": "api/Clinic/OrderDeliveredByList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
@@ -2840,6 +2911,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "GetDeliveryBoyNotificationList",
+    "RelativePath": "api/Notifications/GetDeliveryBoyNotificationList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetDeliveryBoyNotificationListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
     "Method": "RegisterToken",
     "RelativePath": "api/Notifications/register-token",
     "HttpMethod": "POST",
@@ -2868,7 +2970,17 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "System.Boolean",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
@@ -2884,7 +2996,17 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "System.Boolean",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",

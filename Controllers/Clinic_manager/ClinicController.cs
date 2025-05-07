@@ -159,7 +159,6 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         }
         #endregion
 
-
         #region HttpPost=api/Clinic/EndDelivery
         [HttpPost("EndDelivery"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EndDelivery([FromHeader] string Authorization, EndDeliveryReqDTO obj)
@@ -168,6 +167,35 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.EndDelivery(obj);
         }
         #endregion
+
+        #region HttpGet=api/Clinic/DeliveryHistoryList
+        [HttpGet("DeliveryHistoryList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> DeliveryHistoryList([FromHeader] string Authorization, string status)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _clinicService.DeliveryHistoryList(claimResult.id, status);
+        }
+        #endregion
+
+        
+        #region HttpGet=api/Clinic/GetOrderHoldReasonList
+        [HttpGet("GetOrderHoldReasonList")]
+        public async Task<ActionResult<ResponseDTO>> GetOrderHoldReasonList()
+        {
+            return await _clinicService.GetOrderHoldReasonList();
+        }
+        #endregion
+
+        
+        #region HttpGet=api/Clinic/OrderDeliveredByList
+        [HttpGet("OrderDeliveredByList")]
+        public async Task<ActionResult<ResponseDTO>> OrderDeliveredByList()
+        {
+            return await _clinicService.OrderDeliveredByList();
+        }
+        #endregion
+
+
 
 
 

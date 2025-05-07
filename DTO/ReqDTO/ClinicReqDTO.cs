@@ -392,7 +392,7 @@ created_by,
                     ON b.patient_id = c.patient_id
                     LEFT JOIN {Tbl.address} AS d
                     ON b.address_id = d.address_id
-                    WHERE a.emp_id = a.emp_id
+                    WHERE a.emp_id = @emp_id
                     AND (b.order_status = 'confirmed' OR b.order_status = 'shipped')
                     AND a.is_active = 1
                     AND b.is_active = 1
@@ -435,23 +435,38 @@ created_by,
         public string location_longitude { get; set; }
         public long delivery_id { get; set; }
         public long order_id { get; set; }
-        public int? verify_otp { get; set; }
+        public int? verify_otp { get; set; }        
+        public string order_status { get; set; }
+        public int? hold_reason_id { get; set; }
+        public string hold_reason { get; set; }
+        public int? delivered_by_id { get; set; }
 
         #region Query
 
-        internal static string delivery_details_update()
+        internal static string delivery_details_update(EndDeliveryReqDTO obj)
         {
-            return $@"UPDATE {Tbl.delivery_details}
-                    SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = 'completed', completed_datetime = GETDATE()
-                    WHERE delivery_id = @delivery_id AND order_id = @order_id;";
+            string query = $@"UPDATE {Tbl.delivery_details}
+                    SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = @order_status";
+            if(obj.order_status == "delivered")
+            {
+                query += ", completed_datetime = GETDATE()";
+            }
+                   query += " WHERE delivery_id = @delivery_id AND order_id = @order_id;";
+
+            return query;
         }
 
 
-        internal static string orders_update()
+        internal static string orders_update(EndDeliveryReqDTO obj)
         {
-            return $@"UPDATE {Tbl.orders}
-                    SET delivered_datetime = GETDATE(), order_status = 'completed'
-                    WHERE order_id = @order_id;";
+            string query =  $@"UPDATE {Tbl.orders}
+                    SET order_status = @order_status, hold_reason_id = @hold_reason_id, hold_reason = @hold_reason, delivered_by_id = @delivered_by_id";
+            if(obj.order_status == "delivered")
+            {
+                query += ", delivered_datetime = GETDATE()";
+            }
+            query += "  WHERE order_id = @order_id;";
+            return query;
         }
 
         internal static string orders_select()

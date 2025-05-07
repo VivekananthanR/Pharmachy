@@ -1,6 +1,13 @@
-﻿using chc_pharma_API.IService.ICommon_manager;
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.ICommon_manager;
+using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.Service.Common_manager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 
@@ -10,10 +17,10 @@ namespace chc_pharma_API.Controllers.Common_manager
     [ApiController]
     public class NotificationsController : ControllerBase
     {
-        private readonly FirebaseNotificationService _firebaseService;
+        private readonly IFirebaseNotificationService _firebaseService;
         private readonly IDeviceTokenService _deviceTokenService;
 
-        public NotificationsController(FirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService)
+        public NotificationsController(IFirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService, IDapperSqlService dp, IConfiguration config)
         {
             _firebaseService = firebaseService;
             _deviceTokenService = deviceTokenService;
@@ -21,27 +28,34 @@ namespace chc_pharma_API.Controllers.Common_manager
 
 
         [HttpPost("send-to-device")]
-        public async Task<IActionResult> SendToDevice([FromBody] DeviceNotificationRequest request)
+        public async Task<bool> SendToDevice([FromBody] DeviceNotificationRequest request)
         {
-            var result = await _firebaseService.SendNotificationToDevice(
-                (await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault(),
-                request.Title,
-                request.Body,
-                request.Data);
 
-            return Ok(new { MessageId = result });
+            return await _firebaseService.SendToDevice(request);
+
         }
 
-        [HttpPost("send-to-devices")]
-        public async Task<IActionResult> SendToDevices([FromBody] MultiDeviceNotificationRequest request)
-        {
-            var result = await _firebaseService.SendNotificationToDevices(
-                request.DeviceTokens,
-                request.Title,
-                request.Body,
-                request.Data);
 
-            return Ok(new { SuccessCount = result.SuccessCount, FailureCount = result.FailureCount });
+        #region HttpPost=api/Notifications/GetDeliveryBoyNotificationList
+        [HttpPost("GetDeliveryBoyNotificationList"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetDeliveryBoyNotificationList([FromHeader] string Authorization, GetDeliveryBoyNotificationListReqDTO obj)
+        {
+
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.to_gu_id = claimResult.gu_id.ToString();
+            return await _firebaseService.GetDeliveryBoyNotificationList(obj);
+        }
+        #endregion
+
+
+
+
+
+        [HttpPost("send-to-devices")]
+        public async Task<bool> SendToDevices([FromBody] MultiDeviceNotificationRequest request)
+        {
+            return await _firebaseService.SendToDevices(request);
+           
         }
 
         [HttpPost("register-token")]
