@@ -787,16 +787,16 @@ WHERE product_img_id=@product_img_id;";
     {
         public long ProductCode { get; set; }
         public string ProductName { get; set; }
-        public long ManufacturerCode { get; set; }
+        public long? ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
-        public long HSNCode { get; set; }
+        public long? HSNCode { get; set; }
         public double EffectiveTaxPercentage { get; set; }
         public double CentralSalesTax { get; set; }
         public double LocalSalesTax { get; set; }
-        public long SaleUnit { get; set; }
+        public long? SaleUnit { get; set; }
         public double SalesPrice { get; set; }
         public double MRP { get; set; }
-        public long CombinationCode { get; set; }
+        public long? CombinationCode { get; set; }
         public string CombinationName { get; set; }
         public double PurchaseUnit { get; set; }
         public double PerUnitSalesPrice { get; set; }
@@ -890,7 +890,7 @@ WHERE product_img_id=@product_img_id;";
     {
         public long product_img_id { get; set; }
         public string img_file { get; set; }
-        public long ProductCode { get; set; }
+        public long? ProductCode { get; set; }
         public string img_name { get; set; }
         public int priority { get; set; }
 

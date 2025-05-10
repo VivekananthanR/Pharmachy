@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
+using chc_pharma_API.Service.Common_manager;
 using chc_pharma_API.Service.Home_manager;
 using System.Reflection.Metadata.Ecma335;
 
@@ -162,6 +163,22 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
+
+                query = AddUpdateEmployeeReqDTO.employee_master_select_validation();
+                AddUpdateEmployeeReqDTO addUpdateEmployeeReqDTO = (await _dp.SelectQuery<AddUpdateEmployeeReqDTO>(query,obj,Ecom_db)).FirstOrDefault();
+                if(addUpdateEmployeeReqDTO != null)
+                {
+                    if(addUpdateEmployeeReqDTO.phone_no == obj.phone_no)
+                    {
+                        return new ResponseDTO(false, "Phone no is already exists");
+                    }
+                    else if(addUpdateEmployeeReqDTO.email_id == obj.email_id)
+                    {
+                        return new ResponseDTO(false, "Email Id is already exists");
+                    }
+                }
+
+
                 if (obj.emp_id == 0) query = AddUpdateEmployeeReqDTO.employee_master_insert();
                 else query = AddUpdateEmployeeReqDTO.employee_master_update();
 
@@ -402,6 +419,14 @@ namespace chc_pharma_API.Service.Clinic_manager
                 await _dp.Execute(query, obj, Ecom_db);
 
 
+                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+                ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
+                cDC.phone_no = data.phone_no;
+                cDC.patient_name = data.patient_name;
+                cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                cDC.otp = data.otp.ToString();
+                cDC.order_id = data.order_id.ToString();
+                await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
 
                 return new ResponseDTO(true, "Delivery Started");
             }
@@ -434,8 +459,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                     await _dp.Execute(query, obj, Ecom_db);
                     query = EndDeliveryReqDTO.orders_update(obj);
                     await _dp.Execute(query, obj, Ecom_db);
-                    if (obj.order_status == "delivered") return new ResponseDTO(true, "Thank You for Delivery");
-                    else return new ResponseDTO("Delivery Hold");
+                    if (obj.order_status == "delivered")
+                    {
+                        var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+                        ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                        cDC.phone_no = data.phone_no;
+                        cDC.patient_name = data.patient_name;
+                        cDC.order_id = data.order_id.ToString();
+                        cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                        cDC.google_review_link = data.google_review_link;
+                        await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                        return new ResponseDTO(true, "Thank You for Delivery");
+                    }
+                    else return new ResponseDTO(true,"Delivery Hold");
                 }
                 else
                 {
@@ -460,16 +497,18 @@ namespace chc_pharma_API.Service.Clinic_manager
             {
 
                 query = $@"SELECT a.delivery_id, a.order_id,
-                    b.order_datetime, b.expected_arrival, b.order_status, A.delivery_status, b.payment_status,  b.phone_no, b.alt_phone_no, b.delivered_datetime, b.canceled_datetime, b.hold_reason, b.hold_reason_id, b.delivered_by_id,
+                    b.order_datetime, b.expected_arrival, b.order_status, A.delivery_status, b.payment_status,  b.phone_no, b.alt_phone_no, b.delivered_datetime, b.canceled_datetime, b.hold_reason, b.hold_reason_id, b.delivered_by_id AS delivered_to_id, b.remarks, e.delivered_by AS delivered_to,
                     c.patient_id, c.patient_name,
                     d.address_id, d.house_no_and_name, d.street_name, d.area_name, d.city, d.postal_code, d.location_latitude, d.location_longitude
-                    FROM tbl_delivery_details AS a
-                    LEFT JOIN tbl_orders AS b
+                    FROM {Tbl.delivery_details} AS a
+                    LEFT JOIN {Tbl.orders} AS b
                     ON a.order_id = b.order_id
-                    LEFT JOIN tbl_patients AS c
+                    LEFT JOIN {Tbl.patients} AS c
                     ON b.patient_id = c.patient_id
-                    LEFT JOIN tbl_address AS d
+                    LEFT JOIN {Tbl.address} AS d
                     ON b.address_id = d.address_id
+                    LEFT JOIN {Tbl.delivered_by} AS e
+                    ON b.delivered_by_id = e.delivered_by_id
                     WHERE a.emp_id = a.emp_id
                     AND (
 					(@order_status is null AND ((b.order_status = 'delivered' OR b.order_status = 'hold' )OR (a.delivery_status = 'delivered' OR a.delivery_status = 'hold')))
@@ -499,7 +538,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-                query = "SELECT hold_reason_id, hold_reason FROM tbl_order_hold_reasons WHERE is_active = 1 ORDER BY PRIORITY;";
+                query = $"SELECT hold_reason_id, hold_reason FROM {Tbl.order_hold_reasons} WHERE is_active = 1 ORDER BY PRIORITY;";
                 var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
                 return new ResponseDTO(data);
 
@@ -519,7 +558,30 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-                query = "SELECT delivered_by_id, delivered_by FROM tbl_delivered_by WHERE is_active = 1;";
+                query = $"SELECT delivered_by_id, delivered_by FROM {Tbl.delivered_by} WHERE is_active = 1;";
+                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        
+        public async Task<ResponseDTO> GetDosageList()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"SELECT dosage_session_id, dossage_session_type
+	                        FROM {Tbl.dosage_session}
+	                        WHERE is_active = 1;";
+
                 var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
                 return new ResponseDTO(data);
 

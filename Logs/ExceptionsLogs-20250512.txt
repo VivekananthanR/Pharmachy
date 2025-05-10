@@ -1,0 +1,6 @@
+2025-05-12 18:16:35.144 +05:30 [ERR] (New Error) => Object = 1 and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetPrescriptionsDetails(Int64 patient_prescription_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 785
+2025-05-12 18:17:24.262 +05:30 [ERR] (New Error) => Object = 1 and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetPrescriptionsDetails(Int64 patient_prescription_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 785
+2025-05-12 18:17:51.660 +05:30 [ERR] (New Error) => Object = 1 and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetPrescriptionsDetails(Int64 patient_prescription_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 785

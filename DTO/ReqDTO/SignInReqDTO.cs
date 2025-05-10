@@ -41,7 +41,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class DeleteAccountReqDTO
     {
-        public long? patient_id {  get; set; }
+        public long patient_id {  get; set; }
         public string? phone_no {  get; set; }
         public int otp { get; set; }
 
@@ -167,7 +167,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     direction_link, google_review_link, clinic_type 
                     FROM {Tbl.clinic_master}
                     WHERE is_active = 1 
-                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)";
+                    AND (@clinic_id IS NULL OR clinic_id = @clinic_id)";
         }
 
         #endregion

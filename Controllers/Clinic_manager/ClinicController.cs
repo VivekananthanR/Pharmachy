@@ -196,6 +196,16 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
+          
+        #region HttpGet=api/Clinic/GetDosageList
+        [HttpGet("GetDosageList")]
+        public async Task<ActionResult<ResponseDTO>> GetDosageList()
+        {
+            return await _clinicService.GetDosageList();
+        }
+        #endregion
+
+
 
 
 

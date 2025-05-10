@@ -10,6 +10,7 @@ using chc_pharma_API.Service.Common_manager;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
@@ -140,14 +141,6 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
-
-
-
-
-
-
-
         public async Task<ResponseDTO> RemoveSpecialityType(long speciality_type_id)
         {
             ErrorMessage = string.Empty;
@@ -173,6 +166,22 @@ namespace chc_pharma_API.Service.Doctor_manager
             int changed = 0;
             try
             {
+
+                query = DoctorReqDTO.doctors_check_Validation();
+                DoctorReqDTO validation = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).FirstOrDefault();
+                if (validation != null)
+                {
+                    if (validation.phone_no == obj.phone_no)
+                    {
+                        return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                    }
+                    else if (obj.email_id != null && validation.email_id == obj.email_id)
+                    {
+                        return new ResponseDTO(false, "Email Id is already exists");
+                    }
+
+                }
+
                 long doctor_id = obj.doctors_id;
                 var base64String = obj.img_name;
                 obj.img_name = obj.img_name.Contains("Resources") ? obj.img_name : null;
@@ -587,10 +596,10 @@ namespace chc_pharma_API.Service.Doctor_manager
                 {
                     query = UpdateDoctorAvailableTimeReqDTO.doctor_available_select();
                     obj.available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
-                    if(obj.available_id == 0)
+                    if (obj.available_id == 0)
                     {
-                    query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
-                    obj.available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                        query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
+                        obj.available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     }
                     else
                     {
@@ -612,11 +621,11 @@ namespace chc_pharma_API.Service.Doctor_manager
                 {
                     query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
                     int changed = await _dp.Execute(query, obj, Ecom_db);
-                    if(changed == 0)
+                    if (changed == 0)
                     {
                         query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
                         await _dp.Execute(query, obj, Ecom_db);
-                    }                    
+                    }
                 }
                 return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
             }
@@ -627,7 +636,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> DoctorLogin(DoctorLoginReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -637,7 +646,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
 
                 query = DoctorLoginReqDTO.doctors_select();
-                var data = (await _dp.SelectQuery<DoctorLoginResDTO>(query,obj,Ecom_db)).FirstOrDefault();
+                var data = (await _dp.SelectQuery<DoctorLoginResDTO>(query, obj, Ecom_db)).FirstOrDefault();
                 if (data == null) return new ResponseDTO(false, ResponseMessage.Access_Denied);
 
                 if (obj.otp == null || obj.otp == 0)
@@ -654,7 +663,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                     #endregion
 
                     query = DoctorLoginReqDTO.doctors_insert();
-                    int a = await _dp.Execute(query, obj,Ecom_db);
+                    int a = await _dp.Execute(query, obj, Ecom_db);
                     return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
                 }
                 else
@@ -680,21 +689,21 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> TapToOnlineOffline(TapToOnlineOfflineReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                if(obj.location_latitude ==  null || obj.location_longitude == null || obj.location_latitude == "" || obj.location_longitude == "")
+                if (obj.location_latitude == null || obj.location_longitude == null || obj.location_latitude == "" || obj.location_longitude == "")
                 {
                     return new ResponseDTO(false, "Please Turn On location");
                 }
 
-                if(obj.doctors_id == 0) return new ResponseDTO(false, "Invalid Doctor Id");
+                if (obj.doctors_id == 0) return new ResponseDTO(false, "Invalid Doctor Id");
 
-                if(!(await _dp.SelectQuery<dynamic>(TapToOnlineOfflineReqDTO.doctors_select(),obj,Ecom_db)).Any())
+                if (!(await _dp.SelectQuery<dynamic>(TapToOnlineOfflineReqDTO.doctors_select(), obj, Ecom_db)).Any())
                 {
                     return new ResponseDTO(false, "Access Denied");
                 }
@@ -716,7 +725,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> GetUpComingAppointmentList(GetUpComingAppointmentListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -735,8 +744,8 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
-        
+
+
         public async Task<ResponseDTO> GetPastAppointmentList(GetPastAppointmentListReqDTO obj)
         {
             ErrorMessage = string.Empty;

@@ -1,0 +1,44 @@
+2025-05-03 10:34:23.955 +05:30 [ERR] (New Error) => Object = {"booking_datetime":"2025-05-03T00:00:00.0000000","day_type":"Fri","doctors_id":1,"clinic_id":1,"consult_type_id":1,"available_id":null,"$type":"GetDoctorAvailableTimeingListReqDTO"} and Error = System.Data.DataException: Error parsing column 0 (available_id=<null>)
+ ---> System.InvalidCastException: Null object cannot be converted to a value type.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Dapper.SqlMapper.GetValue[T](DbDataReader reader, Type effectiveType, Object val) in /_/Dapper/SqlMapper.cs:line 1366
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3928
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 455
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 794
+2025-05-03 10:34:43.625 +05:30 [ERR] (New Error) => Object = {"booking_datetime":"2025-05-03T00:00:00.0000000","day_type":"Sat","doctors_id":1,"clinic_id":2,"consult_type_id":1,"available_id":null,"$type":"GetDoctorAvailableTimeingListReqDTO"} and Error = System.Data.DataException: Error parsing column 0 (available_id=<null>)
+ ---> System.InvalidCastException: Null object cannot be converted to a value type.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Dapper.SqlMapper.GetValue[T](DbDataReader reader, Type effectiveType, Object val) in /_/Dapper/SqlMapper.cs:line 1366
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3928
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 455
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 794
+2025-05-03 16:37:43.339 +05:30 [ERR] (New Error) => Object = {"booking_datetime":"2025-05-03T00:00:00.0000000","day_type":"Sat","doctors_id":3,"clinic_id":1,"consult_type_id":2,"available_id":16,"$type":"GetDoctorAvailableTimeingListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@@booking_datetime".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj)
+ClientConnectionId:314db034-e6ee-4f93-b887-6c5a646466ed
+Error Number:137,State:2,Class:15
+2025-05-03 16:37:48.654 +05:30 [ERR] (New Error) => Object = {"booking_datetime":"2025-05-03T00:00:00.0000000","day_type":"Sat","doctors_id":3,"clinic_id":1,"consult_type_id":2,"available_id":16,"$type":"GetDoctorAvailableTimeingListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@@booking_datetime".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj)
+ClientConnectionId:314db034-e6ee-4f93-b887-6c5a646466ed
+Error Number:137,State:2,Class:15

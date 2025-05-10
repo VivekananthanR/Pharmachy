@@ -240,7 +240,37 @@ namespace chc_pharma_API.Service.Order_manager
             string query = string.Empty;
             try
             {
-                query = $@"SELECT TOP 1 order_id,
+                var data = await GetLiveOrderStatus(patient_id);
+
+                if (data != null)
+                {
+                    query = OrderItemsReqDTO.order_items_select();
+                    data.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = data.order_id }, Ecom_db)).ToList();
+                    if (data.orderItemsReqDTOs.Count > 0)
+                    {
+                        foreach (var subItem in data.orderItemsReqDTOs)
+                        {
+                            GetProductListReqDTO obj2 = new GetProductListReqDTO();
+                            obj2.ProductCode = subItem.ProductCode;
+                            subItem.ProductList2ResDTO = await _homeService.GetProductListObj(obj2);
+                        }
+                    }
+
+                }
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<OrderReqDTO> GetLiveOrderStatus(long patient_id)
+        {
+            string query = $@"SELECT TOP 1 order_id,
                     patient_id,
                     doctor_id,
                     address_id,
@@ -274,33 +304,9 @@ namespace chc_pharma_API.Service.Order_manager
                     AND is_active = 1
                     ORDER BY order_id DESC;";
 
-                var data = (await _dp.SelectQuery<OrderReqDTO>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
-
-                if (data != null)
-                {
-                    query = OrderItemsReqDTO.order_items_select();
-                    data.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = data.order_id }, Ecom_db)).ToList();
-                    if (data.orderItemsReqDTOs.Count > 0)
-                    {
-                        foreach (var subItem in data.orderItemsReqDTOs)
-                        {
-                            GetProductListReqDTO obj2 = new GetProductListReqDTO();
-                            obj2.ProductCode = subItem.ProductCode;
-                            subItem.ProductList2ResDTO = await _homeService.GetProductListObj(obj2);
-                        }
-                    }
-
-                }
-
-                return new ResponseDTO(data);
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(patient_id, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
+             return (await _dp.SelectQuery<OrderReqDTO>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
         }
+
 
 
         public async Task<List<OrderReqDTO>> GetOrderArray(OrderReqDTO obj)
@@ -310,7 +316,8 @@ namespace chc_pharma_API.Service.Order_manager
             {
                 patient_id = obj.patient_id,
                 order_id = obj.order_id,
-                doctor_id = obj.doctor_id
+                doctor_id = obj.doctor_id,
+                order_status = obj.order_status
             };
             var data = (await _dp.SelectQuery<OrderReqDTO>(query, parameters, Ecom_db)).ToList();
 
@@ -391,6 +398,8 @@ namespace chc_pharma_API.Service.Order_manager
                         await _paymentService.UpdatePayment(paymentReqDTO);
                     }
 
+                    await ClearCartList(Obj.patient_id);
+
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }
                 else
@@ -461,6 +470,9 @@ namespace chc_pharma_API.Service.Order_manager
             string query = string.Empty;
             try
             {
+
+                if (obj.clinic_id == null || obj.clinic_id == 0) obj.clinic_id = null;
+
                 if (obj.delivery_id != null && obj.delivery_id != 0)
                 {
                     query = UpdateOrderDetailsReqDTO.delivery_details_update();
@@ -497,6 +509,7 @@ namespace chc_pharma_API.Service.Order_manager
                     cDC.phone_no = data.phone_no;
                     cDC.patient_name = data.patient_name;
                     cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                    cDC.otp = data.otp.ToString();
                     cDC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
                 }
@@ -525,7 +538,6 @@ namespace chc_pharma_API.Service.Order_manager
                 }
 
                 return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
-
 
             }
             catch (Exception ex)

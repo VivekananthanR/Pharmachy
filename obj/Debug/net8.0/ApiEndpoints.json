@@ -291,6 +291,26 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "GetDosageList",
+    "RelativePath": "api/Clinic/GetDosageList",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "GetEmployeeList",
     "RelativePath": "api/Clinic/GetEmployeeList",
     "HttpMethod": "POST",
@@ -890,6 +910,58 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "GetPrescriptionsDetails",
+    "RelativePath": "api/Consultation/GetPrescriptionsDetails",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "patient_prescription_id",
+        "Type": "System.Int64",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "GetProductListForPrescription",
+    "RelativePath": "api/Consultation/GetProductListForPrescription",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "filter",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
     "Method": "GetTimeList",
     "RelativePath": "api/Consultation/GetTimeList",
     "HttpMethod": "GET",
@@ -1028,6 +1100,16 @@
       {
         "Name": "gu_id",
         "Type": "System.Guid",
+        "IsRequired": false
+      },
+      {
+        "Name": "clinic_id",
+        "Type": "System.Int64",
+        "IsRequired": false
+      },
+      {
+        "Name": "address_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
       {
@@ -1177,6 +1259,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "UploadPrescriptionsListMaster",
+    "RelativePath": "api/Consultation/UploadPrescriptionsListMaster",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.UploadPrescriptionsListMasterReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
     "Method": "UploadPreviousPrescription",
     "RelativePath": "api/Consultation/UploadPreviousPrescription",
     "HttpMethod": "POST",
@@ -1191,6 +1299,16 @@
       {
         "Name": "gu_id",
         "Type": "System.Guid",
+        "IsRequired": false
+      },
+      {
+        "Name": "clinic_id",
+        "Type": "System.Int64",
+        "IsRequired": false
+      },
+      {
+        "Name": "address_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
       {

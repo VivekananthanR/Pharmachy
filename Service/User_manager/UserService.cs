@@ -2,11 +2,15 @@
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
+using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
+using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
+using chc_pharma_API.Service.Clinic_manager;
 using chc_pharma_API.Service.Common_manager;
 using Microsoft.AspNetCore.Mvc;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
@@ -20,18 +24,24 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IStandardService _standardService;
         private readonly IGeocodingService _geocodingService;
         private readonly IQikberrychatService _qikberrychatService;
+        private readonly IClinicService _clinicService;
+        private readonly IOrderService _orderService;
+        private readonly IConsultationService _consultationService;
 
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService)
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IOrderService orderService, IConsultationService consultationService)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
             _standardService = standardService;
             _geocodingService = geocodingService;
+            _clinicService = clinicService;
+            _orderService = orderService;
+            _consultationService = consultationService;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
@@ -132,7 +142,7 @@ namespace chc_pharma_API.Service.User_manager
 
                 #region Check the Mobile no and email Id is unique 
                 query = VerifyOtpReqDTO.check_no_select(obj);
-                var validation = (await _dp.SelectQuery<dynamic>(query, connectionString:Ecom_db)).FirstOrDefault();
+                var validation = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).FirstOrDefault();
                 if (validation != null)
                 {
                     if (validation.phone_no == obj.phone_no)
@@ -355,7 +365,7 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> MasterEmployeeLogin(MasterEmployeeLoginReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -365,7 +375,7 @@ namespace chc_pharma_API.Service.User_manager
                 if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_Details);
                 MasterEmployeeLoginResDTO data = await GetEmployeeDetails(obj);
                 if (data == null) return new ResponseDTO(false, ResponseMessage.Access_Denied);
-                
+
                 if (obj.login_with_otp)
                 {
                     if (obj.otp == 0)
@@ -382,7 +392,7 @@ namespace chc_pharma_API.Service.User_manager
                         #endregion
 
                         query = MasterEmployeeLoginReqDTO.Send_otp_insert();
-                        int a = await _dp.Execute(query,obj,Ecom_db);
+                        int a = await _dp.Execute(query, obj, Ecom_db);
                         return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.OTP_sended : ResponseMessage.Failed);
                     }
 
@@ -401,10 +411,10 @@ namespace chc_pharma_API.Service.User_manager
                 }
                 else
                 {
-                    if(obj.password == data.password)
+                    if (obj.password == data.password)
                     {
-                        query = MasterEmployeeLoginReqDTO.clinic_master_select();
-                        data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault();
+                        //query = MasterEmployeeLoginReqDTO.clinic_master_select();
+                        //data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault();
                         return new ResponseDTO(data);
                     }
                     else
@@ -424,9 +434,14 @@ namespace chc_pharma_API.Service.User_manager
         public async Task<MasterEmployeeLoginResDTO> GetEmployeeDetails(MasterEmployeeLoginReqDTO obj)
         {
             string query = MasterEmployeeLoginReqDTO.employee_master_select();
-            MasterEmployeeLoginResDTO data = (await _dp.SelectQuery<MasterEmployeeLoginResDTO>(query,obj,Ecom_db)).FirstOrDefault();
+            MasterEmployeeLoginResDTO data = (await _dp.SelectQuery<MasterEmployeeLoginResDTO>(query, obj, Ecom_db)).FirstOrDefault();
             if (data != null)
             {
+                ClinicReqDTO dataobj = new ClinicReqDTO();
+                dataobj.clinic_id = data.clinic_id;
+
+                data.clinicRes = (await _clinicService.GetClinicList(dataobj)).FirstOrDefault();
+
                 var tokenDetails = _tokenService.GetToken(data.emp_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.ECOM);
                 data.token = tokenDetails.Token;
                 data.expiryTime = tokenDetails.ExpiryTime;
@@ -569,7 +584,7 @@ namespace chc_pharma_API.Service.User_manager
                 int a = 0;
                 if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
 
-              
+
 
                 var address = obj.house_no_and_name + ", " + obj.street_name + ", " + obj.area_name + ", " + obj.city + ", " + obj.postal_code;
 
@@ -645,7 +660,7 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-          public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
+        public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
@@ -654,7 +669,7 @@ namespace chc_pharma_API.Service.User_manager
                 if (patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
 
                 query = AddandUpdateAddressReqDTO.address_select();
-                var data = (await _dp.SelectQuery<AddandUpdateAddressReqDTO>(query, new {patient_id = patient_id, address_id = address_id}, Ecom_db)).FirstOrDefault();
+                var data = (await _dp.SelectQuery<AddandUpdateAddressReqDTO>(query, new { patient_id = patient_id, address_id = address_id }, Ecom_db)).FirstOrDefault();
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
@@ -872,7 +887,7 @@ namespace chc_pharma_API.Service.User_manager
                     bool check_patient_valid = (await _dp.SelectQuery<dynamic>(query, obj, connectionString: _config[App.Conn])).Any();
 
                     query = TokenValidationReqDTO.employee_master_select();
-                    bool check_employee_valid = (await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any();
+                    bool check_employee_valid = (await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).Any();
                     valid = check_patient_valid || check_employee_valid;
                 }
                 if (obj.token_type == CommonFunctions.EMR)
@@ -973,6 +988,29 @@ namespace chc_pharma_API.Service.User_manager
                 obj2.phone_no = obj.phone_no;
                 obj2.otp = obj.otp;
 
+                var liveOrderSatus = await _orderService.GetLiveOrderStatus(obj.patient_id);
+
+                ConsultationBookingReqDTO conObj = new ConsultationBookingReqDTO();
+                conObj.booking_status = "booking";
+                conObj.patient_id = obj.patient_id;
+                var upcomingAppointment = (await _consultationService.BookConsultationArray(conObj)).FirstOrDefault();
+
+                if (liveOrderSatus != null && upcomingAppointment != null)
+                {
+                    return new ResponseDTO(false, "Unable to delete account due to pending orders or upcoming bookings");
+                }
+
+                if (liveOrderSatus != null)
+                {
+                    return new ResponseDTO(false, "Unable to delete account due to pending orders");
+                }
+
+                if (upcomingAppointment != null)
+                {
+                    return new ResponseDTO(false, "Unable to delete account due to upcoming bookings");
+                }
+
+
                 if (obj.otp == 0)
                 {
                     obj2.otp = CommonFunctions.GenerateOtp(6);
@@ -986,7 +1024,7 @@ namespace chc_pharma_API.Service.User_manager
                     await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
 
                     #endregion
-                   
+
                     query = PatientLoginReqDTO.Send_otp_insert(obj2);
                     int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
 
@@ -1069,7 +1107,7 @@ namespace chc_pharma_API.Service.User_manager
 
 
                     query = userReqDTO.EMR_clinic_master_select();
-                    data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault() ;
+                    data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault();
 
                     var tokenDetails = _tokenService.GetToken(data.user_id.ToString(), data.gu_id.ToString(), data.phone_no, CommonFunctions.EMR);
                     data.token = tokenDetails.Token;

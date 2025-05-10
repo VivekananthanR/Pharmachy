@@ -404,6 +404,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class PatientPrescriptionReqDTO
     {
         public long patient_prescription_id { get; set; }
+        public long clinic_id { get; set; }
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
         public string notes { get; set; }
@@ -419,26 +420,27 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string patient_prescription_insert()
         {
             return $@"INSERT INTO {Tbl.patient_prescription}
-                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status)
-                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status);";
+                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status, clinic_id, address_id)
+                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status, @clinic_id, @address_id);";
         }
 
         internal static string patient_prescription_update()
         {
             return $@"UPDATE {Tbl.patient_prescription}
-                    SET patient_id = @patient_id, notes = @notes, is_consultation_booking = @is_consultation_booking,
+                    SET patient_id = @patient_id, notes = @notes, is_consultation_booking = @is_consultation_booking, clinic_id = @clinic_id, address_id = @address_id,
                     consultation_bookings_id = @consultation_bookings_id, status = @status
                     WHERE patient_prescription_id = @patient_prescription_id;";
         }
 
         internal static string patient_prescription_select()
         {
-            return $@"SELECT patient_prescription_id,
+            return $@"SELECT patient_prescription_id,clinic_id,
                     gu_id,
                     patient_id,
                     notes,
                     is_consultation_booking,
                     consultation_bookings_id,
+                    address_id,
                     status,
                     created_datetime,
                     is_active 
@@ -450,9 +452,162 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class UploadPrescriptionsListMasterReqDTO
+    {
+        public long? clinic_id { get; set; }
+        public string status { get; set; }
+        public string phone_no { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+
+        #region Query
+
+        internal static string patient_prescription_select()
+        {
+            string tables = $@" {Tbl.patient_prescription} AS a
+                    LEFT JOIN {Tbl.prescription_img} AS b
+                    ON a.patient_prescription_id = b.patient_prescription_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON A.patient_id = c.patient_id
+                    LEFT JOIN {Tbl.prescription_order} AS d
+                    ON a.patient_prescription_id =  d.patient_prescription_id and d.is_active = 1";
+
+            string condition = $@" (@clinic_id is null OR a.clinic_id = @clinic_id)
+                    AND (@status is null OR a.status = @status)
+                    AND (a.is_active = 1 AND b.is_active = 1 AND c.is_active = 1)
+                    AND (@phone_no IS NULL OR c.phone_no like '%'+@phone_no+'%')
+                    AND (a.is_consultation_booking = 0 or a.is_consultation_booking is null)
+                    and  (@from_date IS NULL OR @to_date IS NULL OR
+                    (a.created_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+               FROM {tables}
+                    where {condition} ;
+                SELECT
+                    a.patient_prescription_id, a.gu_id, a.patient_id, a.notes, a.status, a.clinic_id,  a.created_datetime,
+                    b.prescription_img_id, b.presciption_file, b.file_name,
+                    c.patient_name, c.phone_no,
+                    d.prescription_order_id,d.clinic_id, d.mrp
+                    FROM {tables}
+                    where {condition}
+                    ORDER BY a.patient_prescription_id DESC
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+
+        internal static string prescription_products_select()
+        {
+            return $@"SELECT 
+                    prescription_products_id, ProductCode, quantity, dosage_session_id, amount, total_price, created_datetime
+                    FROM {Tbl.prescription_products} 
+                    WHERE prescription_order_id = 1
+                    AND is_active = 1;";
+        }
+
+        #endregion
+
+    }
+
+    public class GetPrescriptionsDetailsResDTO
+    {
+        public long? patient_prescription_id { get; set; }
+        public long? patient_id { get; set; }
+        public string status { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? clinic_id { get; set; }
+        public string notes { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public long? address_id { get; set; }
+        public string address_name { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public int? state_id { get; set; }
+        public string postal_code { get; set; }
+        public long prescription_img_id { get; set; }
+        public string presciption_file { get; set; }
+        public string file_name { get; set; }
+        public long? prescription_order_id { get; set; }
+        public double? mrp { get; set; }
+        public string location_latitude { get; set; }
+        public string location_longitude { get; set; }
+        public string clinic_location_latitude { get; set; }
+        public string clinic_location_longitude {  get; set; }
+        public List<Prescription_productsResDTO> prescription_ProductsResDTOs { get; set; }
+
+
+        #region Query
+        internal static string patient_prescription_select()
+        {
+            return $@"SELECT a.patient_prescription_id, a.patient_id, a.status, a.created_datetime, a.clinic_id, a.notes,
+                    b.patient_name, b.phone_no, b.email_id,
+                    c.address_id, c.address_name, c.house_no_and_name, c.street_name, c.area_name, c.city, c.state_id, c.postal_code, c.location_latitude, c.location_longitude,
+                    d.prescription_img_id, d.presciption_file, d.file_name,
+                    e.prescription_order_id, e.clinic_id, e.mrp, e.created_datetime,
+                    f.location_latitude AS clinic_location_latitude, f.location_longitude AS clinic_location_longitude
+                    FROM {Tbl.patient_prescription} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id and b.is_active  = 1
+                    LEFT JOIN {Tbl.address} AS c
+                    ON a.address_id = c.address_id and c.is_active = 1
+                    LEFT JOIN {Tbl.prescription_img} AS d
+                    ON a.patient_prescription_id = d.patient_prescription_id and d.is_active = 1
+                    LEFT JOIN {Tbl.prescription_order} AS e
+                    ON a.patient_prescription_id = e.patient_prescription_id and e.is_active = 1
+                    LEFT JOIN {Tbl.clinic_master} AS f
+                    ON a.clinic_id = f.clinic_id
+                    WHERE a.patient_prescription_id = @patient_prescription_id
+                    and a.is_active = 1";
+        }
+
+        #endregion
+
+
+
+    }
+    public class UploadPrescriptionsListMasterResDTO
+    {
+        public long? patient_prescription_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public long? patient_id { get; set; }
+        public string notes { get; set; }
+        public string status { get; set; }
+        public long? clinic_id { get; set; }
+        public long? prescription_img_id { get; set; }
+        public string presciption_file { get; set; }
+        public string file_name { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? prescription_order_id { get; set; }
+        public double? mrp {  get; set; }
+        public List<Prescription_productsResDTO> prescription_ProductsResDTOs { get; set; }
+    }
+
+
+    public class Prescription_productsResDTO
+    {
+        public long? prescription_products_id { get; set; }
+        public long? ProductCode { get; set; }
+        public int? quantity { get; set; }
+        public int? dosage_session_id { get; set; }
+        public double? amount { get; set; }
+        public double? total_price { get; set; }
+        public DateTime created_datetime { get; set; }
+    }
+
     public class PatientPrescription : PrescriptionImgReqDTO
     {
         public Guid gu_id { get; set; }
+        public long clinic_id { get; set; }
+        public long? address_id { get; set; }
         public long patient_id { get; set; }
         public string notes { get; set; }
         public bool is_consultation_booking { get; set; }

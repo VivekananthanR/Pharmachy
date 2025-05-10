@@ -24,6 +24,7 @@
         public static readonly string patient_prescription = "tbl_patient_prescription";
         public static readonly string prescription_img = "tbl_prescription_img";
         public static readonly string prescription_order = "tbl_prescription_order";
+        public static readonly string prescription_products = "tbl_prescription_products";
 
         public static readonly string home_diagnostics = "tbl_home_diagnostics";
         public static readonly string diagnostics_img = "tbl_diagnostics_img";
@@ -59,9 +60,9 @@
         public static readonly string employee_master = "tbl_employee_master";
         public static readonly string master_category = "tbl_master_category";
         public static readonly string push_notification = "tbl_push_notification";
-
-
-
+        public static readonly string delivered_by = "tbl_delivered_by";
+        public static readonly string dosage_session = "tbl_dosage_session";
+        public static readonly string order_hold_reasons = "tbl_order_hold_reasons";
 
 
         public static readonly string EMR_user_master = "tbl_user_master";

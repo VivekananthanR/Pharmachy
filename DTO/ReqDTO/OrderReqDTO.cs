@@ -7,7 +7,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderReqDTO
     {
         public long? order_id { get; set; }
-        public long? patient_id { get; set; }
+        public long patient_id { get; set; }
         public long? doctor_id { get; set; }
         public long? address_id { get; set; }
         public long? billing_address_id { get; set; }
@@ -60,6 +60,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             string condition = $@" WHERE (@order_id = 0 OR order_id = @order_id)
                                 AND (@patient_id= 0 OR patient_id = @patient_id)
                                 AND (@doctor_id = 0 OR doctor_id = @doctor_id)
+                                AND (@order_status IS NULL OR order_status = @order_status)
                                 AND is_active = 1";
             return $@"SELECT order_id,
                     patient_id,
@@ -362,7 +363,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks,
+            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason,
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
                     placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
                     sub_total_amount as total, delivery_charges, used_hw_coins, net_payable, payment_status,
@@ -397,22 +398,22 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderDetailsResDTO
     {
         public long order_id { get; set; }
-        public long clinic_id { get; set; }
-        public long patient_id { get; set; }
+        public long? clinic_id { get; set; }
+        public long? patient_id { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
-        public double net_payable { get; set; }
-        public DateTime order_datetime { get; set; }
+        public double? net_payable { get; set; }
+        public DateTime? order_datetime { get; set; }
         public string order_status { get; set; }
         public string payment_status { get; set; }
-        public double distance_km {  get; set; }
+        public double? distance_km {  get; set; }
     }
 
     public class OrderDetailsResDTO2
     {
        public long order_id { get; set; }
         public DateTime? order_datetime { get; set; }
-        public long patient_id { get; set; }
+        public long? patient_id { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
@@ -431,6 +432,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? delivered_datetime { get; set; }
         public DateTime? canceled_datetime { get; set; }
         public string order_status { get; set; }
+        public int? delivered_by_id { get; set; }
+        public int? hold_reason_id { get; set; }
+        public string hold_reason { get; set; }
+
         public List<OrderItemDetails> orderItemDetails { get; set; }
         public double? total { get; set; }
         public double? delivery_charges { get; set; }
@@ -447,8 +452,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class OrderItemDetails
     {
-        public long order_item_id { get; set; }
-        public long ProductCode { get; set; }
+        public long? order_item_id { get; set; }
+        public long? ProductCode { get; set; }
         public string ProductName { get; set; }
         public string ProductFullName { get; set; }
         public int quantity { get; set; }
@@ -467,7 +472,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? delivery_id { get; set; }
         public DateTime? past_datetime { get; set; }
         public long? emp_id { get; set; }
-        public long clinic_id { get; set; }
+        public long? clinic_id { get; set; }
         public string delivery_boy_phone_no { get; set; }
         public string order_status { get; set; }
         public string payment_status { get; set; }
@@ -526,6 +531,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderDetailsMessage
     {
         public long order_id { get; set; }
+        public int otp { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
         public long address_id { get; set; }
@@ -544,7 +550,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,
+            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,
             c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b

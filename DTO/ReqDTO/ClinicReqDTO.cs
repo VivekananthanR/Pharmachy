@@ -12,7 +12,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string cin { get; set; }
         public string dl_no { get; set; }
         public string fssai_no { get; set; }
-        public long incharge_emp_id { get; set; }
+        public long? incharge_emp_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public string phone_no { get; set; }
@@ -26,7 +26,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string state_name { get; set; }
         public int country_id { get; set; }
         public string postal_code { get; set; }
-        public long main_city_id { get; set; }
+        public long? main_city_id { get; set; }
         public string? main_city { get; set; }
         public string direction_link { get; set; }
         public string google_review_link { get; set; }
@@ -43,6 +43,9 @@ namespace chc_pharma_API.DTO.ReqDTO
                     gu_id,
                     clinic_name,
                     gst_no,
+                    cin,
+                    dl_no,
+                    fssai_no,
                     incharge_emp_id,
                     location_latitude,
                     location_longitude,
@@ -85,9 +88,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string clinic_master_insert()
         {
             return $@"INSERT INTO {Tbl.clinic_master}
-                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id,
-                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, google_review_link)
-                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id,
+                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id, cin, dl_no, fssai_no,
+                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, clinic_type, google_review_link)
+                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id, @cin, @dl_no, @fssai_no,
                     @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link,@clinic_type, @google_review_link);";
         }
 
@@ -95,7 +98,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.clinic_master}
                     SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude,
-                    location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id,
+                    location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id, cin = @cin, dl_no = @dl_no, fssai_no = @fssai_no,
                     house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
                     country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link, clinic_type = @clinic_type
                     WHERE clinic_id = @clinic_id";
@@ -169,6 +172,25 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
         #region Query
+
+        internal static string employee_master_select_validation()
+        {
+            return $@"SELECT emp_id, phone_no, email_id 
+            FROM {Tbl.employee_master}
+            WHERE is_active = 1
+            AND (
+                (@phone_no IS NOT NULL AND @email_id IS NOT NULL AND 
+                 phone_no = @phone_no AND email_id = @email_id)
+                OR
+                (@phone_no IS NOT NULL AND @email_id IS NULL AND 
+                 phone_no = @phone_no)
+                OR
+                (@phone_no IS NULL AND @email_id IS NOT NULL AND 
+                 email_id = @email_id)
+            )
+            AND (@emp_id = 0 OR emp_id <> @emp_id)";
+        }
+
         internal static string Get_User_Type_Permissions()
         {
             return $@"SELECT category_id,label_name,router_link,priority,permissions_category FROM {Tbl.master_category}

@@ -28,5 +28,6 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> DeliveryHistoryList(long emp_id, string status);
         Task<ResponseDTO> GetOrderHoldReasonList();
         Task<ResponseDTO> OrderDeliveredByList();
+        Task<ResponseDTO> GetDosageList();
     }
 }

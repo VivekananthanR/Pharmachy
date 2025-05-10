@@ -261,6 +261,7 @@
         public string service { get; set; } = "SI";
         public string template_id { get; set; }
         public string message { get; set; }
+        public string? shorten_url { get; set; } = "0";
     }
 
 

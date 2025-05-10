@@ -181,6 +181,31 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #endregion
 
 
+        #region HttpPost=api/Consultation/UploadPrescriptionsListMaster
+        [HttpPost("UploadPrescriptionsListMaster"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UploadPrescriptionsListMaster(UploadPrescriptionsListMasterReqDTO obj)
+        {
+            return await _consultationService.UploadPrescriptionsListMaster(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Consultation/GetPrescriptionsDetails?patient_prescription_id=
+        [HttpGet("GetPrescriptionsDetails")]
+        public async Task<ActionResult<ResponseDTO>> GetPrescriptionsDetails(long patient_prescription_id)
+        {
+            return await _consultationService.GetPrescriptionsDetails(patient_prescription_id);
+        }
+        #endregion
+
+         #region HttpGet=api/Consultation/GetProductListForPrescription
+        [HttpGet("GetProductListForPrescription")]
+        public async Task<ActionResult<ResponseDTO>> GetProductListForPrescription(string filter)
+        {
+            return await _consultationService.GetProductListForPrescription(filter);
+        }
+        #endregion
+
+
         #region HttpPost=api/Consultation/CancelConsultation
         [HttpPost("CancelConsultation")]
         public async Task<ActionResult<ResponseDTO>> CancelConsultation(CancelConsultationReqDTO obj)
@@ -222,6 +247,10 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.ERMReschedulAppointment(obj);
         }
         #endregion
+
+
+
+
 
 
     }

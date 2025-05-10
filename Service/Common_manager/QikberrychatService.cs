@@ -128,7 +128,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -147,7 +147,7 @@ namespace chc_pharma_API.Service.Common_manager
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
                 sMSReqDTO.template_id = "1107173838828906238"; //CHC Welcome msg
-                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy is confirmed and will be delivered by {obj.deliveryed_by}. Call 74-3003-3003 for assistance.";
+                sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy is confirmed and will be delivered by {obj.deliveryed_by}. Call 74-3003-3003 for assistance.";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 
@@ -172,7 +172,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
                 parameters.Add(new Parameter { type = "text", text = "#"+obj.otp });
 
@@ -217,7 +217,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.delivery_address });
                 parameters.Add(new Parameter { type = "text", text = obj.google_review_link });
 
@@ -232,10 +232,16 @@ namespace chc_pharma_API.Service.Common_manager
 
                 #region SMS API Calling
 
+                if(obj.delivery_address.Length > 29)
+                {
+                    obj.delivery_address = obj.delivery_address.Substring(0, 25)+"...";
+                }
+
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
-                sMSReqDTO.template_id = "1107173838894363937"; //CHC Welcome msg
-                sMSReqDTO.message = $"Vanakkam! Your order number {obj.order_id} from CHC Pharmacy is delivered (to {obj.delivery_address}). Please rate and review us: https://maps.app.goo.gl/TxgudyvWG2BDpwhj9";
+                sMSReqDTO.template_id = "1107174670440119201"; //CHC Welcome msg
+                sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy is delivered (to {obj.delivery_address}). Please rate and review us: {obj.google_review_link}";
+                sMSReqDTO.shorten_url = "1";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 
@@ -264,7 +270,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 List<Parameter> bodyparameters = new List<Parameter>();
                 bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.order_id });
+                bodyparameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
 
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -698,7 +704,7 @@ namespace chc_pharma_API.Service.Common_manager
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.no_coins_credit });
-                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.total_balance});
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -715,7 +721,7 @@ namespace chc_pharma_API.Service.Common_manager
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
                 sMSReqDTO.template_id = "1107173866839237175";
-                sMSReqDTO.message = $"Vanakkam! Your CHC Pharmacy account has been credited with {obj.no_coins_credit} CHC Coins for your purchase (order no. {obj.order_id}). Your new balance is {obj.total_balance}.";
+                sMSReqDTO.message = $"Vanakkam! Your CHC Pharmacy account has been credited with {obj.no_coins_credit} CHC Coins for your purchase (order no. #{obj.order_id}). Your new balance is {obj.total_balance}.";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 
@@ -771,7 +777,7 @@ namespace chc_pharma_API.Service.Common_manager
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.redeemed_coins });
-                parameters.Add(new Parameter { type = "text", text = obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = "#"+obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.total_balance });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -788,7 +794,7 @@ namespace chc_pharma_API.Service.Common_manager
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
                 sMSReqDTO.template_id = "1107173866848825751";
-                sMSReqDTO.message = $"Vanakkam! You have redeemed {obj.redeemed_coins} CHC Coins on your purchase (order number {obj.order_id}). Your new balance is {obj.total_balance}.";
+                sMSReqDTO.message = $"Vanakkam! You have redeemed {obj.redeemed_coins} CHC Coins on your purchase (order number #{obj.order_id}). Your new balance is {obj.total_balance}.";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 

@@ -51,6 +51,23 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<DoctorAvailableReqDTO> doctorAvailableList { get; set; }
 
         #region Query
+
+        internal static string doctors_check_Validation()
+        {
+            return $@"SELECT a.doctors_id, a.phone_no, a.email_id 
+            FROM {Tbl.doctors} AS a
+            WHERE
+            (@doctors_id = 0 OR a.doctors_id <> @doctors_id) AND
+            (
+                (@phone_no IS NOT NULL AND @email_id IS NOT NULL AND 
+                 a.phone_no = @phone_no AND a.email_id = @email_id) OR
+                (@phone_no IS NOT NULL AND @email_id IS NULL AND 
+                 a.phone_no = @phone_no) OR
+                (@phone_no IS NULL AND @email_id IS NOT NULL AND 
+                 a.email_id = @email_id)
+            )
+            AND a.is_active = 1";
+        }
         internal static string doctors_insert()
         {
             return $@"INSERT INTO {Tbl.doctors}

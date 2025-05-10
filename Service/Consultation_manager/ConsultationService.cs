@@ -11,6 +11,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using ZstdSharp.Unsafe;
 using Google.Apis.Json;
+using System.Net.Quic;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {
@@ -425,21 +426,21 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     uint expiration_timestamp = (uint)booking_time + 1740; // 1740 is 29 minutes
 
-                    if (expiration_timestamp < current_time)
-                    {
-                        if (data.booking_status == "completed")
-                        {
-                            return new ResponseDTO(false, "Your Slot time is Expired");
-                        }
-                        else
-                        {
-                            return new ResponseDTO(false, "Your Slot time is Expired. Please Rescheduled your Time or Re-Book Your Slot");
-                        }
-                    }
-                    else if (booking_time > (current_time + 600)) // 600 is 10 minutes
-                    {
-                        return new ResponseDTO(false, $@"Please Wait {(booking_time - current_time + 600) / 60} Minutes");
-                    }
+                    //if (expiration_timestamp < current_time)
+                    //{
+                    //    if (data.booking_status == "completed")
+                    //    {
+                    //        return new ResponseDTO(false, "Your Slot time is Expired");
+                    //    }
+                    //    else
+                    //    {
+                    //        return new ResponseDTO(false, "Your Slot time is Expired. Please Rescheduled your Time or Re-Book Your Slot");
+                    //    }
+                    //}
+                    //else if (booking_time > (current_time + 600)) // 600 is 10 minutes
+                    //{
+                    //    return new ResponseDTO(false, $@"Please Wait {(booking_time - current_time + 600) / 60} Minutes");
+                    //}
 
                     string token = GenerateRtcToken(channelName, expiration_timestamp);
 
@@ -523,6 +524,8 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+
+
                 if (obj.patient_prescription_id == 0)
                 {
                     query = PatientPrescriptionReqDTO.patient_prescription_insert();
@@ -584,6 +587,24 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+                if (Validation.FileValidation(obj.file) != null)
+                {
+                    return new ResponseDTO(false, Validation.FileValidation(obj.file));
+                }
+
+                if (obj.patient_id != 0)
+                {
+                    query = $@"select b.address_id 
+                                from {Tbl.patients} as a
+                                LEFT JOIN {Tbl.address} as b
+                                ON a.patient_id = b.patient_id
+                                where a.patient_id = @patient_id
+                                and b.is_primary = 1;";
+
+                    obj.address_id = (await _dp.SelectQuery<long>(query, new { patient_id = obj.patient_id }, Ecom_db)).FirstOrDefault();
+
+                }
+
                 if (obj.patient_prescription_id == 0)
                 {
                     query = PatientPrescriptionReqDTO.patient_prescription_insert();
@@ -640,6 +661,20 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+                if (obj.patient_id != 0)
+                {
+                    query = $@"select b.address_id 
+                                from {Tbl.patients} as a
+                                LEFT JOIN {Tbl.address} as b
+                                ON a.patient_id = b.patient_id
+                                where a.patient_id = @patient_id
+                                and b.is_primary = 1;";
+
+                    obj.address_id = (await _dp.SelectQuery<long>(query, new { patient_id = obj.patient_id }, Ecom_db)).FirstOrDefault();
+
+                }
+
+
                 if (obj.patient_prescription_id == 0)
                 {
                     query = PatientPrescriptionReqDTO.patient_prescription_insert();
@@ -705,6 +740,123 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> UploadPrescriptionsListMaster(UploadPrescriptionsListMasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = UploadPrescriptionsListMasterReqDTO.patient_prescription_select();
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, UploadPrescriptionsListMasterResDTO>(query, obj, Ecom_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+
+                if (response.items != null)
+                {
+
+                    foreach (var item in response.items)
+                    {
+
+                        query = UploadPrescriptionsListMasterReqDTO.prescription_products_select();
+                        item.prescription_ProductsResDTOs = (await _dp.SelectQuery<Prescription_productsResDTO>(query, new { prescription_order_id = item.prescription_order_id }, Ecom_db)).ToList();
+                    }
+
+                }
+                return new ResponseDTO(response);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetPrescriptionsDetails(long patient_prescription_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = GetPrescriptionsDetailsResDTO.patient_prescription_select();
+                var data = (await _dp.SelectQuery<GetPrescriptionsDetailsResDTO>(query, new { patient_prescription_id = patient_prescription_id }, Ecom_db)).FirstOrDefault();
+                if (data != null && data.prescription_order_id != null)
+                {
+                    query = UploadPrescriptionsListMasterReqDTO.prescription_products_select();
+                    data.prescription_ProductsResDTOs = (await _dp.SelectQuery<Prescription_productsResDTO>(query, new { prescription_order_id = data.prescription_order_id }, Ecom_db)).ToList();
+                }
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(patient_prescription_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetProductListForPrescription(string filter)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"
+            SELECT TOP 40 
+                ProductId, 
+                ProductCode, 
+                ProductName, 
+                SalesPrice, 
+                MRP, 
+                SaleUnit, 
+                PurchaseUnit, 
+                ManufacturerName
+            FROM tbl_product
+            WHERE 
+                ProductCode LIKE @likeAnywhere OR
+                ProductName LIKE @likeAnywhere OR
+                ManufacturerName LIKE @likeAnywhere
+            ORDER BY
+                CASE 
+                    WHEN ProductCode LIKE @likeStart THEN 1
+                    WHEN ProductName LIKE @likeStart THEN 2
+                    WHEN ManufacturerName LIKE @likeStart THEN 3
+                    WHEN ProductCode LIKE @likeEnd THEN 4
+                    WHEN ProductName LIKE @likeEnd THEN 5
+                    WHEN ManufacturerName LIKE @likeEnd THEN 6
+                    ELSE 7
+                END;";
+
+                var parameters = new
+                {
+                    likeStart = filter + "%",
+                    likeEnd = "%" + filter,
+                    likeAnywhere = "%" + filter + "%"
+                };
+
+                var data = (await _dp.SelectQuery<dynamic>(query, parameters, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(filter, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
 
         public async Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj)
         {
