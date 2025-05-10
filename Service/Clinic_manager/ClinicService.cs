@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
+using chc_pharma_API.Service.Common_manager;
 using chc_pharma_API.Service.Home_manager;
 using System.Reflection.Metadata.Ecma335;
 
@@ -402,6 +403,14 @@ namespace chc_pharma_API.Service.Clinic_manager
                 await _dp.Execute(query, obj, Ecom_db);
 
 
+                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+                ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
+                cDC.phone_no = data.phone_no;
+                cDC.patient_name = data.patient_name;
+                cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                cDC.otp = data.otp.ToString();
+                cDC.order_id = data.order_id.ToString();
+                await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
 
                 return new ResponseDTO(true, "Delivery Started");
             }
@@ -434,7 +443,19 @@ namespace chc_pharma_API.Service.Clinic_manager
                     await _dp.Execute(query, obj, Ecom_db);
                     query = EndDeliveryReqDTO.orders_update(obj);
                     await _dp.Execute(query, obj, Ecom_db);
-                    if (obj.order_status == "delivered") return new ResponseDTO(true, "Thank You for Delivery");
+                    if (obj.order_status == "delivered")
+                    {
+                        var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+                        ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                        cDC.phone_no = data.phone_no;
+                        cDC.patient_name = data.patient_name;
+                        cDC.order_id = data.order_id.ToString();
+                        cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                        cDC.google_review_link = data.google_review_link;
+                        await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                        return new ResponseDTO(true, "Thank You for Delivery");
+                    }
                     else return new ResponseDTO("Delivery Hold");
                 }
                 else

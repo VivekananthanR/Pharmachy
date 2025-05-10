@@ -24,6 +24,7 @@
         public static readonly string patient_prescription = "tbl_patient_prescription";
         public static readonly string prescription_img = "tbl_prescription_img";
         public static readonly string prescription_order = "tbl_prescription_order";
+        public static readonly string prescription_products = "tbl_prescription_products";
 
         public static readonly string home_diagnostics = "tbl_home_diagnostics";
         public static readonly string diagnostics_img = "tbl_diagnostics_img";

@@ -497,6 +497,7 @@ namespace chc_pharma_API.Service.Order_manager
                     cDC.phone_no = data.phone_no;
                     cDC.patient_name = data.patient_name;
                     cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                    cDC.otp = data.otp.ToString();
                     cDC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
                 }

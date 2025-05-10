@@ -526,6 +526,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class OrderDetailsMessage
     {
         public long order_id { get; set; }
+        public int otp { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
         public long address_id { get; set; }
@@ -544,7 +545,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,
+            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,
             c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
