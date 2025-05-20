@@ -739,6 +739,43 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
 
             return new ResponseDTO(false, ErrorMessage);
+        }  
+        
+        public async Task<ResponseDTO> UploadPrescriptionsListMaster(UploadPrescriptionsListMasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = UploadPrescriptionsListMasterReqDTO.patient_prescription_select();
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, UploadPrescriptionsListMasterResDTO>(query, obj, Ecom_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+
+                if (response.items != null ) {
+
+                    foreach ( var item in response.items )
+                    {
+
+                    query = UploadPrescriptionsListMasterReqDTO.prescription_products_select();
+                    item.prescription_ProductsResDTOs = (await _dp.SelectQuery<Prescription_productsResDTO>(query, new { prescription_order_id = item.prescription_order_id },Ecom_db)).ToList();
+                    }
+                    
+                }
+                return new ResponseDTO(response);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
         }
 
         public async Task<ResponseDTO> UploadPrescriptionsListMaster(UploadPrescriptionsListMasterReqDTO obj)
