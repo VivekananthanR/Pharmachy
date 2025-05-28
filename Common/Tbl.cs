@@ -48,10 +48,12 @@
 
 
         public static readonly string consultation_bookings = "tbl_consultation_bookings";
+        public static readonly string consultation_notes = "tbl_consultation_notes";
 
 
 
         public static readonly string settings_legal = "tbl_settings_legal";
+        public static readonly string call = "tbl_call";
 
         public static readonly string city = "tbl_city";
         public static readonly string clinic_master = "tbl_clinic_master";

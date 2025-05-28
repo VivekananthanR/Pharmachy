@@ -1,0 +1,18 @@
+2025-05-28 17:23:54.779 +05:30 [ERR] (New Error) => Object =  and Error = FirebaseAdmin.Messaging.FirebaseMessagingException: The registration token is not a valid FCM registration token
+   at FirebaseAdmin.Util.ErrorHandlingHttpClient`1.SendAndReadAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at FirebaseAdmin.Util.ErrorHandlingHttpClient`1.SendAndDeserializeAsync[TResult](HttpRequestMessage request, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 105
+   at chc_pharma_API.Service.Common_manager.CallsService.AcceptCall(AcceptCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 54
+2025-05-28 17:28:41.242 +05:30 [ERR] (New Error) => Object =  and Error = FirebaseAdmin.Messaging.FirebaseMessagingException: The registration token is not a valid FCM registration token
+   at FirebaseAdmin.Util.ErrorHandlingHttpClient`1.SendAndReadAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+   at FirebaseAdmin.Util.ErrorHandlingHttpClient`1.SendAndDeserializeAsync[TResult](HttpRequestMessage request, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 105
+   at chc_pharma_API.Service.Common_manager.CallsService.AcceptCall(AcceptCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 54

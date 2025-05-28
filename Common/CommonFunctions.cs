@@ -271,5 +271,23 @@ namespace chc_pharma_API.Common
             return dictionaryString.TrimEnd(',', ' ') + "}";
         }
 
+        public static string deviceToken_GetFilePath(string appName)
+        {
+            if(appName == "pharmacyApp")
+            {
+                return "Firebase/chc-pharmacy-deviceTokens.json";
+            }
+            else if(appName == "doctorApp")
+            {
+                return "Firebase/chc-doctor-deviceTokens.json";
+            }
+            else if(appName == "deliveryApp")
+            {
+                return "Firebase/chc-delivery-deviceTokens.json";
+            }
+
+            return "Firebase/chc-pharmacy-deviceTokens.json";
+        }
+
     }
 }

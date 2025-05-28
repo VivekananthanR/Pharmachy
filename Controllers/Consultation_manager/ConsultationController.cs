@@ -54,7 +54,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-
         #region HttpGet=api/Consultation/GetTimeList
         [HttpGet("GetTimeList")]
         public async Task<ActionResult<ResponseDTO>> GetTimeList()
@@ -94,7 +93,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.RemoveConsultType(obj);
         }
         #endregion
-
                 
         #region HttpPost=api/Consultation/BookConsultation
         [HttpPost("BookConsultation"),Authorize]
@@ -106,11 +104,11 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-        #region HttpGet=api/Consultation/GetAgoraToken?channelName=s&uid=
-        [HttpGet("GetAgoraToken")]
-        public async Task<ActionResult<ResponseDTO>> GetAgoraToken(string channelName)
+        #region HttpPost=api/Consultation/GetAgoraToken
+        [HttpPost("GetAgoraToken")]
+        public async Task<ActionResult<ResponseDTO>> GetAgoraToken(GetAgoraTokenReqDTO obj)
         {
-            return await _consultationService.GetAgoraToken(channelName);
+            return await _consultationService.GetAgoraToken(obj.channelName,obj.callerType);
         }
         #endregion
                         
@@ -124,8 +122,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-
-         #region HttpPost=api/Consultation/BookConsultationObj
+        #region HttpPost=api/Consultation/BookConsultationObj
         [HttpPost("BookConsultationObj"), Authorize]
         public async Task<ActionResult<ResponseDTO>> BookConsultationObj([FromHeader] string Authorization, ConsultationBookingReqDTO obj)
         {
@@ -134,11 +131,8 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.BookConsultationObj(obj);
         }
         #endregion
-
-
-
         
-         #region HttpPost=api/Consultation/UploadPrescriptions
+        #region HttpPost=api/Consultation/UploadPrescriptions
         [HttpPost("UploadPrescriptions"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UploadPrescriptions([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
         {
@@ -147,8 +141,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.UploadPrescriptions(obj);
         }
         #endregion
-
-
 
         #region HttpPost=api/Consultation/UploadPrescription
         [HttpPost("UploadPrescription"), Authorize]
@@ -170,7 +162,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion                
         
-         #region HttpPost=api/Consultation/UploadPrescriptionsList
+        #region HttpPost=api/Consultation/UploadPrescriptionsList
         [HttpPost("UploadPrescriptionsList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UploadPrescriptionsList([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
         {
@@ -179,7 +171,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.UploadPrescriptionsList(obj);
         }
         #endregion
-
 
         #region HttpPost=api/Consultation/UploadPrescriptionsListMaster
         [HttpPost("UploadPrescriptionsListMaster"), Authorize]
@@ -197,14 +188,13 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-         #region HttpGet=api/Consultation/GetProductListForPrescription
+        #region HttpGet=api/Consultation/GetProductListForPrescription
         [HttpGet("GetProductListForPrescription")]
         public async Task<ActionResult<ResponseDTO>> GetProductListForPrescription(string filter)
         {
             return await _consultationService.GetProductListForPrescription(filter);
         }
         #endregion
-
 
         #region HttpPost=api/Consultation/CancelConsultation
         [HttpPost("CancelConsultation")]
@@ -213,7 +203,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.CancelConsultation(obj);
         }
         #endregion
-
 
         #region HttpPost=api/Consultation/RescheduleConsultationByPatient
         [HttpPost("RescheduleConsultationByPatient"), Authorize]
@@ -231,6 +220,25 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpPost=api/Consultation/End_Call_Consultation
+        [HttpPost("End_Call_Consultation")]
+        public async Task<ActionResult<ResponseDTO>> End_Call_Consultation(End_Call_ConsultationReqDTO obj)
+        {
+            return await _consultationService.End_Call_Consultation(obj);
+        }
+        #endregion
+        
+        #region HttpPost=api/Consultation/Get_15Mins_Upcomming_AppointmentList
+        [HttpPost("Get_15Mins_Upcomming_AppointmentList")]
+        public async Task<ActionResult<ResponseDTO>> Get_15Mins_Upcomming_AppointmentList(Get_15Mins_Upcomming_AppointmentListResDTO obj)
+        {
+            return await _consultationService.Get_15Mins_Upcomming_AppointmentList(obj);
+        }
+        #endregion
+
+
+
+
         #region HttpPost=api/Consultation/ERMBookAppointment
         [HttpPost("ERMBookAppointment"), Authorize]
         public async Task<ActionResult<ResponseDTO>> ERMBookAppointment([FromHeader] string Authorization, Book_appointmentReqDTO obj)
@@ -238,7 +246,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.ERMBookAppointment(obj);
         }
         #endregion
-
 
         #region HttpPost=api/Consultation/ERMReschedulAppointment
         [HttpPost("ERMReschedulAppointment")]

@@ -14,8 +14,9 @@ namespace chc_pharma_API.Service.Common_manager
 {
     public class FirebaseNotificationService : IFirebaseNotificationService
     {
-        private readonly FirebaseMessaging _messaging;
         private readonly IDeviceTokenService _deviceTokenService;
+
+        private readonly Dictionary<string, FirebaseMessaging> _messagingClients;
 
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
@@ -25,25 +26,50 @@ namespace chc_pharma_API.Service.Common_manager
 
         public FirebaseNotificationService(IDeviceTokenService deviceTokenService, IDapperSqlService dp, IConfiguration config)
         {
-            // Initialize FirebaseApp only once
-            if (FirebaseApp.DefaultInstance == null)
-            {
-                FirebaseApp.Create(new AppOptions()
-                {
-                    Credential = GoogleCredential.FromFile("firebase-adminsdk.json")
-                });
-            }
+
             _deviceTokenService = deviceTokenService;
-            _messaging = FirebaseMessaging.DefaultInstance;
 
             _dp = dp;
             _config = config;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+
+            _messagingClients = new Dictionary<string, FirebaseMessaging>();
+            InitializeFirebaseApps();
+        }
+
+        private void InitializeFirebaseApps()
+        {
+            // Pharmacy App
+            var pharmacyApp = FirebaseApp.GetInstance("pharmacyApp") ??
+                FirebaseApp.Create(new AppOptions
+                {
+                    Credential = GoogleCredential.FromFile("Firebase/chc-pharmacy-firebase-adminsdk.json"),
+                    ProjectId = "chc-pharmacy-9fc37"
+                }, "pharmacyApp");
+            _messagingClients["pharmacyApp"] = FirebaseMessaging.GetMessaging(pharmacyApp);
+
+            // Doctor App
+            var doctorApp = FirebaseApp.GetInstance("doctorApp") ??
+                FirebaseApp.Create(new AppOptions
+                {
+                    Credential = GoogleCredential.FromFile("Firebase/chc-doctor-firebase-adminsdk.json"),
+                    ProjectId = "chc-doctor"
+                }, "doctorApp");
+            _messagingClients["doctorApp"] = FirebaseMessaging.GetMessaging(doctorApp);
+
+            // Delivery App
+            var deliveryApp = FirebaseApp.GetInstance("deliveryApp") ??
+                FirebaseApp.Create(new AppOptions
+                {
+                    Credential = GoogleCredential.FromFile("Firebase/chc-delivery-firebase-adminsdk.json"),
+                    ProjectId = "chc-delivery"
+                }, "deliveryApp");
+            _messagingClients["deliveryApp"] = FirebaseMessaging.GetMessaging(deliveryApp);
         }
 
 
-        public async Task<string> SendNotificationToDevice(string deviceToken, string title, string body, Dictionary<string, string> data = null)
+        public async Task<string> SendNotificationToDevice(string deviceToken, string title, string body, Dictionary<string, string> data = null, string appType = null)
         {
             var message = new Message()
             {
@@ -59,60 +85,82 @@ namespace chc_pharma_API.Service.Common_manager
 
             try
             {
-
-                return await _messaging.SendAsync(message);
+                return await SendMessageAsync(appType,message);
             }
             catch (Exception ex)
             {
-                // Handle exception (log it, etc.)
                 throw;
             }
         }
 
-        public async Task<BatchResponse> SendNotificationToDevices(List<string> deviceTokens, string title, string body, Dictionary<string, string> data = null)
+        public async Task<string> SendMessageAsync(string appType, Message message)
         {
-            string query = string.Empty;
-            var messages = deviceTokens.Select(token => new Message()
+            if (!_messagingClients.TryGetValue(appType, out var messaging))
             {
-                Token = token,
-                Notification = new Notification
-                {
-                    Title = title,
-                    Body = body
-                },
-                Data = data
-            }).ToList();
+                throw new ArgumentException($"Invalid app type: {appType}");
+            }
 
             try
             {
-                return await _messaging.SendAllAsync(messages);
+                return await messaging.SendAsync(message);
             }
             catch (Exception ex)
             {
-                // Handle exception
-                throw;
+                Console.WriteLine($"Error sending message: {ex.Message}");
+                throw; 
             }
         }
+
+        //public async Task<BatchResponse> SendNotificationToDevices(List<string> deviceTokens, string title, string body, Dictionary<string, string> data = null)
+        //{
+        //    string query = string.Empty;
+        //    var messages = deviceTokens.Select(token => new Message()
+        //    {
+        //        Token = token,
+        //        Notification = new Notification
+        //        {
+        //            Title = title,
+        //            Body = body
+        //        },
+        //        Data = data
+        //    }).ToList();
+
+        //    try
+        //    {
+        //        return await _messaging.SendAllAsync(messages);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Handle exception
+        //        throw;
+        //    }
+        //}
 
 
         public async Task<bool> SendToDevice(DeviceNotificationRequest request)
         {
             try
             {
-                string getTookensForUser = ((await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault()).ToString();
+                var datas = await _deviceTokenService.GetTokensForUser(request.DeviceToken,request.appName);
+                foreach (var token in datas)
+                {
+                    string getTookensForUser = token;
+                    var result = await SendNotificationToDevice(
+                                    getTookensForUser,
+                                    request.Title,
+                                    request.Body,
+                                    request.Data,
+                                    request.appName);
 
-                var result = await SendNotificationToDevice(
-                                getTookensForUser,
-                                request.Title,
-                                request.Body,
-                                request.Data);
+                    string query = $@"INSERT INTO {Tbl.push_notification}
+                                    (to_gu_id, deviceToken, title, body, data, message_id)
+                                    VALUES(@to_gu_id, @deviceToken, @title, @body, @data, @message_id)";
 
-                string query = $@"INSERT INTO {Tbl.push_notification}
-                                (to_gu_id, deviceToken, title, body, data, message_id)
-                                VALUES(@to_gu_id, @deviceToken, @title, @body, @data, @message_id)";
+                    string data = CommonFunctions.DictionaryToString(request.Data);
+                    int changes = await _dp.Execute(query, new { to_gu_id = request.DeviceToken, deviceToken = getTookensForUser, title = request.Title, body = request.Body, data = data, message_id = result }, Ecom_db);
+                }
+                //string getTookensForUser = ((await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault()).ToString();
 
-                string data = CommonFunctions.DictionaryToString(request.Data);
-                int changes = await _dp.Execute(query, new { to_gu_id = request.DeviceToken, deviceToken = getTookensForUser, title = request.Title, body = request.Body, data = data, message_id = result }, Ecom_db);
 
                 return true;
 
@@ -123,16 +171,16 @@ namespace chc_pharma_API.Service.Common_manager
             }
         }
 
-        public async Task<bool> SendToDevices(MultiDeviceNotificationRequest request)
-        {
-            var result = await SendNotificationToDevices(
-               request.DeviceTokens,
-               request.Title,
-               request.Body,
-               request.Data);
+        //public async Task<bool> SendToDevices(MultiDeviceNotificationRequest request)
+        //{
+        //    var result = await SendNotificationToDevices(
+        //       request.DeviceTokens,
+        //       request.Title,
+        //       request.Body,
+        //       request.Data);
 
-            return true;
-        }
+        //    return true;
+        //}
 
 
         public async Task<ResponseDTO> GetDeliveryBoyNotificationList(GetDeliveryBoyNotificationListReqDTO obj)

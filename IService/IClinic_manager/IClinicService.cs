@@ -29,5 +29,6 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> GetOrderHoldReasonList();
         Task<ResponseDTO> OrderDeliveredByList();
         Task<ResponseDTO> GetDosageList();
+        Task<ResponseDTO> Get_City_Area(long? main_city_id);
     }
 }

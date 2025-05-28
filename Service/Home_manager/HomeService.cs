@@ -731,6 +731,9 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+
+                if (obj.HSNCode == null || obj.HSNCode == 0) obj.HSNCode = null;
+
                 if (obj.ProductCode == 0)
                 {
                     query = Add_and_Update_Product_MasterReqDTO.product_insert();

@@ -194,14 +194,20 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.OrderDeliveredByList();
         }
         #endregion
-
-
           
         #region HttpGet=api/Clinic/GetDosageList
         [HttpGet("GetDosageList")]
         public async Task<ActionResult<ResponseDTO>> GetDosageList()
         {
             return await _clinicService.GetDosageList();
+        }
+        #endregion
+
+         #region HttpGet=api/Clinic/Get_City_Area
+        [HttpGet("Get_City_Area")]
+        public async Task<ActionResult<ResponseDTO>> Get_City_Area(long? main_city_id)
+        {
+            return await _clinicService.Get_City_Area(main_city_id);
         }
         #endregion
 

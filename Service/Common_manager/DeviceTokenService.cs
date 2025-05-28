@@ -1,4 +1,5 @@
-﻿using chc_pharma_API.IService.ICommon_manager;
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.IService.ICommon_manager;
 using System.Collections.Concurrent;
 using System.Text.Json;
 
@@ -9,47 +10,87 @@ namespace chc_pharma_API.Service.Common_manager
         private readonly string _filePath = "deviceTokens.json";
         private readonly object _lock = new();
 
-        public async Task AddToken(string userId, string token)
+        public async Task AddToken(string userId, string token, string appName)
         {
-            var data = await ReadData();
-            if (!data.ContainsKey(userId))
-                data[userId] = new List<string>();
+            try
+            {
+                var data = await ReadData(appName);
 
-            if (!data[userId].Contains(token))
-                data[userId].Add(token);
+                if (!data.ContainsKey(userId))
+                    data[userId] = new List<string>();
 
-            await WriteData(data);
+                if (!data[userId].Contains(token))
+                    data[userId].Add(token);
+
+                await WriteData(data, appName);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(new { userId, token }, ex.ToString());
+            }
         }
 
-        public async Task RemoveToken(string token)
+        public async Task RemoveToken(string token, string appName)
         {
-            var data = await ReadData();
+            var data = await ReadData(appName);
 
             foreach (var userId in data.Keys.ToList())
                 data[userId].Remove(token);
 
-            await WriteData(data);
+            await WriteData(data, appName);
         }
 
-        public async Task<List<string>> GetTokensForUser(string userId)
+        public async Task<List<string>> GetTokensForUser(string userId, string appName)
         {
-            var data = await ReadData();
+            var data = await ReadData(appName);
             return data.ContainsKey(userId) ? new List<string>(data[userId]) : new List<string>();
         }
 
-        private async Task<Dictionary<string, List<string>>> ReadData()
+        public async Task<Dictionary<string, List<string>>> ReadData(string appName)
         {
-            if (!File.Exists(_filePath)) return new Dictionary<string, List<string>>();
+            string filePath = CommonFunctions.deviceToken_GetFilePath(appName);
 
-            var json = await File.ReadAllTextAsync(_filePath);
-            return JsonSerializer.Deserialize<Dictionary<string, List<string>>>(json)
-                   ?? new Dictionary<string, List<string>>();
+            if (!File.Exists(filePath))
+            {
+                // Return a new dictionary if file doesn't exist
+                return new Dictionary<string, List<string>>();
+            }
+
+            var jsonString = await File.ReadAllTextAsync(filePath);
+
+            if (string.IsNullOrWhiteSpace(jsonString))
+            {
+                // Return an empty dictionary if file is empty
+                return new Dictionary<string, List<string>>();
+            }
+
+            try
+            {
+                var data = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(jsonString);
+                return data ?? new Dictionary<string, List<string>>();
+            }
+            catch (JsonException ex)
+            {
+                // Optionally log the issue
+                Console.WriteLine("Failed to parse device tokens JSON: " + ex.Message);
+                return new Dictionary<string, List<string>>();
+            }
         }
 
-        private async Task WriteData(Dictionary<string, List<string>> data)
+
+
+
+        public async Task WriteData(Dictionary<string, List<string>> data, string appName)
         {
-            var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
-            await File.WriteAllTextAsync(_filePath, json);
+            string filePath = CommonFunctions.deviceToken_GetFilePath(appName); ;
+
+            var jsonString = JsonSerializer.Serialize(data, new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+            await File.WriteAllTextAsync(filePath, jsonString);
         }
+
     }
 }

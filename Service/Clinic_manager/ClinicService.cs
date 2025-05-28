@@ -21,6 +21,7 @@ namespace chc_pharma_API.Service.Clinic_manager
         public string ErrorMessage = string.Empty;
         private readonly IQikberrychatService _qikberrychatService;
         private readonly ITokenService _tokenService;
+
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
@@ -583,6 +584,31 @@ namespace chc_pharma_API.Service.Clinic_manager
 	                        WHERE is_active = 1;";
 
                 var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+         
+        public async Task<ResponseDTO> Get_City_Area(long? main_city_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = $@"SELECT area_name 
+                            FROM {Tbl.clinic_master}
+                            WHERE (@main_city_id IS NULL OR main_city_id = @main_city_id)
+                            GROUP BY area_name
+							ORDER BY area_name";
+
+                var data = (await _dp.SelectQuery<dynamic>(query,new { main_city_id = main_city_id }, Ecom_db)).ToList();
                 return new ResponseDTO(data);
 
             }

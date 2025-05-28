@@ -37,7 +37,7 @@ namespace chc_pharma_API.Controllers.Common_manager
 
 
         #region HttpPost=api/Notifications/GetDeliveryBoyNotificationList
-        [HttpPost("GetDeliveryBoyNotificationList"),Authorize]
+        [HttpPost("GetDeliveryBoyNotificationList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetDeliveryBoyNotificationList([FromHeader] string Authorization, GetDeliveryBoyNotificationListReqDTO obj)
         {
 
@@ -48,27 +48,31 @@ namespace chc_pharma_API.Controllers.Common_manager
         #endregion
 
 
-
-
-
-        [HttpPost("send-to-devices")]
-        public async Task<bool> SendToDevices([FromBody] MultiDeviceNotificationRequest request)
-        {
-            return await _firebaseService.SendToDevices(request);
-           
-        }
+        //[HttpPost("send-to-devices")]
+        //public async Task<bool> SendToDevices([FromBody] MultiDeviceNotificationRequest request)
+        //{
+        //    return await _firebaseService.SendToDevices(request);
+        //}
 
         [HttpPost("register-token")]
-        public async Task<IActionResult> RegisterToken([FromBody] RegisterTokenRequest request)
+        public async Task<ActionResult<ResponseDTO>> RegisterToken([FromBody] RegisterTokenRequest request)
         {
-            await _deviceTokenService.AddToken(request.UserId, request.Token);
-            return Ok();
+            try
+            {
+                await _deviceTokenService.AddToken(request.UserId, request.Token, request.appName);
+                return new ResponseDTO(true, "Token registered successfully.");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(request, ex.ToString());
+                return new ResponseDTO(false, "Token registered Faild.");
+            }
         }
 
         [HttpPost("unregister-token")]
         public async Task<IActionResult> UnregisterToken([FromBody] UnregisterTokenRequest request)
         {
-            await _deviceTokenService.RemoveToken(request.Token);
+            await _deviceTokenService.RemoveToken(request.Token,request.appName);
             return Ok();
         }
 
@@ -76,16 +80,17 @@ namespace chc_pharma_API.Controllers.Common_manager
         public async Task<IActionResult> TestTokenFlow()
         {
             string userId = "user123";
-            string token = "test-token-123";
+            string token = "test-token-123";            string appName = "";
 
-            await _deviceTokenService.AddToken(userId, token);
-            var tokens = await _deviceTokenService.GetTokensForUser(userId);
+            await _deviceTokenService.AddToken(userId, token,appName);
+            var tokens = await _deviceTokenService.GetTokensForUser(userId,appName);
 
             return Ok(tokens);
         }
     }
     public class DeviceNotificationRequest
     {
+        public string appName { get; set; }
         public string DeviceToken { get; set; }
         public string Title { get; set; }
         public string Body { get; set; }
@@ -103,10 +108,12 @@ namespace chc_pharma_API.Controllers.Common_manager
     {
         public string UserId { get; set; }
         public string Token { get; set; }
+        public string appName { get; set;}
     }
 
     public class UnregisterTokenRequest
     {
         public string Token { get; set; }
+        public string appName { get; set; }
     }
 }

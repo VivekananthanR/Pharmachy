@@ -16,6 +16,84 @@
     "ReturnTypes": []
   },
   {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.CallsController",
+    "Method": "AcceptCall",
+    "RelativePath": "api/Calls/AcceptCall",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AcceptCallReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.CallsController",
+    "Method": "EndCall",
+    "RelativePath": "api/Calls/EndCall",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.DTO.ReqDTO.EndCallReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.CallsController",
+    "Method": "InitiateCall",
+    "RelativePath": "api/Calls/InitiateCall",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "chc_pharma_API.DTO.ReqDTO.InitiateCallReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "AddUpdateClinic",
     "RelativePath": "api/Clinic/AddUpdateClinic",
@@ -203,6 +281,32 @@
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.EndDeliveryReqDTO",
         "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Get_City_Area",
+    "RelativePath": "api/Clinic/Get_City_Area",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "main_city_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -761,6 +865,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "End_Call_Consultation",
+    "RelativePath": "api/Consultation/End_Call_Consultation",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.End_Call_ConsultationReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
     "Method": "ERMBookAppointment",
     "RelativePath": "api/Consultation/ERMBookAppointment",
     "HttpMethod": "POST",
@@ -818,16 +948,42 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
-    "Method": "GetAgoraToken",
-    "RelativePath": "api/Consultation/GetAgoraToken",
-    "HttpMethod": "GET",
+    "Method": "Get_15Mins_Upcomming_AppointmentList",
+    "RelativePath": "api/Consultation/Get_15Mins_Upcomming_AppointmentList",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
       {
-        "Name": "channelName",
-        "Type": "System.String",
-        "IsRequired": false
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Get_15Mins_Upcomming_AppointmentListResDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "GetAgoraToken",
+    "RelativePath": "api/Consultation/GetAgoraToken",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetAgoraTokenReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -3072,7 +3228,17 @@
         "IsRequired": true
       }
     ],
-    "ReturnTypes": []
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
@@ -3085,32 +3251,6 @@
       {
         "Name": "request",
         "Type": "chc_pharma_API.Controllers.Common_manager.DeviceNotificationRequest",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "System.Boolean",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
-    "Method": "SendToDevices",
-    "RelativePath": "api/Notifications/send-to-devices",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "request",
-        "Type": "chc_pharma_API.Controllers.Common_manager.MultiDeviceNotificationRequest",
         "IsRequired": true
       }
     ],

@@ -23,13 +23,14 @@ namespace chc_pharma_API.Service.Consultation_manager
         public string ErrorMessage = string.Empty;
         private readonly IPaymentService _paymentService;
         private readonly IQikberrychatService _iqberrychatService;
+        private readonly ICallsService _callsService;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
         private readonly string _appId = "1d05a3640a8b434c95bf912e20e8d6cc";
         private readonly string _appCertificate = "8415628d4da64344a57ee30199fd9b8f";
 
-        public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IPaymentService paymentService, IQikberrychatService iqberrychatService)
+        public ConsultationService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IPaymentService paymentService, IQikberrychatService iqberrychatService, ICallsService callsService)
         {
             _dp = dp;
             _config = config;
@@ -39,6 +40,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _callsService = callsService;
         }
 
 
@@ -399,13 +401,12 @@ namespace chc_pharma_API.Service.Consultation_manager
 
 
 
-        public async Task<ResponseDTO> GetAgoraToken(string channelName)
+        public async Task<ResponseDTO> GetAgoraToken(string channelName, string callerType)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-
                 query = GetTokenResDTO.consultation_bookings_Select();
                 var data = (await _dp.SelectQuery<GetTokenResDTO>(query, new { gu_id = channelName }, Ecom_db)).FirstOrDefault();
                 if (data != null)
@@ -420,29 +421,60 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     DateTime parsedDate = DateTime.ParseExact($"{date} {time}", "yyyy-MM-dd HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture);
 
+                    const int BOOKING_VALIDITY_MINUTES = 29;
 
-                    long booking_time = ((DateTimeOffset)parsedDate).ToUnixTimeSeconds();
+                    long booking_time = ((DateTimeOffset)parsedDate.ToUniversalTime()).ToUnixTimeSeconds();
                     uint current_time = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-                    uint expiration_timestamp = (uint)booking_time + 1740; // 1740 is 29 minutes
+                    uint expiration_timestamp = (uint)booking_time + (BOOKING_VALIDITY_MINUTES * 60);
 
                     //if (expiration_timestamp < current_time)
                     //{
-                    //    if (data.booking_status == "completed")
-                    //    {
-                    //        return new ResponseDTO(false, "Your Slot time is Expired");
-                    //    }
-                    //    else
-                    //    {
-                    //        return new ResponseDTO(false, "Your Slot time is Expired. Please Rescheduled your Time or Re-Book Your Slot");
-                    //    }
+                    //    return new ResponseDTO(
+                    //        false,
+                    //        data.booking_status == "completed"
+                    //            ? "Your slot time has expired."
+                    //            : "Your slot time has expired. Please reschedule or re-book."
+                    //    );
                     //}
-                    //else if (booking_time > (current_time + 600)) // 600 is 10 minutes
+                    //else if (booking_time > current_time)
                     //{
-                    //    return new ResponseDTO(false, $@"Please Wait {(booking_time - current_time + 600) / 60} Minutes");
+                    //    double minutesRemaining = (booking_time - current_time) / 60.0;
+                    //    return new ResponseDTO(false, $"Please wait {Math.Ceiling(minutesRemaining)} minutes.");
                     //}
 
+
                     string token = GenerateRtcToken(channelName, expiration_timestamp);
+
+                    if(data.patient_gu_id == null)
+                    {
+                        return new ResponseDTO(false, "Patient not found");
+                    }
+                    else if(data.doctor_gu_id == null)
+                    {
+                        return new ResponseDTO(false, "Doctor not found");
+                    }
+
+                    InitiateCallReqDTO request = new InitiateCallReqDTO();
+                    if (callerType == "patient")
+                    {
+                        request.CallerId = data.patient_gu_id.ToString();
+                        request.ReceiverId = data.doctor_gu_id.ToString();
+                        request.appName = "doctorApp";
+                        request.caller_Name = data.patient_name;
+                    }
+                    else
+                    {
+                        request.CallerId = data.doctor_gu_id.ToString();
+                        request.ReceiverId = data.patient_gu_id.ToString();
+                        request.appName = "pharmacyApp";
+                        request.caller_Name = data.doctor_name;
+                    }
+                    request.ChannelName = channelName;
+                    request.CallerType = callerType;
+                    request.token = token;
+
+                    await _callsService.InitiateCall(request);
 
                     return new ResponseDTO(new { token = token });
                 }
@@ -945,6 +977,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.consult_type_id == 1) obj.clinic_id = null;
                 query = GetDoctorAvailableTimeingListReqDTO.days_select();
                 obj.available_id = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
+
                 obj.available_id = obj.available_id == 0 ? null : obj.available_id;
                 query = GetDoctorAvailableTimeingListReqDTO.consultation_timings_select();
                 var data = (await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).ToList();
@@ -959,6 +992,88 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> End_Call_Consultation(End_Call_ConsultationReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.booking_status == "completed")
+                {
+                    obj.completed_datetime = DateTime.Now;
+                    obj.cancelled_reason = null;
+                }
+                else if (obj.booking_status == "cancelled" || obj.booking_status == "not visitied")
+                {
+                    obj.cancel_datetime = DateTime.Now;
+                    if (obj.booking_status == "cancelled")
+                    {
+                        obj.cancelled_by = "doctor";
+                        if (obj.cancelled_reason == null || obj.cancelled_reason.Trim() == "")
+                        {
+                            return new ResponseDTO(false, "Enter the Cancelled Reason");
+                        }
+
+                    }
+                }
+
+                query = End_Call_ConsultationReqDTO.consultation_bookings_update();
+                await _dp.Execute(query, obj, Ecom_db);
+
+                if (obj.notes != null && obj.notes.Trim() != "")
+                {
+                    query = End_Call_ConsultationReqDTO.consultation_notes_select();
+                    obj.consultation_notes_id = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
+
+                    if (obj.consultation_notes_id == null || obj.consultation_notes_id == 0)
+                    {
+                        query = End_Call_ConsultationReqDTO.consultation_notes_insert();
+                        obj.consultation_notes_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    }
+                    else
+                    {
+                        query = End_Call_ConsultationReqDTO.consultation_notes_update();
+                        await _dp.Execute(query, obj, Ecom_db);
+                    }
+                }
+
+                return new ResponseDTO(true, "Consultation Ended Successfully");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> Get_15Mins_Upcomming_AppointmentList(Get_15Mins_Upcomming_AppointmentListResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = Get_15Mins_Upcomming_AppointmentListResDTO.consultation_bookings_select();
+                var data = (await _dp.SelectQuery<Get_15Mins_Upcomming_AppointmentListResDTO>(query, obj, Ecom_db)).ToList();
+                if (obj.consult_type_id != null)
+                {
+                    return new ResponseDTO(data.FirstOrDefault());
+                }
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
 
 
 

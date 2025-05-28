@@ -3,6 +3,12 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Ou
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\appsettings.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-delivery-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-delivery-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-doctor-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-doctor-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-pharmacy-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\Firebase\chc-pharmacy-firebase-adminsdk.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.deps.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\PubTmp\Out\chc_pharma_API.runtimeconfig.json

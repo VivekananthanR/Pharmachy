@@ -710,11 +710,16 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
 
         public long consultation_bookings_id { get; set; }
-        public long patient_id { get; set; }
-        public int consult_type_id { get; set; }
+        public long? patient_id { get; set; }
+        public int? consult_type_id { get; set; }
         public DateTime booking_datetime { get; set; }
         public string booking_status { get; set; }
         public TimeSpan consultation_time { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public string patient_name { get; set; }
+        public long? doctors_id { get; set; }
+        public Guid? doctor_gu_id { get; set; }
+        public string doctor_name { get; set; }
 
 
 
@@ -722,11 +727,15 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string consultation_bookings_Select()
         {
-            return $@"SELECT a.consultation_bookings_id, a.patient_id, a.consult_type_id, a.booking_datetime, a.booking_status, b.consultation_time 
+            return $@"SELECT a.consultation_bookings_id, a.patient_id,c.gu_id as patient_gu_id, c.patient_name,  a.doctors_id, d.gu_id as doctor_gu_id, d.doctor_name, a.consult_type_id, a.booking_datetime, a.booking_status, b.consultation_time 
                     FROM {Tbl.consultation_bookings} as a
                     LEFT join {Tbl.consultation_timings} as b
                     on a.consultation_timings_id = b.consultation_timings_id
-                        WHERE gu_id = @gu_id 
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON a.patient_id = c.patient_id AND c.is_active = 1
+                    LEFT JOIN {Tbl.doctors} AS d
+                    ON a.doctors_id = d.doctors_id AND d.is_active = 1
+                        WHERE a.gu_id = @gu_id 
                         AND a.is_active = 1;";
         }
 
@@ -815,11 +824,119 @@ namespace chc_pharma_API.DTO.ReqDTO
                     left join {Tbl.doctor_day_time} as b
                     on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and (@clinic_id IS NULL OR b.clinic_id = @clinic_id) and b.available_id = @available_id)  
                     LEFT JOIN {Tbl.consultation_bookings} AS c
-                    ON b.consultation_timings_id = c.consultation_timings_id AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    ON b.consultation_timings_id = c.consultation_timings_id AND ( booking_status = 'booking' AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE))
                     where a.is_active = 1 and a.priority_for_doctor_consulting is not null
                     order by priority_for_doctor_consulting";
         }
         #endregion
+    }
+
+    public class End_Call_ConsultationReqDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public string booking_status { get; set; }
+        public string payment_status { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
+        public long? consultation_notes_id { get; set; }
+        public string cancelled_by { get; set; }
+        public string cancelled_reason { get; set; }
+        public string notes { get; set; }
+
+        #region Query
+
+        internal static string consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.consultation_bookings}
+                    SET  completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime, booking_status = @booking_status, cancelled_by = @cancelled_by, reason = @cancelled_reason
+                    WHERE consultation_bookings_id = @consultation_bookings_id;";
+        }
+
+
+        internal static string consultation_notes_select()
+        {
+            return $@"Select consultation_notes_id 
+                    FROM {Tbl.consultation_notes}
+                    WHERE consultation_bookings_id = consultation_bookings_id;";
+        }
+
+        internal static string consultation_notes_insert()
+        {
+            return $@"INSERT INTO {Tbl.consultation_notes}
+                    (consultation_bookings_id, notes)
+                    VALUES(@consultation_bookings_id, @notes);";
+        }
+
+        internal static string consultation_notes_update()
+        {
+            return $@"UPDATE {Tbl.consultation_notes}
+                    SET notes = notes,modified_datetime = GETDATE()
+                    WHERE consultation_notes_id = @consultation_notes_id AND consultation_bookings_id = @consultation_bookings_id";
+        }
+
+
+        #endregion
+
+    }
+
+    public class Get_15Mins_Upcomming_AppointmentListResDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public int? consult_type_id { get; set; }
+        public string constult_type { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public Guid patient_gu_id { get; set; }
+        public long? doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public Guid doctor_gu_id { get; set; }
+
+        #region Query
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT a.consultation_bookings_id,
+                    a.gu_id,
+                    a.booking_datetime, 
+                    a.consult_type_id,
+                    d.constult_type,
+                    b.consultation_time,
+                    c.patient_id,
+                    c.patient_name,
+                    c.gu_id as patient_gu_id,
+                    e.doctors_id, 
+                    e.doctor_name,
+                    e.gu_id as doctor_gu_id
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.consultation_timings} AS b
+                    ON a.consultation_timings_id = b.consultation_timings_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON a.patient_id = c.patient_id and c.is_active = 1
+                    LEFT JOIN {Tbl.consult_type} AS d
+                    ON a.consult_type_id = d.consult_type_id
+                    LEFT JOIN {Tbl.doctors} AS e
+                    ON a.doctors_id = e.doctors_id
+                    WHERE a.is_active = 1
+                    AND (@doctors_id IS NULL OR a.doctors_id = @doctors_id)
+                    AND (@patient_id IS NULL OR a.patient_id = @patient_id)
+                    AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
+                    AND a.booking_status = 'booking'
+                    AND CAST(a.booking_datetime AS DATE) = CAST(GETDATE() AS DATE)
+                    AND CONVERT(TIME, DATEADD(MINUTE, 15, SYSDATETIME())) > b.consultation_time
+                    AND b.consultation_time BETWEEN 
+                            CONVERT(TIME, DATEADD(MINUTE, -15, SYSDATETIME())) AND 
+                            CONVERT(TIME, DATEADD(MINUTE, 30, SYSDATETIME()));";
+        }
+
+        #endregion
+    }
+
+    public class GetAgoraTokenReqDTO
+    {
+        public string channelName { get; set; }
+        public string callerType { get; set; }
     }
 
 }

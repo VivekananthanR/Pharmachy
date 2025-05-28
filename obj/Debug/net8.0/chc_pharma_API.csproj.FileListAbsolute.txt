@@ -171,3 +171,9 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\System.Mana
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\runtimes\win\lib\net7.0\System.Management.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\firebase-adminsdk.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-delivery-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-doctor-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-pharmacy-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-delivery-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-doctor-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-pharmacy-deviceTokens.json

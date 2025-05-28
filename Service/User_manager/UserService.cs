@@ -374,7 +374,7 @@ namespace chc_pharma_API.Service.User_manager
             {
                 if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_Details);
                 MasterEmployeeLoginResDTO data = await GetEmployeeDetails(obj);
-                if (data == null) return new ResponseDTO(false, ResponseMessage.Access_Denied);
+                if (data == null) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
 
                 if (obj.login_with_otp)
                 {
@@ -995,20 +995,20 @@ namespace chc_pharma_API.Service.User_manager
                 conObj.patient_id = obj.patient_id;
                 var upcomingAppointment = (await _consultationService.BookConsultationArray(conObj)).FirstOrDefault();
 
-                if (liveOrderSatus != null && upcomingAppointment != null)
-                {
-                    return new ResponseDTO(false, "Unable to delete account due to pending orders or upcoming bookings");
-                }
+                //if (liveOrderSatus != null && upcomingAppointment != null)
+                //{
+                //    return new ResponseDTO(false, "Unable to delete account due to pending orders or upcoming bookings");
+                //}
 
-                if (liveOrderSatus != null)
-                {
-                    return new ResponseDTO(false, "Unable to delete account due to pending orders");
-                }
+                //if (liveOrderSatus != null)
+                //{
+                //    return new ResponseDTO(false, "Unable to delete account due to pending orders");
+                //}
 
-                if (upcomingAppointment != null)
-                {
-                    return new ResponseDTO(false, "Unable to delete account due to upcoming bookings");
-                }
+                //if (upcomingAppointment != null)
+                //{
+                //    return new ResponseDTO(false, "Unable to delete account due to upcoming bookings");
+                //}
 
 
                 if (obj.otp == 0)
