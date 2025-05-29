@@ -359,7 +359,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? booking_datetime { get; set; }
         public long consultation_timings_id { get; set; }
         public TimeSpan consultation_time { get; set; }
-        public string direction_link {  get; set; }
+        public string direction_link { get; set; }
 
         internal static string appointmentBooking_trigger_message()
         {
@@ -539,7 +539,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public string clinic_location_latitude { get; set; }
-        public string clinic_location_longitude {  get; set; }
+        public string clinic_location_longitude { get; set; }
         public List<Prescription_productsResDTO> prescription_ProductsResDTOs { get; set; }
 
 
@@ -587,7 +587,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string phone_no { get; set; }
         public DateTime? created_datetime { get; set; }
         public long? prescription_order_id { get; set; }
-        public double? mrp {  get; set; }
+        public double? mrp { get; set; }
         public List<Prescription_productsResDTO> prescription_ProductsResDTOs { get; set; }
     }
 
@@ -797,7 +797,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? booking_datetime { get; set; }
         public string day_type { get; set; }
         public long doctors_id { get; set; }
-        public long? clinic_id { get; set; }    
+        public long? clinic_id { get; set; }
         public int consult_type_id { get; set; }
         public long? available_id { get; set; }
 
@@ -937,6 +937,84 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public string channelName { get; set; }
         public string callerType { get; set; }
+    }
+
+
+    public class Consultation_Reminding_SchedularResDTO
+    {
+        public long consultation_bookings_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public int? consult_type_id { get; set; }
+        public string constult_type { get; set; }
+        public TimeSpan consultation_time { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string patient_phone_no { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public long? doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public string doctor_phone_no { get; set; }
+        public Guid? doctor_gu_id { get; set; }
+        public string direction_link { get; set; }
+        public string google_review_link { get; set; }
+        public int? minutes_remaining { get; set; }
+        public string status { get; set; }
+
+
+        #region Query
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT a.consultation_bookings_id,
+                    a.gu_id,
+                    a.booking_datetime, 
+                    a.consult_type_id,
+                    d.constult_type,
+                    b.consultation_time,
+                    c.patient_id,
+                    c.patient_name,
+					c.phone_no as patient_phone_no,
+                    c.gu_id as patient_gu_id,
+                    e.doctors_id, 
+                    e.doctor_name,
+					e.phone_no as doctor_phone_no,
+                    e.gu_id as doctor_gu_id,
+					f.direction_link,
+					f.google_review_link,
+					 DATEDIFF(MINUTE, CONVERT(TIME, SYSDATETIME()), b.consultation_time) AS minutes_remaining,
+    CASE 
+        WHEN DATEDIFF(MINUTE, CONVERT(TIME, SYSDATETIME()), b.consultation_time) > 0 
+        THEN 'Upcoming'
+        WHEN DATEDIFF(MINUTE, CONVERT(TIME, SYSDATETIME()), b.consultation_time) < 0 
+        THEN 'Passed'
+        ELSE 'Now'
+    END AS status
+
+                    FROM {Tbl.consultation_bookings} AS a
+                    LEFT JOIN {Tbl.consultation_timings} AS b
+                    ON a.consultation_timings_id = b.consultation_timings_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON a.patient_id = c.patient_id and c.is_active = 1
+                    LEFT JOIN {Tbl.consult_type} AS d
+                    ON a.consult_type_id = d.consult_type_id
+                    LEFT JOIN {Tbl.doctors} AS e
+                    ON a.doctors_id = e.doctors_id
+					LEFT JOIN {Tbl.clinic_master} AS f
+					ON a.clinic_id = f.clinic_id
+                    WHERE a.is_active = 1
+                    AND (@doctors_id IS NULL OR a.doctors_id = @doctors_id)
+                    AND (@patient_id IS NULL OR a.patient_id = @patient_id)
+                    AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
+                    AND a.booking_status = 'booking'
+                    AND CAST(a.booking_datetime AS DATE) = CAST(GETDATE() AS DATE)
+                    AND CONVERT(TIME, DATEADD(MINUTE, 20, SYSDATETIME())) > b.consultation_time
+                    AND b.consultation_time BETWEEN 
+                            CONVERT(TIME, DATEADD(MINUTE, -20, SYSDATETIME())) AND 
+                            CONVERT(TIME, DATEADD(MINUTE, 30, SYSDATETIME()));";
+        }
+
+        #endregion
     }
 
 }

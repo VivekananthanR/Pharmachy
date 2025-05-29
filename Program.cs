@@ -91,6 +91,7 @@ builder.Services.AddScoped<ICallsService, CallsService>();
 builder.Services.AddSingleton<StandardTokenResDTO>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<StandardTokenService>();
+builder.Services.AddHostedService<BackgroundSchedulerService>();
 
 #region Logging Functions
 Log.Logger = new LoggerConfiguration()

@@ -472,6 +472,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int? day_id { get; set; }
         public long? consultation_timings_id { get; set; }
         public bool is_active { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public string day_type { get; set; }
 
 
         #region Query
@@ -510,6 +512,24 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"UPDATE {Tbl.doctor_available}
                     SET is_active = 1
                     WHERE available_id = @available_id";
+        }
+
+        internal static string days_select()
+        {
+            return $@"SELECT day_type 
+                    FROM {Tbl.days}
+                    WHERE day_id = @day_id";
+        }
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT consult_type_id
+                    FROM {Tbl.consultation_bookings}
+                    WHERE CAST(booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    AND consultation_timings_id = @consultation_timings_id
+                    AND consult_type_id = @consult_type_id
+                    AND booking_status = 'booking' 
+                    AND is_active = 1";
         }
 
         #endregion

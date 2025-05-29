@@ -596,6 +596,8 @@ namespace chc_pharma_API.Service.Doctor_manager
                 {
                     query = UpdateDoctorAvailableTimeReqDTO.doctor_available_select();
                     obj.available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
+
+                    
                     if (obj.available_id == 0)
                     {
                         query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
@@ -619,6 +621,46 @@ namespace chc_pharma_API.Service.Doctor_manager
                 }
                 else
                 {
+                    //try to revoke the slot today and tommarrow
+                    if (obj.is_active == false)
+                    {
+                        query = UpdateDoctorAvailableTimeReqDTO.days_select();
+
+                        obj.day_type = (await _dp.SelectQuery<string>(query, obj, Ecom_db)).FirstOrDefault();
+                        if (obj.day_type != null)
+                        {
+                            if (DateTime.Now.ToString("ddd") == obj.day_type)
+                            {
+                                obj.booking_datetime = DateTime.Now;
+                            }
+                            else if (DateTime.Today.AddDays(1).ToString("ddd") == obj.day_type)
+                            {
+                                obj.booking_datetime = DateTime.Today.AddDays(1);
+                            }
+
+                            if (obj.booking_datetime != null)
+                            {
+                                query = UpdateDoctorAvailableTimeReqDTO.consultation_bookings_select();
+                                int consult_type_id = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
+                                if (consult_type_id != 0)
+                                {
+                                    if (consult_type_id == 1)
+                                    {
+                                        return new ResponseDTO(false, "You have an online appointment, so this slot cannot be revoked.");
+                                    }
+                                    else if (consult_type_id == 2)
+                                    {
+                                        return new ResponseDTO(false, "You have a clinic appointment, so this slot cannot be revoked.");
+                                    }
+                                    else
+                                    {
+                                        return new ResponseDTO(false, "You have an appointment, so this slot cannot be revoked.");
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
                     int changed = await _dp.Execute(query, obj, Ecom_db);
                     if (changed == 0)
@@ -627,7 +669,63 @@ namespace chc_pharma_API.Service.Doctor_manager
                         await _dp.Execute(query, obj, Ecom_db);
                     }
                 }
-                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+
+
+
+                // Update and assign the clinic
+
+                query = $@"SELECT clinic_id 
+                            FROM {Tbl.doctor_available} as a
+                            LEFT JOIN {Tbl.doctor_day_time} as b
+                            ON a.available_id = b.available_id AND b.is_active = 1
+                            WHERE a.doctors_id = @doctors_id
+                            and a.consult_type_id = 2
+                            and a.is_active = 1
+                            GROUP BY clinic_id;";
+
+                var data = (await _dp.SelectQuery<long?>(query, new { doctors_id = obj.doctors_id }, Ecom_db)).ToList();
+
+                if (data != null && data.Count > 0)
+                {
+                    query = $@"DELETE {Tbl.clinic_doctor}
+                                WHERE doctors_id = @doctors_id 
+                                AND clinic_id NOT IN (SELECT value FROM STRING_SPLIT(@clinic_id, ','));";
+
+                    var clinic_id = string.Join(",", data);
+                    await _dp.Execute(query, new { doctors_id = obj.doctors_id, clinic_id = clinic_id }, Ecom_db);
+
+                    foreach (var item_clinic_id in data)
+                    {
+                        if (item_clinic_id == null) continue;
+
+                        obj.clinic_id = item_clinic_id;
+                        query = $@"UPDATE {Tbl.clinic_doctor}
+                                    SET is_active = 1
+                                    WHERE doctors_id = @doctors_id
+                                    AND clinic_id = @clinic_id;";
+                        int updated = await _dp.Execute(query, obj, Ecom_db);
+                        if(updated == 0)
+                        {
+                            query = $@"INSERT INTO {Tbl.clinic_doctor}
+                                    (clinic_id, doctors_id)
+                                    VALUES(@clinic_id, @doctors_id)";
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
+                    }
+                }
+                else
+                {
+                    query = $@"DELETE tbl_clinic_doctor
+                                WHERE doctors_id = @doctors_id;";
+
+                    await _dp.Execute(query, new { doctors_id = obj.doctors_id }, Ecom_db);
+                }
+
+
+
+
+
+                    return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
             }
             catch (Exception ex)
             {

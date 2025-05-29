@@ -93,7 +93,8 @@
         public string phone_no { get; set; }
         public string patient_name {  get; set; }
         public string booking_date { get; set; }
-        public string booking_time { get; set; }
+        public string? booking_time { get; set; }
+        public string direction_link { get; set; }
     }
     
     public class ChcReminderOnlineAppointmentDoctorReqDTO

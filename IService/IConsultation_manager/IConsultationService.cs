@@ -34,7 +34,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj);
         Task<ResponseDTO> End_Call_Consultation(End_Call_ConsultationReqDTO obj);
         Task<ResponseDTO> Get_15Mins_Upcomming_AppointmentList(Get_15Mins_Upcomming_AppointmentListResDTO obj);
-
+        Task<ResponseDTO> Consultation_Reminding_Schedular();
         Task<ResponseDTO> ERMBookAppointment(Book_appointmentReqDTO obj);
         Task<ResponseDTO> ERMReschedulAppointment(AppointmentDateReqDTO obj);
     }

@@ -1,0 +1,9 @@
+2025-05-29 17:05:34.585 +05:30 [ERR] (New Error) => Object = {"available_id":10042,"consult_type_id":2,"doctors_id":3,"clinic_id":4,"day_time_id":10588,"day_id":5,"consultation_timings_id":26,"is_active":false,"booking_datetime":"2025-05-29T17:04:45.6710439+05:30","day_type":"Thu","$type":"UpdateDoctorAvailableTimeReqDTO"} and Error = System.Data.DataException: Error parsing column 0 (clinic_id=<null>)
+ ---> System.InvalidCastException: Null object cannot be converted to a value type.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Dapper.SqlMapper.GetValue[T](DbDataReader reader, Type effectiveType, Object val) in /_/Dapper/SqlMapper.cs:line 1366
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3928
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 455
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.UpdateDoctorAvailableTime(UpdateDoctorAvailableTimeReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 686

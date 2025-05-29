@@ -10114,6 +10114,10 @@
           "booking_time": {
             "type": "string",
             "nullable": true
+          },
+          "direction_link": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -13481,6 +13485,15 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "booking_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "day_type": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

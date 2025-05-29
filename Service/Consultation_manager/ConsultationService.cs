@@ -446,11 +446,11 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     string token = GenerateRtcToken(channelName, expiration_timestamp);
 
-                    if(data.patient_gu_id == null)
+                    if (data.patient_gu_id == null)
                     {
                         return new ResponseDTO(false, "Patient not found");
                     }
-                    else if(data.doctor_gu_id == null)
+                    else if (data.doctor_gu_id == null)
                     {
                         return new ResponseDTO(false, "Doctor not found");
                     }
@@ -1127,6 +1127,101 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> Consultation_Reminding_Schedular()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                Get_15Mins_Upcomming_AppointmentListResDTO reqobj = new Get_15Mins_Upcomming_AppointmentListResDTO();
+
+                query = Consultation_Reminding_SchedularResDTO.consultation_bookings_select();
+                var data = (await _dp.SelectQuery<Consultation_Reminding_SchedularResDTO>(query, reqobj, Ecom_db)).ToList();
+                if (data != null && data.Count() > 0)
+                {
+                    foreach (var item in data)
+                    {
+                        if (item.minutes_remaining == 15 || item.minutes_remaining == 5)
+                        {
+                            if (item.constult_type == "Online")
+                            {
+                                #region Patient
+                                if (item.patient_phone_no != null && item.patient_phone_no != "")
+                                {
+                                    ChcReminderClinicAppointmentPatientReqDTO oarp = new ChcReminderClinicAppointmentPatientReqDTO();
+                                    oarp.phone_no = item.patient_phone_no;
+                                    oarp.patient_name = item.patient_name;
+                                    oarp.booking_date = item.booking_datetime != null ? item.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                    oarp.booking_time = DateTime.Today.Add(item.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                    await _iqberrychatService.Chc_Reminder_Online_Appointment_Patient(oarp);
+                                }
+                                #endregion
+
+                                #region Doctor
+                                if (item.doctor_phone_no != null && item.doctor_phone_no != "")
+                                {
+                                    ChcReminderOnlineAppointmentDoctorReqDTO oard = new ChcReminderOnlineAppointmentDoctorReqDTO();
+
+                                    oard.phone_no = item.doctor_phone_no;
+                                    oard.doctor_name = item.doctor_name;
+                                    oard.booking_date = item.booking_datetime != null ? item.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                    oard.booking_time = DateTime.Today.Add(item.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                    oard.app_link = CommonFunctions.app_link_android;
+                                    await _iqberrychatService.Chc_Reminder_Online_Appointment_Doctor(oard);
+                                }
+                                #endregion
+                            }
+                            else
+                            {
+                                #region Patient
+                                if (item.patient_phone_no != null && item.patient_phone_no != "")
+                                {
+                                    ChcReminderClinicAppointmentPatientReqDTO carp = new ChcReminderClinicAppointmentPatientReqDTO();
+                                    carp.phone_no = item.patient_phone_no;
+                                    carp.patient_name = item.patient_name;
+                                    carp.booking_date = item.booking_datetime != null ? item.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                    carp.booking_time = DateTime.Today.Add(item.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                    carp.direction_link = item.direction_link;
+                                    await _iqberrychatService.Chc_Reminder_Clinic_Appointment_Patient(carp);
+                                }
+                                #endregion
+
+                                #region Doctor
+                                if (item.doctor_phone_no != null && item.doctor_phone_no != "")
+                                {
+                                    ChcReminderClinicAppointmentDoctorReqDTO card = new ChcReminderClinicAppointmentDoctorReqDTO();
+
+                                    card.phone_no = item.doctor_phone_no;
+                                    card.doctor_name = item.doctor_name;
+                                    card.booking_time = DateTime.Today.Add(item.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                    card.direction_link = CommonFunctions.app_link_android;
+                                    await _iqberrychatService.Chc_Reminder_Clinic_Appointment_Doctor(card);
+                                }
+                                #endregion
+
+
+                            }
+                    }
+
+                    //if(item.minutes_remaining == 0 && item.status == "Now")
+                    //{
+
+                    //}
+
+                    //if(item.minutes_remaining < -1 )
+                    //{
+                    //    var passed = 1;
+                    //}
+                }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<ResponseDTO> ERMReschedulAppointment(AppointmentDateReqDTO obj)
         {

@@ -869,7 +869,6 @@ namespace chc_pharma_API.Service.Home_manager
                         var data = (await _dp.SelectQuery<dynamic>(Add_and_Update_Product_MasterReqDTO.product_img_select(), product_params, Ecom_db)).ToList();
                         if (data.Count > 0)
                         {
-
                             foreach (var item in data)
                             {
                                 CommonFunctions.DeleteImage(Path.Combine(Directory.GetCurrentDirectory(), item.img_name));

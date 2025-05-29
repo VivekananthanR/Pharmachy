@@ -472,10 +472,12 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                parameters.Add(new Parameter { type = "text", text = obj.direction_link });
+                
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
-                whatsappBasicReqDTO.template_name = "reminder_clinic_appointment";
+                whatsappBasicReqDTO.template_name = "reminder_clinic_appointment_patient";
                 whatsappBasicReqDTO.bodyParameters = parameters;
 
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);
