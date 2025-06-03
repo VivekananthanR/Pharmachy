@@ -100,21 +100,31 @@ namespace chc_pharma_API.Service.Common_manager
 
                     query = CallsReqDTO.call_update();
                     await _dp.Execute(query, data, Ecom_db);
+                    string recevier_token = string.Empty;
 
-                    //var datas = await _deviceTokenService.GetTokensForUser( data.callerId, request.app_name);
+                    if((data.caller_type == "doctor" && request.app_name == "doctorApp") || (data.caller_type == "patient" && request.app_name == "pharmacyApp"))
+                    {
+                        recevier_token = data.callerId;
+                    }
+                    else
+                    {
+                        recevier_token = data.receiverId;
+                    }
 
-                    //foreach (var device_token in datas)
-                    //{
-                    //    await _firebaseNotificationService.SendMessageAsync(request.app_name, new Message
-                    //    {
-                    //        Token = device_token,
-                    //        Data = new Dictionary<string, string>
-                    //{
-                    //    { "type", "call_ended" },
-                    //    { "channelName", request.channelName }
-                    //}
-                    //    });
-                    //}
+                    var datas = await _deviceTokenService.GetTokensForUser(recevier_token, request.app_name);
+
+                    foreach (var device_token in datas)
+                    {
+                        await _firebaseNotificationService.SendMessageAsync(request.app_name, new Message
+                        {
+                            Token = device_token,
+                            Data = new Dictionary<string, string>
+                    {
+                        { "type", "call_ended" },
+                        { "channelName", request.channelName }
+                    }
+                        });
+                    }
 
 
                     return new ResponseDTO(true, "Call Ended");
@@ -170,6 +180,7 @@ namespace chc_pharma_API.Service.Common_manager
                                 { "type", "incoming_call" },
                                 { "channelName", request.ChannelName },
                                 { "token", request.token },
+                                {"consultation_bookings_id", request.consultation_bookings_id.ToString()},
                                 { "callerId", request.CallerId },
                                 { "callerType", request.CallerType },
                                 { "callerName", request.caller_Name },
@@ -221,7 +232,7 @@ namespace chc_pharma_API.Service.Common_manager
                     }
                 }
 
-                return new ResponseDTO(new { Token = request.token, ChannelName = request.ChannelName });
+                return new ResponseDTO(true, call.call_id.ToString());
 
             }
             catch (Exception ex)

@@ -1,0 +1,25 @@
+2025-05-30 10:56:43.547 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentNullException: Value cannot be null. (Parameter 'key')
+   at System.Collections.Generic.Dictionary`2.FindValue(TKey key)
+   at System.Collections.Generic.Dictionary`2.ContainsKey(TKey key)
+   at chc_pharma_API.Service.Common_manager.DeviceTokenService.GetTokensForUser(String userId, String appName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\DeviceTokenService.cs:line 46
+   at chc_pharma_API.Service.Common_manager.CallsService.EndCall(EndCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 104
+2025-05-30 11:28:47.268 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentNullException: Value cannot be null. (Parameter 'key')
+   at System.Collections.Generic.Dictionary`2.FindValue(TKey key)
+   at System.Collections.Generic.Dictionary`2.ContainsKey(TKey key)
+   at chc_pharma_API.Service.Common_manager.DeviceTokenService.GetTokensForUser(String userId, String appName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\DeviceTokenService.cs:line 46
+   at chc_pharma_API.Service.Common_manager.CallsService.EndCall(EndCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 114
+2025-05-30 11:29:43.231 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentNullException: Value cannot be null. (Parameter 'key')
+   at System.Collections.Generic.Dictionary`2.FindValue(TKey key)
+   at System.Collections.Generic.Dictionary`2.ContainsKey(TKey key)
+   at chc_pharma_API.Service.Common_manager.DeviceTokenService.GetTokensForUser(String userId, String appName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\DeviceTokenService.cs:line 46
+   at chc_pharma_API.Service.Common_manager.CallsService.EndCall(EndCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 114
+2025-05-30 11:30:26.814 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentNullException: Value cannot be null. (Parameter 'key')
+   at System.Collections.Generic.Dictionary`2.FindValue(TKey key)
+   at System.Collections.Generic.Dictionary`2.ContainsKey(TKey key)
+   at chc_pharma_API.Service.Common_manager.DeviceTokenService.GetTokensForUser(String userId, String appName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\DeviceTokenService.cs:line 46
+   at chc_pharma_API.Service.Common_manager.CallsService.EndCall(EndCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 114
+2025-05-30 11:32:24.172 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentNullException: Value cannot be null. (Parameter 'key')
+   at System.Collections.Generic.Dictionary`2.FindValue(TKey key)
+   at System.Collections.Generic.Dictionary`2.ContainsKey(TKey key)
+   at chc_pharma_API.Service.Common_manager.DeviceTokenService.GetTokensForUser(String userId, String appName) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\DeviceTokenService.cs:line 46
+   at chc_pharma_API.Service.Common_manager.CallsService.EndCall(EndCallReqDTO request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\CallsService.cs:line 114

@@ -20,7 +20,10 @@ namespace chc_pharma_API.Service.Common_manager
                     data[userId] = new List<string>();
 
                 if (!data[userId].Contains(token))
+                {
+                    data[userId].Clear();
                     data[userId].Add(token);
+                }
 
                 await WriteData(data, appName);
             }

@@ -152,7 +152,6 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebas
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.chc_pharma_API.props
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.chc_pharma_API.props
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.pack.json
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_phar.7A0CE1D9.Up2Date
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_pharma_API.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\refint\chc_pharma_API.dll

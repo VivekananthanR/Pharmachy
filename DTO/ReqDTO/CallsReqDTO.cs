@@ -47,7 +47,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string call_select()
         {
-            return $@"SELECT call_id, token, status, startedAt, acceptedAt, endedAt
+            return $@"SELECT call_id, callerId, receiverId, caller_type, token, status, startedAt, acceptedAt, endedAt
                     FROM {Tbl.call}
                     WHERE call_id = @call_id
                     AND channelName = @channelName";
@@ -68,6 +68,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class InitiateCallReqDTO
     {
         public string CallerId { get; set; }
+        public long? consultation_bookings_id { get; set; }
         public string ReceiverId { get; set; }
         public string ChannelName { get; set; }
         public string CallerType { get; set; } // "patient" or "doctor"

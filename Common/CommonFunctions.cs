@@ -34,8 +34,8 @@ namespace chc_pharma_API.Common
         #region Live or local
         public static bool DataOnLive()
         {
-            return false; // If its Local
-            //return true; // If its Live
+            //return false; // If its Local
+            return true; // If its Live
         }
         #endregion
 
@@ -49,7 +49,7 @@ namespace chc_pharma_API.Common
                 //Live
                 if (db == "ecom")
                 {
-                    return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=chc_pharma_testing_DB;User ID=sa;Password=test@1234;Encrypt=False;";
+                    return "Data Source=EC2AMAZ-LEO11MO\\SQLEXPRESS;Initial Catalog=chc_pharma_DB;User ID=sa;Password=test@1234;Encrypt=False;";
 
                 }
                 if (db == "emr")

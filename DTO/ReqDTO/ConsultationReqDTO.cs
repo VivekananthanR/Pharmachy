@@ -924,9 +924,9 @@ namespace chc_pharma_API.DTO.ReqDTO
                     AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
                     AND a.booking_status = 'booking'
                     AND CAST(a.booking_datetime AS DATE) = CAST(GETDATE() AS DATE)
-                    AND CONVERT(TIME, DATEADD(MINUTE, 15, SYSDATETIME())) > b.consultation_time
+                    AND CONVERT(TIME, DATEADD(MINUTE, 30, SYSDATETIME())) > b.consultation_time
                     AND b.consultation_time BETWEEN 
-                            CONVERT(TIME, DATEADD(MINUTE, -15, SYSDATETIME())) AND 
+                            CONVERT(TIME, DATEADD(MINUTE, -30, SYSDATETIME())) AND 
                             CONVERT(TIME, DATEADD(MINUTE, 30, SYSDATETIME()));";
         }
 

@@ -473,10 +473,12 @@ namespace chc_pharma_API.Service.Consultation_manager
                     request.ChannelName = channelName;
                     request.CallerType = callerType;
                     request.token = token;
+                    request.consultation_bookings_id = data.consultation_bookings_id;
 
-                    await _callsService.InitiateCall(request);
+                     ResponseDTO newobj =  await _callsService.InitiateCall(request);
 
-                    return new ResponseDTO(new { token = token });
+
+                    return new ResponseDTO(new { token = token, call_id = newobj.Message });
                 }
                 else
                 {

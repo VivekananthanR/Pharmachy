@@ -12006,6 +12006,11 @@
             "type": "string",
             "nullable": true
           },
+          "consultation_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "receiverId": {
             "type": "string",
             "nullable": true
