@@ -4813,6 +4813,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "GetEmployeeDetails",
+    "RelativePath": "api/User/GetEmployeeDetails",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "EmployeeId",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
     "Method": "GetPatientDetails",
     "RelativePath": "api/User/GetPatientDetails",
     "HttpMethod": "GET",

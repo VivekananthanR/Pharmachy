@@ -13,6 +13,10 @@ using chc_pharma_API.IService.IUser_manager;
 using chc_pharma_API.Service.Clinic_manager;
 using chc_pharma_API.Service.Common_manager;
 using Microsoft.AspNetCore.Mvc;
+using Nancy.Json;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
 {
@@ -27,12 +31,13 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IClinicService _clinicService;
         private readonly IOrderService _orderService;
         private readonly IConsultationService _consultationService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IOrderService orderService, IConsultationService consultationService)
+        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IOrderService orderService, IConsultationService consultationService, IHttpClientFactory httpClientFactory)
         {
             _dp = dp;
             _config = config;
@@ -46,6 +51,7 @@ namespace chc_pharma_API.Service.User_manager
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _qikberrychatService = qikberrychatService;
+            _httpClientFactory = httpClientFactory;
         }
 
         //public async Task<ResponseDTO> VerifyOtp(SignUpReqDTO obj)
@@ -750,6 +756,30 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> GetEmployeeDetails(string EmployeeId)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId="+EmployeeId;
+                var response = await client.GetAsync(apiUrl);
+                var responseBody = await response.Content.ReadAsStringAsync();
+                var employeeResponse = JsonSerializer.Deserialize<ApiResponse>(responseBody, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+                return new ResponseDTO(employeeResponse.data.FirstOrDefault());
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(EmployeeId, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj)
         {
@@ -1190,4 +1220,27 @@ namespace chc_pharma_API.Service.User_manager
 
 
     }
+
+
+    public class Employee
+    {
+        public string m_StaffID { get; set; }
+        public string m_FName { get; set; }
+        public string m_Designation { get; set; }
+        public string m_Email { get; set; }
+        public string m_Password { get; set; }
+        public string m_Mobile { get; set; }
+        public string m_Status { get; set; }
+        public string m_Team { get; set; }
+        public string m_Base { get; set; }
+        public DateTime m_DOB { get; set; }
+    }
+
+    public class ApiResponse
+    {
+        public bool status { get; set; }
+        public string errorCode { get; set; }
+        public List<Employee> data { get; set; }
+    }
+
 }

@@ -240,6 +240,16 @@ namespace chc_pharma_API.Controllers.User_manager
         #endregion
 
 
+        #region HttpGet=api/User/GetEmployeeDetails?EmployeeId=
+        [HttpGet("GetEmployeeDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetEmployeeDetails(string EmployeeId)
+        {
+            return await _userService.GetEmployeeDetails(EmployeeId);
+        }
+        #endregion
+
+
+
 
         #region EMR
 

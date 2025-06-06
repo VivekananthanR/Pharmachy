@@ -176,3 +176,4 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\ch
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-delivery-deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-doctor-deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-pharmacy-deviceTokens.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
