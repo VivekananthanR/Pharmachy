@@ -8,10 +8,6 @@ using chc_pharma_API.IService.IToken;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 using AgoraIO.Rtc;
 using System.Globalization;
-using System.Security.Cryptography;
-using ZstdSharp.Unsafe;
-using Google.Apis.Json;
-using System.Net.Quic;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {

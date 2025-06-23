@@ -4,12 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
-using chc_pharma_API.IService.IHome_manager;
-using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Common_manager;
-using chc_pharma_API.Service.Home_manager;
-using System.Reflection.Metadata.Ecma335;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -166,14 +161,14 @@ namespace chc_pharma_API.Service.Clinic_manager
             {
 
                 query = AddUpdateEmployeeReqDTO.employee_master_select_validation();
-                AddUpdateEmployeeReqDTO addUpdateEmployeeReqDTO = (await _dp.SelectQuery<AddUpdateEmployeeReqDTO>(query,obj,Ecom_db)).FirstOrDefault();
-                if(addUpdateEmployeeReqDTO != null)
+                AddUpdateEmployeeReqDTO addUpdateEmployeeReqDTO = (await _dp.SelectQuery<AddUpdateEmployeeReqDTO>(query, obj, Ecom_db)).FirstOrDefault();
+                if (addUpdateEmployeeReqDTO != null)
                 {
-                    if(addUpdateEmployeeReqDTO.phone_no == obj.phone_no)
+                    if (addUpdateEmployeeReqDTO.phone_no == obj.phone_no)
                     {
                         return new ResponseDTO(false, "Phone no is already exists");
                     }
-                    else if(addUpdateEmployeeReqDTO.email_id == obj.email_id)
+                    else if (addUpdateEmployeeReqDTO.email_id == obj.email_id)
                     {
                         return new ResponseDTO(false, "Email Id is already exists");
                     }
@@ -340,17 +335,24 @@ namespace chc_pharma_API.Service.Clinic_manager
                 DeliveryPersonLoginResDTO data = await GetEmployeeDetails(obj);
                 if (data == null || data.emp_type_id != 4) return new ResponseDTO(false, ResponseMessage.Access_Denied);
 
+
+
                 if (obj.otp == null || obj.otp == 0)
                 {
                     obj.otp = CommonFunctions.GenerateOtp(6);
 
+                    //For the Playstore console Demo Login purpuse we use common number
+                    if (obj.phone_no == "9344966283") obj.otp = 123456;
+
                     #region send Otp to sms and email
 
-                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
-                    otpObj.phone_no = obj.phone_no;
-                    otpObj.otp = obj.otp;
-
-                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    if (obj.phone_no != "9344966283")
+                    {
+                        ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                        otpObj.phone_no = obj.phone_no;
+                        otpObj.otp = obj.otp;
+                        await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    }
                     #endregion
 
                     query = MasterEmployeeLoginReqDTO.Send_otp_insert();
@@ -370,6 +372,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         return new ResponseDTO(data);
                     }
                 }
+
             }
             catch (Exception ex)
             {
@@ -446,7 +449,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             try
             {
 
-                if(obj.order_status == "delivered")
+                if (obj.order_status == "delivered")
                 {
                     if (obj.verify_otp == null || obj.verify_otp == 0)
                     {
@@ -454,7 +457,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                 }
 
-                if (obj.order_status == "hold" || (await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.orders_select(),obj,Ecom_db)).Any())
+                if (obj.order_status == "hold" || (await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.orders_select(), obj, Ecom_db)).Any())
                 {
                     query = EndDeliveryReqDTO.delivery_details_update(obj);
                     await _dp.Execute(query, obj, Ecom_db);
@@ -473,7 +476,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         return new ResponseDTO(true, "Thank You for Delivery");
                     }
-                    else return new ResponseDTO(true,"Delivery Hold");
+                    else return new ResponseDTO(true, "Delivery Hold");
                 }
                 else
                 {
@@ -489,7 +492,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> DeliveryHistoryList(long emp_id, string order_status)
         {
             ErrorMessage = string.Empty;
@@ -526,13 +529,13 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(emp_id+", "+order_status, ex.ToString());
+                CommonFunctions.ILoging(emp_id + ", " + order_status, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> GetOrderHoldReasonList()
         {
             ErrorMessage = string.Empty;
@@ -552,7 +555,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> OrderDeliveredByList()
         {
             ErrorMessage = string.Empty;
@@ -572,7 +575,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        
+
         public async Task<ResponseDTO> GetDosageList()
         {
             ErrorMessage = string.Empty;
@@ -595,7 +598,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-         
+
         public async Task<ResponseDTO> Get_City_Area(long? main_city_id)
         {
             ErrorMessage = string.Empty;
@@ -608,7 +611,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             GROUP BY area_name
 							ORDER BY area_name";
 
-                var data = (await _dp.SelectQuery<dynamic>(query,new { main_city_id = main_city_id }, Ecom_db)).ToList();
+                var data = (await _dp.SelectQuery<dynamic>(query, new { main_city_id = main_city_id }, Ecom_db)).ToList();
                 return new ResponseDTO(data);
 
             }

@@ -64,11 +64,6 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\chc_pharm
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\chc_pharma_API.sourcelink.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.build.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.development.json
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.chc_pharma_API.Microsoft.AspNetCore.StaticWebAssets.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.build.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.buildMultiTargeting.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.buildTransitive.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.pack.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\scopedcss\bundle\chc_pharma_API.styles.css
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\chc_phar.7A0CE1D9.Up2Date
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\chc_pharma_API.dll
@@ -78,7 +73,6 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\chc_pharm
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\ref\chc_pharma_API.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\chc_pharma_API.staticwebassets.endpoints.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.build.endpoints.json
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets\msbuild.chc_pharma_API.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.upToDateCheck.txt
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\AgoraIO.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Crc32.NET.dll
@@ -100,3 +94,8 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Firebase\
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Firebase\chc-doctor-firebase-adminsdk.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Firebase\chc-pharmacy-deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Release\net8.0\Firebase\chc-pharmacy-firebase-adminsdk.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rpswa.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjimswa.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjsmrazor.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjsmcshtml.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.build.json.cache

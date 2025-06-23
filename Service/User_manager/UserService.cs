@@ -210,13 +210,17 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     obj.otp = CommonFunctions.GenerateOtp(6);
 
+                    //For the Playstore console Demo Login purpuse we use common number
+                    if (obj.phone_no == "8056661324") obj.otp = 123456;
                     #region send Otp to sms and email
+                    if (obj.phone_no != "8056661324")
+                    {
+                        ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                        otpObj.phone_no = obj.phone_no;
+                        otpObj.otp = obj.otp;
 
-                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
-                    otpObj.phone_no = obj.phone_no;
-                    otpObj.otp = obj.otp;
-
-                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                        await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    }
                     #endregion
 
                     query = VerifyOtpReqDTO.Send_otp_insert(obj);
@@ -335,14 +339,18 @@ namespace chc_pharma_API.Service.User_manager
                 if (obj.otp == 0)
                 {
                     obj.otp = CommonFunctions.GenerateOtp(6);
+                    //For the Playstore console Demo Login purpuse we use common number
+                    if (obj.phone_no == "8056661324") obj.otp = 123456;
 
                     #region send Otp to sms and email
+                    if (obj.phone_no != "8056661324")
+                    {
+                        ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                        otpObj.phone_no = obj.phone_no;
+                        otpObj.otp = obj.otp;
 
-                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
-                    otpObj.phone_no = obj.phone_no;
-                    otpObj.otp = obj.otp;
-
-                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                        await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    }
                     #endregion
 
                     query = PatientLoginReqDTO.Send_otp_insert(obj);
@@ -763,7 +771,7 @@ namespace chc_pharma_API.Service.User_manager
             try
             {
                 var client = _httpClientFactory.CreateClient();
-                var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId="+EmployeeId;
+                var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId=" + EmployeeId;
                 var response = await client.GetAsync(apiUrl);
                 var responseBody = await response.Content.ReadAsStringAsync();
                 var employeeResponse = JsonSerializer.Deserialize<ApiResponse>(responseBody, new JsonSerializerOptions

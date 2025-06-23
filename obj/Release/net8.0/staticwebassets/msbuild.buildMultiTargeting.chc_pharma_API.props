@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\build\chc_pharma_API.props" />
-</Project>

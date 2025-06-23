@@ -1,8 +1,5 @@
-﻿using chc_pharma_API.DTO.ReqDTO;
-using chc_pharma_API.IService.IConsultation_manager;
-using chc_pharma_API.IService.IStandard_api;
+﻿using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.Service.Token;
-using System.Runtime.Intrinsics.Arm;
 
 namespace chc_pharma_API.Service.Common_manager
 {

@@ -146,12 +146,6 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\scopedcss\b
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.build.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.development.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.chc_pharma_API.Microsoft.AspNetCore.StaticWebAssets.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.chc_pharma_API.Microsoft.AspNetCore.StaticWebAssetEndpoints.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.build.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.buildMultiTargeting.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets\msbuild.buildTransitive.chc_pharma_API.props
-D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.pack.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_phar.7A0CE1D9.Up2Date
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_pharma_API.dll
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\refint\chc_pharma_API.dll
@@ -177,3 +171,8 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\ch
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-doctor-deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\bin\Debug\net8.0\Firebase\chc-pharmacy-deviceTokens.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\rpswa.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\rjimswa.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\rjsmrazor.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\staticwebassets.build.json.cache

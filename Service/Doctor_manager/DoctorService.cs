@@ -750,14 +750,18 @@ namespace chc_pharma_API.Service.Doctor_manager
                 if (obj.otp == null || obj.otp == 0)
                 {
                     obj.otp = CommonFunctions.GenerateOtp(6);
+                    //For the Playstore console Demo Login purpuse we use common number
+                    if (obj.phone_no == "8056661324") obj.otp = 123456;
 
                     #region send Otp to sms and email
+                    if (obj.phone_no != "8056661324")
+                    {
+                        ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
+                        otpObj.phone_no = obj.phone_no;
+                        otpObj.otp = obj.otp;
 
-                    ChcOtpForLoggingReqDTO otpObj = new ChcOtpForLoggingReqDTO();
-                    otpObj.phone_no = obj.phone_no;
-                    otpObj.otp = obj.otp;
-
-                    await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                        await _qikberrychatService.Chc_Otp_For_Logging(otpObj);
+                    }
                     #endregion
 
                     query = DoctorLoginReqDTO.doctors_insert();

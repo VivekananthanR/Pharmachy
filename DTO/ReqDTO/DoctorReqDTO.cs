@@ -676,11 +676,12 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string consultation_bookings_select()
         {
-            return $@"SELECT a.consultation_bookings_id, a.gu_id, a.booking_datetime, a.booking_status, a.payment_status, a.doctors_id,
+            return $@"SELECT a.consultation_bookings_id, a.gu_id, a.booking_datetime, a.booking_status, a.payment_status, a.doctors_id, a.amount, a.cancelled_by, a.reason,
                     b.patient_id, b.patient_name, b.phone_no, b.gender,
                     c.consult_type_id,c.constult_type,
                     d.consultation_timings_id,d.consultation_time,
-                    e.clinic_id,e.clinic_name,e.house_no_and_name, e.street_name, e.area_name, e.city, e.direction_link
+                    e.clinic_id,e.clinic_name,e.house_no_and_name, e.street_name, e.area_name, e.city, e.direction_link,
+                    f.notes
                     FROM {Tbl.consultation_bookings} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
@@ -690,6 +691,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ON a.consultation_timings_id = d.consultation_timings_id
                     LEFT JOIN {Tbl.clinic_master} AS e
                     ON a.clinic_id = e.clinic_id
+                    LEFT JOIN {Tbl.consultation_notes} AS f
+					ON a.consultation_bookings_id = f.consultation_bookings_id AND f.is_active = 1
                     WHERE 
                     doctors_id = @doctors_id and a.is_active = 1
                     AND (@consult_type_id IS NULL OR a.consult_type_id = @consult_type_id)
@@ -710,6 +713,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? booking_datetime { get; set; }
         public string booking_status { get; set; }
         public string payment_status { get; set; }
+        public double amount { get; set; }
+        public string cancelled_by { get; set; }
+        public string reason { get; set; }
         public long? doctors_id { get; set; }
         public long? patient_id { get; set; }
         public string patient_name { get; set; }
@@ -726,6 +732,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string area_name { get; set; }
         public string city { get; set; }
         public string direction_link { get; set; }
+        public string notes { get; set; }
     }
 
 }
