@@ -91,6 +91,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double DefaultDiscountPercentage { get; set; }
         public DateTime? LastModifiedOn {  get; set; }
         public double PerUnitSalesPrice {  get; set; }
+        public string description { get; set; }
+        public bool? is_active { get; set; }
+        public bool? with_prescription { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
         #region Query
