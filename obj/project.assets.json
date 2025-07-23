@@ -7689,7 +7689,7 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Developer2\\.nuget\\packages\\": {},
+    "C:\\Users\\admin\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
@@ -7698,14 +7698,14 @@
       "projectUniqueName": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
       "projectName": "chc_pharma_API",
       "projectPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
-      "packagesPath": "C:\\Users\\Developer2\\.nuget\\packages\\",
+      "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
       "outputPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\Developer2\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -7819,7 +7819,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.301/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
