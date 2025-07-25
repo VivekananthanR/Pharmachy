@@ -51,6 +51,14 @@ namespace chc_pharma_API.Controllers.Emr_manager
         }
         #endregion
 
+        #region HttpPost=api/EmrMedical/EMRDownLoadExcelPatientReport
+        [HttpGet("EMRDownLoadExcelPatientReport")]
+        public async Task<ActionResult<ResponseDTO>> EMRDownLoadExcelPatientReport(long? clinic_id)
+        {
+            return await _emrMedicalService.EMRDownLoadExcelPatientReport(clinic_id);
+        }
+        #endregion
+
 
         #region HttpPost=api/EmrMedical/EMRDeleteAppointment
         [HttpPost("EMRDeleteAppointment"), Authorize]

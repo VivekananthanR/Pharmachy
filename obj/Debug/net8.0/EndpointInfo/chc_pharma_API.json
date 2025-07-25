@@ -4360,6 +4360,45 @@
         }
       }
     },
+    "/api/EmrMedical/EMRDownLoadExcelPatientReport": {
+      "get": {
+        "tags": [
+          "EmrMedical"
+        ],
+        "parameters": [
+          {
+            "name": "clinic_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/EmrMedical/EMRDeleteAppointment": {
       "post": {
         "tags": [
@@ -13025,6 +13064,18 @@
           "perUnitSalesPrice": {
             "type": "number",
             "format": "double"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "with_prescription": {
+            "type": "boolean",
+            "nullable": true
           },
           "productImgReqDTOs": {
             "type": "array",

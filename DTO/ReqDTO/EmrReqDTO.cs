@@ -159,8 +159,8 @@ VALUES(@bill_id,@product_id,@product_name,@mrp,@quantity,@gst_percentage,@taxabl
     public class DeleteAppointment
     {
 
-        public long appointment_id {  get; set; }
-        public long modified_by {  get; set; }
+        public long appointment_id { get; set; }
+        public long modified_by { get; set; }
         public bool is_active { get; set; }
 
         #region Query
@@ -259,7 +259,44 @@ OR
 ;";
         }
 
+
+      
         #endregion
+
+
+    }
+
+    public class EMRDownLoadExcelPatientReportResDTO
+    {
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public string gender { get; set; }
+        public string date_of_birth { get; set; }
+        public int? age { get; set; }
+        public string created_datetime { get; set; }
+        public int? clinic_id { get; set; }
+        public string area_name { get; set; }
+
+        internal static string EMR_patients_select()
+        {
+            return $@"SELECT a.patient_name, a.phone_no, a.email_id,
+                    CASE
+                        WHEN a.gender = 'M' THEN 'Male'
+                        WHEN a.gender = 'F' THEN 'Female'
+                        ELSE NULL
+                    END AS gender,
+convert(varchar, a.date_of_birth, 105) as date_of_birth, a.age, convert(varchar, a.created_datetime, 105) as created_datetime,
+                    c.clinic_id, c.area_name
+                    FROM {Tbl.EMR_patients} AS a
+                    LEFT JOIN {Tbl.EMR_user_master} AS b
+                    ON a.created_by = b.user_id
+                    LEFT JOIN {Tbl.EMR_clinic_master} AS c
+                    ON b.clinic_id = c.clinic_id
+                    where a.is_active = 1 AND @clinic_id IS NULL OR c.clinic_id = @clinic_id;";
+        }
+
+
     }
 
 
