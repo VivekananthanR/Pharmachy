@@ -3,7 +3,7 @@
 <Project>
   <PropertyGroup>
     <_PublishTargetUrl>D:\Publisher\CHC Pharmacy Healthcare API Production</_PublishTargetUrl>
-    <History>True|2025-06-27T04:09:08.6079262Z||;True|2025-06-13T12:30:31.5859883+05:30||;True|2025-06-13T12:22:41.9134378+05:30||;True|2025-06-12T14:39:18.7621949+05:30||;True|2025-06-03T17:01:03.4332353+05:30||;</History>
+    <History>True|2025-07-26T09:14:31.8220724Z||;False|2025-07-26T14:44:15.7818578+05:30||;True|2025-07-26T14:36:11.0824545+05:30||;True|2025-06-27T09:39:08.6079262+05:30||;True|2025-06-13T12:30:31.5859883+05:30||;True|2025-06-13T12:22:41.9134378+05:30||;True|2025-06-12T14:39:18.7621949+05:30||;True|2025-06-03T17:01:03.4332353+05:30||;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

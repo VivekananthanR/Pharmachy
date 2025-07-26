@@ -789,6 +789,40 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
+        public async Task<ResponseDTO> AddUpdateDiscount(AddUpdateDiscountReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = AddUpdateDiscountReqDTO.check_already_exists();
+                if((await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any()) return new ResponseDTO(false, "Discount Price range already in another discount");
+
+                if (obj.discount_id == null)
+                {
+                    query = AddUpdateDiscountReqDTO.discount_mast_insert();
+                    obj.discount_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    if (obj.discount_id > 0)
+                    {
+                        query = AddUpdateDiscountReqDTO.discount_mast_history_insert();
+                        await _dp.Execute(query, obj, Ecom_db);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+
         public async Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj)
         {
             ErrorMessage = string.Empty;

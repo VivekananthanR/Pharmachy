@@ -248,6 +248,14 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+        #region HttpPost=api/User/AddUpdateDiscount
+        [HttpPost("AddUpdateDiscount")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDiscount(AddUpdateDiscountReqDTO obj)
+        {
+            return await _userService.AddUpdateDiscount(obj);
+        }
+        #endregion
+
 
 
 

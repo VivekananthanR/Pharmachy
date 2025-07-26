@@ -732,7 +732,7 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
 
-                if (obj.HSNCode == null || obj.HSNCode == 0) obj.HSNCode = null;
+                
 
                 if (obj.ProductCode == 0)
                 {

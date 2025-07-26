@@ -143,14 +143,14 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long? emp_id { get; set; }
         public Guid gu_id { get; set; }
-        public long clinic_id { get; set; }
-        public long emp_type_id { get; set; }
+        public long? clinic_id { get; set; }
+        public long? emp_type_id { get; set; }
         public string profile_img { get; set; }
         public string gender { get; set; }
         public string emp_code { get; set; }
         public string emp_name { get; set; }
         public string password { get; set; }
-        public DateTime date_of_birth { get; set; }
+        public DateTime? date_of_birth { get; set; }
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public string house_no_and_name { get; set; }
@@ -158,16 +158,16 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string area_name { get; set; }
         public string city { get; set; }
         public long? state_id { get; set; }
-        public int country_id { get; set; }
+        public int? country_id { get; set; }
         public string postal_code { get; set; }
         public string shift_type { get; set; }
         public string blood_group { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public long? created_by { get; set; }
-        public DateTime created_datetime { get; set; }
-        public long deleted_by { get; set; }
-        public DateTime deleted_datetime { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
 
 

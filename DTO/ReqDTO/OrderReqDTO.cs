@@ -569,4 +569,27 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
+
+    public class GetCheckOutSummaryReqDTO
+    {
+        public long? patient_id { get; set; }
+        public string phone_no { get; set; }
+        public double km_in_distance { get; set; }
+        public bool? is_used_chc_coins { get; set; }
+
+        #region Query
+
+        internal static string cart_select()
+        {
+            return $@"SELECT a.ProductCode,  b.ProductName, b.DepartmentName, a.quantity, b.MRP, (b.MRP * a.quantity) as totalAmount
+                    FROM {Tbl.cart} AS a
+                    LEFT JOIN {Tbl.product} AS b
+                    ON a.ProductCode = b.ProductCode AND b.is_active = 1
+                    WHERE a.patient_id = @patient_id";
+        }
+
+        #endregion
+
+    }
+
 }

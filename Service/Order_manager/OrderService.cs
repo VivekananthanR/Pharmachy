@@ -549,5 +549,24 @@ namespace chc_pharma_API.Service.Order_manager
         }
 
 
+        public async Task<ResponseDTO> GetCheckOutSummary(GetCheckOutSummaryReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+
+                
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
     }
 }

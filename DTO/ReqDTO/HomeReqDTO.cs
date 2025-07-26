@@ -791,7 +791,7 @@ WHERE product_img_id=@product_img_id;";
         public string ProductName { get; set; }
         public long? ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
-        public long? HSNCode { get; set; }
+        public string HSNCode { get; set; }
         public double EffectiveTaxPercentage { get; set; }
         public double CentralSalesTax { get; set; }
         public double LocalSalesTax { get; set; }

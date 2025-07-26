@@ -32,6 +32,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> SetPrimaryAddress(DeleteAddressReqDTO obj);
         Task<ResponseDTO> OnOffNotification(OnOffNotificationReqDTO obj);
         Task<ResponseDTO> GetEmployeeDetails(string EmployeeId);
+        Task<ResponseDTO> AddUpdateDiscount(AddUpdateDiscountReqDTO obj);
         Task<ResponseDTO> EmrLogin(userReqDTO obj);
         Task<ResponseDTO> EmrRegisterPatient(EMRPatientReqDTO obj);
         Task<ResponseDTO> EmrPatientDetails(EMRPatientReqDTO obj);

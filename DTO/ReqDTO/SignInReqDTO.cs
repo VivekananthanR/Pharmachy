@@ -525,4 +525,56 @@ WHERE patient_id = @patient_id;";
         }
     }
 
+    public class AddUpdateDiscountReqDTO
+    {
+        public long? discount_id { get; set; }
+        public string discount_name { get; set; }
+        public string discount_type { get; set; }
+        public string departmentName { get; set; }
+        public double? min_price { get; set; }
+        public double? max_price { get; set; }
+        public double? discount_percentage { get; set; }
+        public double? coin_percentage { get; set; }
+        public long? created_by { get;set; }
+
+
+        #region Query
+
+        internal static string check_already_exists()
+        {
+            return $@"SELECT discount_id
+                        FROM {Tbl.discount_mast}
+                        WHERE 
+                            (
+                            discount_type = @discount_type and departmentName = @departmentName and 
+                                NOT (
+                                    max_price < @min_price OR  
+                                    min_price > @max_price     
+                                )
+                            ) and is_active = 1;
+                            ;";
+        }
+
+        internal static string discount_mast_insert()
+        {
+            return $@"INSERT INTO  {Tbl.discount_mast}
+                    (discount_name, discount_type, departmentName, min_price, max_price, discount_percentage, coin_percentage)
+                    values (@discount_name, @discount_type, @departmentName, @min_price, @max_price, @discount_percentage, @coin_percentage);";
+        }
+
+        internal static string discount_mast_history_insert()
+        {
+            return $@"INSERT INTO  {Tbl.discount_mast_history}
+                    (discount_id, discount_name, discount_type, departmentName, min_price, max_price, discount_percentage, coin_percentage, created_by, affected_datetime)
+                    values(@discount_id, @discount_name, @discount_type, @departmentName, @min_price, @max_price, @discount_percentage, @coin_percentage, @created_by, GETDATE());";
+        }
+
+
+
+
+        #endregion
+
+
+    }
+
 }

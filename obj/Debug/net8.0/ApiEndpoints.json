@@ -4482,6 +4482,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
+    "Method": "AddUpdateDiscount",
+    "RelativePath": "api/User/AddUpdateDiscount",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateDiscountReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.User_manager.UserController",
     "Method": "ChangePatientPhoneNo",
     "RelativePath": "api/User/ChangePatientPhoneNo",
     "HttpMethod": "POST",

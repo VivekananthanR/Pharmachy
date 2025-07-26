@@ -8860,6 +8860,54 @@
         }
       }
     },
+    "/api/User/AddUpdateDiscount": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateDiscountReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateDiscountReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateDiscountReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/User/EmrLogin": {
       "post": {
         "tags": [
@@ -9140,6 +9188,54 @@
         },
         "additionalProperties": false
       },
+      "AddUpdateDiscountReqDTO": {
+        "type": "object",
+        "properties": {
+          "discount_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "discount_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "discount_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "departmentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "min_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "discount_percentage": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "coin_percentage": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "AddUpdateEmployeeReqDTO": {
         "type": "object",
         "properties": {
@@ -9154,11 +9250,13 @@
           },
           "clinic_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "emp_type_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "profile_img": {
             "type": "string",
@@ -9182,7 +9280,8 @@
           },
           "date_of_birth": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "phone_no": {
             "type": "string",
@@ -9215,7 +9314,8 @@
           },
           "country_id": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
           },
           "postal_code": {
             "type": "string",
@@ -9244,15 +9344,18 @@
           },
           "created_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "deleted_by": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "deleted_datetime": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "nullable": true
           },
           "is_active": {
             "type": "boolean"
@@ -9281,8 +9384,7 @@
             "nullable": true
           },
           "hsnCode": {
-            "type": "integer",
-            "format": "int64",
+            "type": "string",
             "nullable": true
           },
           "effectiveTaxPercentage": {

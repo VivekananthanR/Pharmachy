@@ -53,6 +53,8 @@
 
 
         public static readonly string settings_legal = "tbl_settings_legal";
+        public static readonly string discount_mast = "tbl_discount_mast";
+        public static readonly string discount_mast_history = "tbl_discount_mast_history";
         public static readonly string call = "tbl_call";
 
         public static readonly string city = "tbl_city";

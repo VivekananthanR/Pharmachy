@@ -160,6 +160,15 @@ namespace chc_pharma_API.Controllers.Order_manager
         #endregion
 
 
+        #region HttpPost=api/Order/GetCheckOutSummary
+        [HttpPost("GetCheckOutSummary"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetCheckOutSummary(GetCheckOutSummaryReqDTO obj)
+        {
+            return await _orderService.GetCheckOutSummary(obj);
+        }
+        #endregion
+
+
 
 
 
