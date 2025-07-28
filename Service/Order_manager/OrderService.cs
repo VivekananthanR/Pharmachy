@@ -1,13 +1,16 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
-using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
+using chc_pharma_API.IService.IUser_manager;
 using System.IO;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
 
 namespace chc_pharma_API.Service.Order_manager
 {
@@ -18,12 +21,14 @@ namespace chc_pharma_API.Service.Order_manager
         private readonly IStandardService _standardService;
         private readonly IPaymentService _paymentService;
         private readonly IHomeService _homeService;
+        private readonly IHelperService _helperService;
+
         private readonly IQikberrychatService _iqberrychatService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService)
+        public OrderService( IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService)
         {
             _dp = dp;
             _config = config;
@@ -32,8 +37,10 @@ namespace chc_pharma_API.Service.Order_manager
             _paymentService = paymentService;
             _iqberrychatService = iqberrychatService;
 
+
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _helperService = helperService;
         }
 
         public async Task<ResponseDTO> AddUpdateCart(CardReqDTO obj, List<CardReqDTO> objList)
@@ -240,7 +247,7 @@ namespace chc_pharma_API.Service.Order_manager
             string query = string.Empty;
             try
             {
-                var data = await GetLiveOrderStatus(patient_id);
+                var data = await _helperService.GetLiveOrderStatus(patient_id);
 
                 if (data != null)
                 {
@@ -266,45 +273,6 @@ namespace chc_pharma_API.Service.Order_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
-        }
-
-        public async Task<OrderReqDTO> GetLiveOrderStatus(long patient_id)
-        {
-            string query = $@"SELECT TOP 1 order_id,
-                    patient_id,
-                    doctor_id,
-                    address_id,
-                    billing_address_id,
-                    clinic_id,
-                    phone_no,
-                    alt_phone_no,
-                    order_datetime,
-                    amount,
-                    total_Tax_Percentage,
-                    total_Tax_Amount,
-                    delivery_charges,
-                    used_hw_coins,
-                    sub_total_amount,
-                    net_payable,
-                    order_by,
-                    order_status,
-                    distance_km,
-                    payment_status,
-                    verify_otp,
-                    expected_arrival,
-                    placed_datetime,confirmed_datetime,
-                    shipped_datetime,
-                    delivered_datetime,
-                    canceled_datetime,
-                    deleted_datetime,
-                    is_active from tbl_orders
-                    WHERE patient_id = @patient_id
-                    AND delivered_datetime IS NULL
-                    AND canceled_datetime IS NULL
-                    AND is_active = 1
-                    ORDER BY order_id DESC;";
-
-             return (await _dp.SelectQuery<OrderReqDTO>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
         }
 
 
@@ -398,7 +366,14 @@ namespace chc_pharma_API.Service.Order_manager
                         await _paymentService.UpdatePayment(paymentReqDTO);
                     }
 
-                    await ClearCartList(Obj.patient_id);
+                    //await ClearCartList(Obj.patient_id);
+
+                    Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
+                    ccdObj.patient_id = Obj.patient_id;
+
+                    ccdObj.debited_coins = Obj.used_hw_coins;
+
+                    await _helperService.Coins_Credit_Debit(ccdObj);
 
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }
@@ -497,7 +472,7 @@ namespace chc_pharma_API.Service.Order_manager
                     ChcOrderConfirmationReqDTO cOC = new ChcOrderConfirmationReqDTO();
                     cOC.phone_no = data.phone_no;
                     cOC.patient_name = data.patient_name;
-                    cOC.deliveryed_by = data.clinic_name+" "+data.clinic_location+" ("+ data.emp_name+")";
+                    cOC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
                     cOC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Order_Confirmation(cOC);
                 }
@@ -553,20 +528,87 @@ namespace chc_pharma_API.Service.Order_manager
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
+
             try
             {
+                GetCheckOutSummaryResDTO resObj = new GetCheckOutSummaryResDTO();
+               
+
+                // Determine discount type
+                var employee = await _helperService.GetEmployeeDetail(obj.phone_no);
+                string discount_type = employee != null ? "CHC Staff" : "General";
+
+                // Get cart items
+                string cartQuery = GetCheckOutSummaryReqDTO.cart_select();
+                resObj.cartCheckOutSummeries = (await _dp.SelectQuery<CartCheckOutSummery>(cartQuery, obj, Ecom_db)).ToList();
+
+                resObj.total = resObj.cartCheckOutSummeries.Sum(x => x.total_Amount);
+                var departmentTotal = resObj.cartCheckOutSummeries.GroupBy(x => x.DepartmentName)
+                    .Select(g => new CartCheckOutSummery
+                    {
+                        DepartmentName = g.Key,
+                        total_Amount = g.Sum(x => x.total_Amount)
+                    }).ToList();
 
 
+                if (departmentTotal.Any())
+                {
+                    foreach (var item in departmentTotal)
+                    {
+                        // Get applicable discount percentage
+                        string discountQuery = GetCheckOutSummaryReqDTO.discount_mast_select();
+
+                        var discountPercentage = (await _dp.SelectQuery<decimal>(
+                            discountQuery,
+                            new { amount = item.total_Amount, discount_type = discount_type, departmentName = item.DepartmentName }, Ecom_db )).FirstOrDefault();
+
+                        resObj.discount_price += discountPercentage > 0 ? Math.Round((item.total_Amount * discountPercentage) / 100, 2) : 0;                        
+                    }
+                }
+
+                // Delivery charges default
+                resObj.delivery_charges = 0;
+
+                // Apply CHC coins if used
+                if (obj.is_used_chc_coins == true)
+                {
+                    query = GetCheckOutSummaryReqDTO.patients_select();
+                    var currentCoins = (await _dp.SelectQuery<decimal?>(query, new { patient_id = obj.patient_id }, Ecom_db)).FirstOrDefault();
+
+                    if(currentCoins > (resObj.total - resObj.discount_price + resObj.delivery_charges))
+                    {
+                        resObj.chc_coins = resObj.total - resObj.discount_price + resObj.delivery_charges;
+                    }
+                    else
+                    {
+                        resObj.chc_coins = currentCoins?? 0;
+                    }
                 
+                }
 
+                // Calculate final totals
+                resObj.sub_total = Math.Round(resObj.total - resObj.discount_price + resObj.delivery_charges - resObj.chc_coins, 2);
+               
+                if (obj.km_in_distance > 10)
+                {
+                    resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
+                }
+                else
+                {
+                    resObj.grand_total = Math.Round(resObj.sub_total);
+                }
+                resObj.km_in_distance = obj.km_in_distance;
+
+                    return new ResponseDTO(resObj);
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
+                return new ResponseDTO(false, ErrorMessage);
             }
-            return new ResponseDTO(false, ErrorMessage);
         }
+
 
     }
 }

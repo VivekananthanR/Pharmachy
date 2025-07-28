@@ -29,7 +29,7 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IGeocodingService _geocodingService;
         private readonly IQikberrychatService _qikberrychatService;
         private readonly IClinicService _clinicService;
-        private readonly IOrderService _orderService;
+        private readonly IHelperService _helperService;
         private readonly IConsultationService _consultationService;
         private readonly IHttpClientFactory _httpClientFactory;
 
@@ -37,7 +37,7 @@ namespace chc_pharma_API.Service.User_manager
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IOrderService orderService, IConsultationService consultationService, IHttpClientFactory httpClientFactory)
+        public UserService(IHelperService helperService, IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IConsultationService consultationService, IHttpClientFactory httpClientFactory)
         {
             _dp = dp;
             _config = config;
@@ -45,8 +45,8 @@ namespace chc_pharma_API.Service.User_manager
             _standardService = standardService;
             _geocodingService = geocodingService;
             _clinicService = clinicService;
-            _orderService = orderService;
             _consultationService = consultationService;
+            _helperService = helperService;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
@@ -770,16 +770,7 @@ namespace chc_pharma_API.Service.User_manager
             string query = string.Empty;
             try
             {
-                var client = _httpClientFactory.CreateClient();
-                var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId=" + EmployeeId;
-                var response = await client.GetAsync(apiUrl);
-                var responseBody = await response.Content.ReadAsStringAsync();
-                var employeeResponse = JsonSerializer.Deserialize<ApiResponse>(responseBody, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
-                return new ResponseDTO(employeeResponse.data.FirstOrDefault());
-
+                return new ResponseDTO(await _helperService.GetEmployeeDetail(EmployeeId));
             }
             catch (Exception ex)
             {
@@ -798,7 +789,7 @@ namespace chc_pharma_API.Service.User_manager
             {
 
                 query = AddUpdateDiscountReqDTO.check_already_exists();
-                if((await _dp.SelectQuery<dynamic>(query,obj,Ecom_db)).Any()) return new ResponseDTO(false, "Discount Price range already in another discount");
+                if ((await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).Any()) return new ResponseDTO(false, "Discount Price range already in another discount");
 
                 if (obj.discount_id == null)
                 {
@@ -819,8 +810,21 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
-
+        public async Task<ResponseDTO> Coins_Credit_Debit(Coins_Credit_DebitReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                await _helperService.Coins_Credit_Debit(obj);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
 
         public async Task<ResponseDTO> EditPatientName(EditPatientReqDTO obj)
@@ -1060,7 +1064,7 @@ namespace chc_pharma_API.Service.User_manager
                 obj2.phone_no = obj.phone_no;
                 obj2.otp = obj.otp;
 
-                var liveOrderSatus = await _orderService.GetLiveOrderStatus(obj.patient_id);
+                var liveOrderSatus = await _helperService.GetLiveOrderStatus(obj.patient_id);
 
                 ConsultationBookingReqDTO conObj = new ConsultationBookingReqDTO();
                 conObj.booking_status = "booking";

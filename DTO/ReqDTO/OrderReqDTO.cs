@@ -21,6 +21,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double delivery_charges { get; set; }
         public int used_hw_coins { get; set; }
         public double sub_total_amount { get; set; }
+        public decimal discount_price { get; set; }
         public double net_payable { get; set; }
         public string order_by { get; set; }
         public string order_status { get; set; }
@@ -48,10 +49,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.orders}
                     ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
-                    delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km,
-                    verify_otp, expected_arrival)
+                    delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km, discount_price,
+                    verify_otp, expected_arrival )
                     VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
-                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km,
+                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km, @discount_price,
                     @verify_otp, DATEADD(MINUTE, 30, GETDATE()));";
         }
 
@@ -363,10 +364,10 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason,
+            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.amount, a.discount_price,
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
                     placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
-                    sub_total_amount as total, delivery_charges, used_hw_coins, net_payable, payment_status,
+                    sub_total_amount, delivery_charges, used_hw_coins, net_payable, payment_status,
                     delivery_id,e.emp_id,e.phone_no as delivery_boy_phone_no,f.location_latitude as delivery_boy_latitude, f.location_longitude as delivery_boy_longitude
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
@@ -437,9 +438,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string hold_reason { get; set; }
 
         public List<OrderItemDetails> orderItemDetails { get; set; }
-        public double? total { get; set; }
+        public double? amount { get; set; }
         public double? delivery_charges { get; set; }
+        public double? discount_price { get; set; }
         public double? used_hw_coins { get; set; }
+        public double? sub_total_amount { get; set; }
         public double? net_payable { get; set; }
         public string payment_status { get; set; }
         public long? delivery_id { get; set; }
@@ -545,12 +548,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string google_review_link { get; set; }
         public long? emp_id { get; set; }
         public string emp_name { get; set; }
+        public decimal net_payable { get; set; }
         public string phone_no { get; set; }
 
         #region Query
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,
+            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,
             c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
@@ -581,15 +585,61 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string cart_select()
         {
-            return $@"SELECT a.ProductCode,  b.ProductName, b.DepartmentName, a.quantity, b.MRP, (b.MRP * a.quantity) as totalAmount
+            return $@"SELECT a.ProductCode,  b.ProductName, b.DepartmentName, a.quantity, b.MRP, (b.MRP * a.quantity) as total_Amount
                     FROM {Tbl.cart} AS a
                     LEFT JOIN {Tbl.product} AS b
                     ON a.ProductCode = b.ProductCode AND b.is_active = 1
                     WHERE a.patient_id = @patient_id";
         }
 
+        internal static string discount_mast_select()
+        {
+            return $@"select discount_percentage from {Tbl.discount_mast}
+                        where discount_type = @discount_type 
+                        and departmentName = @departmentName 
+                        and  min_price <= @amount 
+                        and is_active = 1
+                        order by min_price desc;";
+        }
+
+        internal static string patients_select()
+        {
+            return $@"select total_coins
+                    from {Tbl.patients}
+                    where patient_id = @patient_id";
+        }
+
         #endregion
 
     }
+
+    public class CartCheckOutSummery
+    {
+        public long? ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public string DepartmentName { get; set; }
+        public int? quantity { get; set; }
+        public decimal MRP { get; set; }
+        public decimal total_Amount { get; set; }
+
+    }
+
+
+    public class GetCheckOutSummaryResDTO
+    {
+        public string info_Message { get; set; } 
+        public List<CartCheckOutSummery> cartCheckOutSummeries { get; set; }
+        public decimal total { get; set; }
+        public decimal gst_charges { get; set; }
+        public decimal delivery_charges { get; set; }
+        public decimal chc_coins { get; set; }
+        public decimal discount_price { get; set; }
+        public decimal sub_total { get; set; }
+        public decimal grand_total { get; set; }
+        public double km_in_distance { get; set; }
+
+    }
+
+
 
 }

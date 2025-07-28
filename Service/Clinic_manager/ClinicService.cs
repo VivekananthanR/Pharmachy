@@ -5,6 +5,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using System.Runtime.InteropServices;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -16,11 +17,12 @@ namespace chc_pharma_API.Service.Clinic_manager
         public string ErrorMessage = string.Empty;
         private readonly IQikberrychatService _qikberrychatService;
         private readonly ITokenService _tokenService;
+        private readonly IHelperService _helperService;
 
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService)
+        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService, IHelperService helperService)
         {
             _dp = dp;
             _config = config;
@@ -29,6 +31,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _qikberrychatService = qikberrychatService;
             _tokenService = tokenService;
+            _helperService = helperService;
         }
 
         public async Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj)
@@ -473,6 +476,16 @@ namespace chc_pharma_API.Service.Clinic_manager
                         cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
                         cDC.google_review_link = data.google_review_link;
                         await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                        Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
+                        ccdObj.patient_id = data.patient_id;
+
+                        ccdObj.credited_coins = data.net_payable / 100;
+
+                        await _helperService.Coins_Credit_Debit(ccdObj);
+
+
+
 
                         return new ResponseDTO(true, "Thank You for Delivery");
                     }

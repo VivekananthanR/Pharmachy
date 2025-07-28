@@ -86,6 +86,7 @@ builder.Services.AddScoped<IQikberrychatService, QikberrychatService>();
 builder.Services.AddScoped<IDeviceTokenService, DeviceTokenService>();
 builder.Services.AddScoped<IFirebaseNotificationService, FirebaseNotificationService>();
 builder.Services.AddScoped<ICallsService, CallsService>();
+builder.Services.AddScoped<IHelperService, HelperService>();
 #endregion
 
 builder.Services.AddSingleton<StandardTokenResDTO>();

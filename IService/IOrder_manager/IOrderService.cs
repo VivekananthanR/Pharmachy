@@ -12,7 +12,6 @@ namespace chc_pharma_API.IService.IOrder_manager
         Task<ResponseDTO> PlaceOrder(OrderReqDTO Obj);
         Task<ResponseDTO> GetOrderList(OrderReqDTO obj);
         Task<ResponseDTO> CheckOrderInProgress(long patient_id);
-        Task<OrderReqDTO> GetLiveOrderStatus(long patient_id);
         Task<List<OrderReqDTO>> GetOrderArray(OrderReqDTO obj);
         Task<ResponseDTO> AddUpdateDeliveryDetails(DeliveryReqDTO obj);
         Task<ResponseDTO> GetDeliveryDetails(DeliveryReqDTO obj);

@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.Service.User_manager;
 using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IUser_manager
@@ -33,6 +34,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> OnOffNotification(OnOffNotificationReqDTO obj);
         Task<ResponseDTO> GetEmployeeDetails(string EmployeeId);
         Task<ResponseDTO> AddUpdateDiscount(AddUpdateDiscountReqDTO obj);
+        Task<ResponseDTO> Coins_Credit_Debit(Coins_Credit_DebitReqDTO obj);
         Task<ResponseDTO> EmrLogin(userReqDTO obj);
         Task<ResponseDTO> EmrRegisterPatient(EMRPatientReqDTO obj);
         Task<ResponseDTO> EmrPatientDetails(EMRPatientReqDTO obj);

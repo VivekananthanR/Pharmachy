@@ -1,0 +1,28 @@
+2025-07-28 17:25:01.746 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":2,"doctor_id":0,"address_id":7,"billing_address_id":null,"clinic_id":1,"phone_no":"9344966283","alt_phone_no":null,"order_datetime":null,"amount":8124.01,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":7703.32,"discount_price":420.69,"net_payable":7703,"order_by":"patient","order_status":"placed","payment_status":"completed","verify_otp":3947,"distance_km":"2.52","expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":"","payment_datetime":null,"transaction_id":"pay_QyTb1pf2LZTTW3","orderItemsReqDTOs":[{"order_item_id":0,"order_id":0,"ProductCode":1,"quantity":1,"mrp":173.25,"centralSalesTax":6,"localSalesTax":6,"effectiveTaxPercentage":12,"tax_amount":18.56,"taxable_amount":154.69,"total_price":173.25,"deleted_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"ProductList2ResDTO":null,"$type":"OrderItemsReqDTO"},{"order_item_id":0,"order_id":0,"ProductCode":1946,"quantity":1,"mrp":33.76,"centralSalesTax":6,"localSalesTax":6,"effectiveTaxPercentage":12,"tax_amount":3.62,"taxable_amount":30.14,"total_price":33.76,"deleted_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"ProductList2ResDTO":null,"$type":"OrderItemsReqDTO"},{"order_item_id":0,"order_id":0,"ProductCode":1880,"quantity":300,"mrp":26.39,"centralSalesTax":6,"localSalesTax":6,"effectiveTaxPercentage":12,"tax_amount":848.25,"taxable_amount":7068.75,"total_price":7917,"deleted_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"ProductList2ResDTO":null,"$type":"OrderItemsReqDTO"}],"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Order_manager.OrderService.PlaceOrder(OrderReqDTO Obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 339
+ClientConnectionId:493a40dc-44fa-4423-88a4-aa388c1b0626
+Error Number:102,State:1,Class:15
+2025-07-28 18:04:46.330 +05:30 [ERR] (New Error) => Object = {"patient_id":2,"phone_no":"9344966283","km_in_distance":10,"is_used_chc_coins":true,"$type":"GetCheckOutSummaryReqDTO"} and Error = System.Data.DataException: Error parsing column 0 (total_coins=<null>)
+ ---> System.InvalidCastException: Null object cannot be converted to a value type.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Dapper.SqlMapper.GetValue[T](DbDataReader reader, Type effectiveType, Object val) in /_/Dapper/SqlMapper.cs:line 1366
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3928
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 455
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetCheckOutSummary(GetCheckOutSummaryReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 576

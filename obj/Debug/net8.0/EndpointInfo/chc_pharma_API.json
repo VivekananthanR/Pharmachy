@@ -6519,6 +6519,63 @@
         }
       }
     },
+    "/api/Order/GetCheckOutSummary": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCheckOutSummaryReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCheckOutSummaryReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetCheckOutSummaryReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Payment/AddandUpdatePayment": {
       "post": {
         "tags": [
@@ -8908,6 +8965,54 @@
         }
       }
     },
+    "/api/User/Coins_Credit_Debit": {
+      "post": {
+        "tags": [
+          "User"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Coins_Credit_DebitReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Coins_Credit_DebitReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Coins_Credit_DebitReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/User/EmrLogin": {
       "post": {
         "tags": [
@@ -10520,6 +10625,35 @@
         },
         "additionalProperties": false
       },
+      "Coins_Credit_DebitReqDTO": {
+        "type": "object",
+        "properties": {
+          "coin_trans_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "credited_coins": {
+            "type": "number",
+            "format": "double"
+          },
+          "debited_coins": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_coins": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ConsultationBookingReqDTO": {
         "type": "object",
         "properties": {
@@ -11715,6 +11849,29 @@
         },
         "additionalProperties": false
       },
+      "GetCheckOutSummaryReqDTO": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "km_in_distance": {
+            "type": "number",
+            "format": "double"
+          },
+          "is_used_chc_coins": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "GetDeliveryBoyNotificationListReqDTO": {
         "type": "object",
         "properties": {
@@ -12528,6 +12685,10 @@
             "format": "int32"
           },
           "sub_total_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "discount_price": {
             "type": "number",
             "format": "double"
           },

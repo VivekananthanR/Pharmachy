@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IOrder_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace chc_pharma_API.Controllers.Order_manager
 {
@@ -162,8 +163,11 @@ namespace chc_pharma_API.Controllers.Order_manager
 
         #region HttpPost=api/Order/GetCheckOutSummary
         [HttpPost("GetCheckOutSummary"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> GetCheckOutSummary(GetCheckOutSummaryReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> GetCheckOutSummary([FromHeader] string Authorization, GetCheckOutSummaryReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.patient_id = claimResult.id;
+            obj.phone_no = claimResult.phone_no;
             return await _orderService.GetCheckOutSummary(obj);
         }
         #endregion

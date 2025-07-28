@@ -88,67 +88,75 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
         internal static string doctors_select()
         {
-            return $@"SELECT 
-            a.doctors_id,
-            a.specialty_type_id,
-            b.specialty_type,
-            a.gu_id,
-			doctor_name,
-			a.img_name,
-			a.date_of_birth,
-			a.gender,
-			a.experience,
-			a.license_number,
-			a.qulification,
-			a.is_available_at_clinic,
-			a.email_id,
-			a.phone_no,
-			a.emerceny_avail,
-			a.consult_type_id,
-			a.house_no_and_name,
-			a.street_name,
-			a.area_name,
-			a.city,
-			a.state_id,
-			a.country_id,
-            a.postal_code,
-            a.location_latitude,
-            a.location_longitude,
-            a.fees,
-            a.is_available_on_call,
-			d.location_latitude AS clinic_location_latitude,
-			d.location_longitude AS clinic_location_longitude,
-			d.phone_no AS clinic_phone_no,
-			d.house_no_and_name  AS clinic_house_no_and_name,
-			d.street_name AS clinic_street_name,
-			d.area_name AS clinic_area_name,
-			d.city AS clinic_city,
-            d.clinic_id,
-			e.city_id AS main_city,
-			e.city as main_city,
-            a.created_datetime,
-            a.deleted_datetime,
-            a.is_active
-        FROM {Tbl.doctors} AS a
-        LEFT JOIN {Tbl.doctors_specialty_type} AS b
-            ON a.specialty_type_id = b.specialty_type_id
-        LEFT JOIN {Tbl.clinic_doctor} AS c
-            ON a.doctors_id = c.doctors_id
-        LEFT JOIN {Tbl.clinic_master} AS d
-            ON c.clinic_id = d.clinic_id
-        LEFT JOIN {Tbl.city} AS e
-            ON d.main_city_id = e.city_id
-        WHERE 
-            (@doctors_id = 0 OR a.doctors_id = @doctors_id)
-            AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
-            AND ((@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
-                 AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%'))
-            AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
-            AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
-            AND (@main_city_id = 0 OR e.city_id = @main_city_id)
-            AND (@area_name IS NULL OR d.area_name LIKE '%' + @area_name + '%')
-            AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
-            AND a.is_active = 1;";
+            return $@";WITH DoctorWithRowNum AS (
+    SELECT
+        a.doctors_id,
+        a.specialty_type_id,
+        b.specialty_type,
+        a.gu_id,
+        a.doctor_name,
+        a.img_name,
+        a.date_of_birth,
+        a.gender,
+        a.experience,
+        a.license_number,
+        a.qulification,
+        a.is_available_at_clinic,
+        a.email_id,
+        a.phone_no,
+        a.emerceny_avail,
+        a.consult_type_id,
+        a.house_no_and_name,
+        a.street_name,
+        a.area_name,
+        a.city,
+        a.state_id,
+        a.country_id,
+        a.postal_code,
+        a.location_latitude,
+        a.location_longitude,
+        a.fees,
+        a.is_available_on_call,
+        d.location_latitude AS clinic_location_latitude,
+        d.location_longitude AS clinic_location_longitude,
+        d.phone_no AS clinic_phone_no,
+        d.house_no_and_name  AS clinic_house_no_and_name,
+        d.street_name AS clinic_street_name,
+        d.area_name AS clinic_area_name,
+        d.city AS clinic_city,
+        d.clinic_id,
+        e.city_id AS main_city_id,
+        e.city AS main_city,
+        a.created_datetime,
+        a.deleted_datetime,
+        a.is_active,
+        ROW_NUMBER() OVER (PARTITION BY a.doctors_id ORDER BY d.clinic_id DESC) AS rn
+    FROM {Tbl.doctors} AS a
+    LEFT JOIN {Tbl.doctors_specialty_type} AS b
+        ON a.specialty_type_id = b.specialty_type_id
+    LEFT JOIN {Tbl.clinic_doctor} AS c
+        ON a.doctors_id = c.doctors_id
+    LEFT JOIN {Tbl.clinic_master} AS d
+        ON c.clinic_id = d.clinic_id
+    LEFT JOIN {Tbl.city} AS e
+        ON d.main_city_id = e.city_id
+    WHERE 
+        (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+        AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
+        AND ((@doctor_name IS NULL )
+             AND (@specialty_type IS NULL ))
+        AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
+        AND (@phone_no IS NULL)
+        AND (@main_city_id = 0 OR e.city_id = @main_city_id)
+        AND (@area_name IS NULL)
+        AND (@main_city IS NULL)
+        AND a.is_active = 1
+)
+
+SELECT *
+FROM DoctorWithRowNum
+WHERE rn = 1;
+";
         }
 
         #endregion

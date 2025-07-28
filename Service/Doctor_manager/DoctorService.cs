@@ -419,7 +419,7 @@ namespace chc_pharma_API.Service.Doctor_manager
         {
             try
             {
-                string query = DoctorReqDTO.doctors_select();
+                string query = DoctorReqDTO.doctors_select();                
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
                 if (data != null && data.Count() > 0)
                 {

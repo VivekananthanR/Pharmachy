@@ -257,6 +257,13 @@ namespace chc_pharma_API.Controllers.User_manager
         #endregion
 
 
+        #region HttpGet=api/User/Coins_Credit_Debit
+        [HttpPost("Coins_Credit_Debit")]
+        public async Task<ActionResult<ResponseDTO>> Coins_Credit_Debit(Coins_Credit_DebitReqDTO obj)
+        {
+            return await _userService.Coins_Credit_Debit(obj);
+        }
+        #endregion
 
 
         #region EMR

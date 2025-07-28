@@ -577,4 +577,38 @@ WHERE patient_id = @patient_id;";
 
     }
 
+    public class Coins_Credit_DebitReqDTO
+    {
+        public long? coin_trans_id { get; set; }
+        public long? patient_id { get; set; }
+        public decimal credited_coins { get; set; }
+        public decimal debited_coins { get;set; }
+        public decimal? total_coins { get; set; }
+
+        #region Query
+
+        internal static string coins_trans_select()
+        {
+            return $@"select  credited_coins, debited_coins 
+                    from {Tbl.coins_trans}
+                    where patient_id = @patient_id and is_active = 1;";
+        }
+
+        internal static string coins_trans_insert()
+        {
+            return $@"INSERT INTO {Tbl.coins_trans}
+                    (patient_id, credited_coins, debited_coins, total_coins)
+                    VALUES(@patient_id, @credited_coins, @debited_coins, @total_coins);";
+        }
+
+        internal static string patients_update()
+        {
+            return $@"update {Tbl.patients}
+                    set total_coins = @total_coins
+                    where patient_id = @patient_id;";
+        }
+
+        #endregion
+    }
+
 }
