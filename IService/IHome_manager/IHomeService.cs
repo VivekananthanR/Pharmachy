@@ -1,5 +1,6 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IHome_manager
 {
@@ -16,24 +17,24 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> UploadImgSubCategory(UploadImgReqDTO obj);
         Task<ResponseDTO> GetSubCategory(long sub_category_title_id);
         Task<ResponseDTO> Get_Category_Master();
-        Task<ResponseDTO> Get_Main_Sub_Category_Master(long category_id);
+        Task<ResponseDTO> Get_Main_Sub_Category_Master(long? category_id);
         Task<ResponseDTO> Get_Sub_Category_Master(Get_Sub_Category_MasterReqDTO obj);
         Task<ResponseDTO> RemoveSubCategory(SubCategoryReqDTO obj);
         Task<ResponseDTO> GetProductList(GetProductListReqDTO obj);
         Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj);
         Task<ResponseDTO> GlobalSearch(string searchdata);
         Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);
-
         Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj);
         Task<ResponseDTO> AddUpdateProductImg(List<ProductImgReqDTO> obj);
-
         Task<List<ProductImgReqDTO>> GetProductImgList(ProductImgReqDTO obj);
-
-
         Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj);
         Task<ResponseDTO> GetSettings();
         Task<ResponseDTO> RemoveSettings(AddandUpdateSettingsReqDTO obj);
         Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj);
+        Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj);
+        Task<ResponseDTO> Get_Suppliers_mast();
+        Task<ResponseDTO> Add_and_Update_customer_communication(Add_and_Update_customer_communicationReqDTO obj);
+        Task<ResponseDTO> Get_customer_communication();
         Task<ResponseDTO> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj);
 
     }

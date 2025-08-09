@@ -55,6 +55,8 @@
         public static readonly string settings_legal = "tbl_settings_legal";
         public static readonly string discount_mast = "tbl_discount_mast";
         public static readonly string discount_mast_history = "tbl_discount_mast_history";
+        public static readonly string customer_communication_mast = "tbl_customer_communication_mast";
+        public static readonly string suppliers_mast = "tbl_suppliers_mast";
         public static readonly string coins_trans = "tbl_coins_trans";
         public static readonly string call = "tbl_call";
 

@@ -28,7 +28,7 @@ namespace chc_pharma_API.Service.Order_manager
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService( IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService)
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService)
         {
             _dp = dp;
             _config = config;
@@ -96,7 +96,10 @@ namespace chc_pharma_API.Service.Order_manager
                 }
                 else
                 {
-                    query = CardReqDTO.cart_insert();
+                    if (obj.quantity > 0)
+                    {
+                        query = CardReqDTO.cart_insert();
+                    }
                 }
                 return await _dp.Execute(query, obj, Ecom_db);
             }
@@ -366,14 +369,17 @@ namespace chc_pharma_API.Service.Order_manager
                         await _paymentService.UpdatePayment(paymentReqDTO);
                     }
 
-                    //await ClearCartList(Obj.patient_id);
+                    await ClearCartList(Obj.patient_id);
 
-                    Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
-                    ccdObj.patient_id = Obj.patient_id;
+                    if (Obj.used_hw_coins > 0)
+                    {
+                        Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
+                        ccdObj.patient_id = Obj.patient_id;
 
-                    ccdObj.debited_coins = Obj.used_hw_coins;
+                        ccdObj.debited_coins = Obj.used_hw_coins;
 
-                    await _helperService.Coins_Credit_Debit(ccdObj);
+                        await _helperService.Coins_Credit_Debit(ccdObj);
+                    }
 
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }
@@ -532,7 +538,7 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
                 GetCheckOutSummaryResDTO resObj = new GetCheckOutSummaryResDTO();
-               
+
 
                 // Determine discount type
                 var employee = await _helperService.GetEmployeeDetail(obj.phone_no);
@@ -560,9 +566,9 @@ namespace chc_pharma_API.Service.Order_manager
 
                         var discountPercentage = (await _dp.SelectQuery<decimal>(
                             discountQuery,
-                            new { amount = item.total_Amount, discount_type = discount_type, departmentName = item.DepartmentName }, Ecom_db )).FirstOrDefault();
+                            new { amount = item.total_Amount, discount_type = discount_type, departmentName = item.DepartmentName }, Ecom_db)).FirstOrDefault();
 
-                        resObj.discount_price += discountPercentage > 0 ? Math.Round((item.total_Amount * discountPercentage) / 100, 2) : 0;                        
+                        resObj.discount_price += discountPercentage > 0 ? Math.Round((item.total_Amount * discountPercentage) / 100, 2) : 0;
                     }
                 }
 
@@ -575,20 +581,20 @@ namespace chc_pharma_API.Service.Order_manager
                     query = GetCheckOutSummaryReqDTO.patients_select();
                     var currentCoins = (await _dp.SelectQuery<decimal?>(query, new { patient_id = obj.patient_id }, Ecom_db)).FirstOrDefault();
 
-                    if(currentCoins > (resObj.total - resObj.discount_price + resObj.delivery_charges))
+                    if (currentCoins > (resObj.total - resObj.discount_price + resObj.delivery_charges))
                     {
                         resObj.chc_coins = resObj.total - resObj.discount_price + resObj.delivery_charges;
                     }
                     else
                     {
-                        resObj.chc_coins = currentCoins?? 0;
+                        resObj.chc_coins = currentCoins ?? 0;
                     }
-                
+
                 }
 
                 // Calculate final totals
                 resObj.sub_total = Math.Round(resObj.total - resObj.discount_price + resObj.delivery_charges - resObj.chc_coins, 2);
-               
+
                 if (obj.km_in_distance > 10)
                 {
                     resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
@@ -599,7 +605,7 @@ namespace chc_pharma_API.Service.Order_manager
                 }
                 resObj.km_in_distance = obj.km_in_distance;
 
-                    return new ResponseDTO(resObj);
+                return new ResponseDTO(resObj);
             }
             catch (Exception ex)
             {

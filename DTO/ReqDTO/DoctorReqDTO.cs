@@ -143,14 +143,14 @@ namespace chc_pharma_API.DTO.ReqDTO
     WHERE 
         (@doctors_id = 0 OR a.doctors_id = @doctors_id)
         AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
-        AND ((@doctor_name IS NULL )
-             AND (@specialty_type IS NULL ))
+        AND ((@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
+                 AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%'))
         AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
-        AND (@phone_no IS NULL)
-        AND (@main_city_id = 0 OR e.city_id = @main_city_id)
-        AND (@area_name IS NULL)
-        AND (@main_city IS NULL)
-        AND a.is_active = 1
+        AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
+            AND (@main_city_id = 0 OR e.city_id = @main_city_id)
+        AND (@area_name IS NULL OR d.area_name LIKE '%' + @area_name + '%')
+       AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
+            AND a.is_active = 1
 )
 
 SELECT *

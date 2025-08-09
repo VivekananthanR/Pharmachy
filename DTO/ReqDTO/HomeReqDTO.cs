@@ -963,6 +963,81 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
 
     }
 
+    public class Add_and_Update_suppliers_mastReqDTO
+    {
+        public long? supplier_id { get; set; }
+        public string supplier_name { get; set; }
+        public string phone_no { get; set; }
+        public string email_id { get; set; }
+        public string address { get; set; }
+        public string gst_no { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region
+
+        internal static string suppliers_mast_insert()
+        {
+            return $@"INSERT INTO {Tbl.suppliers_mast}
+                    ( supplier_name, phone_no, email_id, address, gst_no, created_by)
+                    VALUES( @supplier_name, @phone_no, @email_id, @address, @gst_no, @created_by);";
+        }
+
+        internal static string suppliers_mast_select()
+        {
+            return $@"SELECT supplier_id, supplier_name, phone_no, email_id, address, gst_no, created_by, created_datetime 
+                    FROM {Tbl.suppliers_mast}
+                    WHERE is_active = 1;";
+        }
+
+        internal static string suppliers_mast_update()
+        {
+            return $@"UPDATE {Tbl.suppliers_mast}
+                    SET supplier_name = @supplier_name, phone_no = @phone_no, email_id = @email_id, address = @address, gst_no = @gst_no, created_by = @created_by, is_active = @is_active
+                    WHERE supplier_id = @supplier_id;";
+        }
+
+
+
+        #endregion
+    }
+
+    public class Add_and_Update_customer_communicationReqDTO
+    {
+        public long? customer_communication_id { get; set; }
+        public string description { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string customer_communication_insert()
+        {
+            return $@"INSERT INTO {Tbl.customer_communication_mast}
+                    (description, created_by)
+                    VALUES(@description, @created_by);";
+        }
+
+        internal static string customer_communication_select()
+        {
+            return $@"SELECT customer_communication_id, description, created_by, created_datetime, is_active 
+                    FROM {Tbl.customer_communication_mast}
+                    WHERE is_active = 1;";
+        }
+
+
+        internal static string customer_communication_update()
+        {
+            return $@"UPDATE {Tbl.customer_communication_mast}
+                    SET description = @description, created_by = @created_by, is_active = @is_active
+                    WHERE customer_communication_id = @customer_communication_id;";
+        }
+
+        #endregion
+    }
+
 
 
 }

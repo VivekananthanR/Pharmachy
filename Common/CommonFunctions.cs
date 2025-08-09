@@ -22,12 +22,13 @@ namespace chc_pharma_API.Common
         public static string ECOM = "ecommerce";
 
         //Live
-        //public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
-        //public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
+        public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
+        public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
+
 
         //Testing
-        public static string razorpayKey = "rzp_test_h2z4HOppJ7PKwQ";
-        public static string razorpaySecret = "AD4CztNyEwNGsPbILbNXrYMH";
+        //public static string razorpayKey = "rzp_test_h2z4HOppJ7PKwQ";
+        //public static string razorpaySecret = "AD4CztNyEwNGsPbILbNXrYMH";
 
         public static string app_link_android = "https://play.google.com/store/apps/details?id=com.openai.chatgpt";
 

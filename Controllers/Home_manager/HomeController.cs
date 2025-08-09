@@ -121,7 +121,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpGet=api/Home/Get_Main_Sub_Category_Master?category_id=
         [HttpGet("Get_Main_Sub_Category_Master")]
-        public async Task<ActionResult<ResponseDTO>> Get_Main_Sub_Category_Master(long category_id)
+        public async Task<ActionResult<ResponseDTO>> Get_Main_Sub_Category_Master(long? category_id)
         {
             return await _homeService.Get_Main_Sub_Category_Master(category_id);
         }
@@ -226,6 +226,41 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
+        #region HttpPost=api/Home/Add_and_Update_suppliers_mast
+        [HttpPost("Add_and_Update_suppliers_mast"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_suppliers_mast([FromHeader] string Authorization, Add_and_Update_suppliers_mastReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _homeService.Add_and_Update_suppliers_mast(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/Get_Suppliers_mast
+        [HttpGet("Get_Suppliers_mast"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Get_Suppliers_mast()
+        {
+            return await _homeService.Get_Suppliers_mast();
+        }
+        #endregion
+
+        #region HttpPost=api/Home/Add_and_Update_customer_communication
+        [HttpPost("Add_and_Update_customer_communication"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_customer_communication([FromHeader] string Authorization, Add_and_Update_customer_communicationReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _homeService.Add_and_Update_customer_communication(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/Get_customer_communication
+        [HttpGet("Get_customer_communication"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Get_customer_communication()
+        {
+            return await _homeService.Get_customer_communication();
+        }
+        #endregion
 
 
         #region EMR

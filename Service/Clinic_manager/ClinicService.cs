@@ -276,8 +276,19 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
+                int? main_category_id= null;
+
                 query = AddUpdateEmployeeReqDTO.Get_User_Type_Permissions();
-                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: Ecom_db)).ToList();
+                var data = (await _dp.SelectQuery<MasterCategory_ResDTO>(query,new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
+                if(data.Count > 0)
+                {
+                    foreach(var item in data)
+                    {
+                        main_category_id = item.category_id;
+                        item.sub_masterCategory =  (await _dp.SelectQuery<MasterCategory_ResDTO>(query, new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
+                    }
+                }
+
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
@@ -483,9 +494,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                         ccdObj.credited_coins = data.net_payable / 100;
 
                         await _helperService.Coins_Credit_Debit(ccdObj);
-
-
-
 
                         return new ResponseDTO(true, "Thank You for Delivery");
                     }

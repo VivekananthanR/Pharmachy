@@ -19,7 +19,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double total_Tax_Percentage { get; set; }
         public double total_Tax_Amount { get; set; }
         public double delivery_charges { get; set; }
-        public int used_hw_coins { get; set; }
+        public decimal used_hw_coins { get; set; }
         public double sub_total_amount { get; set; }
         public decimal discount_price { get; set; }
         public double net_payable { get; set; }
@@ -78,6 +78,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     delivery_charges,
                     used_hw_coins,
                     sub_total_amount,
+                    discount_price,
                     net_payable,
                     order_by,
                     order_status,
@@ -441,7 +442,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? amount { get; set; }
         public double? delivery_charges { get; set; }
         public double? discount_price { get; set; }
-        public double? used_hw_coins { get; set; }
+        public decimal? used_hw_coins { get; set; }
         public double? sub_total_amount { get; set; }
         public double? net_payable { get; set; }
         public string payment_status { get; set; }

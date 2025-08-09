@@ -302,19 +302,19 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> Get_Main_Sub_Category_Master(long category_id)
+        public async Task<ResponseDTO> Get_Main_Sub_Category_Master(long? category_id)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = $@"SELECT a.sub_category_id,a.label_name,a.img_name 
+                query = $@"SELECT a.sub_category_id,a.label_name,a.img_name, b.category_id
                             FROM {Tbl.sub_category} AS a
                             RIGHT JOIN {Tbl.sub_category_title} AS b
                             ON a.sub_category_title_id = b.sub_category_title_id
                             WHERE main_sub_category_id IS NULL
                             AND a.is_active = 1
-                            AND b.category_id = @category_id
+                            AND (@category_id IS NULL OR b.category_id = @category_id)
                             ORDER BY a.label_name ASC";
 
                 var data = await _dp.SelectQuery<dynamic>(query, new { category_id = category_id }, Ecom_db);
@@ -732,7 +732,7 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
 
-                
+
 
                 if (obj.ProductCode == 0)
                 {
@@ -832,13 +832,13 @@ namespace chc_pharma_API.Service.Home_manager
                             else
                             {
                                 query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
-                                var feature_id_exe =  await _dp.ExecuteAndGetId(query, feature, Ecom_db);
+                                var feature_id_exe = await _dp.ExecuteAndGetId(query, feature, Ecom_db);
                                 feature_id.Add(feature_id_exe);
                             }
                         }
                         var feature_ids = string.Join(",", feature_id);
                         query = Add_and_Update_Product_MasterReqDTO.product_features_delete();
-                       int changes =  await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
+                        int changes = await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
                     }
                     if (obj.productimgReqDTOs.Count > 0)
                     {
@@ -854,7 +854,7 @@ namespace chc_pharma_API.Service.Home_manager
                                         SET priority = @priority
                                         WHERE product_img_id = @product_img_id";
 
-                                await _dp.Execute(query, new { priority = value, product_img_id = img.product_img_id },Ecom_db);
+                                await _dp.Execute(query, new { priority = value, product_img_id = img.product_img_id }, Ecom_db);
 
                                 product_img_ids.Add(img.product_img_id);
                             }
@@ -973,6 +973,121 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
 
+        public async Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                var data = await Get_Suppliers_mast_by_id();
+                if (data.Where(x => x.supplier_name == obj.supplier_name && (obj.supplier_id == null || obj.supplier_id != x.supplier_id)).Any())
+                {
+                    return new ResponseDTO(false, "Supplier Name Already Exists");
+                }
+                if (obj.supplier_id == null)
+                {
+                    query = Add_and_Update_suppliers_mastReqDTO.suppliers_mast_insert();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, "Supplier Added Successfully");
+                }
+                else
+                {
+                    query = Add_and_Update_suppliers_mastReqDTO.suppliers_mast_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, (obj.is_active == false ? "Supplier Deleted Successfully" : "Supplier Updated Successfully"));
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> Get_Suppliers_mast()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await Get_Suppliers_mast_by_id());
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<Add_and_Update_suppliers_mastReqDTO>> Get_Suppliers_mast_by_id()
+        {
+            string query = Add_and_Update_suppliers_mastReqDTO.suppliers_mast_select();
+            var data = (await _dp.SelectQuery<Add_and_Update_suppliers_mastReqDTO>(query, connectionString: Ecom_db)).ToList();
+            return data;
+
+        }
+
+        public async Task<ResponseDTO> Add_and_Update_customer_communication(Add_and_Update_customer_communicationReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                var data = await Get_customer_communication_by_id();
+                if (data.Where(x => x.description == obj.description && (obj.customer_communication_id == null || obj.customer_communication_id != x.customer_communication_id)).Any())
+                {
+                    return new ResponseDTO(false, "Already Exists");
+                }
+
+                if (obj.customer_communication_id == null)
+                {
+
+                    query = Add_and_Update_customer_communicationReqDTO.customer_communication_insert();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, "Added Successfully");
+                }
+                else
+                {
+
+                    query = Add_and_Update_customer_communicationReqDTO.customer_communication_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, (obj.is_active == false ? "Deleted Successfully" : "Updated Successfully"));
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> Get_customer_communication()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                return new ResponseDTO(await Get_customer_communication_by_id());
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<Add_and_Update_customer_communicationReqDTO>> Get_customer_communication_by_id()
+        {
+            string query = Add_and_Update_customer_communicationReqDTO.customer_communication_select();
+            var data = (await _dp.SelectQuery<Add_and_Update_customer_communicationReqDTO>(query, connectionString: Ecom_db)).ToList();
+            return data;
+        }
 
 
         #region EMR

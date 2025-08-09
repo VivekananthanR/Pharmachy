@@ -1,0 +1,2 @@
+2025-08-09 12:02:53.831 +05:30 [ERR] (New Error) => Object = {"id":1,"gu_id":"0d807e17-fd0e-4ebf-882c-21a9e1e2abd1","phone_no":"9159008358","token_type":"ecommerce","$type":"TokenClaim"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.User_manager.UserService.GetPatientDetails(TokenClaim claimResult) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 1154

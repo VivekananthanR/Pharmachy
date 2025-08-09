@@ -49,7 +49,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string patients_delete()
         {
             return $@"Update {Tbl.patients}
-                    SET is_active = 0
+                    SET is_active = 0,  deleted_datetime = GETDATE()
                     WHERE patient_id = @patient_id 
                     AND phone_no = @phone_no";
         }
@@ -94,7 +94,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region   Query
         internal static string tbl_patients_select(PatientLoginReqDTO obj)
         {
-            string query = $@"SELECT patient_id,CustomerCode,patient_name,profile_img,phone_no,gu_id,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime
+            string query = $@"SELECT patient_id,CustomerCode,patient_name,profile_img,phone_no,gu_id,email_id,gender,date_of_birth,notifications,created_datetime,expiry_datetime,total_coins
                             FROM {Tbl.patients} WHERE (phone_no='{obj.phone_no}' OR email_id='{obj.phone_no}') AND is_active=1";
             if(obj.otp != 0)
             {

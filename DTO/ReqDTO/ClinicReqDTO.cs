@@ -195,6 +195,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"SELECT category_id,label_name,router_link,priority,permissions_category FROM {Tbl.master_category}
                     WHERE is_active = 1
+                    AND ((@main_category_id is null and main_category_id is null) or main_category_id = @main_category_id)
                     ORDER BY priority";
         }
         internal static string employee_master_insert()
@@ -297,7 +298,7 @@ created_by,
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
         public int priority { get; set; }
-
+        public List<MasterCategory_ResDTO>? sub_masterCategory { get; set; }
         #region Query
 
         internal static string master_category_Update()

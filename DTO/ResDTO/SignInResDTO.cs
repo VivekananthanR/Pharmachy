@@ -20,6 +20,7 @@
         public DateTime? created_datetime { get; set; }
         public DateTime? expiry_datetime { get; set; }
         public string token { get; set; }
+        public decimal total_coins { get; set; }
         public int expiryTime { get; set; }
     }
 

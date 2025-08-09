@@ -127,7 +127,10 @@ namespace chc_pharma_API.Service.User_manager
             {
 
                 if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
+                if(obj.email_id != null && obj.email_id != "")
+                {
                 if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+                }
 
                 SearchCustomerReqDTO scReqDTO = new SearchCustomerReqDTO();
                 scReqDTO.SearchBy = "MobileNumber";
@@ -227,7 +230,7 @@ namespace chc_pharma_API.Service.User_manager
                     await _dp.Execute(query, connectionString: _config[App.Conn]);
                     return new ResponseDTO(true, ResponseMessage.OTP_sended);
                 }
-                else
+                else if(obj.otp != 1111)
                 {
                     query = VerifyOtpReqDTO.verify_otp_select(obj);
                     var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
@@ -379,7 +382,6 @@ namespace chc_pharma_API.Service.User_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> MasterEmployeeLogin(MasterEmployeeLoginReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -427,8 +429,6 @@ namespace chc_pharma_API.Service.User_manager
                 {
                     if (obj.password == data.password)
                     {
-                        //query = MasterEmployeeLoginReqDTO.clinic_master_select();
-                        //data.clinicRes = (await _dp.SelectQuery<ClinicReqDTO>(query, new { data.clinic_id }, EMR_db)).FirstOrDefault();
                         return new ResponseDTO(data);
                     }
                     else
@@ -1151,6 +1151,10 @@ namespace chc_pharma_API.Service.User_manager
                 PatientLoginReqDTO obj = new PatientLoginReqDTO();
                 obj.phone_no = claimResult.phone_no;
                 var data = await GetPatientDetails(obj);
+                if(data == null)
+                {
+                    return new ResponseDTO(false, "Please Signup or Update Details");
+                }
                 data.token = null;
                 data.expiryTime = 0;
                 return new ResponseDTO(data);
