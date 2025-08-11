@@ -1,5 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using static System.Net.WebRequestMethods;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -426,7 +425,7 @@ created_by,
     }
 
     public class StartDeliveryReqDTO
-    {       
+    {
         public long delivery_id { get; set; }
         public long order_id { get; set; }
         public string location_latitude { get; set; }
@@ -458,7 +457,7 @@ created_by,
         public string location_longitude { get; set; }
         public long delivery_id { get; set; }
         public long order_id { get; set; }
-        public int? verify_otp { get; set; }        
+        public int? verify_otp { get; set; }
         public string order_status { get; set; }
         public int? hold_reason_id { get; set; }
         public string hold_reason { get; set; }
@@ -470,11 +469,11 @@ created_by,
         {
             string query = $@"UPDATE {Tbl.delivery_details}
                     SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = @order_status";
-            if(obj.order_status == "delivered")
+            if (obj.order_status == "delivered")
             {
                 query += ", completed_datetime = GETDATE()";
             }
-                   query += " WHERE delivery_id = @delivery_id AND order_id = @order_id;";
+            query += " WHERE delivery_id = @delivery_id AND order_id = @order_id;";
 
             return query;
         }
@@ -482,9 +481,9 @@ created_by,
 
         internal static string orders_update(EndDeliveryReqDTO obj)
         {
-            string query =  $@"UPDATE {Tbl.orders}
+            string query = $@"UPDATE {Tbl.orders}
                     SET order_status = @order_status, hold_reason_id = @hold_reason_id, hold_reason = @hold_reason, delivered_by_id = @delivered_by_id";
-            if(obj.order_status == "delivered")
+            if (obj.order_status == "delivered")
             {
                 query += ", delivered_datetime = GETDATE()";
             }
@@ -501,4 +500,180 @@ created_by,
         #endregion
 
     }
+
+    public class Create_Commitment_RequestReqDTO
+    {
+        public long? commitment_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? clinic_id { get; set; }
+        public long? address_id { get; set; }
+        public string phone_no { get; set; }
+        public long? requested_by { get; set; }
+        public DateTime? requested_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public long? ordered_by { get; set; }
+        public DateTime? ordered_datetime { get; set; }
+        public long? received_by { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public long? assigned_by { get; set; }
+        public DateTime? assigned_datetime { get; set; }
+        public DateTime? shipped_datetime { get; set; }
+        public DateTime? delivery_datetime { get; set; }
+        public DateTime? hold_datetime { get; set; }
+        public long? cancelled_by { get; set; }
+        public DateTime? cancelled_datetime { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public long? customer_communication_id { get; set; }
+        public long? communication_staff_id { get; set; }
+        public DateTime? communication_datetime { get; set; }
+        public string product_provided_type { get; set; }
+        public DateTime? patient_availability_datetime { get; set; }
+        public string commitment_status { get; set; }
+        public string remarks { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
+
+
+        #region Query
+
+        internal static string commitment_mast_select()
+        {
+            return $@"SELECT commitment_id, patient_id, clinic_id, address_id, phone_no, requested_by, requested_datetime, approved_by,
+                    approved_datetime, ordered_by, ordered_datetime, received_by, received_datetime, assigned_by, assigned_datetime,
+                    shipped_datetime, delivery_datetime, hold_datetime, cancelled_by, cancelled_datetime, expected_arrival_datetime,
+                    customer_communication_id, communication_staff_id, communication_datetime, product_provided_type, patient_availability_datetime,
+                    commitment_status, remarks, created_by, is_active
+                    FROM {Tbl.commitment_mast}
+                    WHERE (@commitment_id IS NULL OR  commitment_id = @commitment_id);";
+        }
+
+        internal static string commitment_items_select()
+        {
+            return $@"SELECT item_id, commitment_id, product_code, product_name, wanted_qty, product_type, physical_stock, re_order_qty, approval_status,
+                    availability, supplier_id, expected_arrival_datetime, arrival_datetime, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.commitment_items}
+                    WHERE commitment_id = @commitment_id;";
+        }
+
+        internal static string commitment_mast_insert()
+        {
+            return $@"INSERT INTO {Tbl.commitment_mast}
+                    (patient_id, clinic_id, address_id, phone_no, requested_by, 
+                    commitment_status, remarks, created_by)
+                    VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, 
+                    'requested', @remarks, @created_by);";
+        }
+
+        internal static string commitment_mast_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_items_insert()
+        {
+            return $@"INSERT INTO {Tbl.commitment_items}
+                    (commitment_id, product_code, product_name, wanted_qty, product_type, physical_stock, re_order_qty, created_by)
+                    VALUES (@commitment_id, @product_code, @product_name, @wanted_qty, @product_type, @physical_stock, @re_order_qty, @created_by);";
+        }
+        internal static string commitment_items_update()
+        {
+            return $@"UPDATE {Tbl.commitment_items}
+                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type, physical_stock = @physical_stock, re_order_qty = @re_order_qty
+                    WHERE item_id = @item_id;";
+        }
+
+        internal static string commitment_mast_approved_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    approved_by = @approved_by, approved_datetime = @approved_datetime
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_items_approved_insert()
+        {
+            return $@"INSERT INTO {Tbl.commitment_items}
+                    (commitment_id, product_code, product_name, wanted_qty, product_type, physical_stock, re_order_qty, approval_status, created_by)
+                    VALUES (@commitment_id, @product_code, @product_name, @wanted_qty, @product_type, @physical_stock, @re_order_qty, @approval_status, @created_by);";
+        }
+
+        internal static string commitment_items_approved_update()
+        {
+            return $@"UPDATE {Tbl.commitment_items}
+                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
+                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status
+                    WHERE item_id = @item_id;";
+        }
+
+
+        internal static string commitment_mast_ordered_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    ordered_by = @ordered_by, ordered_datetime = @ordered_datetime
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_items_ordered_update()
+        {
+            return $@"UPDATE {Tbl.commitment_items}
+                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
+                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status, availability = @availability,
+                    supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime
+                    WHERE item_id = @item_id;";
+        }
+
+        internal static string commitment_mast_received_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    received_by = @received_by, received_datetime = @received_datetime
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_items_received_update()
+        {
+            return $@"UPDATE {Tbl.commitment_items}
+                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
+                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status, availability = @availability,
+                    supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, arrival_datetime = @arrival_datetime
+                    WHERE item_id = @item_id;";
+        }
+
+        #endregion
+    }
+
+
+    public class Commitment_Request_Item_ResDTO
+    {
+        public long? item_id { get; set; }
+        public long? commitment_id { get; set; }
+        public string product_code { get; set; }
+        public string product_name { get; set; }
+        public string wanted_qty { get; set; }
+        public string product_type { get; set; }
+        public string physical_stock { get; set; }
+        public string re_order_qty { get; set; }
+        public string approval_status { get; set; }
+        public string availability { get; set; }
+        public long? supplier_id { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public DateTime? arrival_datetime { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+    }
+
+
+
 }

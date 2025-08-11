@@ -5,6 +5,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using Microsoft.OpenApi.Writers;
 using System.Runtime.InteropServices;
 
 namespace chc_pharma_API.Service.Clinic_manager
@@ -276,16 +277,16 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
-                int? main_category_id= null;
+                int? main_category_id = null;
 
                 query = AddUpdateEmployeeReqDTO.Get_User_Type_Permissions();
-                var data = (await _dp.SelectQuery<MasterCategory_ResDTO>(query,new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
-                if(data.Count > 0)
+                var data = (await _dp.SelectQuery<MasterCategory_ResDTO>(query, new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
+                if (data.Count > 0)
                 {
-                    foreach(var item in data)
+                    foreach (var item in data)
                     {
                         main_category_id = item.category_id;
-                        item.sub_masterCategory =  (await _dp.SelectQuery<MasterCategory_ResDTO>(query, new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
+                        item.sub_masterCategory = (await _dp.SelectQuery<MasterCategory_ResDTO>(query, new { main_category_id = main_category_id }, connectionString: Ecom_db)).ToList();
                     }
                 }
 
@@ -635,6 +636,269 @@ namespace chc_pharma_API.Service.Clinic_manager
                 var data = (await _dp.SelectQuery<dynamic>(query, new { main_city_id = main_city_id }, Ecom_db)).ToList();
                 return new ResponseDTO(data);
 
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> Create_Commitment_Request(Create_Commitment_RequestReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                if (obj.commitment_items == null || obj.commitment_items.Count == 0) return new ResponseDTO(false, "Please add the Committed Product list");
+
+                if (obj.commitment_id == null)
+                {
+                    query = Create_Commitment_RequestReqDTO.commitment_mast_insert();
+                    obj.commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    if (obj.commitment_id != null && (obj.commitment_items != null && obj.commitment_items.Count > 0))
+                    {
+                        foreach (var item in obj.commitment_items)
+                        {
+                            item.commitment_id = obj.commitment_id;
+                            item.created_by = obj.created_by;
+                            query = Create_Commitment_RequestReqDTO.commitment_items_insert();
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        return new ResponseDTO(true, "Request Created");
+                    }
+                }
+                else
+                {
+                    var pastCommitment = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(Create_Commitment_RequestReqDTO.commitment_mast_select(), new { commitment_id = obj.commitment_id }, Ecom_db)).FirstOrDefault();
+                    pastCommitment.commitment_items = (await _dp.SelectQuery<Commitment_Request_Item_ResDTO>(Create_Commitment_RequestReqDTO.commitment_items_select(), new { commitment_id = obj.commitment_id }, Ecom_db)).ToList();
+
+                    if (pastCommitment == null)
+                    {
+                        return new ResponseDTO(false, "Commitment Request not found");
+                    }
+
+                    if (obj.commitment_status == "requested")
+                    {
+                        if (pastCommitment.commitment_status == obj.commitment_status)
+                        {
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_update();
+                            await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, "You cannot update the status to Requested, as it is already in a different status");
+                        }
+                    }
+                    else if (obj.commitment_status == "approved")
+                    {
+                        if (pastCommitment.approved_datetime != null)
+                        {
+                            obj.approved_datetime = pastCommitment.approved_datetime;
+                            obj.approved_by = pastCommitment.approved_by;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_approved_update();
+                            await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_approved_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_approved_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            obj.approved_datetime = DateTime.Now;
+                            obj.approved_by = obj.created_by;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_approved_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_approved_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Commitment_RequestReqDTO.commitment_items_approved_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                    }
+                    else if (obj.commitment_status == "ordered")
+                    {
+                        if (pastCommitment.ordered_datetime != null)
+                        {
+                            obj.ordered_by = pastCommitment.created_by;
+                            obj.ordered_datetime = pastCommitment.ordered_datetime;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_ordered_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    query = Create_Commitment_RequestReqDTO.commitment_items_ordered_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            obj.ordered_by = obj.created_by;
+                            obj.ordered_datetime = DateTime.Now;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_ordered_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;                                    
+                                    item.expected_arrival_datetime = DateTime.Now;
+                                    query = Create_Commitment_RequestReqDTO.commitment_items_ordered_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                    }
+                    else if (obj.commitment_status == "received")
+                    {
+                        if (pastCommitment.received_datetime != null)
+                        {
+                            obj.received_by = pastCommitment.created_by;
+                            obj.received_datetime = pastCommitment.received_datetime;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    var pastarrivaldatetime = pastCommitment.commitment_items.FirstOrDefault(x => x.item_id == item.item_id)?.arrival_datetime;
+                                    item.commitment_id = obj.commitment_id;
+                                    item.arrival_datetime = pastarrivaldatetime == null? DateTime.Now:pastarrivaldatetime;
+                                    query = Create_Commitment_RequestReqDTO.commitment_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            obj.received_by = obj.created_by;
+                            obj.received_datetime = DateTime.Now;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    item.arrival_datetime = DateTime.Now;
+                                    query = Create_Commitment_RequestReqDTO.commitment_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                    }
+                    else if (obj.commitment_status == "assigned")
+                    {
+                        if (pastCommitment.assigned_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.commitment_status == "shipped")
+                    {
+                        if (pastCommitment.shipped_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+
+                    }
+                    else if (obj.commitment_status == "delivered")
+                    {
+                        if (pastCommitment.delivery_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.commitment_status == "hold")
+                    {
+                        if (pastCommitment.hold_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.commitment_status == "cancelled")
+                    {
+                        if (pastCommitment.cancelled_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                }
             }
             catch (Exception ex)
             {

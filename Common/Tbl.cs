@@ -70,6 +70,8 @@
         public static readonly string delivered_by = "tbl_delivered_by";
         public static readonly string dosage_session = "tbl_dosage_session";
         public static readonly string order_hold_reasons = "tbl_order_hold_reasons";
+        public static readonly string commitment_mast = "tbl_commitment_mast";
+        public static readonly string commitment_items = "tbl_commitment_items";
 
 
         public static readonly string EMR_user_master = "tbl_user_master";

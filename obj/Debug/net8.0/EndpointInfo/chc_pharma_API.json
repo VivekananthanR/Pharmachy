@@ -1153,6 +1153,63 @@
         }
       }
     },
+    "/api/Clinic/Create_Commitment_Request": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Commitment_RequestReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Commitment_RequestReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Commitment_RequestReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/AddDays": {
       "post": {
         "tags": [
@@ -10915,6 +10972,93 @@
         },
         "additionalProperties": false
       },
+      "Commitment_Request_Item_ResDTO": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "wanted_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "physical_stock": {
+            "type": "string",
+            "nullable": true
+          },
+          "re_order_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "expected_arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ConsultationBookingReqDTO": {
         "type": "object",
         "properties": {
@@ -11059,6 +11203,179 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Presciprtions"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Create_Commitment_RequestReqDTO": {
+        "type": "object",
+        "properties": {
+          "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "address_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "requested_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "requested_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ordered_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "ordered_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "received_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "assigned_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "assigned_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "delivery_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "hold_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelled_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "cancelled_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expected_arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "customer_communication_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "communication_staff_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "communication_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "product_provided_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_availability_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "commitment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "commitment_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Commitment_Request_Item_ResDTO"
             },
             "nullable": true
           }
