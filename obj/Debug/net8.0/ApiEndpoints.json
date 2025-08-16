@@ -354,6 +354,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Get_Commitment_Request_List",
+    "RelativePath": "api/Clinic/Get_Commitment_Request_List",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Get_Commitment_Request_ListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "Get_User_Type_Permissions",
     "RelativePath": "api/Clinic/Get_User_Type_Permissions",
     "HttpMethod": "GET",

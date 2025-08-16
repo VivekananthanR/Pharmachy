@@ -382,6 +382,7 @@ created_by,
     {
         public long delivery_id { get; set; }
         public long? order_id { get; set; }
+        public long? commitment_id { get; set; }
         public DateTime? order_datetime { get; set; }
         public DateTime? expected_arrival { get; set; }
         public string order_status { get; set; }
@@ -398,10 +399,16 @@ created_by,
         public string postal_code { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
+        public DateTime? requested_datetime { get; set; }
+        public string commitment_status { get; set; }
+        public string product_provided_type { get; set; }
+        public long? clinic_id { get; set; }
+        public DateTime? patient_availability_datetime { get; set; }
+        public string remarks { get; set; }
 
         #region Query
 
-        internal static string delivery_details_select()
+        internal static string delivery_details_select_old()
         {
             return $@"SELECT a.delivery_id, a.order_id,
                     b.order_datetime, b.expected_arrival, b.order_status, b.payment_status,  b.phone_no, b.alt_phone_no,
@@ -421,15 +428,71 @@ created_by,
                     AND c.is_active = 1";
         }
 
+        internal static string delivery_details_select()
+        {
+            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id
+                    FROM {Tbl.delivery_details} AS a
+                    LEFT JOIN {Tbl.orders} AS b
+                    ON a.order_id = b.order_id
+                    LEFT JOIN {Tbl.commitment_mast} AS c
+                    ON a.commitment_id= c.commitment_id
+                    WHERE a.emp_id = @emp_id
+                    AND ((b.order_status = 'confirmed' OR b.order_status = 'shipped') OR (c.commitment_status = 'assigned' OR c.commitment_status = 'shipped'))
+                    AND a.is_active = 1
+                    AND (b.is_active = 1 OR c.is_active = 1);";
+        }
+
+
+        internal static string delivery_details_select_by_delivery_id()
+        {
+            return $@"SELECT a.order_datetime, a.expected_arrival, a.order_status, a.payment_status,  a.phone_no, a.alt_phone_no, a.remarks,
+                    c.patient_id, c.patient_name,
+                    b.address_id, b.house_no_and_name, b.street_name, b.area_name, b.city, b.postal_code, b.location_latitude, b.location_longitude
+                    FROM {Tbl.orders} AS a
+                    LEFT JOIN {Tbl.address} AS b
+                    ON a.address_id = b.address_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON a.patient_id = c.patient_id
+                    WHERE a.order_id = @order_id;";
+
+        }
+
+        internal static string commitment_mast_select()
+        {
+            return $@"SELECT a.requested_datetime, a.commitment_status, a.phone_no, b.patient_name, a.product_provided_type, a.clinic_id, a.address_id, a.patient_availability_datetime, a.remarks
+                    FROM {Tbl.commitment_mast} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    WHERE a.commitment_id = @commitment_id;";
+        }
+
+        internal static string address_select()
+        {
+            return $@"SELECT address_id, house_no_and_name, street_name, area_name, city, postal_code, location_latitude, location_longitude
+                    FROM {Tbl.address}
+                    WHERE address_id = @address_id";
+        }
+
+        internal static string clinic_master_select()
+        {
+            return $@"SELECT  house_no_and_name, street_name, area_name, city, postal_code, location_latitude, location_longitude
+                    FROM {Tbl.clinic_master}
+                    WHERE clinic_id = @clinic_id";
+        }
+
+
+
         #endregion
     }
 
     public class StartDeliveryReqDTO
     {
         public long delivery_id { get; set; }
-        public long order_id { get; set; }
+        public long? order_id { get; set; }
+        public long? commitment_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
+        public int? verify_otp {  get; set; }
 
         #region Query
 
@@ -448,6 +511,13 @@ created_by,
                         WHERE order_id = @order_id;";
         }
 
+        internal static string commitment_mast_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET commitment_status = 'shipped', shipped_datetime = GETDATE(), verify_otp = @verify_otp
+                    WHERE commitment_id = @commitment_id;";
+        }
+
         #endregion
     }
 
@@ -456,7 +526,8 @@ created_by,
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public long delivery_id { get; set; }
-        public long order_id { get; set; }
+        public long? order_id { get; set; }
+        public long? commitment_id { get; set; }
         public int? verify_otp { get; set; }
         public string order_status { get; set; }
         public int? hold_reason_id { get; set; }
@@ -473,7 +544,7 @@ created_by,
             {
                 query += ", completed_datetime = GETDATE()";
             }
-            query += " WHERE delivery_id = @delivery_id AND order_id = @order_id;";
+            query += " WHERE delivery_id = @delivery_id;";
 
             return query;
         }
@@ -496,6 +567,26 @@ created_by,
             return $@"SELECT order_id FROM {Tbl.orders}
                         WHERE verify_otp = @verify_otp AND order_id = @order_id";
         }
+
+        internal static string commitment_mast_select()
+        {
+            return $@"SELECT commitment_id FROM {Tbl.commitment_mast}
+                        WHERE (product_provided_type = 'Counter Pickup' OR verify_otp = @verify_otp) AND commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_mast_update(EndDeliveryReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.commitment_mast}
+                    SET commitment_status = @order_status, hold_reason_id = @hold_reason_id, hold_reason = @hold_reason, delivered_by_id = @delivered_by_id";
+            if (obj.order_status == "delivered")
+            {
+                query += ", delivery_datetime = GETDATE()";
+            }
+            query += "  WHERE commitment_id = @commitment_id;";
+            return query;
+        }
+
+
 
         #endregion
 
@@ -537,20 +628,44 @@ created_by,
         public DateTime? deleted_datetime { get; set; }
         public bool? is_active { get; set; }
 
+        public int? delivered_by_id { get; set; }
+        public int? hold_reason_id { get; set; }
+        public string hold_reason { get; set; }
+        public int? verify_otp { get; set; }
+        public string patient_name { get; set; }
+        public long? delivery_id { get; set; }
+        public long? emp_id { get; set; }
+        public string delivery_boy_phone_no { get; set; }
+        public string clinic_name { get; set; }
+        public string area_name { get;set; }
+
+
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
 
         #region Query
 
         internal static string commitment_mast_select()
-        {
-            return $@"SELECT commitment_id, patient_id, clinic_id, address_id, phone_no, requested_by, requested_datetime, approved_by,
-                    approved_datetime, ordered_by, ordered_datetime, received_by, received_datetime, assigned_by, assigned_datetime,
-                    shipped_datetime, delivery_datetime, hold_datetime, cancelled_by, cancelled_datetime, expected_arrival_datetime,
-                    customer_communication_id, communication_staff_id, communication_datetime, product_provided_type, patient_availability_datetime,
-                    commitment_status, remarks, created_by, is_active
-                    FROM {Tbl.commitment_mast}
-                    WHERE (@commitment_id IS NULL OR  commitment_id = @commitment_id);";
+        {            
+
+            return $@"SELECT a.commitment_id, a.patient_id, a.clinic_id, a.address_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
+                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
+                    a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
+                    a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
+                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp,
+                    b.patient_name,
+                    c.delivery_id,
+                    c.emp_id, c.phone_no as delivery_boy_phone_no,
+                    d.clinic_name, d.area_name
+                    FROM {Tbl.commitment_mast} AS a
+                                LEFT JOIN {Tbl.patients} AS b
+                                ON a.patient_id = b.patient_id
+                                LEFT JOIN {Tbl.delivery_details} AS c
+                                ON a.commitment_id = c.commitment_id
+                                LEFT JOIN {Tbl.clinic_master} AS d
+                                ON a.clinic_id = d.clinic_id
+                    WHERE  a.is_active = 1
+                    AND(@commitment_id IS NULL OR a.commitment_id = @commitment_id)";
         }
 
         internal static string commitment_items_select()
@@ -635,7 +750,8 @@ created_by,
         {
             return $@"UPDATE {Tbl.commitment_mast}
                     SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
-                    received_by = @received_by, received_datetime = @received_datetime
+                    received_by = @received_by, received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
+                    communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type
                     WHERE commitment_id = @commitment_id";
         }
 
@@ -647,6 +763,48 @@ created_by,
                     supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, arrival_datetime = @arrival_datetime
                     WHERE item_id = @item_id;";
         }
+
+        internal static string delivery_details_insert()
+        {
+            return $@"INSERT INTO {Tbl.delivery_details}
+                    (clinic_id, emp_id, commitment_id, phone_no, delivery_status)
+                    VALUES(@clinic_id, @emp_id, @commitment_id, @delivery_boy_phone_no, @commitment_status)";
+        }
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, phone_no = @phone_no, delivery_status = @commitment_status
+                    WHERE commitment_id = @commitment_id;";
+        }
+
+        internal static string commitment_mast_assigned_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    received_by = @received_by, received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
+                    communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
+                    shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, assigned_by = @assigned_by, assigned_datetime = @assigned_datetime
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string commitment_mast_cancelled_update()
+        {
+            return $@"UPDATE {Tbl.commitment_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    received_by = @received_by, received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
+                    communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
+                    cancelled_by = @cancelled_by, cancelled_datetime = @cancelled_datetime
+                    WHERE commitment_id = @commitment_id";
+        }
+
+        internal static string delivery_details_cancelled_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, phone_no = @phone_no, delivery_status = @commitment_status, canceled_datetime = @cancelled_datetime
+                    WHERE commitment_id = @commitment_id;";
+        }
+
 
         #endregion
     }
@@ -674,6 +832,63 @@ created_by,
         public bool? is_active { get; set; }
     }
 
+    public class Get_Commitment_Request_ListReqDTO
+    {
+        public long? commitment_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? clinic_id { get; set; }
+        public string phone_no { get; set; }
+        public string commitment_status { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
 
+        #region Query
+
+        internal static string commitment_mast_select(Get_Commitment_Request_ListReqDTO obj)
+        {
+
+            string condition = $@" a.is_active = 1
+                    AND(@commitment_id IS NULL OR a.commitment_id = @commitment_id)
+                    AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
+                    AND (@phone_no IS NULL OR a.phone_no  LIKE '%'+@phone_no+'%')
+                    AND (@commitment_status IS NULL OR a.commitment_status = @commitment_status)
+                    AND  (@from_date IS NULL OR @to_date IS NULL OR
+                    (requested_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+
+            string tableName = $@"{Tbl.commitment_mast} AS a
+                                LEFT JOIN {Tbl.patients} AS b
+                                ON a.patient_id = b.patient_id
+                                LEFT JOIN {Tbl.delivery_details} AS c
+                                ON a.commitment_id = c.commitment_id
+                                LEFT JOIN {Tbl.clinic_master} AS d
+                                ON a.clinic_id = d.clinic_id";
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+               FROM {tableName}
+                WHERE {condition};
+                SELECT a.commitment_id, a.patient_id, a.clinic_id, a.address_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
+                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
+                    a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
+                    a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
+                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp,
+                    b.patient_name,
+                    c.delivery_id,
+                    c.emp_id, c.phone_no as delivery_boy_phone_no,
+                    d.clinic_name, d.area_name
+                    FROM {tableName}
+                    WHERE {condition}
+                    ORDER BY {obj.sortColumn} {obj.orderBy}
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        #endregion
+
+
+    }
 
 }

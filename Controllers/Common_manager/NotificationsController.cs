@@ -87,6 +87,8 @@ namespace chc_pharma_API.Controllers.Common_manager
 
             return Ok(tokens);
         }
+
+
     }
     public class DeviceNotificationRequest
     {

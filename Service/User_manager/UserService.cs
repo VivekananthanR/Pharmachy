@@ -318,6 +318,8 @@ namespace chc_pharma_API.Service.User_manager
                 await _qikberrychatService.Chc_Welcom_Message(welcomemsg);
 
 
+
+
                 return new ResponseDTO(await GetPatientDetails(reqobj));
             }
             catch (Exception ex)

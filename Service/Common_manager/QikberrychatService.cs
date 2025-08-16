@@ -55,7 +55,6 @@ namespace chc_pharma_API.Service.Common_manager
 
                 #endregion
 
-
                 #region SMS API Calling
 
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
@@ -812,7 +811,6 @@ namespace chc_pharma_API.Service.Common_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
 
 
         #region Whatsapp API Method

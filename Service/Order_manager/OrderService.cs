@@ -475,17 +475,26 @@ namespace chc_pharma_API.Service.Order_manager
                 {
                     query = UpdateOrderDetailsReqDTO.orders_update_confirmation();
                     await _dp.Execute(query, obj, Ecom_db);
+
+                    #region Sms and Whatsapp message
                     ChcOrderConfirmationReqDTO cOC = new ChcOrderConfirmationReqDTO();
                     cOC.phone_no = data.phone_no;
                     cOC.patient_name = data.patient_name;
                     cOC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
                     cOC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Order_Confirmation(cOC);
+                    #endregion
+
+
+
+
                 }
                 else if (obj.order_status == "shipped")
                 {
                     query = UpdateOrderDetailsReqDTO.orders_update_shipped();
                     await _dp.Execute(query, obj, Ecom_db);
+
+                    #region Sms and Whatsapp message
                     ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
                     cDC.phone_no = data.phone_no;
                     cDC.patient_name = data.patient_name;
@@ -493,12 +502,15 @@ namespace chc_pharma_API.Service.Order_manager
                     cDC.otp = data.otp.ToString();
                     cDC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
+                    #endregion
+
                 }
                 else if (obj.order_status == "delivered")
                 {
                     query = UpdateOrderDetailsReqDTO.orders_update_delivered();
                     await _dp.Execute(query, obj, Ecom_db);
 
+                    #region Sms and Whatsapp message
                     ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
                     cDC.phone_no = data.phone_no;
                     cDC.patient_name = data.patient_name;
@@ -506,6 +518,8 @@ namespace chc_pharma_API.Service.Order_manager
                     cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name + " " + data.city + " " + data.postal_code;
                     cDC.google_review_link = data.google_review_link;
                     await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
+                    #endregion
+
                 }
                 else if (obj.order_status == "cancelled")
                 {

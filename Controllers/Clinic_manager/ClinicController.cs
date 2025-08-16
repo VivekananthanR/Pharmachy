@@ -223,6 +223,17 @@ namespace chc_pharma_API.Controllers.Clinic_manager
 
 
 
+        #region HttpPost=api/Clinic/Get_Commitment_Request_List
+        [HttpPost("Get_Commitment_Request_List")]
+        public async Task<ActionResult<ResponseDTO>> Get_Commitment_Request_List([FromHeader] string Authorization, Get_Commitment_Request_ListReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _clinicService.Get_Commitment_Request_List(obj);
+        }
+        #endregion
+
+
+
 
 
 

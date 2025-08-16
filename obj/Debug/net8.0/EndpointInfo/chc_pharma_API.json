@@ -1210,6 +1210,63 @@
         }
       }
     },
+    "/api/Clinic/Get_Commitment_Request_List": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Commitment_Request_ListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Commitment_Request_ListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Commitment_Request_ListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/AddDays": {
       "post": {
         "tags": [
@@ -11372,6 +11429,51 @@
             "type": "boolean",
             "nullable": true
           },
+          "delivered_by_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hold_reason_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hold_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "verify_otp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivery_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "emp_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "delivery_boy_phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
           "commitment_items": {
             "type": "array",
             "items": {
@@ -12294,7 +12396,13 @@
           },
           "order_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "verify_otp": {
             "type": "integer",
@@ -12848,6 +12956,66 @@
           "doctor_gu_id": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Get_Commitment_Request_ListReqDTO": {
+        "type": "object",
+        "properties": {
+          "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "commitment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "from_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -14139,7 +14307,13 @@
           },
           "order_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "location_latitude": {
             "type": "string",
@@ -14147,6 +14321,11 @@
           },
           "location_longitude": {
             "type": "string",
+            "nullable": true
+          },
+          "verify_otp": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },

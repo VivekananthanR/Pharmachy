@@ -534,7 +534,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class OrderDetailsMessage
     {
-        public long order_id { get; set; }
+        public long? order_id { get; set; }
+        public long? commitment_id { get; set; }
         public int otp { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
@@ -551,6 +552,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string emp_name { get; set; }
         public decimal net_payable { get; set; }
         public string phone_no { get; set; }
+        public string product_provided_type { get; set; }
 
         #region Query
         internal static string orders_select()
@@ -570,6 +572,27 @@ namespace chc_pharma_API.DTO.ReqDTO
             ON a.clinic_id = f.clinic_id
             WHERE a.is_active = 1
             AND a.order_id = @order_id";
+        }
+
+        internal static string commitment_mast_select()
+        {
+            return $@"SELECT a.commitment_id, a.patient_id, a.phone_no, a.product_provided_type,
+                d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,  c.postal_code,
+                f.clinic_name,f.area_name as clinic_location, f.google_review_link,
+                e.emp_id,e.emp_name
+             FROM {Tbl.commitment_mast} AS a
+            LEFT JOIN {Tbl.delivery_details} AS b
+            ON a.commitment_id = b.order_id
+            LEFT JOIN {Tbl.address} AS c
+            ON a.address_id = c.address_id
+            LEFT JOIN {Tbl.patients} AS d
+            ON a.patient_id = d.patient_id
+            LEFT JOIN {Tbl.employee_master} AS e
+            ON b.emp_id = e.emp_id
+            LEFT JOIN {Tbl.clinic_master} AS f
+            ON a.clinic_id = f.clinic_id
+            WHERE a.is_active = 1
+            AND a.commitment_id = @commitment_id;";
         }
 
         #endregion
