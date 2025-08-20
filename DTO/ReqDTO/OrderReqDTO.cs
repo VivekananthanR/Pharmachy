@@ -553,12 +553,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         public decimal net_payable { get; set; }
         public string phone_no { get; set; }
         public string product_provided_type { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public Guid? emp_gu_id { get; set; }
 
         #region Query
         internal static string orders_select()
         {
             return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,
-            c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no
+            c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
             ON a.order_id = b.order_id
@@ -579,7 +581,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"SELECT a.commitment_id, a.patient_id, a.phone_no, a.product_provided_type,
                 d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,  c.postal_code,
                 f.clinic_name,f.area_name as clinic_location, f.google_review_link,
-                e.emp_id,e.emp_name
+                e.emp_id,e.emp_name, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
              FROM {Tbl.commitment_mast} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
             ON a.commitment_id = b.order_id

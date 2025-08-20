@@ -156,7 +156,7 @@ namespace chc_pharma_API.Service.Common_manager
                                     (to_gu_id, deviceToken, title, body, data, message_id)
                                     VALUES(@to_gu_id, @deviceToken, @title, @body, @data, @message_id)";
 
-                    string data = CommonFunctions.DictionaryToString(request.Data);
+                    string data = request.Data != null ? CommonFunctions.DictionaryToString(request.Data):"";
                     int changes = await _dp.Execute(query, new { to_gu_id = request.DeviceToken, deviceToken = getTookensForUser, title = request.Title, body = request.Body, data = data, message_id = result }, Ecom_db);
                 }
                 //string getTookensForUser = ((await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault()).ToString();

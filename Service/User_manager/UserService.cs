@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using chc_pharma_API.Controllers.Common_manager;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
@@ -32,12 +33,13 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IHelperService _helperService;
         private readonly IConsultationService _consultationService;
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IFirebaseNotificationService _firebaseService;
 
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IHelperService helperService, IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IConsultationService consultationService, IHttpClientFactory httpClientFactory)
+        public UserService(IHelperService helperService, IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IConsultationService consultationService, IHttpClientFactory httpClientFactory, IFirebaseNotificationService firebaseService)
         {
             _dp = dp;
             _config = config;
@@ -47,6 +49,7 @@ namespace chc_pharma_API.Service.User_manager
             _clinicService = clinicService;
             _consultationService = consultationService;
             _helperService = helperService;
+            _firebaseService = firebaseService;
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
@@ -317,10 +320,20 @@ namespace chc_pharma_API.Service.User_manager
 
                 await _qikberrychatService.Chc_Welcom_Message(welcomemsg);
 
+                var patientData = await GetPatientDetails(reqobj);
 
+                #region Push Notification
 
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
+                notify.Title = "🎉 Welcome to CHC Family!";
+                notify.Body = $"🎉 Vanakkam {obj.patient_name}, and welcome to CHC Pharmacy! Enjoy authentic medicines 💊, daily essentials 🏠, free home delivery 🚚, CHC Coins 💰, and more. Your health journey starts here! ✨\r\n";
+                notify.appName = AppName.pharmacyApp;
+                notify.DeviceToken = patientData.gu_id .ToString();
+                await _firebaseService.SendToDevice(notify);
 
-                return new ResponseDTO(await GetPatientDetails(reqobj));
+                #endregion
+
+                return new ResponseDTO(patientData);
             }
             catch (Exception ex)
             {

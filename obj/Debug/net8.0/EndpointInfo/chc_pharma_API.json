@@ -10986,6 +10986,11 @@
             "type": "string",
             "nullable": true
           },
+          "opening_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "clinic_type": {
             "type": "string",
             "nullable": true

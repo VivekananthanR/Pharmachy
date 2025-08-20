@@ -6,12 +6,6 @@ using System.IO;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
-using System.Text.Json;
-using System.Text.RegularExpressions;
-using System.Xml.Linq;
-using static System.Net.WebRequestMethods;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 
 namespace chc_pharma_API.Common
@@ -22,13 +16,12 @@ namespace chc_pharma_API.Common
         public static string ECOM = "ecommerce";
 
         //Live
-        public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
-        public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
+        //public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
+        //public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
 
 
-        //Testing
-        //public static string razorpayKey = "rzp_test_h2z4HOppJ7PKwQ";
-        //public static string razorpaySecret = "AD4CztNyEwNGsPbILbNXrYMH";
+        public static string razorpayKey = DataOnLive() ? "rzp_live_sYeigm4ukYyKxH" : "rzp_test_h2z4HOppJ7PKwQ";
+        public static string razorpaySecret = DataOnLive() ? "BgjB1C1hAHHJqOxU1QdxL8VB" : "AD4CztNyEwNGsPbILbNXrYMH";
 
         public static string app_link_android = "https://play.google.com/store/apps/details?id=com.openai.chatgpt";
 
@@ -274,15 +267,15 @@ namespace chc_pharma_API.Common
 
         public static string deviceToken_GetFilePath(string appName)
         {
-            if(appName == "pharmacyApp")
+            if (appName == AppName.pharmacyApp)
             {
                 return "Firebase/chc-pharmacy-deviceTokens.json";
             }
-            else if(appName == "doctorApp")
+            else if (appName == AppName.doctorApp)
             {
                 return "Firebase/chc-doctor-deviceTokens.json";
             }
-            else if(appName == "deliveryApp")
+            else if (appName == AppName.deliveryApp)
             {
                 return "Firebase/chc-delivery-deviceTokens.json";
             }

@@ -29,6 +29,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? main_city { get; set; }
         public string direction_link { get; set; }
         public string google_review_link { get; set; }
+        public DateTime? opening_date { get; set; }
         public string clinic_type { get; set; }
         public DateTime created_datetime { get; set; }
         public bool is_active { get; set; }
@@ -61,6 +62,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     postal_code,
                     created_datetime,
                     main_city_id,
+                    a.opening_date,
                     a.direction_link,
                     a.google_review_link,
 					b.city as main_city,
@@ -87,16 +89,16 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string clinic_master_insert()
         {
             return $@"INSERT INTO {Tbl.clinic_master}
-                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id, cin, dl_no, fssai_no,
+                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id, cin, dl_no, fssai_no,opening_date,
                     house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, clinic_type, google_review_link)
-                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id, @cin, @dl_no, @fssai_no,
+                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id, @cin, @dl_no, @fssai_no, @opening_date,
                     @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link,@clinic_type, @google_review_link);";
         }
 
         internal static string clinic_master_update()
         {
             return $@"UPDATE {Tbl.clinic_master}
-                    SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude,
+                    SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude, opening_date = @opening_date,
                     location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id, cin = @cin, dl_no = @dl_no, fssai_no = @fssai_no,
                     house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
                     country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link, clinic_type = @clinic_type
@@ -638,6 +640,7 @@ created_by,
         public string delivery_boy_phone_no { get; set; }
         public string clinic_name { get; set; }
         public string area_name { get;set; }
+        public Guid? patient_gu_id { get; set; }
 
 
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
@@ -653,7 +656,7 @@ created_by,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
                     a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp,
-                    b.patient_name,
+                    b.patient_name, b.gu_id as patient_gu_id,
                     c.delivery_id,
                     c.emp_id, c.phone_no as delivery_boy_phone_no,
                     d.clinic_name, d.area_name
@@ -791,9 +794,7 @@ created_by,
         internal static string commitment_mast_cancelled_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
-                    received_by = @received_by, received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
-                    communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
+                    SET remarks = @remarks, commitment_status = @commitment_status,
                     cancelled_by = @cancelled_by, cancelled_datetime = @cancelled_datetime
                     WHERE commitment_id = @commitment_id";
         }

@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using chc_pharma_API.Controllers.Common_manager;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
@@ -22,13 +23,14 @@ namespace chc_pharma_API.Service.Order_manager
         private readonly IPaymentService _paymentService;
         private readonly IHomeService _homeService;
         private readonly IHelperService _helperService;
+        private readonly IFirebaseNotificationService _firebaseService;
 
         private readonly IQikberrychatService _iqberrychatService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService)
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService, IFirebaseNotificationService firebaseService)
         {
             _dp = dp;
             _config = config;
@@ -36,6 +38,7 @@ namespace chc_pharma_API.Service.Order_manager
             _homeService = homeService;
             _paymentService = paymentService;
             _iqberrychatService = iqberrychatService;
+            _firebaseService = firebaseService;
 
 
             EMR_db = CommonFunctions.GetConnectionString("emr");
@@ -381,6 +384,22 @@ namespace chc_pharma_API.Service.Order_manager
                         await _helperService.Coins_Credit_Debit(ccdObj);
                     }
 
+                    DeviceNotificationRequest notify = new DeviceNotificationRequest();
+                    var OrderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), Obj, Ecom_db)).FirstOrDefault();
+
+                    #region Push Notification                   
+
+                    if (OrderDetails.patient_gu_id != null)
+                    {
+                        notify.Title = "✅ Order Placed - We've Got You!";
+                        notify.Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥. Sit back and relax – confirmation coming your way soon! 📱";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = OrderDetails.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion
+
                     return new ResponseDTO(true, "Order Placed Successfully");
                 }
                 else
@@ -453,6 +472,7 @@ namespace chc_pharma_API.Service.Order_manager
             {
 
                 if (obj.clinic_id == null || obj.clinic_id == 0) obj.clinic_id = null;
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
 
                 if (obj.delivery_id != null && obj.delivery_id != 0)
                 {
@@ -465,6 +485,7 @@ namespace chc_pharma_API.Service.Order_manager
                     {
                         query = UpdateOrderDetailsReqDTO.delivery_details_insert();
                         await _dp.Execute(query, obj, Ecom_db);
+
                     }
                 }
 
@@ -485,8 +506,27 @@ namespace chc_pharma_API.Service.Order_manager
                     await _iqberrychatService.Chc_Order_Confirmation(cOC);
                     #endregion
 
+                    #region Push Notification
 
+                    if (data.emp_gu_id != null)
+                    {
+                        notify.Title = "🚚 New Delivery Assignment";
+                        notify.Body = $"🚚 Vanakkam! New delivery assignment: Order #{data.order_id} 📦. Check route details in your CHC Delivery App 📱🗺️";
+                        notify.appName = AppName.deliveryApp;
+                        notify.DeviceToken = data.emp_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
 
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🎯 Order Confirmed - All Set!";
+                        notify.Body = $"🎯 Vanakkam! Your order #{data.order_id} is confirmed and will be delivered by {data.emp_name} 🚛. Questions? Call us at 74-3003-3003 📞 – we're happy to help!";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion
 
                 }
                 else if (obj.order_status == "shipped")
@@ -502,6 +542,20 @@ namespace chc_pharma_API.Service.Order_manager
                     cDC.otp = data.otp.ToString();
                     cDC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
+
+                    #endregion
+
+                    #region Push Notification
+
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🚚 On The Way - Almost There!";
+                        notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
                     #endregion
 
                 }
@@ -520,11 +574,48 @@ namespace chc_pharma_API.Service.Order_manager
                     await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
                     #endregion
 
+                    #region Push Notification
+
+                    if (data.emp_gu_id != null)
+                    {
+                        notify.Title = "🙏 Delivery Complete - Great Job!";
+                        notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering order #{data.order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
+                        notify.appName = AppName.deliveryApp;
+                        notify.DeviceToken = data.emp_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🎉 Delivered Successfully!";
+                        notify.Body = $"🎉 Vanakkam! Your order #{data.order_id} has been safely delivered at {cDC.delivery_address} 🏠. How did we do? Rate and review us here: {data.google_review_link} ⭐";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion
+
+
+
                 }
                 else if (obj.order_status == "cancelled")
                 {
                     query = UpdateOrderDetailsReqDTO.orders_update_cancelled();
                     await _dp.Execute(query, obj, Ecom_db);
+
+                    #region Push Notification
+
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "❌ Order Cancelled - We're Here to Help";
+                        notify.Body = $"❌ Vanakkam! Your order #{data.order_id} has been cancelled. Need help or want to reorder? Call us at 74-3003-3003 📞 – we're here for you! 🤝";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion                
                 }
                 else
                 {

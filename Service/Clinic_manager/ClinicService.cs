@@ -1,15 +1,11 @@
 ﻿using chc_pharma_API.Common;
+using chc_pharma_API.Controllers.Common_manager;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Common_manager;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.OpenApi.Writers;
-using System.Runtime.InteropServices;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -21,11 +17,12 @@ namespace chc_pharma_API.Service.Clinic_manager
         private readonly IQikberrychatService _qikberrychatService;
         private readonly ITokenService _tokenService;
         private readonly IHelperService _helperService;
+        private readonly IFirebaseNotificationService _firebaseService;
 
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService, IHelperService helperService)
+        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService, IHelperService helperService, IFirebaseNotificationService firebaseService)
         {
             _dp = dp;
             _config = config;
@@ -35,6 +32,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             _qikberrychatService = qikberrychatService;
             _tokenService = tokenService;
             _helperService = helperService;
+            _firebaseService = firebaseService;
         }
 
         public async Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj)
@@ -433,7 +431,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             var data2 = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { order_id = item.order_id }, Ecom_db)).FirstOrDefault();
                             if (data2 != null)
                             {
-
+                                item.patient_name = data2.patient_name;
                                 item.order_status = data2.order_status;
                                 item.payment_status = data2.payment_status;
                                 item.phone_no = data2.phone_no;
@@ -530,6 +528,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 query = StartDeliveryReqDTO.delivery_details_update();
                 await _dp.Execute(query, obj, Ecom_db);
 
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 if (obj.order_id != null)
                 {
                     query = StartDeliveryReqDTO.orders_update();
@@ -542,6 +541,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                     cDC.otp = data.otp.ToString();
                     cDC.order_id = data.order_id.ToString();
                     await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
+
+                    #region Push Notification
+
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🚚 On The Way - Almost There!";
+                        notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion
+
                 }
                 else
                 {
@@ -560,6 +573,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                         cDC.otp = obj.verify_otp.ToString();
                         cDC.order_id = data.commitment_id.ToString();
                         await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
+                        #endregion
+
+
+                        #region Push Notification
+
+                        if (data.patient_gu_id != null)
+                        {
+                            notify.Title = "🚚 Commitment Product Shipped";
+                            notify.Body = $"🚚 Commitment product {data.commitment_id} shipped 📦. Expected delivery by {cDC.deliveryed_by}. DAC: {cDC.otp} 🔐";
+                            notify.appName = AppName.pharmacyApp;
+                            notify.DeviceToken = data.patient_gu_id.ToString();
+                            await _firebaseService.SendToDevice(notify);
+                        }
+
                         #endregion
 
                     }
@@ -582,6 +609,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             try
             {
 
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 if (obj.order_status == "delivered")
                 {
                     if (obj.verify_otp == null || obj.verify_otp == 0)
@@ -599,10 +627,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                         query = EndDeliveryReqDTO.orders_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
 
+                        var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
                         if (obj.order_status == "delivered")
                         {
 
-                            var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
                             ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
                             cDC.phone_no = data.phone_no;
                             cDC.patient_name = data.patient_name;
@@ -612,9 +640,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
 
 
-
-
-
                             Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
                             ccdObj.patient_id = data.patient_id;
 
@@ -622,9 +647,47 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                             await _helperService.Coins_Credit_Debit(ccdObj);
 
+                            #region Push Notification
+
+                            if (data.emp_gu_id != null)
+                            {
+                                notify.Title = "🙏 Delivery Complete - Great Job!";
+                                notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering order #{data.order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
+                                notify.appName = AppName.deliveryApp;
+                                notify.DeviceToken = data.emp_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            if (data.patient_gu_id != null)
+                            {
+                                notify.Title = "🎉 Delivered Successfully!";
+                                notify.Body = $"🎉 Vanakkam! Your order #{data.order_id} has been safely delivered at {cDC.delivery_address} 🏠. How did we do? Rate and review us here: {data.google_review_link} ⭐";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = data.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            #endregion
+
                             return new ResponseDTO(true, "Thank You for Delivery");
                         }
-                        else return new ResponseDTO(true, "Delivery Hold");
+                        else
+                        {
+                            #region Push Notification
+
+                            if (data.patient_gu_id != null)
+                            {
+                                notify.Title = "⏸️ Order On Hold - We're Fixing It!";
+                                notify.Body = $"⏸️ Vanakkam! Your order #{data.order_id} is currently on hold 🛑. Don’t worry – our team is on it! Call 74-3003-3003 📞 if you need assistance. 💪";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = data.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            #endregion
+
+                            return new ResponseDTO(true, "Delivery Hold");
+                        }
                     }
                     else
                     {
@@ -641,20 +704,64 @@ namespace chc_pharma_API.Service.Clinic_manager
                         query = EndDeliveryReqDTO.commitment_mast_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
 
+                        var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
                         if (obj.order_status == "delivered")
                         {
-                            var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
-                            ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
-                            cDC.phone_no = data.phone_no;
-                            cDC.patient_name = data.patient_name;
-                            cDC.order_id = data.commitment_id.ToString();
-                            cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
-                            cDC.google_review_link = data.google_review_link;
-                            await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                            if (data != null && data.product_provided_type == "Home Delivery")
+                            {
+                                ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                                cDC.phone_no = data.phone_no;
+                                cDC.patient_name = data.patient_name;
+                                cDC.order_id = data.commitment_id.ToString();
+                                cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                                cDC.google_review_link = data.google_review_link;
+                                await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                                if (data.patient_gu_id != null)
+                                {
+                                    notify.Title = "🎉 Commitment Product Delivered Successfully!";
+                                    notify.Body = $"🎉 Vanakkam! Your Commitment product #{data.commitment_id} has been safely delivered at {cDC.delivery_address} 🏠. How did we do? Rate and review us here: {data.google_review_link} ⭐";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = data.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+                            }
+                            else
+                            {
+                                if (data.patient_gu_id != null)
+                                {
+                                    notify.Title = "🎉 Commitment Product is ready your Requested Pharmacy!";
+                                    notify.Body = $"🎉 Vanakkam! Your Commitment product #{data.commitment_id} has been safely delivered at {data.house_no_and_name + " " + data.street_name + " " + data.area_name} 🏠. Please come and collect⭐";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = data.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+                            }
+
+                            if (data.emp_gu_id != null)
+                            {
+                                notify.Title = "🙏 Commitment Product Delivered Complete - Great Job!";
+                                notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering Commitment product #{data.commitment_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
+                                notify.appName = AppName.deliveryApp;
+                                notify.DeviceToken = data.emp_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
 
                             return new ResponseDTO(true, "Thank You for Delivery");
                         }
-                        else return new ResponseDTO(true, "Delivery Hold");
+                        else
+                        {
+                            if (data.patient_gu_id != null)
+                            {
+                                notify.Title = "⏸️ Commitment Order On Hold - We're Fixing It!";
+                                notify.Body = $"⏸️ Vanakkam! Your Commitment order #{data.commitment_id} is currently on hold 🛑. Don’t worry – our team is on it! Call 74-3003-3003 📞 if you need assistance. 💪";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = data.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+                            return new ResponseDTO(true, "Delivery Hold");
+                        }
                     }
                     else
                     {
@@ -809,6 +916,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             try
             {
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 if (obj.phone_no == null || !Validation.IsPhone(obj.phone_no))
                 {
                     return new ResponseDTO(false, "Please enter a valid phone number");
@@ -834,6 +942,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
+
                         return new ResponseDTO(true, "Request Created");
                     }
 
@@ -910,6 +1019,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     }
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
+
+                                #region Push Notification
+
+                                if (pastCommitment.patient_gu_id != null)
+                                {
+                                    notify.Title = "✅ Commitment Request Approved";
+                                    notify.Body = $"✅ Commitment for {pastCommitment.commitment_id} approved! 🎉";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = pastCommitment.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+
+                                #endregion
+
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -962,10 +1085,22 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 foreach (var item in obj.commitment_items)
                                 {
                                     item.commitment_id = obj.commitment_id;
-                                    item.expected_arrival_datetime = DateTime.Now;
+                                    //item.expected_arrival_datetime = DateTime.Now;
                                     query = Create_Commitment_RequestReqDTO.commitment_items_ordered_update();
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
+                                #region Push Notification
+
+                                if (pastCommitment.patient_gu_id != null)
+                                {
+                                    notify.Title = "📦 Commitment Request Ordered";
+                                    notify.Body = $"📦 Commitment request for {pastCommitment.commitment_id} placed 🛍️. Awaiting product receipt. Track progress in the panel 📊";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = pastCommitment.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+
+                                #endregion
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1016,6 +1151,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     query = Create_Commitment_RequestReqDTO.commitment_items_received_update();
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
+
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1107,7 +1243,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.delivery_details_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-
                             return new ResponseDTO(true, "Request Updated");
 
                         }
@@ -1148,11 +1283,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                         if (pastCommitment.cancelled_datetime == null)
                         {
                             obj.cancelled_by = obj.created_by;
-                            obj.requested_datetime = pastCommitment.requested_datetime;
-                            obj.approved_datetime = pastCommitment.approved_datetime;
-                            obj.ordered_datetime = pastCommitment.ordered_datetime;
-                            obj.received_datetime = pastCommitment.received_datetime;
-                            obj.assigned_datetime = pastCommitment.assigned_datetime;
                             obj.cancelled_datetime = DateTime.Now;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_cancelled_update();
                             await _dp.Execute(query, obj, Ecom_db);
@@ -1173,16 +1303,25 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 query = Create_Commitment_RequestReqDTO.delivery_details_cancelled_update();
                                 await _dp.Execute(query, obj, Ecom_db);
                             }
+
+                            #region Push Notification
+
+                            if (pastCommitment.patient_gu_id != null)
+                            {
+                                notify.Title = "❌ Commitment Cancelled";
+                                notify.Body = $"❌ Commitment request for {pastCommitment.commitment_id} has been cancelled.";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = pastCommitment.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            #endregion
+
                             return new ResponseDTO(true, "Request Cancelled");
                         }
                         else if (pastCommitment.cancelled_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
                         {
                             obj.cancelled_by = pastCommitment.cancelled_by;
-                            obj.requested_datetime = pastCommitment.requested_datetime;
-                            obj.approved_datetime = pastCommitment.approved_datetime;
-                            obj.ordered_datetime = pastCommitment.ordered_datetime;
-                            obj.received_datetime = pastCommitment.received_datetime;
-                            obj.assigned_datetime = pastCommitment.assigned_datetime;
                             obj.cancelled_datetime = pastCommitment.cancelled_datetime;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_cancelled_update();
                             await _dp.Execute(query, obj, Ecom_db);

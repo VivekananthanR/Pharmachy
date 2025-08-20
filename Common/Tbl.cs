@@ -83,4 +83,14 @@
         public static readonly string EMR_clinic_master = "tbl_clinic_master";
     }
 
+    public class AppName
+    {
+        public static readonly string pharmacyApp = "pharmacyApp";
+        public static readonly string doctorApp = "doctorApp";
+        public static readonly string deliveryApp = "deliveryApp";
+
+        public static readonly string pharmacy_app_link_android = "https://play.google.com/store/apps/details?id=com.chc.pharmacy";
+        public static readonly string delivery_app_link_android = "https://play.google.com/store/apps/details?id=com.chc.deliveryapp";
+        public static readonly string doctor_app_link_android = "https://play.google.com/store/apps/details?id=com.chc.doctorapp";
+    }
 }

@@ -360,6 +360,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long consultation_timings_id { get; set; }
         public TimeSpan consultation_time { get; set; }
         public string direction_link { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public Guid? doc_gu_id { get; set; }
 
         internal static string appointmentBooking_trigger_message()
         {
@@ -375,7 +377,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     a.booking_datetime,
                     a.consultation_timings_id,
                     g.consultation_time,
-                    f.direction_link
+                    f.direction_link,
+                    b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
 
                     FROM {Tbl.consultation_bookings} AS a
                     LEFT JOIN {Tbl.patients} AS b
@@ -754,8 +757,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string consultation_bookings_select()
         {
             return $@"SELECT a.booking_datetime,
-                    b.patient_name, b.phone_no as patient_phone_no,
-                    c.doctor_name, c.phone_no as doctor_phone_no,
+                    b.patient_name, b.phone_no as patient_phone_no, b.gu_id as patient_gu_id,
+                    c.doctor_name, c.phone_no as doctor_phone_no, c.gu_id as doc_gu_id,
                     d.specialty_type, e.constult_type, f.consultation_time
                     FROM {Tbl.consultation_bookings} AS a
                     LEFT JOIN {Tbl.patients} AS b
@@ -790,6 +793,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string specialty_type { get; set; }
         public string constult_type { get; set; }
         public TimeSpan consultation_time { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public Guid? doc_gu_id { get; set; }
     }
 
     public class GetDoctorAvailableTimeingListReqDTO

@@ -1,11 +1,9 @@
 ﻿using chc_pharma_API.Common;
-using chc_pharma_API.Controllers.Common_manager;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using FirebaseAdmin.Messaging;
-using Newtonsoft.Json.Linq;
 
 namespace chc_pharma_API.Service.Common_manager
 {
