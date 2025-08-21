@@ -513,6 +513,13 @@ namespace chc_pharma_API.Service.Order_manager
                         notify.Title = "🚚 New Delivery Assignment";
                         notify.Body = $"🚚 Vanakkam! New delivery assignment: Order #{data.order_id} 📦. Check route details in your CHC Delivery App 📱🗺️";
                         notify.appName = AppName.deliveryApp;
+                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Order Id", cOC.order_id },
+                                                        { "Patient Name", data.patient_name },
+                                                        { "Clinic Address",cOC.deliveryed_by },
+                                                        { "Delivery Address", data.house_no_and_name + " " + data.street_name + " " + data.area_name + " " + data.city + " " + data.postal_code }
+                                                    };
                         notify.DeviceToken = data.emp_gu_id.ToString();
                         await _firebaseService.SendToDevice(notify);
                     }
@@ -521,6 +528,13 @@ namespace chc_pharma_API.Service.Order_manager
                     {
                         notify.Title = "🎯 Order Confirmed - All Set!";
                         notify.Body = $"🎯 Vanakkam! Your order #{data.order_id} is confirmed and will be delivered by {data.emp_name} 🚛. Questions? Call us at 74-3003-3003 📞 – we're happy to help!";
+                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Order Id", cOC.order_id },
+                                                        { "Delivery Boy Name", data.emp_name },
+                                                        { "Order Status", "Confirmed" },
+                                                        { "Delivery By", cOC.deliveryed_by }
+                                                    };
                         notify.appName = AppName.pharmacyApp;
                         notify.DeviceToken = data.patient_gu_id.ToString();
                         await _firebaseService.SendToDevice(notify);
@@ -552,6 +566,14 @@ namespace chc_pharma_API.Service.Order_manager
                         notify.Title = "🚚 On The Way - Almost There!";
                         notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
                         notify.appName = AppName.pharmacyApp;
+                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Order Id", cDC.order_id },
+                                                        { "Delivery Boy Name", data.emp_name },
+                                                        { "Order Status", "Shipped" },
+                                                        { "Authentication Code (DAC)", data.otp.ToString() },
+                                                        { "Delivery By", cDC.deliveryed_by }
+                                                    };
                         notify.DeviceToken = data.patient_gu_id.ToString();
                         await _firebaseService.SendToDevice(notify);
                     }
@@ -581,6 +603,13 @@ namespace chc_pharma_API.Service.Order_manager
                         notify.Title = "🙏 Delivery Complete - Great Job!";
                         notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering order #{data.order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
                         notify.appName = AppName.deliveryApp;
+                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Order Id", cDC.order_id },
+                                                        { "Patient Name", data.patient_name },
+                                                        { "Order Status", "Delivered" },
+                                                       { "Delivery Address", cDC.delivery_address }
+                                                    };
                         notify.DeviceToken = data.emp_gu_id.ToString();
                         await _firebaseService.SendToDevice(notify);
                     }
@@ -590,6 +619,13 @@ namespace chc_pharma_API.Service.Order_manager
                         notify.Title = "🎉 Delivered Successfully!";
                         notify.Body = $"🎉 Vanakkam! Your order #{data.order_id} has been safely delivered at {cDC.delivery_address} 🏠. How did we do? Rate and review us here: {data.google_review_link} ⭐";
                         notify.appName = AppName.pharmacyApp;
+                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Order Id", cDC.order_id },
+                                                        { "Delivery Boy Name", data.emp_name },
+                                                        { "Order Status", "Delivered" },
+                                                       { "Delivery Address", cDC.delivery_address }
+                                                    };
                         notify.DeviceToken = data.patient_gu_id.ToString();
                         await _firebaseService.SendToDevice(notify);
                     }

@@ -31,7 +31,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                FROM  {Tbl.push_notification}
                     where {condition};
                     SELECT
-                    notification_id, title, body, data, is_read
+                    notification_id, title, body, data, is_read, created_date
                     FROM {Tbl.push_notification}
                     where {condition}
                     ORDER BY notification_id DESC
@@ -48,6 +48,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string title { get; set; }
         public string body { get; set; }
         public string data { get; set; }
-  public bool is_read { get; set; }
+        public bool is_read { get; set; }
+        public DateTime? created_date { get; set; }
     }
 }

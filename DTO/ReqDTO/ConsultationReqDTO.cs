@@ -857,12 +857,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE consultation_bookings_id = @consultation_bookings_id;";
         }
 
-
         internal static string consultation_notes_select()
         {
             return $@"Select consultation_notes_id 
                     FROM {Tbl.consultation_notes}
-                    WHERE consultation_bookings_id = consultation_bookings_id;";
+                    WHERE consultation_bookings_id = @consultation_bookings_id;";
         }
 
         internal static string consultation_notes_insert()

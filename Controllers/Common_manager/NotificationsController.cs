@@ -36,14 +36,22 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
 
 
-        #region HttpPost=api/Notifications/GetDeliveryBoyNotificationList
-        [HttpPost("GetDeliveryBoyNotificationList"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> GetDeliveryBoyNotificationList([FromHeader] string Authorization, GetDeliveryBoyNotificationListReqDTO obj)
+        #region HttpPost=api/Notifications/GetNotificationList
+        [HttpPost("GetNotificationList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetNotificationList([FromHeader] string Authorization, GetDeliveryBoyNotificationListReqDTO obj)
         {
 
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.to_gu_id = claimResult.gu_id.ToString();
-            return await _firebaseService.GetDeliveryBoyNotificationList(obj);
+            return await _firebaseService.GetNotificationList(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Notifications/GetDoctorNotificationList
+        [HttpPost("GetDoctorNotificationList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoctorNotificationList(GetDeliveryBoyNotificationListReqDTO obj)
+        {
+            return await _firebaseService.GetNotificationList(obj);
         }
         #endregion
 

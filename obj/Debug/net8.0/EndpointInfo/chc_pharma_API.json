@@ -5970,7 +5970,7 @@
         }
       }
     },
-    "/api/Notifications/GetDeliveryBoyNotificationList": {
+    "/api/Notifications/GetNotificationList": {
       "post": {
         "tags": [
           "Notifications"
@@ -5983,6 +5983,54 @@
               "type": "string"
             }
           }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDeliveryBoyNotificationListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDeliveryBoyNotificationListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetDeliveryBoyNotificationListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Notifications/GetDoctorNotificationList": {
+      "post": {
+        "tags": [
+          "Notifications"
         ],
         "requestBody": {
           "content": {
@@ -11477,6 +11525,11 @@
           },
           "area_name": {
             "type": "string",
+            "nullable": true
+          },
+          "patient_gu_id": {
+            "type": "string",
+            "format": "uuid",
             "nullable": true
           },
           "commitment_items": {

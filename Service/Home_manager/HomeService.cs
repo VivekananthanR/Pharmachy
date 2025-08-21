@@ -423,10 +423,22 @@ namespace chc_pharma_API.Service.Home_manager
 					  ON c.category_id = d.category_id
                       WHERE a.main_sub_category_id IS NOT NULL AND a.label_name LIKE '%' + @label_name + '%' AND a.is_active = 1;",
 
-                    @"SELECT ProductCode as id, ProductName as label, 'Product' as value_type, '' as img_name, '' as routerLink
-                      FROM tbl_product
-                      WHERE (ProductName LIKE '%' + @label_name + '%')
-                      OR (ManufacturerName LIKE '%' + @label_name + '%');"
+                    @"SELECT DISTINCT(a.ProductCode) as id, a.ProductName as label, 'Product' as value_type,
+                    '' as img_name, '' as routerLink,
+                    b.sub_category_id as subCategoryID, e.category_id as categoryId
+                    FROM tbl_product AS a
+                    LEFT JOIN tbl_product_sub_category AS b
+                    ON a.ProductCode = b.ProductCode
+                    LEFT JOIN tbl_sub_category AS c
+                    ON b.sub_category_id = c.sub_category_id
+                    LEFT JOIN tbl_sub_category_title AS d
+                    ON c.sub_category_title_id = d.sub_category_title_id
+                    LEFT JOIN tbl_category_menu AS e
+                    ON d.category_id = e.category_id
+                      WHERE  a.is_active = 1
+                    AND e.category_id IS NOT NULL
+                    AND ((a.ProductName LIKE '%' + @label_name + '%')
+                      OR (a.ManufacturerName LIKE '%' + @label_name + '%'));"
 };
 
                 foreach (var que in query)

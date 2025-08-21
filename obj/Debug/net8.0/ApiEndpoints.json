@@ -3375,8 +3375,34 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
-    "Method": "GetDeliveryBoyNotificationList",
-    "RelativePath": "api/Notifications/GetDeliveryBoyNotificationList",
+    "Method": "GetDoctorNotificationList",
+    "RelativePath": "api/Notifications/GetDoctorNotificationList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetDeliveryBoyNotificationListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.NotificationsController",
+    "Method": "GetNotificationList",
+    "RelativePath": "api/Notifications/GetNotificationList",
     "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,

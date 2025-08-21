@@ -8,6 +8,7 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
 using System.Globalization;
+using System.Security.Cryptography;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Consultation_manager
@@ -315,6 +316,12 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     notify.Title = "📅 Appointment Booked - See You Soon!";
                                     notify.Body = $"📅 Vanakkam! Your CHC Pharmacy Online appointment is confirmed for {oap.booking_date} at {oap.booking_time} 🏥. All details are available in your CHC Pharmacy App! 📱✨";
                                     notify.appName = AppName.pharmacyApp;
+                                    notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", oap.booking_date },
+                                                        { "Booking Time", oap.booking_time },
+                                                        { "Specility Type", res.specialty_type }
+                                                    };
                                     notify.DeviceToken = res.patient_gu_id.ToString();
                                     await _firebaseService.SendToDevice(notify);
                                 }
@@ -342,9 +349,17 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     notify.Title = "🩺 New Appointment";
                                     notify.Body = $"🩺 Vanakkam, Doctor! New Online patient appointment: {oad.booking_date} at {oad.booking_time} 📅. Details available in your CHC Doctors App 📱";
                                     notify.appName = AppName.doctorApp;
+                                    notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", oad.booking_date },
+                                                        { "Booking Time", oad.booking_time },
+                                                        { "Specility Type", res.specialty_type },
+                                                        { "Mode", "Online" },
+                                                        { "Patient Name", res.patient_name }
+                                                    };
                                     notify.DeviceToken = res.doc_gu_id.ToString();
                                     await _firebaseService.SendToDevice(notify);
-                                }                              
+                                }
 
                             }
 
@@ -353,7 +368,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                             #region Push Notification
 
-                            
+
 
                             #endregion
 
@@ -378,6 +393,14 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     notify.Title = "📅 Appointment Booked - See You Soon!";
                                     notify.Body = $"📅 Vanakkam! Your CHC Pharmacy Clinic appointment is confirmed for {cap.booking_date} at {cap.booking_time} 🏥. All details are available in your CHC Pharmacy App! 📱✨";
                                     notify.appName = AppName.pharmacyApp;
+                                    notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", cap.booking_date },
+                                                        { "Booking Time", cap.booking_time },
+                                                        { "Specility Type", res.specialty_type },
+                                                        { "Mode", "Clinic" },
+                                                        { "Clinic Location", res.direction_link }
+                                                    };
                                     notify.DeviceToken = res.patient_gu_id.ToString();
                                     await _firebaseService.SendToDevice(notify);
                                 }
@@ -404,6 +427,15 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     notify.Title = "🩺 New Appointment";
                                     notify.Body = $"🩺 Vanakkam, Doctor! New Clinic patient appointment: {cad.booking_date} at {cad.booking_time} 📅. Details available in your CHC Doctors App 📱";
                                     notify.appName = AppName.doctorApp;
+                                    notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", cad.booking_date },
+                                                        { "Booking Time", cad.booking_time },
+                                                        { "Specility Type", res.specialty_type },
+                                                        { "Mode", "Clinic" },
+                                                        { "Patient Name", res.patient_name },
+                                                        { "Clinic Location", res.direction_link }
+                                                    };
                                     notify.DeviceToken = res.doc_gu_id.ToString();
                                     await _firebaseService.SendToDevice(notify);
                                 }
@@ -520,7 +552,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                     request.token = token;
                     request.consultation_bookings_id = data.consultation_bookings_id;
 
-                     ResponseDTO newobj =  await _callsService.InitiateCall(request);
+                    ResponseDTO newobj = await _callsService.InitiateCall(request);
 
 
                     return new ResponseDTO(new { token = token, call_id = newobj.Message });
@@ -975,6 +1007,13 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 notify.Title = "📅❌ Appointment Cancelled";
                                 notify.Body = $"📅❌ Vanakkam! Your {data.constult_type} appointment no #{obj.consultation_bookings_id} for {cACTP.booking_date} at {cACTP.booking_time} has been cancelled. Need to reschedule? Call us at 74-3003-3003 📞";
                                 notify.appName = AppName.pharmacyApp;
+                                notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", cACTP.booking_date },
+                                                        { "Booking Time", cACTP.booking_time },
+                                                        { "Specility Type", data.specialty_type },
+                                                        { "Mode", data.constult_type }
+                                                    };
                                 notify.DeviceToken = data.patient_gu_id.ToString();
                                 await _firebaseService.SendToDevice(notify);
                             }
@@ -998,6 +1037,14 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 notify.Title = " 📅❌ Appointment Cancelled";
                                 notify.Body = $"📅❌ Vanakkam, Doctor! Patient appointment no #{obj.consultation_bookings_id} {cACTD.constult_type} on {cACTD.booking_date} at {cACTD.booking_time} has been cancelled. Updated schedule available in your app. 📱";
                                 notify.appName = AppName.doctorApp;
+                                notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", cACTD.booking_date },
+                                                        { "Booking Time", cACTD.booking_time },
+                                                        { "Specility Type", data.specialty_type },
+                                                        { "Mode", cACTD.constult_type },
+                                                        { "Patient Name", data.patient_name }
+                                                    };
                                 notify.DeviceToken = data.doc_gu_id.ToString();
                                 await _firebaseService.SendToDevice(notify);
                             }
@@ -1232,6 +1279,11 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         notify.Title = "💻 Online Appointment Reminder";
                                         notify.Body = $"💻 Vanakkam! Reminder: Your online appointment is today at {oarp.booking_time} with CHC Pharmacy Clinic 🏥. Please check your app for the consultation link and details. 📱";
                                         notify.appName = AppName.pharmacyApp;
+                                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", oarp.booking_date },
+                                                        { "Booking Time", oarp.booking_time }
+                                                    };
                                         notify.DeviceToken = item.patient_gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }
@@ -1256,6 +1308,13 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         notify.Title = "💻 Online Appointment Reminder";
                                         notify.Body = $"💻 Vanakkam, Doctor! Online consultation today at {oard.booking_time} 🌐. Ready to connect? Check your CHC Doctors App! 📱";
                                         notify.appName = AppName.doctorApp;
+                                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", oard.booking_date },
+                                                        { "Booking Time", oard.booking_time },
+                                                        { "Mode", "Online" },
+                                                        { "Patient Name", item.patient_name }
+                                                    };
                                         notify.DeviceToken = item.doctor_gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }
@@ -1280,6 +1339,13 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         notify.Title = "⏰ Clinic Appointment Reminder";
                                         notify.Body = $"⏰ Vanakkam! Reminder: Your Clinic appointment is today at {carp.booking_time} with CHC Pharmacy Clinic 🏥. Please check your app. 📱";
                                         notify.appName = AppName.pharmacyApp;
+                                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Date", carp.booking_date },
+                                                        { "Booking Time", carp.booking_time },
+                                                        { "Mode", "Clinic" },
+                                                        { "Clinic Location", item.direction_link }
+                                                    };
                                         notify.DeviceToken = item.patient_gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }
@@ -1302,6 +1368,13 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         notify.Title = "⏰ Clinic Appointment Reminder";
                                         notify.Body = $"⏰⏰ Vanakkam, Doctor! Reminder: Patient appointment today at {card.booking_time} at CHC Pharmacy Clinic 🏥. Please check the app for details. 📱";
                                         notify.appName = AppName.doctorApp;
+                                        notify.Data = new Dictionary<string, string>
+                                                    {
+                                                        { "Booking Time", card.booking_time },
+                                                        { "Mode", "Clinic" },
+                                                        { "Patient Name", item.patient_name },
+                                                        { "Clinic Location", item.direction_link }
+                                                    };
                                         notify.DeviceToken = item.doctor_gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }
@@ -1310,18 +1383,18 @@ namespace chc_pharma_API.Service.Consultation_manager
 
 
                             }
+                        }
+
+                        //if(item.minutes_remaining == 0 && item.status == "Now")
+                        //{
+
+                        //}
+
+                        //if(item.minutes_remaining < -1 )
+                        //{
+                        //    var passed = 1;
+                        //}
                     }
-
-                    //if(item.minutes_remaining == 0 && item.status == "Now")
-                    //{
-
-                    //}
-
-                    //if(item.minutes_remaining < -1 )
-                    //{
-                    //    var passed = 1;
-                    //}
-                }
                 }
             }
             catch (Exception ex)
