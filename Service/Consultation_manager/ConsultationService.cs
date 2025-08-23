@@ -1018,7 +1018,6 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 await _firebaseService.SendToDevice(notify);
                             }
 
-
                         }
                         else
                         {

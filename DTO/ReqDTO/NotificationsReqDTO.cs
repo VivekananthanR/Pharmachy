@@ -23,9 +23,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
 
             string condition = $@" to_gu_id = @to_gu_id
-                    and  (@from_date IS NULL OR @to_date IS NULL OR
-                                        (created_date BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))
-                    and is_active = 1";
+                                and  (@from_date IS NULL OR @to_date IS NULL OR 
+                                (created_date BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))
+                                and is_active = 1";
 
             return $@"SELECT COUNT(1)  as totalRecord 
                FROM  {Tbl.push_notification}
