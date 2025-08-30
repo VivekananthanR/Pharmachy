@@ -11162,6 +11162,27 @@
             "format": "date-time",
             "nullable": true
           },
+          "main_commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "wanted_uom": {
+            "type": "string",
+            "nullable": true
+          },
+          "reject_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "non_availability_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchase_qty": {
+            "type": "string",
+            "nullable": true
+          },
           "is_active": {
             "type": "boolean",
             "nullable": true
@@ -11530,6 +11551,48 @@
           "patient_gu_id": {
             "type": "string",
             "format": "uuid",
+            "nullable": true
+          },
+          "crm_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "crm_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sub_assigned_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "sub_assigned_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sub_shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sub_delivery_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "commitment_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "partial_item_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
             "nullable": true
           },
           "commitment_items": {

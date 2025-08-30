@@ -424,7 +424,7 @@ namespace chc_pharma_API.Service.Home_manager
                       WHERE a.main_sub_category_id IS NOT NULL AND a.label_name LIKE '%' + @label_name + '%' AND a.is_active = 1;",
 
                     @"SELECT DISTINCT(a.ProductCode) as id, a.ProductName as label, 'Product' as value_type,
-                    '' as img_name, '' as routerLink,
+                    (select top 1 img_name from tbl_product_img where ProductCode = a.ProductCode) as img_name,'' as routerLink,
                     b.sub_category_id as subCategoryID, e.category_id as categoryId
                     FROM tbl_product AS a
                     LEFT JOIN tbl_product_sub_category AS b

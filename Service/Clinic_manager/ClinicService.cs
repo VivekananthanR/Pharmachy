@@ -1129,11 +1129,15 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
 
                     }
+                    else if (obj.commitment_status == "CRM updated")
+                    {
+
+                    }
                     else if (obj.commitment_status == "received")
                     {
                         if (pastCommitment.received_datetime == null)
                         {
-                            if (pastCommitment.commitment_status != "ordered") return new ResponseDTO(false, "You cannot update the status to Ordered, as it is not in Ordered status");
+                            if (pastCommitment.commitment_status != "ordered") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in CRM updated status");
                             obj.received_by = obj.created_by;
 
                             obj.requested_datetime = pastCommitment.requested_datetime;

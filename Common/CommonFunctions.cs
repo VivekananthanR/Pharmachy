@@ -14,12 +14,7 @@ namespace chc_pharma_API.Common
     {
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
-
-        //Live
-        //public static string razorpayKey = "rzp_live_sYeigm4ukYyKxH";
-        //public static string razorpaySecret = "BgjB1C1hAHHJqOxU1QdxL8VB";
-
-
+               
         public static string razorpayKey = DataOnLive() ? "rzp_live_sYeigm4ukYyKxH" : "rzp_test_h2z4HOppJ7PKwQ";
         public static string razorpaySecret = DataOnLive() ? "BgjB1C1hAHHJqOxU1QdxL8VB" : "AD4CztNyEwNGsPbILbNXrYMH";
 
@@ -28,8 +23,8 @@ namespace chc_pharma_API.Common
         #region Live or local
         public static bool DataOnLive()
         {
-            //return false; // If its Local
-            return true; // If its Live
+            return false; // If its Local
+            //return true; // If its Live
         }
         #endregion
 

@@ -74,6 +74,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     LEFT JOIN {Tbl.state} AS c
                     ON  a.state_id = c.state_id
                     WHERE ((@clinic_id = 0 OR clinic_id = @clinic_id)
+                    AND (@clinic_type IS NULL OR clinic_type LIKE '%'+ @clinic_type+'%')
 					AND ( (@clinic_name IS NULL) OR ((clinic_name LIKE '%'+ @clinic_name+'%')
 					OR (house_no_and_name LIKE '%'+ @clinic_name+'%')
 					OR (street_name LIKE '%'+ @clinic_name+'%')
@@ -642,6 +643,14 @@ created_by,
         public string area_name { get;set; }
         public Guid? patient_gu_id { get; set; }
 
+        public long? crm_by { get; set; }
+        public DateTime? crm_datetime { get; set; }
+        public long? sub_assigned_by { get; set; }
+        public DateTime? sub_assigned_datetime { get; set; }
+        public DateTime? sub_shipped_datetime { get; set; }
+        public DateTime? sub_delivery_datetime { get; set; }
+        public string commitment_type { get; set; }
+        public long[]? partial_item_id { get; set; }
 
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
@@ -682,16 +691,16 @@ created_by,
         internal static string commitment_mast_insert()
         {
             return $@"INSERT INTO {Tbl.commitment_mast}
-                    (patient_id, clinic_id, address_id, phone_no, requested_by, 
+                    (patient_id, clinic_id, address_id, phone_no, requested_by, product_provided_type,
                     commitment_status, remarks, created_by)
-                    VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, 
+                    VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @product_provided_type,
                     'requested', @remarks, @created_by);";
         }
 
         internal static string commitment_mast_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, product_provided_type = @product_provided_type
                     WHERE commitment_id = @commitment_id";
         }
 
@@ -830,6 +839,11 @@ created_by,
         public DateTime? created_datetime { get; set; }
         public long? deleted_by { get; set; }
         public DateTime? deleted_datetime { get; set; }
+        public long? main_commitment_id { get; set; }
+        public string wanted_uom { get; set; }
+        public string reject_notes { get; set; }
+        public string non_availability_notes { get; set; }
+        public string purchase_qty { get; set; }        
         public bool? is_active { get; set; }
     }
 
