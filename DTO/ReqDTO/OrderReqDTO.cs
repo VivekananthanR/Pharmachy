@@ -555,6 +555,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string product_provided_type { get; set; }
         public Guid? patient_gu_id { get; set; }
         public Guid? emp_gu_id { get; set; }
+        public DateTime? sub_shipped_datetime { get; set; }
+        public DateTime? shipped_datetime { get; set; }
+        public DateTime? assigned_datetime { get; set; }
+        public DateTime? sub_assigned_datetime{get; set; } 
+        public DateTime? sub_delivery_datetime { get; set; }
 
         #region Query
         internal static string orders_select()
@@ -578,7 +583,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string commitment_mast_select()
         {
-            return $@"SELECT a.commitment_id, a.patient_id, a.phone_no, a.product_provided_type,
+            return $@"SELECT a.commitment_id, a.patient_id, a.phone_no, a.product_provided_type, a.sub_shipped_datetime, a.shipped_datetime, a.assigned_datetime, a.sub_assigned_datetime, a.sub_delivery_datetime,
                 d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,  c.postal_code,
                 f.clinic_name,f.area_name as clinic_location, f.google_review_link,
                 e.emp_id,e.emp_name, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id

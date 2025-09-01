@@ -11531,12 +11531,26 @@
             "format": "int64",
             "nullable": true
           },
+          "sub_delivery_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "emp_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
           },
+          "sub_emp_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "delivery_boy_phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_delivery_boy_phone_no": {
             "type": "string",
             "nullable": true
           },
@@ -12546,6 +12560,20 @@
           "delivered_by_id": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "delivery_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sub_delivery_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "product_provided_type": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -14447,6 +14475,16 @@
           "verify_otp": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sub_shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },

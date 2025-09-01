@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using ZstdSharp.Unsafe;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -468,7 +469,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 if (item.product_provided_type != null)
                                 {
-                                    if (item.product_provided_type == "Home Delivery")
+                                    if (item.product_provided_type == "Home Delivery" || (item.product_provided_type == "Counter to Home delivery" && data3.assigned_datetime != null))
                                     {
                                         query = UpcomingDeliveryListResDTO.address_select();
                                         var addressData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { address_id = item.address_id }, Ecom_db)).FirstOrDefault();
@@ -482,6 +483,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                             item.location_latitude = addressData.location_latitude;
                                             item.location_longitude = addressData.location_longitude;
                                         }
+                                        item.product_provided_type = "Home Delivery";
                                     }
                                     else
                                     {
@@ -498,6 +500,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                             item.location_latitude = clinicData.location_latitude;
                                             item.location_longitude = clinicData.location_longitude;
                                         }
+                                        item.product_provided_type = "Counter Pickup";
                                     }
                                 }
                             }
@@ -558,11 +561,24 @@ namespace chc_pharma_API.Service.Clinic_manager
                 }
                 else
                 {
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
+
                     obj.verify_otp = CommonFunctions.GenerateOtp(4);
+                    if (data.assigned_datetime != null)
+                    {
+                        obj.sub_shipped_datetime = data.sub_shipped_datetime;
+                        obj.shipped_datetime = DateTime.Now;
+                        data.product_provided_type = "Home Delivery";
+                    }
+                    else
+                    {
+                        obj.sub_shipped_datetime = DateTime.Now;
+                        data.product_provided_type = "Counter Pickup";
+                    }
+
                     query = StartDeliveryReqDTO.commitment_mast_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
-                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
                     if (data != null && data.product_provided_type == "Home Delivery")
                     {
                         #region Sms and Whatsapp message
@@ -696,15 +712,28 @@ namespace chc_pharma_API.Service.Clinic_manager
                 }
                 else
                 {
-                    if (obj.order_status == "hold" || (await _dp.SelectQuery<dynamic>(EndDeliveryReqDTO.commitment_mast_select(), obj, Ecom_db)).Any())
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
+                    if (data.shipped_datetime != null)
+                    {
+                        obj.sub_delivery_datetime = data.sub_delivery_datetime;
+                        obj.delivery_datetime = DateTime.Now;
+                        obj.product_provided_type = data.product_provided_type == "Counter to Home delivery" ? "Home Delivery":data.product_provided_type;
+                    }
+                    else
+                    {
+                        obj.sub_delivery_datetime = DateTime.Now;
+                        obj.product_provided_type = data.product_provided_type == "Counter to Home delivery" ? "Counter Pickup" : data.product_provided_type;
+                    }
+
+                    if (obj.order_status == "hold" || (obj.product_provided_type == "Counter Pickup" || obj.verify_otp == data.otp))
                     {
                         query = EndDeliveryReqDTO.delivery_details_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
 
+
                         query = EndDeliveryReqDTO.commitment_mast_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
 
-                        var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
                         if (obj.order_status == "delivered")
                         {
 
@@ -930,7 +959,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         return new ResponseDTO(false, "Please select the status as Requested");
                     }
-
+                    obj.requested_by = obj.created_by;
                     query = Create_Commitment_RequestReqDTO.commitment_mast_insert();
                     obj.commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     if (obj.commitment_id != null && (obj.commitment_items != null && obj.commitment_items.Count > 0))
@@ -1131,21 +1160,104 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "CRM updated")
                     {
+                        if (pastCommitment.crm_datetime == null)
+                        {
+                            if (pastCommitment.commitment_status != "ordered") return new ResponseDTO(false, "You cannot update the status to CRM updated, as it is not in Ordered status");
+                            obj.crm_by = obj.created_by;
+                            obj.requested_datetime = pastCommitment.requested_datetime;
+                            obj.approved_datetime = pastCommitment.approved_datetime;
+                            obj.ordered_datetime = pastCommitment.ordered_datetime;
+                            obj.crm_datetime = DateTime.Now;
+
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_CRM_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.commitment_items.Count > 0)
+                            {
+                                foreach (var item in obj.commitment_items)
+                                {
+                                    item.commitment_id = obj.commitment_id;
+                                    item.arrival_datetime = DateTime.Now;
+                                    query = Create_Commitment_RequestReqDTO.commitment_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+
+                        }
+                        else if (pastCommitment.crm_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
+                        {
+                            obj.received_by = pastCommitment.created_by;
+                            obj.requested_datetime = pastCommitment.requested_datetime;
+                            obj.approved_datetime = pastCommitment.approved_datetime;
+                            obj.ordered_datetime = pastCommitment.ordered_datetime;
+                            obj.crm_datetime = pastCommitment.crm_datetime;
+                            query = Create_Commitment_RequestReqDTO.commitment_mast_CRM_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            return new ResponseDTO(true, "Request Updated");
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"You cannot update the status to CRM Update, as it is already in a {pastCommitment.commitment_status} status");
+                        }
 
                     }
                     else if (obj.commitment_status == "received")
                     {
                         if (pastCommitment.received_datetime == null)
                         {
-                            if (pastCommitment.commitment_status != "ordered") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in CRM updated status");
+                            if (pastCommitment.commitment_status != "CRM updated") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in CRM updated status");
                             obj.received_by = obj.created_by;
 
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
+                            obj.crm_datetime = pastCommitment.crm_datetime;
                             obj.received_datetime = DateTime.Now;
+
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id != null)
+                            {
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
+                                obj.received_by = null;
+                                obj.received_datetime = null;
+                                obj.requested_by = pastCommitment.requested_by;
+                                obj.approved_by = pastCommitment.approved_by;
+                                obj.ordered_by = pastCommitment.ordered_by;
+                                obj.commitment_status = "CRM updated";
+                                long partial_commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                                if (partial_commitment_id > 0 && obj.commitment_items.Count > 0)
+                                {
+                                    var itemsToRemove = new List<Commitment_Request_Item_ResDTO>(); // Assuming CommitmentItem is the type
+
+                                    foreach (var item in obj.commitment_items)
+                                    {
+                                        if (obj.partial_item_id.Contains(item.item_id.Value))
+                                        {
+                                            item.commitment_id = pastCommitment.commitment_id;
+                                            item.main_commitment_id = partial_commitment_id;
+                                            item.created_by = pastCommitment.created_by;
+
+                                            query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
+                                            await _dp.Execute(query, item, Ecom_db);
+
+                                            itemsToRemove.Add(item); // Mark for removal after loop
+                                        }
+                                    }
+
+                                    // Remove marked items
+                                    foreach (var item in itemsToRemove)
+                                    {
+                                        obj.commitment_items.Remove(item);
+                                    }
+                                }
+
+                            }
+
                             if (obj.commitment_items.Count > 0)
                             {
                                 foreach (var item in obj.commitment_items)
@@ -1161,13 +1273,54 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
                         else if (pastCommitment.received_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
                         {
-                            obj.received_by = pastCommitment.created_by;
+                            obj.received_by = pastCommitment.received_by;
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.received_datetime = pastCommitment.received_datetime;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id != null)
+                            {
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
+                                obj.received_by = null;
+                                obj.received_datetime = null;
+                                obj.requested_by = pastCommitment.requested_by;
+                                obj.approved_by = pastCommitment.approved_by;
+                                obj.ordered_by = pastCommitment.ordered_by;
+                                obj.commitment_status = "CRM updated";
+                                long partial_commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                                if (partial_commitment_id > 0 && obj.commitment_items.Count > 0)
+                                {
+                                    var itemsToRemove = new List<Commitment_Request_Item_ResDTO>(); // Assuming CommitmentItem is the type
+
+                                    foreach (var item in obj.commitment_items)
+                                    {
+                                        if (obj.partial_item_id.Contains(item.item_id.Value))
+                                        {
+                                            item.commitment_id = pastCommitment.commitment_id;
+                                            item.main_commitment_id = partial_commitment_id;
+                                            item.created_by = pastCommitment.created_by;
+
+                                            query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
+                                            await _dp.Execute(query, item, Ecom_db);
+
+                                            itemsToRemove.Add(item); // Mark for removal after loop
+                                        }
+                                    }
+
+                                    // Remove marked items
+                                    foreach (var item in itemsToRemove)
+                                    {
+                                        obj.commitment_items.Remove(item);
+                                    }
+                                }
+
+                            }
+
+
                             if (obj.commitment_items.Count > 0)
                             {
                                 foreach (var item in obj.commitment_items)
@@ -1188,50 +1341,156 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "assigned")
                     {
-                        if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
-                        if (pastCommitment.assigned_datetime == null)
+                        if (pastCommitment.product_provided_type == "Counter to Home delivery")
                         {
-                            if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in Received status");
-
-                            obj.assigned_by = obj.created_by;
-                            obj.requested_datetime = pastCommitment.requested_datetime;
-                            obj.approved_datetime = pastCommitment.approved_datetime;
-                            obj.ordered_datetime = pastCommitment.ordered_datetime;
-                            obj.received_datetime = pastCommitment.received_datetime;
-                            obj.assigned_datetime = DateTime.Now;
-                            query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
-                            await _dp.Execute(query, obj, Ecom_db);
-
-                            query = Create_Commitment_RequestReqDTO.delivery_details_insert();
-                            await _dp.Execute(query, obj, Ecom_db);
-                            return new ResponseDTO(true, "Request Updated");
-
-                        }
-                        else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
-                        {
-                            obj.assigned_by = pastCommitment.assigned_by;
-                            obj.requested_datetime = pastCommitment.requested_datetime;
-                            obj.approved_datetime = pastCommitment.approved_datetime;
-                            obj.ordered_datetime = pastCommitment.ordered_datetime;
-                            obj.received_datetime = pastCommitment.received_datetime;
-                            obj.assigned_datetime = pastCommitment.assigned_datetime;
-
-                            if (obj.emp_id != pastCommitment.emp_id)
+                            if (pastCommitment.sub_delivery_datetime != null)
                             {
-                                query = Create_Commitment_RequestReqDTO.delivery_details_update();
-                                await _dp.Execute(query, obj, Ecom_db);
-                                obj.assigned_by = obj.created_by;
-                                obj.assigned_datetime = DateTime.Now;
+                                if (pastCommitment.assigned_datetime == null)
+                                {
+                                    if (pastCommitment.commitment_status != "delivered") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in delivered status");
+
+                                    obj.assigned_by = obj.created_by;
+                                    obj.requested_datetime = pastCommitment.requested_datetime;
+                                    obj.approved_datetime = pastCommitment.approved_datetime;
+                                    obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                    obj.received_datetime = pastCommitment.received_datetime;
+                                    obj.assigned_datetime = DateTime.Now;
+                                    query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
+                                    await _dp.Execute(query, obj, Ecom_db);
+
+                                    query = Create_Commitment_RequestReqDTO.delivery_details_insert();
+                                    await _dp.Execute(query, obj, Ecom_db);
+                                    return new ResponseDTO(true, "Request Updated");
+
+                                }
+                                else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
+                                {
+                                    obj.assigned_by = pastCommitment.assigned_by;
+                                    obj.requested_datetime = pastCommitment.requested_datetime;
+                                    obj.approved_datetime = pastCommitment.approved_datetime;
+                                    obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                    obj.received_datetime = pastCommitment.received_datetime;
+                                    obj.assigned_datetime = pastCommitment.assigned_datetime;
+
+                                    if (obj.emp_id != pastCommitment.emp_id)
+                                    {
+                                        obj.delivery_id = pastCommitment.delivery_id;
+                                        query = Create_Commitment_RequestReqDTO.delivery_details_update();
+                                        await _dp.Execute(query, obj, Ecom_db);
+                                        obj.assigned_by = obj.created_by;
+                                        obj.assigned_datetime = DateTime.Now;
+                                    }
+
+                                    query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
+                                    await _dp.Execute(query, obj, Ecom_db);
+
+                                    return new ResponseDTO(true, "Request Updated");
+                                }
+                                else
+                                {
+                                    return new ResponseDTO(true, "Request Updated");
+                                }
+                            }
+                            else
+                            {
+                                if (pastCommitment.sub_assigned_datetime == null)
+                                {
+                                    if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in received status");
+
+                                    obj.sub_assigned_by = obj.created_by;
+                                    obj.requested_datetime = pastCommitment.requested_datetime;
+                                    obj.approved_datetime = pastCommitment.approved_datetime;
+                                    obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                    obj.received_datetime = pastCommitment.received_datetime;
+                                    obj.sub_assigned_datetime = DateTime.Now;
+                                    query = Create_Commitment_RequestReqDTO.commitment_mast_sub_assigned_update();
+                                    await _dp.Execute(query, obj, Ecom_db);
+
+                                    query = Create_Commitment_RequestReqDTO.delivery_details_insert();
+                                    await _dp.Execute(query, obj, Ecom_db);
+                                    return new ResponseDTO(true, "Request Updated");
+
+                                }
+                                else if (pastCommitment.sub_assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
+                                {
+                                    obj.sub_assigned_by = pastCommitment.sub_assigned_by;
+                                    obj.requested_datetime = pastCommitment.requested_datetime;
+                                    obj.approved_datetime = pastCommitment.approved_datetime;
+                                    obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                    obj.received_datetime = pastCommitment.received_datetime;
+                                    obj.sub_assigned_datetime = pastCommitment.sub_assigned_datetime;
+
+                                    if (obj.emp_id != pastCommitment.emp_id)
+                                    {
+
+                                        obj.delivery_id = pastCommitment.delivery_id;
+                                        query = Create_Commitment_RequestReqDTO.delivery_details_update();
+                                        await _dp.Execute(query, obj, Ecom_db);
+                                        obj.sub_assigned_by = obj.created_by;
+                                        obj.sub_assigned_datetime = DateTime.Now;
+                                    }
+
+                                    query = Create_Commitment_RequestReqDTO.commitment_mast_sub_assigned_update();
+                                    await _dp.Execute(query, obj, Ecom_db);
+
+                                    return new ResponseDTO(true, "Request Updated");
+                                }
+                                else
+                                {
+                                    return new ResponseDTO(true, "Request Updated");
+                                }
                             }
 
-                            query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
-                            await _dp.Execute(query, obj, Ecom_db);
-
-                            return new ResponseDTO(true, "Request Updated");
                         }
                         else
                         {
-                            return new ResponseDTO(true, "Request Updated");
+                            if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
+                            if (pastCommitment.assigned_datetime == null)
+                            {
+                                if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in Received status");
+
+                                obj.assigned_by = obj.created_by;
+                                obj.requested_datetime = pastCommitment.requested_datetime;
+                                obj.approved_datetime = pastCommitment.approved_datetime;
+                                obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                obj.received_datetime = pastCommitment.received_datetime;
+                                obj.assigned_datetime = DateTime.Now;
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
+                                await _dp.Execute(query, obj, Ecom_db);
+
+                                query = Create_Commitment_RequestReqDTO.delivery_details_insert();
+                                await _dp.Execute(query, obj, Ecom_db);
+                                return new ResponseDTO(true, "Request Updated");
+
+                            }
+                            else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
+                            {
+                                obj.assigned_by = pastCommitment.assigned_by;
+                                obj.requested_datetime = pastCommitment.requested_datetime;
+                                obj.approved_datetime = pastCommitment.approved_datetime;
+                                obj.ordered_datetime = pastCommitment.ordered_datetime;
+                                obj.received_datetime = pastCommitment.received_datetime;
+                                obj.assigned_datetime = pastCommitment.assigned_datetime;
+
+                                if (obj.emp_id != pastCommitment.emp_id)
+                                {
+
+                                    obj.delivery_id = pastCommitment.delivery_id;
+                                    query = Create_Commitment_RequestReqDTO.delivery_details_update();
+                                    await _dp.Execute(query, obj, Ecom_db);
+                                    obj.assigned_by = obj.created_by;
+                                    obj.assigned_datetime = DateTime.Now;
+                                }
+
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
+                                await _dp.Execute(query, obj, Ecom_db);
+
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                            else
+                            {
+                                return new ResponseDTO(true, "Request Updated");
+                            }
                         }
                     }
                     else if (obj.commitment_status == "shipped")
@@ -1244,6 +1503,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
+                            obj.delivery_id = pastCommitment.delivery_id;
                             query = Create_Commitment_RequestReqDTO.delivery_details_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
@@ -1372,6 +1632,30 @@ namespace chc_pharma_API.Service.Clinic_manager
                 {
                     foreach (var item in data)
                     {
+                        query = Get_Commitment_Request_ListReqDTO.delivery_details_select();
+                        var deliveryDetails = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(query, new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
+                        if (deliveryDetails.Count > 0)
+                        {
+                            if (item.product_provided_type == "Counter to Home delivery")
+                            {
+                                foreach (var detail in deliveryDetails)
+                                {
+                                    if (detail.sub_assigned_datetime != null)
+                                    {
+                                        item.sub_delivery_id = detail.delivery_id;
+                                        item.sub_emp_id = detail.emp_id;
+                                        item.sub_delivery_boy_phone_no = detail.delivery_boy_phone_no;
+                                    }
+                                    else
+                                    {
+                                        item.delivery_id = detail.delivery_id;
+                                        item.emp_id = detail.emp_id;
+                                        item.delivery_boy_phone_no = detail.delivery_boy_phone_no;
+                                    }
+                                }
+                            }
+                        }
+
                         item.commitment_items = (await _dp.SelectQuery<Commitment_Request_Item_ResDTO>(Create_Commitment_RequestReqDTO.commitment_items_select(), new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
                     }
                 }
