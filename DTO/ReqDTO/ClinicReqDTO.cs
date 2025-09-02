@@ -670,6 +670,7 @@ created_by,
 
         public long? crm_by { get; set; }
         public string crm_emp_name { get; set; }
+        public string communication_emp_name { get; set; }
         public DateTime? crm_datetime { get; set; }
         public long? sub_assigned_by { get; set; }
         public string sub_assigned_emp_name { get; set; }

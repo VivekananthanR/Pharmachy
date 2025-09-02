@@ -859,7 +859,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> GetOrderHoldReasonList()
         {
             ErrorMessage = string.Empty;
@@ -1654,6 +1653,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         item.approved_emp_name = item.approved_by != null ? (await GetEmployeeObj(item.approved_by.Value))?.emp_name : null;
                         item.ordered_emp_name = item.ordered_by != null ? (await GetEmployeeObj(item.ordered_by.Value))?.emp_name : null;
                         item.crm_emp_name = item.crm_by != null ? (await GetEmployeeObj(item.crm_by.Value))?.emp_name : null;
+                        item.communication_emp_name = item.communication_staff_id != null ? (await GetEmployeeObj(item.communication_staff_id.Value))?.emp_name : null;
                         item.received_emp_name = item.received_by != null ? (await GetEmployeeObj(item.received_by.Value))?.emp_name : null;
                         item.assigned_emp_name = item.assigned_by != null ? (await GetEmployeeObj(item.assigned_by.Value))?.emp_name : null;
                         item.cancelled_emp_name = item.cancelled_by != null ? (await GetEmployeeObj(item.cancelled_by.Value))?.emp_name : null;
@@ -1676,11 +1676,11 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         item.sub_delivery_id = emp_details.delivery_id;
                                         item.sub_emp_id = emp_details.emp_id;
                                         item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
-                                        item.delivery_id = emp_details.delivery_id;
-                                        item.emp_id = emp_details.emp_id;
-                                        item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
-                                        item.start_location = emp_details.start_location;
-                                        item.end_location = emp_details.end_location;
+                                        //item.delivery_id = emp_details.delivery_id;
+                                        //item.emp_id = emp_details.emp_id;
+                                        //item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                        //item.start_location = emp_details.start_location;
+                                        //item.end_location = emp_details.end_location;
                                         item.sub_start_location = emp_details.start_location;
                                         item.sub_end_location = emp_details.end_location;
                                     }
