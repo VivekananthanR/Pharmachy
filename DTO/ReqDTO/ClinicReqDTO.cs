@@ -591,7 +591,11 @@ created_by,
                     SET commitment_status = @order_status, hold_reason_id = @hold_reason_id, hold_reason = @hold_reason, delivered_by_id = @delivered_by_id";
             if (obj.order_status == "delivered")
             {
-                query += ", delivery_datetime = @delivery_datetime, sub_delivery_datetime = @sub_delivery_datetime";
+                query += ", delivery_datetime = @delivery_datetime, sub_delivery_datetime = @sub_delivery_datetime, hold_datetime = null";
+            }
+            if(obj.order_status == "hold")
+            {
+                query += ", hold_datetime = GETDATE()";
             }
             query += "  WHERE commitment_id = @commitment_id;";
             return query;
@@ -611,23 +615,33 @@ created_by,
         public long? address_id { get; set; }
         public string phone_no { get; set; }
         public long? requested_by { get; set; }
+        public string requested_emp_name { get; set; }
         public DateTime? requested_datetime { get; set; }
         public long? approved_by { get; set; }
+        public string approved_emp_name { get; set; }
         public DateTime? approved_datetime { get; set; }
         public long? ordered_by { get; set; }
+        public string ordered_emp_name { get; set; }
         public DateTime? ordered_datetime { get; set; }
         public long? received_by { get; set; }
+        public string received_emp_name { get; set; }
         public DateTime? received_datetime { get; set; }
         public long? assigned_by { get; set; }
+        public string assigned_emp_name { get; set; }
         public DateTime? assigned_datetime { get; set; }
         public DateTime? shipped_datetime { get; set; }
+        public string start_location { get; set; }
         public DateTime? delivery_datetime { get; set; }
+        public string end_location { get; set; }
+        public string delivery_emp_name { get; set; }
         public DateTime? hold_datetime { get; set; }
         public long? cancelled_by { get; set; }
+        public string cancelled_emp_name { get; set; }
         public DateTime? cancelled_datetime { get; set; }
         public DateTime? expected_arrival_datetime { get; set; }
         public long? customer_communication_id { get; set; }
         public long? communication_staff_id { get; set; }
+        public string communication_staff_name { get; set; }
         public DateTime? communication_datetime { get; set; }
         public string product_provided_type { get; set; }
         public DateTime? patient_availability_datetime { get; set; }
@@ -655,11 +669,16 @@ created_by,
         public Guid? patient_gu_id { get; set; }
 
         public long? crm_by { get; set; }
+        public string crm_emp_name { get; set; }
         public DateTime? crm_datetime { get; set; }
         public long? sub_assigned_by { get; set; }
+        public string sub_assigned_emp_name { get; set; }
         public DateTime? sub_assigned_datetime { get; set; }
         public DateTime? sub_shipped_datetime { get; set; }
+        public string sub_start_location { get; set; }
         public DateTime? sub_delivery_datetime { get; set; }
+        public string sub_end_location { get; set; }
+        public string sub_delivery_emp_name { get; set; }
         public string commitment_type { get; set; }
         public long[]? partial_item_id { get; set; }
 
@@ -675,7 +694,7 @@ created_by,
                     a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
-                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type ,
+                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type ,
                      a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
                     b.patient_name, b.gu_id as patient_gu_id,
                     c.delivery_id,
@@ -783,9 +802,9 @@ created_by,
         internal static string commitment_mast_Partial_insert()
         {
             return $@"INSERT INTO {Tbl.commitment_mast}
-                        (patient_id, clinic_id, address_id, phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime,
+                        (patient_id, clinic_id, address_id, phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime, communication_datetime, patient_availability_datetime,
                         crm_by, crm_datetime, customer_communication_id, communication_staff_id, product_provided_type, commitment_status, created_by, commitment_type)
-                        VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @requested_datetime, @approved_by, @approved_datetime, @ordered_by, @ordered_datetime,
+                        VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @requested_datetime, @approved_by, @approved_datetime, @ordered_by, @ordered_datetime, @communication_datetime, @patient_availability_datetime,
                         @crm_by, @crm_datetime, @customer_communication_id, @communication_staff_id, @product_provided_type, @commitment_status, @created_by, @commitment_type);";
         }
         internal static string commitment_items_Partial_item_update()
@@ -949,7 +968,7 @@ created_by,
 
         internal static string delivery_details_select()
         {
-            return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no 
+            return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location
                         from {Tbl.delivery_details}
                         where commitment_id  = @commitment_id;";
         }

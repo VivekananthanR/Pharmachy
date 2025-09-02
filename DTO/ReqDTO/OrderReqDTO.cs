@@ -587,19 +587,21 @@ namespace chc_pharma_API.DTO.ReqDTO
                 d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp,  c.postal_code,
                 f.clinic_name,f.area_name as clinic_location, f.google_review_link,
                 e.emp_id,e.emp_name, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
-             FROM {Tbl.commitment_mast} AS a
-            LEFT JOIN {Tbl.delivery_details} AS b
-            ON a.commitment_id = b.order_id
-            LEFT JOIN {Tbl.address} AS c
-            ON a.address_id = c.address_id
-            LEFT JOIN {Tbl.patients} AS d
-            ON a.patient_id = d.patient_id
-            LEFT JOIN {Tbl.employee_master} AS e
-            ON b.emp_id = e.emp_id
-            LEFT JOIN {Tbl.clinic_master} AS f
-            ON a.clinic_id = f.clinic_id
-            WHERE a.is_active = 1
-            AND a.commitment_id = @commitment_id;";
+                FROM {Tbl.commitment_mast} AS a
+                LEFT JOIN {Tbl.delivery_details} AS b
+                ON a.commitment_id = b.commitment_id
+                LEFT JOIN {Tbl.address} AS c
+                ON a.address_id = c.address_id
+                LEFT JOIN {Tbl.patients} AS d
+                ON a.patient_id = d.patient_id
+                LEFT JOIN {Tbl.employee_master} AS e
+                ON b.emp_id = e.emp_id
+                LEFT JOIN {Tbl.clinic_master} AS f
+                ON a.clinic_id = f.clinic_id
+                WHERE a.is_active = 1
+                AND a.commitment_id = @commitment_id 
+                AND b.delivery_id = @delivery_id
+                ORDER BY delivery_id DESC;";
         }
 
         #endregion

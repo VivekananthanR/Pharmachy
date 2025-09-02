@@ -81,7 +81,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
 
 
         #region HttpPost=api/Clinic/GetEmployeeObj
-        [HttpPost("GetEmployeeObj"), Authorize]
+        [HttpPost("GetEmployeeObj")]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
         {
             return await _clinicService.GetEmployeeObj(obj);

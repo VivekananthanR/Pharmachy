@@ -11372,6 +11372,10 @@
             "format": "int64",
             "nullable": true
           },
+          "requested_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
           "requested_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11380,6 +11384,10 @@
           "approved_by": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "approved_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "approved_datetime": {
@@ -11392,6 +11400,10 @@
             "format": "int64",
             "nullable": true
           },
+          "ordered_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
           "ordered_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11400,6 +11412,10 @@
           "received_by": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "received_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "received_datetime": {
@@ -11412,6 +11428,10 @@
             "format": "int64",
             "nullable": true
           },
+          "assigned_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
           "assigned_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11422,9 +11442,21 @@
             "format": "date-time",
             "nullable": true
           },
+          "start_location": {
+            "type": "string",
+            "nullable": true
+          },
           "delivery_datetime": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "end_location": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivery_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "hold_datetime": {
@@ -11435,6 +11467,10 @@
           "cancelled_by": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "cancelled_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "cancelled_datetime": {
@@ -11455,6 +11491,10 @@
           "communication_staff_id": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "communication_staff_name": {
+            "type": "string",
             "nullable": true
           },
           "communication_datetime": {
@@ -11572,6 +11612,10 @@
             "format": "int64",
             "nullable": true
           },
+          "crm_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
           "crm_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11580,6 +11624,10 @@
           "sub_assigned_by": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "sub_assigned_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "sub_assigned_datetime": {
@@ -11592,9 +11640,21 @@
             "format": "date-time",
             "nullable": true
           },
+          "sub_start_location": {
+            "type": "string",
+            "nullable": true
+          },
           "sub_delivery_datetime": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "sub_end_location": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_delivery_emp_name": {
+            "type": "string",
             "nullable": true
           },
           "commitment_type": {

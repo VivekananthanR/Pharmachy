@@ -217,6 +217,15 @@ namespace chc_pharma_API.Service.Clinic_manager
             return data;
         }
 
+        public async Task<AddUpdateEmployeeReqDTO> GetEmployeeObj (long emp_id)
+        {
+            AddUpdateEmployeeReqDTO obj = new AddUpdateEmployeeReqDTO();
+            obj.emp_id = emp_id;
+            string query = AddUpdateEmployeeReqDTO.employee_master_select();
+            var data = (await _dp.SelectQuery<AddUpdateEmployeeReqDTO>(query, obj, Ecom_db)).FirstOrDefault();
+            return data;
+        }
+
         public async Task<ResponseDTO> GetEmployeeObj(AddUpdateEmployeeReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -717,7 +726,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         obj.sub_delivery_datetime = data.sub_delivery_datetime;
                         obj.delivery_datetime = DateTime.Now;
-                        obj.product_provided_type = data.product_provided_type == "Counter to Home delivery" ? "Home Delivery":data.product_provided_type;
+                        obj.product_provided_type = data.product_provided_type == "Counter to Home delivery" ? "Home Delivery" : data.product_provided_type;
                     }
                     else
                     {
@@ -1187,6 +1196,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
                         else if (pastCommitment.crm_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
                         {
+                            obj.crm_by = pastCommitment.crm_by;
                             obj.received_by = pastCommitment.created_by;
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = pastCommitment.approved_datetime;
@@ -1205,6 +1215,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "received")
                     {
+                        if (obj.commitment_items.Count == obj.partial_item_id.Length)
+                        {
+                            return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
+                        }
                         if (pastCommitment.received_datetime == null)
                         {
                             if (pastCommitment.commitment_status != "CRM updated") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in CRM updated status");
@@ -1219,7 +1233,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id != null)
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0)
                             {
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
                                 obj.received_by = null;
@@ -1227,6 +1241,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 obj.requested_by = pastCommitment.requested_by;
                                 obj.approved_by = pastCommitment.approved_by;
                                 obj.ordered_by = pastCommitment.ordered_by;
+                                obj.communication_datetime = pastCommitment.communication_datetime;
+                                obj.patient_availability_datetime = pastCommitment.patient_availability_datetime;
                                 obj.commitment_status = "CRM updated";
                                 long partial_commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
@@ -1281,7 +1297,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id != null)
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0)
                             {
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
                                 obj.received_by = null;
@@ -1289,6 +1305,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 obj.requested_by = pastCommitment.requested_by;
                                 obj.approved_by = pastCommitment.approved_by;
                                 obj.ordered_by = pastCommitment.ordered_by;
+                                obj.communication_datetime = pastCommitment.communication_datetime;
+                                obj.patient_availability_datetime = pastCommitment.patient_availability_datetime;
                                 obj.commitment_status = "CRM updated";
                                 long partial_commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
@@ -1632,28 +1650,75 @@ namespace chc_pharma_API.Service.Clinic_manager
                 {
                     foreach (var item in data)
                     {
+                        item.requested_emp_name = item.requested_by != null ? (await GetEmployeeObj(item.requested_by.Value))?.emp_name : null;
+                        item.approved_emp_name = item.approved_by != null ? (await GetEmployeeObj(item.approved_by.Value))?.emp_name : null;
+                        item.ordered_emp_name = item.ordered_by != null ? (await GetEmployeeObj(item.ordered_by.Value))?.emp_name : null;
+                        item.crm_emp_name = item.crm_by != null ? (await GetEmployeeObj(item.crm_by.Value))?.emp_name : null;
+                        item.received_emp_name = item.received_by != null ? (await GetEmployeeObj(item.received_by.Value))?.emp_name : null;
+                        item.assigned_emp_name = item.assigned_by != null ? (await GetEmployeeObj(item.assigned_by.Value))?.emp_name : null;
+                        item.cancelled_emp_name = item.cancelled_by != null ? (await GetEmployeeObj(item.cancelled_by.Value))?.emp_name : null;
+
+                        item.sub_assigned_emp_name = item.sub_assigned_by != null ? (await GetEmployeeObj(item.sub_assigned_by.Value))?.emp_name : null;
+
+
+
                         query = Get_Commitment_Request_ListReqDTO.delivery_details_select();
                         var deliveryDetails = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(query, new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
                         if (deliveryDetails.Count > 0)
                         {
                             if (item.product_provided_type == "Counter to Home delivery")
                             {
-                                foreach (var detail in deliveryDetails)
+                                int index = 1;
+                                foreach (var emp_details in deliveryDetails)
                                 {
-                                    if (detail.sub_assigned_datetime != null)
+                                    if (item.sub_assigned_datetime != null && item.assigned_datetime == null)
                                     {
-                                        item.sub_delivery_id = detail.delivery_id;
-                                        item.sub_emp_id = detail.emp_id;
-                                        item.sub_delivery_boy_phone_no = detail.delivery_boy_phone_no;
+                                        item.sub_delivery_id = emp_details.delivery_id;
+                                        item.sub_emp_id = emp_details.emp_id;
+                                        item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                        item.delivery_id = emp_details.delivery_id;
+                                        item.emp_id = emp_details.emp_id;
+                                        item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                        item.start_location = emp_details.start_location;
+                                        item.end_location = emp_details.end_location;
+                                        item.sub_start_location = emp_details.start_location;
+                                        item.sub_end_location = emp_details.end_location;
                                     }
-                                    else
+                                    else if (item.sub_assigned_datetime != null && item.assigned_datetime != null)
                                     {
-                                        item.delivery_id = detail.delivery_id;
-                                        item.emp_id = detail.emp_id;
-                                        item.delivery_boy_phone_no = detail.delivery_boy_phone_no;
+                                        if (index == 1)
+                                        {
+                                            item.sub_delivery_id = emp_details.delivery_id;
+                                            item.sub_emp_id = emp_details.emp_id;
+                                            item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                            item.sub_start_location = emp_details.start_location;
+                                            item.sub_end_location = emp_details.end_location;
+                                        }
+                                        else
+                                        {
+                                            item.delivery_id = emp_details.delivery_id;
+                                            item.emp_id = emp_details.emp_id;
+                                            item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no; 
+                                            item.start_location = emp_details.start_location;
+                                            item.end_location = emp_details.end_location;
+                                        }
                                     }
+                                    index++;
                                 }
                             }
+                            else
+                            {
+                                foreach (var emp_details in deliveryDetails)
+                                {
+                                    item.delivery_id = emp_details.delivery_id;
+                                    item.emp_id = emp_details.emp_id;
+                                    item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                    item.start_location = emp_details.start_location;
+                                    item.end_location = emp_details.end_location;
+                                }
+                            }
+                            item.delivery_emp_name = item.emp_id != null ? (await GetEmployeeObj(item.emp_id.Value))?.emp_name : null;
+                            item.sub_delivery_emp_name = item.sub_emp_id != null ? (await GetEmployeeObj(item.sub_emp_id.Value))?.emp_name : null;
                         }
 
                         item.commitment_items = (await _dp.SelectQuery<Commitment_Request_Item_ResDTO>(Create_Commitment_RequestReqDTO.commitment_items_select(), new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
