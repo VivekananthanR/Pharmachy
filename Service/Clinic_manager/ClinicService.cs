@@ -1214,7 +1214,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "received")
                     {
-                        if (obj.commitment_items.Count == obj.partial_item_id.Length)
+                        if (obj.partial_item_id.Length == 0)
                         {
                             return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
                         }
@@ -1232,7 +1232,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0)
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count () != obj.commitment_items.Count())
                             {
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
                                 obj.received_by = null;
@@ -1251,7 +1251,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                     foreach (var item in obj.commitment_items)
                                     {
-                                        if (obj.partial_item_id.Contains(item.item_id.Value))
+                                        if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
                                             item.commitment_id = pastCommitment.commitment_id;
                                             item.main_commitment_id = partial_commitment_id;
@@ -1296,7 +1296,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0)
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count() != obj.commitment_items.Count())
                             {
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
                                 obj.received_by = null;
@@ -1315,7 +1315,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                     foreach (var item in obj.commitment_items)
                                     {
-                                        if (obj.partial_item_id.Contains(item.item_id.Value))
+                                        if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
                                             item.commitment_id = pastCommitment.commitment_id;
                                             item.main_commitment_id = partial_commitment_id;
