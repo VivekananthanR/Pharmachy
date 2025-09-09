@@ -217,7 +217,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return data;
         }
 
-        public async Task<AddUpdateEmployeeReqDTO> GetEmployeeObj (long emp_id)
+        public async Task<AddUpdateEmployeeReqDTO> GetEmployeeObj(long emp_id)
         {
             AddUpdateEmployeeReqDTO obj = new AddUpdateEmployeeReqDTO();
             obj.emp_id = emp_id;
@@ -458,6 +458,21 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 item.location_latitude = data2.location_latitude;
                                 item.location_longitude = data2.location_longitude;
                                 item.remarks = data2.remarks;
+
+                                item.end_address = data2.house_no_and_name + " " + data2.street_name + " " + data2.area_name + " " + data2.city + " " + data2.postal_code;
+                                item.end_location_latitude = data2.location_latitude;
+                                item.end_location_longitude = data2.location_longitude;
+
+
+                                query = UpcomingDeliveryListResDTO.clinic_master_select();
+                                var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = item.clinic_id }, Ecom_db)).FirstOrDefault();
+                                if (fromclinicData != null)
+                                {
+                                    item.start_address = fromclinicData.area_name ;
+                                    item.start_location_latitude = fromclinicData.location_latitude;
+                                    item.start_location_longitude = fromclinicData.location_longitude;
+                                }
+
                             }
                         }
                         if (item.commitment_id != null)
@@ -471,10 +486,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 item.phone_no = data3.phone_no;
                                 item.patient_name = data3.patient_name;
                                 item.product_provided_type = data3.product_provided_type;
-                                item.clinic_id = data3.clinic_id;
+                                //item.clinic_id = data3.clinic_id;
                                 item.address_id = data3.address_id;
                                 item.patient_availability_datetime = data3.patient_availability_datetime;
                                 item.remarks = data3.remarks;
+
+
+                                query = UpcomingDeliveryListResDTO.clinic_master_select();
+                                var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = item.clinic_id }, Ecom_db)).FirstOrDefault();
+                                if (fromclinicData != null)
+                                {
+                                    item.start_address = fromclinicData.area_name;
+                                    item.start_location_latitude = fromclinicData.location_latitude;
+                                    item.start_location_longitude = fromclinicData.location_longitude;
+                                }
 
                                 if (item.product_provided_type != null)
                                 {
@@ -491,13 +516,18 @@ namespace chc_pharma_API.Service.Clinic_manager
                                             item.postal_code = addressData.postal_code;
                                             item.location_latitude = addressData.location_latitude;
                                             item.location_longitude = addressData.location_longitude;
+
+
+                                            item.end_address = addressData.house_no_and_name + " " + addressData.street_name + " " + addressData.area_name + " " + addressData.city + " " + addressData.postal_code;
+                                            item.end_location_latitude = addressData.location_latitude;
+                                            item.end_location_longitude = addressData.location_longitude;
                                         }
                                         item.product_provided_type = "Home Delivery";
                                     }
                                     else
                                     {
-                                        query = UpcomingDeliveryListResDTO.clinic_master_select();
-                                        var clinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = item.clinic_id }, Ecom_db)).FirstOrDefault();
+                                        var clinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = data3.clinic_id }, Ecom_db)).FirstOrDefault();
+
                                         if (clinicData != null)
                                         {
                                             item.address_id = null;
@@ -508,6 +538,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                                             item.postal_code = clinicData.postal_code;
                                             item.location_latitude = clinicData.location_latitude;
                                             item.location_longitude = clinicData.location_longitude;
+
+                                            item.end_address = clinicData.house_no_and_name + " " + clinicData.street_name + " " + clinicData.area_name + " " + clinicData.city + " " + clinicData.postal_code;
+                                            item.end_location_latitude = clinicData.location_latitude;
+                                            item.end_location_longitude = clinicData.location_longitude;
                                         }
                                         item.product_provided_type = "Counter Pickup";
                                     }
@@ -968,6 +1002,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         return new ResponseDTO(false, "Please select the status as Requested");
                     }
                     obj.requested_by = obj.created_by;
+                    obj.requested_remarks = obj.remarks;
                     query = Create_Commitment_RequestReqDTO.commitment_mast_insert();
                     obj.commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     if (obj.commitment_id != null && (obj.commitment_items != null && obj.commitment_items.Count > 0))
@@ -1004,6 +1039,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         if (pastCommitment.commitment_status == obj.commitment_status)
                         {
                             obj.requested_datetime = pastCommitment.requested_datetime;
+                            obj.requested_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_update();
                             await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                             if (obj.commitment_items.Count > 0)
@@ -1038,6 +1074,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = DateTime.Now;
                             obj.approved_by = obj.created_by;
+                            obj.approval_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_approved_update();
                             await _dp.Execute(query, obj, Ecom_db);
                             if (obj.commitment_items.Count > 0)
@@ -1078,6 +1115,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.approved_by = pastCommitment.approved_by;
+                            obj.approval_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_approved_update();
                             await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                             if (obj.commitment_items.Count > 0)
@@ -1115,6 +1153,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_by = obj.created_by;
                             obj.ordered_datetime = DateTime.Now;
+                            obj.ordered_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_ordered_update();
                             await _dp.Execute(query, obj, Ecom_db);
                             if (obj.commitment_items.Count > 0)
@@ -1147,6 +1186,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.requested_datetime = pastCommitment.requested_datetime;
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
+                            obj.ordered_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_ordered_update();
                             await _dp.Execute(query, obj, Ecom_db);
                             if (obj.commitment_items.Count > 0)
@@ -1176,6 +1216,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.crm_datetime = DateTime.Now;
+                            obj.crm_remarks = obj.remarks;
 
                             query = Create_Commitment_RequestReqDTO.commitment_mast_CRM_update();
                             await _dp.Execute(query, obj, Ecom_db);
@@ -1201,6 +1242,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.crm_datetime = pastCommitment.crm_datetime;
+                            obj.crm_remarks = obj.remarks;
                             query = Create_Commitment_RequestReqDTO.commitment_mast_CRM_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
@@ -1214,7 +1256,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "received")
                     {
-                        if (obj.partial_item_id.Length == 0)
+                        if (obj.partial_item_id.Length == 0 && obj.commitment_type == "Partial")
                         {
                             return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
                         }
@@ -1228,11 +1270,13 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.crm_datetime = pastCommitment.crm_datetime;
                             obj.received_datetime = DateTime.Now;
+                            obj.recived_remarks = obj.remarks;
+                            obj.received_clinic_id = obj.received_by != null ? (await GetEmployeeObj(obj.received_by.Value))?.clinic_id : null;
 
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
-                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count () != obj.commitment_items.Count())
+                            if (obj.partial_item_id != null && obj.commitment_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count() != obj.commitment_items.Count())
                             {
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_Partial_insert();
                                 obj.received_by = null;
@@ -1243,6 +1287,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 obj.communication_datetime = pastCommitment.communication_datetime;
                                 obj.patient_availability_datetime = pastCommitment.patient_availability_datetime;
                                 obj.commitment_status = "CRM updated";
+                                obj.requested_remarks = pastCommitment.requested_remarks;
+                                obj.approval_remarks = pastCommitment.approval_remarks;
+                                obj.ordered_remarks = pastCommitment.ordered_remarks;
+                                obj.crm_remarks = pastCommitment.crm_remarks;
                                 long partial_commitment_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
                                 if (partial_commitment_id > 0 && obj.commitment_items.Count > 0)
@@ -1254,7 +1302,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
                                             item.commitment_id = pastCommitment.commitment_id;
-                                            item.main_commitment_id = partial_commitment_id;
+                                            item.main_commitment_id = item.main_commitment_id ?? partial_commitment_id;
                                             item.created_by = pastCommitment.created_by;
 
                                             query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
@@ -1293,6 +1341,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.approved_datetime = pastCommitment.approved_datetime;
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.received_datetime = pastCommitment.received_datetime;
+                            obj.recived_remarks = obj.remarks;
+                            obj.received_clinic_id = obj.received_by != null ? (await GetEmployeeObj(obj.received_by.Value))?.clinic_id : null;
+
                             query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
                             await _dp.Execute(query, obj, Ecom_db);
 
@@ -1318,7 +1369,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
                                             item.commitment_id = pastCommitment.commitment_id;
-                                            item.main_commitment_id = partial_commitment_id;
+                                            item.main_commitment_id = item.main_commitment_id ?? partial_commitment_id;
                                             item.created_by = pastCommitment.created_by;
 
                                             query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
@@ -1420,6 +1471,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     obj.ordered_datetime = pastCommitment.ordered_datetime;
                                     obj.received_datetime = pastCommitment.received_datetime;
                                     obj.sub_assigned_datetime = DateTime.Now;
+                                    obj.clinic_id = pastCommitment.received_clinic_id;
                                     query = Create_Commitment_RequestReqDTO.commitment_mast_sub_assigned_update();
                                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1441,6 +1493,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     {
 
                                         obj.delivery_id = pastCommitment.delivery_id;
+                                        obj.clinic_id = pastCommitment.received_clinic_id;
                                         query = Create_Commitment_RequestReqDTO.delivery_details_update();
                                         await _dp.Execute(query, obj, Ecom_db);
                                         obj.sub_assigned_by = obj.created_by;
@@ -1475,6 +1528,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 query = Create_Commitment_RequestReqDTO.commitment_mast_assigned_update();
                                 await _dp.Execute(query, obj, Ecom_db);
 
+                                obj.clinic_id = pastCommitment.received_clinic_id;
                                 query = Create_Commitment_RequestReqDTO.delivery_details_insert();
                                 await _dp.Execute(query, obj, Ecom_db);
                                 return new ResponseDTO(true, "Request Updated");
@@ -1491,8 +1545,8 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 if (obj.emp_id != pastCommitment.emp_id)
                                 {
-
                                     obj.delivery_id = pastCommitment.delivery_id;
+                                    obj.clinic_id = pastCommitment.received_clinic_id;
                                     query = Create_Commitment_RequestReqDTO.delivery_details_update();
                                     await _dp.Execute(query, obj, Ecom_db);
                                     obj.assigned_by = obj.created_by;
@@ -1698,7 +1752,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         {
                                             item.delivery_id = emp_details.delivery_id;
                                             item.emp_id = emp_details.emp_id;
-                                            item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no; 
+                                            item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
                                             item.start_location = emp_details.start_location;
                                             item.end_location = emp_details.end_location;
                                         }
@@ -1722,6 +1776,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
 
                         item.commitment_items = (await _dp.SelectQuery<Commitment_Request_Item_ResDTO>(Create_Commitment_RequestReqDTO.commitment_items_select(), new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
+                        item.main_commitment_id = item.commitment_items.Where(x => x.main_commitment_id != null).Select(x => x.main_commitment_id).FirstOrDefault();
                     }
                 }
                 var response = new

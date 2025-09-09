@@ -11358,6 +11358,11 @@
             "format": "int64",
             "nullable": true
           },
+          "received_clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "address_id": {
             "type": "integer",
             "format": "int64",
@@ -11616,6 +11621,10 @@
             "type": "string",
             "nullable": true
           },
+          "communication_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
           "crm_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11667,6 +11676,31 @@
               "type": "integer",
               "format": "int64"
             },
+            "nullable": true
+          },
+          "requested_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordered_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "crm_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "recived_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_commitment_id": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           },
           "commitment_items": {

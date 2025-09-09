@@ -400,6 +400,12 @@ created_by,
         public string area_name { get; set; }
         public string city { get; set; }
         public string postal_code { get; set; }
+        public string start_address { get; set; }
+        public string end_address { get; set; }
+        public string start_location_latitude { get; set; }
+        public string start_location_longitude { get; set; }
+        public string end_location_latitude { get; set; }
+        public string end_location_longitude { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public DateTime? requested_datetime { get; set; }
@@ -435,7 +441,7 @@ created_by,
 
         internal static string delivery_details_select()
         {
-            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id
+            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id, a.clinic_id
                     FROM {Tbl.delivery_details} AS a
                     LEFT JOIN {Tbl.orders} AS b
                     ON a.order_id = b.order_id
@@ -612,6 +618,7 @@ created_by,
         public long? commitment_id { get; set; }
         public long? patient_id { get; set; }
         public long? clinic_id { get; set; }
+        public long? received_clinic_id { get; set; }
         public long? address_id { get; set; }
         public string phone_no { get; set; }
         public long? requested_by { get; set; }
@@ -682,7 +689,12 @@ created_by,
         public string sub_delivery_emp_name { get; set; }
         public string commitment_type { get; set; }
         public long[]? partial_item_id { get; set; }
-
+        public string requested_remarks { get; set; }
+        public string approval_remarks { get; set; }
+        public string ordered_remarks { get; set; }
+        public string crm_remarks { get; set; }
+        public string recived_remarks { get;set;}
+        public long? main_commitment_id { get; set; }
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
 
@@ -696,7 +708,7 @@ created_by,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
                     a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type ,
-                     a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
+                     a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime, a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.received_clinic_id,
                     b.patient_name, b.gu_id as patient_gu_id,
                     c.delivery_id,
                     c.emp_id, c.phone_no as delivery_boy_phone_no,
@@ -715,7 +727,7 @@ created_by,
 
         internal static string commitment_items_select()
         {
-            return $@"SELECT item_id, commitment_id, product_code, product_name, wanted_qty, wanted_uom,  product_type, physical_stock, re_order_qty, approval_status, reject_notes,
+            return $@"SELECT item_id, commitment_id, product_code, product_name, wanted_qty, wanted_uom,  product_type, physical_stock, re_order_qty, approval_status, reject_notes,main_commitment_id,
                     availability, supplier_id, non_availability_notes, purchase_qty, expected_arrival_datetime, arrival_datetime, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.commitment_items}
                     WHERE commitment_id = @commitment_id;";
@@ -724,16 +736,16 @@ created_by,
         internal static string commitment_mast_insert()
         {
             return $@"INSERT INTO {Tbl.commitment_mast}
-                    (patient_id, clinic_id, address_id, phone_no, requested_by, product_provided_type,
+                    (patient_id, clinic_id, address_id, phone_no, requested_by, product_provided_type, requested_remarks,
                     commitment_status, remarks, created_by)
-                    VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @product_provided_type,
+                    VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @product_provided_type, @requested_remarks,
                     'requested', @remarks, @created_by);";
         }
 
         internal static string commitment_mast_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, product_provided_type = @product_provided_type
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, product_provided_type = @product_provided_type, requested_remarks = @requested_remarks
                     WHERE commitment_id = @commitment_id";
         }
 
@@ -753,7 +765,7 @@ created_by,
         internal static string commitment_mast_approved_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status, approval_remarks = @approval_remarks,
                     approved_by = @approved_by, approved_datetime = @approved_datetime
                     WHERE commitment_id = @commitment_id";
         }
@@ -777,7 +789,7 @@ created_by,
         internal static string commitment_mast_ordered_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status, ordered_remarks = @ordered_remarks,
                     ordered_by = @ordered_by, ordered_datetime = @ordered_datetime
                     WHERE commitment_id = @commitment_id";
         }
@@ -794,7 +806,7 @@ created_by,
         internal static string commitment_mast_CRM_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status, crm_remarks = @crm_remarks,
                     crm_by = @crm_by, crm_datetime = @crm_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type, commitment_type = @commitment_type
                     WHERE commitment_id = @commitment_id";
@@ -804,9 +816,9 @@ created_by,
         {
             return $@"INSERT INTO {Tbl.commitment_mast}
                         (patient_id, clinic_id, address_id, phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime, communication_datetime, patient_availability_datetime,
-                        crm_by, crm_datetime, customer_communication_id, communication_staff_id, product_provided_type, commitment_status, created_by, commitment_type)
+                        crm_by, crm_datetime, customer_communication_id, communication_staff_id, product_provided_type, commitment_status, created_by, commitment_type, requested_remarks, approval_remarks, ordered_remarks, crm_remarks)
                         VALUES (@patient_id, @clinic_id, @address_id, @phone_no, @requested_by, @requested_datetime, @approved_by, @approved_datetime, @ordered_by, @ordered_datetime, @communication_datetime, @patient_availability_datetime,
-                        @crm_by, @crm_datetime, @customer_communication_id, @communication_staff_id, @product_provided_type, @commitment_status, @created_by, @commitment_type);";
+                        @crm_by, @crm_datetime, @customer_communication_id, @communication_staff_id, @product_provided_type, @commitment_status, @created_by, @commitment_type, @requested_remarks, @approval_remarks, @ordered_remarks, @crm_remarks);";
         }
         internal static string commitment_items_Partial_item_update()
         {
@@ -821,7 +833,7 @@ created_by,
         internal static string commitment_mast_received_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status, recived_remarks = @recived_remarks, received_clinic_id = @received_clinic_id,
                     received_by = @received_by, received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type
                     WHERE commitment_id = @commitment_id";
@@ -853,7 +865,7 @@ created_by,
         internal static string commitment_mast_assigned_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
                     received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
                     shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, assigned_by = @assigned_by, assigned_datetime = @assigned_datetime
@@ -863,7 +875,7 @@ created_by,
         internal static string commitment_mast_sub_assigned_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
                     received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
                     shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, sub_assigned_by = @sub_assigned_by, sub_assigned_datetime = @sub_assigned_datetime
@@ -958,6 +970,7 @@ created_by,
                     a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.commitment_type, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
+                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks,
                     a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
                     b.patient_name,                    
                     d.clinic_name, d.area_name
