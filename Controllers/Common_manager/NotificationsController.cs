@@ -96,6 +96,14 @@ namespace chc_pharma_API.Controllers.Common_manager
             return Ok(tokens);
         }
 
+        #region HttpGet=api/Notifications/SendEmailMessage
+        [HttpGet("SendEmailMessage")]
+        public async Task<ActionResult<ResponseDTO>> SendEmailMessage()
+        {
+            return await _deviceTokenService.SendEmailMessage();
+        }
+        #endregion
+
 
     }
     public class DeviceNotificationRequest

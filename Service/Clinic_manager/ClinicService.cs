@@ -19,11 +19,12 @@ namespace chc_pharma_API.Service.Clinic_manager
         private readonly ITokenService _tokenService;
         private readonly IHelperService _helperService;
         private readonly IFirebaseNotificationService _firebaseService;
+        private readonly IDeviceTokenService _deviceTokenService;
 
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService, IHelperService helperService, IFirebaseNotificationService firebaseService)
+        public ClinicService(IDapperSqlService dp, IConfiguration config, IQikberrychatService qikberrychatService, ITokenService tokenService, IHelperService helperService, IFirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService)
         {
             _dp = dp;
             _config = config;
@@ -34,6 +35,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             _tokenService = tokenService;
             _helperService = helperService;
             _firebaseService = firebaseService;
+            _deviceTokenService = deviceTokenService;
         }
 
         public async Task<ResponseDTO> AddUpdateClinic(ClinicReqDTO obj)
@@ -468,7 +470,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = item.clinic_id }, Ecom_db)).FirstOrDefault();
                                 if (fromclinicData != null)
                                 {
-                                    item.start_address = fromclinicData.area_name ;
+                                    item.start_address = fromclinicData.area_name;
                                     item.start_location_latitude = fromclinicData.location_latitude;
                                     item.start_location_longitude = fromclinicData.location_longitude;
                                 }
@@ -1010,14 +1012,13 @@ namespace chc_pharma_API.Service.Clinic_manager
                         foreach (var item in obj.commitment_items)
                         {
                             item.commitment_id = obj.commitment_id;
-                            item.created_by = obj.created_by;
+                            item.created_by = obj.requested_by;
                             query = Create_Commitment_RequestReqDTO.commitment_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
-
+                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, 4);
                         return new ResponseDTO(true, "Request Created");
                     }
-
                 }
                 else
                 {
@@ -1107,6 +1108,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1177,6 +1179,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 }
 
                                 #endregion
+
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1230,6 +1234,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
 
@@ -1331,6 +1336,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1796,6 +1802,236 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<bool> SentCommitementEmail(long commitment_id, long from_emp_id, long to_emp_id)
+        {
+            string subject = string.Empty;
+            string body = string.Empty;
+            try
+            {
+                var commitmentObj = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(Create_Commitment_RequestReqDTO.commitment_mast_select(), new { commitment_id = commitment_id }, Ecom_db)).FirstOrDefault();
+                if (commitmentObj != null)
+                {
+                    var fromEmpObj = await GetEmployeeObj(from_emp_id);
+                    var toEmpObj = await GetEmployeeObj(to_emp_id);
+
+                    string query = UpcomingDeliveryListResDTO.clinic_master_select();
+                    var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = commitmentObj.clinic_id }, Ecom_db)).FirstOrDefault();
+
+                    if (commitmentObj.commitment_status == "requested")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"New Commitment Requested ID - {commitmentObj.commitment_id}";
+                            body = $"<p>Dear {fromEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been created with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>" ;
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"New Commitement Requested ID - {commitmentObj.commitment_id} is Waiting for Approval";
+                            body = $"<p>Dear {toEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been waiting for approval with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>" +
+                                   $"<p>Please log in to the system and go to view more details and check and approve on take necessary actions.</p>" +
+                                   $"<p>Best regards,<br/>{fromEmpObj.emp_name}</p>";
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (commitmentObj.commitment_status == "approved")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been approved by your side";
+                            body = $"<p>Dear {fromEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been approved with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>";
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"New Commitement Requested ID - {commitmentObj.commitment_id} is Waiting for Order";
+                            body = $"<p>Dear {toEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been waiting for order with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>" +
+                                   $"<p>Please log in to the system and go to view more details and check and order on take necessary actions.</p>" +
+                                   $"<p>Best regards,<br/>{fromEmpObj.emp_name}</p>";
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (commitmentObj.commitment_status == "ordered")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Ordered by your side";
+                            body = $"<p>Dear {fromEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been ordered with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Ordered On:</strong> {commitmentObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>";
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"New Commitement Requested ID - {commitmentObj.commitment_id} is Waiting for Crm Updated";
+                            body = $"<p>Dear {toEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been waiting for CRM updated with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>" +
+                                   $"<p>Please log in to the system and go to view more details and check and Crm Updated on take necessary actions.</p>" +
+                                   $"<p>Best regards,<br/>{fromEmpObj.emp_name}</p>";
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (commitmentObj.commitment_status == "CRM updated")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Crm Updated by your side";
+                            body = $"<p>Dear {fromEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been Crm Updated with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Ordered On:</strong> {commitmentObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Crm Updated On:</strong> {commitmentObj.crm_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>";
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"New Commitement Requested ID - {commitmentObj.commitment_id} is Waiting for Receive";
+                            body = $"<p>Dear {toEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been waiting for Receive with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Crm Updated On:</strong> {commitmentObj.crm_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>" +
+                                   $"<p>Please log in to the system and go to view more details and check and Crm Updated on take necessary actions.</p>" +
+                                   $"<p>Best regards,<br/>{fromEmpObj.emp_name}</p>";
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (commitmentObj.commitment_status == "received")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Received by your side";
+                            body = $"<p>Dear {fromEmpObj.emp_name},</p>" +
+                                   $"<p>A new commitment request has been Received with the following details:</p>" +
+                                   $"<ul>" +
+                                   $"<li><strong>Commitment ID:</strong> {commitmentObj.commitment_id}</li>" +
+                                   $"<li><strong>Requested By:</strong> {(commitmentObj.requested_by != null ? (await GetEmployeeObj(commitmentObj.requested_by.Value))?.emp_name : "N/A")}</li>" +
+                                   $"<li><strong>Clinic:</strong> {fromclinicData.area_name}</li>" +
+                                   $"<li><strong>Commitment Status:</strong> {commitmentObj.commitment_status}</li>" +
+                                   $"<li><strong>Requested On:</strong> {commitmentObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Approved On:</strong> {commitmentObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Ordered On:</strong> {commitmentObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Crm Updated On:</strong> {commitmentObj.crm_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"<li><strong>Received On:</strong> {commitmentObj.received_datetime?.ToString("dd-MM-yyyy HH:mm")}</li>" +
+                                   $"</ul>";
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (commitmentObj.commitment_status == "delivered")
+                    {
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("Email", ex.ToString());
+                return false;
+            }
+            return true;
+        }
+
 
     }
 }

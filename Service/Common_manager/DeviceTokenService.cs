@@ -1,6 +1,8 @@
 ﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
 using System.Collections.Concurrent;
+using System.Net.Mail;
 using System.Text.Json;
 
 namespace chc_pharma_API.Service.Common_manager
@@ -42,6 +44,54 @@ namespace chc_pharma_API.Service.Common_manager
 
             await WriteData(data, appName);
         }
+
+        public async Task<ResponseDTO> SendEmailMessage()
+        {
+            string ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                await SendEmail("speriya@chcgroup.in", "Demo 1", "For Testing Purpose");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<bool> SendEmail(string to, string subject, string body, bool? isBodyHtml = true)
+        {
+            try
+            {
+                if(to == null || to == "") return false;
+
+                MailMessage mail = new MailMessage();
+                mail.To.Add(to);
+                //mail.To.Add("care@chcpharmacy.com");
+                mail.Subject = subject;
+                mail.Body = body;                
+                mail.IsBodyHtml = isBodyHtml??false;
+                mail.From = new MailAddress("chcsupport@chcpharmacy.com", "Chc Pharmacy");
+
+                SmtpClient smtp = new SmtpClient();
+                smtp.Port = 587;
+                smtp.UseDefaultCredentials = false;
+                smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
+                smtp.EnableSsl = false;
+                smtp.Host = "smtp.rediffmailpro.com";
+
+                smtp.Credentials = new System.Net.NetworkCredential("chcsupport@chcpharmacy.com", "Healthwatch@123");
+                await smtp.SendMailAsync(mail);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                return false;
+            }
+        }
+
 
         public async Task<List<string>> GetTokensForUser(string userId, string appName)
         {
