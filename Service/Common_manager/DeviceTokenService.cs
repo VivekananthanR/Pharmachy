@@ -9,9 +9,6 @@ namespace chc_pharma_API.Service.Common_manager
 {
     public class DeviceTokenService : IDeviceTokenService
     {
-        private readonly string _filePath = "deviceTokens.json";
-        private readonly object _lock = new();
-
         public async Task AddToken(string userId, string token, string appName)
         {
             try
@@ -51,7 +48,178 @@ namespace chc_pharma_API.Service.Common_manager
             string query = string.Empty;
             try
             {
-                await SendEmail("speriya@chcgroup.in", "Demo 1", "For Testing Purpose");
+                string subject = $"Confirmation: Your Commitment Request #123 Has Been Submitted";
+
+                string body = $@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  
+</head>
+<body style = ""background-color: #f5f7f9;
+            color: #333333;
+            line-height: 1.6;
+            padding: 20px;"">
+    <div class=""email-container"" style = ""max-width: 650px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);"">
+        <div class=""email-header"" style = "" background: linear-gradient(180deg, #fff 30%, #fffaf0 80%, #efd1d1);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;"">
+            <!-- <div class=""logo"">CHC Pharmacy</div> -->
+            
+            <h1 style=""font-size: 24px;
+            color: #D33339;
+            margin-bottom: 10px;"">Commitment Request #82</h1>
+            <p style="" margin-bottom: 15px;
+            font-size: 16px;
+            color: #475569;"">Status: <span class=""status-requested"" style=""color: #f59e0b;
+            font-weight: 600;"">Requested</span></p>
+        </div>
+        
+        <div class=""email-body"" style = ""padding:15px 30px 0 30px;"">
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">Dear <b>Sakthi Prakash E</b>,</p>
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">This email confirms that your commitment request has been successfully submitted and is awaiting approval.</p>
+            
+            <table class=""details-table"" style=""width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 8px;
+             font-size: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);"">
+                <tr>
+                    <th style=""background-color: #f1f5f9;
+            text-align: center;
+            padding: 15px;
+            font-weight: 600;
+            color: #334155;
+            border-bottom: 2px solid #e2e8f0;""  colspan=""2"">Request Details</th>
+                   
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Commitment ID</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">82</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Requested By</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Sakthi Prakash E</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Requested Pharmacy</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">West Mambalam</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Commitment Status</td>
+                    <td class=""status-requested"" style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #f59e0b;
+            font-weight: 600;"">Requested</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">Requested On</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">11-09-2025 14:31</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">Approved On</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">11-09-2025 14:31</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">Ordered On</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">11-09-2025 14:31</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">CRM On</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              "">11-09-2025 14:31</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              border-bottom: none;"">Received On</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+              border-bottom: none;"">11-09-2025 14:31</td>
+                </tr>
+            </table>            
+            
+            
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">You will be notified once an update is available. You can also check the status of your request at any time by logging into the dashboard.</p>
+            
+            <div style=""font-size: 14px; 
+            color: #475569;"">Best regards,<br><b>CHC Pharmacy System</b></div>
+            
+            <a href=""https://dashboard.chcpharmacy.com/"" class=""button"" style=""display: inline-block;
+            background: #D33339;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 20px 0;
+            transition: background 0.3s;"">Login to Dashboard</a>
+        </div>
+        
+        <div class=""email-footer"" style=""  background: #f1f5f9;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;"">
+            <p>© 2025 CHC Pharmacy System. All rights reserved.</p>
+            <p>This is an automated notification. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>";
+                await SendEmail("speriya@chcgroup.in", subject, body,true);
             }
             catch (Exception ex)
             {
@@ -69,7 +237,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 MailMessage mail = new MailMessage();
                 mail.To.Add(to);
-                //mail.To.Add("care@chcpharmacy.com");
+                //mail.To.Add("prabakaran@chcgroup.in");
                 mail.Subject = subject;
                 mail.Body = body;                
                 mail.IsBodyHtml = isBodyHtml??false;
