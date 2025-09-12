@@ -69,7 +69,7 @@ namespace chc_pharma_API.Service.Common_manager
             color: white;
             padding: 25px 30px;
             text-align: center;"">
-            <!-- <div class=""logo"">CHC Pharmacy</div> -->
+             <div class=""logo""><img src=""https://www.chcpharmacy.com/assets/images/icons/Order_rating_icon.png"" alt=""Trulli""></div>
             
             <h1 style=""font-size: 24px;
             color: #D33339;
@@ -219,7 +219,7 @@ namespace chc_pharma_API.Service.Common_manager
     </div>
 </body>
 </html>";
-                await SendEmail("speriya@chcgroup.in", subject, body,true);
+                await SendEmail("periyasamyhwchc@gmail.com", subject, body,true);
             }
             catch (Exception ex)
             {
@@ -247,7 +247,7 @@ namespace chc_pharma_API.Service.Common_manager
                 smtp.Port = 587;
                 smtp.UseDefaultCredentials = false;
                 smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
-                smtp.EnableSsl = false;
+                smtp.EnableSsl = true;
                 smtp.Host = "smtp.rediffmailpro.com";
 
                 smtp.Credentials = new System.Net.NetworkCredential("chcsupport@chcpharmacy.com", "Healthwatch@123");

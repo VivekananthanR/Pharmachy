@@ -442,8 +442,29 @@ namespace chc_pharma_API.Service.User_manager
                 }
                 else
                 {
+                    #region Sync Employee Data from Meterbox
+                    var meterboxData =  await _helperService.GetEmployeeDetail(data.emp_code);
+                    if(meterboxData == null)
+                    {
+                        return new ResponseDTO(false, "Employee Not Found in Meterbox");
+                    }
+
+                    if(meterboxData.m_Status != "Active") return new ResponseDTO(false, ResponseMessage.Access_Denied);
+
+                    if (data.password != meterboxData.m_Password || data.email_id != meterboxData.m_Email)
+                    {
+                        query = $@"UPDATE tbl_employee_master
+                                    SET password = @password, email_id = @email_id
+                                    WHERE emp_code = @emp_code;";
+                        await _dp.Execute(query, new { emp_code = data.emp_code, email_id = meterboxData.m_Email,  password = meterboxData.m_Password }, Ecom_db);
+
+                        data.password = meterboxData.m_Password;
+                    }
+                    #endregion
+
                     if (obj.password == data.password)
                     {
+                        
                         return new ResponseDTO(data);
                     }
                     else

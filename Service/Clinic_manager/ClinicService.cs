@@ -1017,7 +1017,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
-                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, 4);
+                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive()?10:4);
                         return new ResponseDTO(true, "Request Created");
                     }
                 }
@@ -1109,7 +1109,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1181,7 +1181,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1235,7 +1235,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 13 : 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
 
@@ -1337,7 +1337,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 4);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1823,7 +1823,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your Commitment Request #{commitmentObj.commitment_id} Has Been Submitted";
+                            subject = $"Confirmation: Your Commitment Request #{commitmentObj.commitment_id} Has Been Submitted (UAT)";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -1844,7 +1844,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New Commitment Request #{commitmentObj.commitment_id} Awaits Your Approval";
+                            subject = $"Action Required: New Commitment Request #{commitmentObj.commitment_id} Awaits Your Approval (UAT)";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -1886,7 +1886,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Approved and Ready for Order";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Approved and Ready for Order (UAT)";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -1930,7 +1930,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Ordered - Awaiting CRM Update";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Ordered - Awaiting CRM Update (UAT)";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -1976,7 +1976,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} Order Confirmed - Proceed with GRN";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} Order Confirmed - Proceed with GRN (UAT)";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -2002,7 +2002,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Received by your side";
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Received by your side (UAT)";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = toEmpObj.emp_name;
