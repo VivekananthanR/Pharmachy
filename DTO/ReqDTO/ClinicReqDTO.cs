@@ -780,8 +780,7 @@ created_by,
         internal static string commitment_items_approved_update()
         {
             return $@"UPDATE {Tbl.commitment_items}
-                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
-                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status, reject_notes = @reject_notes
+                    SET product_code = @product_code, product_name = @product_name, re_order_qty = @re_order_qty , approval_status = @approval_status, reject_notes = @reject_notes
                     WHERE item_id = @item_id;";
         }
 
@@ -797,8 +796,7 @@ created_by,
         internal static string commitment_items_ordered_update()
         {
             return $@"UPDATE {Tbl.commitment_items}
-                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
-                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status, availability = @availability,
+                    SET product_code = @product_code, product_name = @product_name, availability = @availability,
                     supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, non_availability_notes = @non_availability_notes, purchase_qty = @purchase_qty
                     WHERE item_id = @item_id;";
         }
@@ -842,8 +840,7 @@ created_by,
         internal static string commitment_items_received_update()
         {
             return $@"UPDATE {Tbl.commitment_items}
-                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type,
-                    physical_stock = @physical_stock, re_order_qty = @re_order_qty , approval_status = @approval_status, availability = @availability,
+                    SET product_code = @product_code, product_name = @product_name, availability = @availability,
                     supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, arrival_datetime = @arrival_datetime
                     WHERE item_id = @item_id;";
         }
