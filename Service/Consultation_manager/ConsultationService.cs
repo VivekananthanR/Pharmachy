@@ -1200,6 +1200,16 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+                if (obj.total_amount != (obj.consult_fees + obj.fees + obj.injection_fee + obj.only_antibiotic_or_single_IV_fee + obj.iv_injection_fee + obj.blood_pressure_fee + obj.blood_sugar_fee + obj.dr_home_consultation_fee + obj.diet_consultation_fee + obj.dressing_fee + obj.ecg_fee + obj.nebuliser_fee + obj.pathology_fee + obj.physiotheraphy_consultation_fee + obj.sutures_charges_fee))
+                {
+                    return new ResponseDTO(false, "Total amount is not matching");
+                }
+
+                if ((obj.total_amount - obj.payed_amount) != obj.balance_amount)
+                {
+                    return new ResponseDTO(false, "Balance amount is not matching");
+                }
+
                 if (obj.appointment_id == 0) query = Book_appointmentReqDTO.EMR_book_appointment_insert();
                 else query = Book_appointmentReqDTO.EMR_book_appointment_update();
                 int c = 0;
