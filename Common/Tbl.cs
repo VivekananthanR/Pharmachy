@@ -72,7 +72,8 @@
         public static readonly string order_hold_reasons = "tbl_order_hold_reasons";
         public static readonly string commitment_mast = "tbl_commitment_mast";
         public static readonly string commitment_items = "tbl_commitment_items";
-
+        public static readonly string bounce_mast = "tbl_bounce_mast";
+        public static readonly string bounce_items = "tbl_bounce_items";
 
         public static readonly string EMR_user_master = "tbl_user_master";
         public static readonly string EMR_patients = "tbl_patients";

@@ -222,13 +222,32 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
-
         #region HttpPost=api/Clinic/Get_Commitment_Request_List
         [HttpPost("Get_Commitment_Request_List")]
         public async Task<ActionResult<ResponseDTO>> Get_Commitment_Request_List([FromHeader] string Authorization, Get_Commitment_Request_ListReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             return await _clinicService.Get_Commitment_Request_List(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Clinic/Create_Bounce_Request
+        [HttpPost("Create_Bounce_Request"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Create_Bounce_Request([FromHeader] string Authorization, Create_Bounce_RequestReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _clinicService.Create_Bounce_Request(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Clinic/Get_Bounce_Request_List
+        [HttpPost("Get_Bounce_Request_List")]
+        public async Task<ActionResult<ResponseDTO>> Get_Bounce_Request_List([FromHeader] string Authorization, Get_Bounce_Request_ListReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _clinicService.Get_Bounce_Request_List(obj);
         }
         #endregion
 

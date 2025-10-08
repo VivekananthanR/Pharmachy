@@ -444,7 +444,7 @@ namespace chc_pharma_API.Service.Standard_api
 
                                 }).OrderBy(x => x.ProductCode).ToList();
 
-                                query = $@"TRUNCATE TABLE {Tbl.product};";
+                                //query = $@"TRUNCATE TABLE {Tbl.product};";
                                 int ab = await _dp.Execute(query, null, Ecom_db);
 
                                 if (ab < 0)

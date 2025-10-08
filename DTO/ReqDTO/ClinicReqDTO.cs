@@ -386,6 +386,7 @@ created_by,
         public long delivery_id { get; set; }
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
+        public long? bounce_id { get; set; }
         public DateTime? order_datetime { get; set; }
         public DateTime? expected_arrival { get; set; }
         public string order_status { get; set; }
@@ -410,6 +411,7 @@ created_by,
         public string location_longitude { get; set; }
         public DateTime? requested_datetime { get; set; }
         public string commitment_status { get; set; }
+        public string bounce_status { get; set; }
         public string product_provided_type { get; set; }
         public long? clinic_id { get; set; }
         public DateTime? patient_availability_datetime { get; set; }
@@ -478,6 +480,15 @@ created_by,
                     WHERE a.commitment_id = @commitment_id;";
         }
 
+        internal static string bounce_mast_select()
+        {
+            return $@"SELECT a.requested_datetime, a.bounce_status, a.phone_no, b.patient_name, a.product_provided_type, a.clinic_id, a.remarks, a.assigned_datetime
+                    FROM {Tbl.bounce_mast} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+                    WHERE a.bounce_id = @bounce_id;";
+        }
+
         internal static string address_select()
         {
             return $@"SELECT address_id, house_no_and_name, street_name, area_name, city, postal_code, location_latitude, location_longitude
@@ -502,6 +513,7 @@ created_by,
         public long delivery_id { get; set; }
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
+        public long? bounce_id { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public int? verify_otp { get; set; }
@@ -532,6 +544,13 @@ created_by,
                     WHERE commitment_id = @commitment_id;";
         }
 
+        internal static string bounce_mast_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET bounce_status = 'shipped', shipped_datetime = @shipped_datetime, verify_otp = @verify_otp
+                    WHERE bounce_id = @bounce_id;";
+        }
+
         #endregion
     }
 
@@ -542,6 +561,7 @@ created_by,
         public long delivery_id { get; set; }
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
+        public long? bounce_id { get; set; }
         public int? verify_otp { get; set; }
         public string order_status { get; set; }
         public int? hold_reason_id { get; set; }
@@ -599,11 +619,27 @@ created_by,
             {
                 query += ", delivery_datetime = @delivery_datetime, sub_delivery_datetime = @sub_delivery_datetime, hold_datetime = null";
             }
-            if(obj.order_status == "hold")
+            if (obj.order_status == "hold")
             {
                 query += ", hold_datetime = GETDATE()";
             }
             query += "  WHERE commitment_id = @commitment_id;";
+            return query;
+        }
+
+        internal static string bounce_mast_update(EndDeliveryReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.bounce_mast}
+                    SET bounce_status = @order_status, hold_reason_id = @hold_reason_id, hold_reason = @hold_reason, delivered_by_id = @delivered_by_id";
+            if (obj.order_status == "delivered")
+            {
+                query += ", delivery_datetime = @delivery_datetime, hold_datetime = null";
+            }
+            if (obj.order_status == "hold")
+            {
+                query += ", hold_datetime = GETDATE()";
+            }
+            query += "  WHERE bounce_id = @bounce_id;";
             return query;
         }
 
@@ -693,7 +729,7 @@ created_by,
         public string approval_remarks { get; set; }
         public string ordered_remarks { get; set; }
         public string crm_remarks { get; set; }
-        public string recived_remarks { get;set;}
+        public string recived_remarks { get; set; }
         public long? main_commitment_id { get; set; }
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
@@ -727,7 +763,7 @@ created_by,
 
         internal static string commitment_items_select()
         {
-            return $@"SELECT item_id, commitment_id, product_code, product_name, wanted_qty, wanted_uom,  product_type, physical_stock, re_order_qty, approval_status, reject_notes,main_commitment_id,
+            return $@"SELECT item_id, commitment_id, product_code, product_name, wanted_qty, wanted_uom,  product_type, physical_stock, re_order_qty, approval_status, reject_notes,main_commitment_id, received_qty,
                     availability, supplier_id, non_availability_notes, purchase_qty, expected_arrival_datetime, arrival_datetime, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.commitment_items}
                     WHERE commitment_id = @commitment_id;";
@@ -840,7 +876,7 @@ created_by,
         internal static string commitment_items_received_update()
         {
             return $@"UPDATE {Tbl.commitment_items}
-                    SET product_code = @product_code, product_name = @product_name, availability = @availability,
+                    SET product_code = @product_code, product_name = @product_name, availability = @availability, received_qty = @received_qty,
                     supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, arrival_datetime = @arrival_datetime
                     WHERE item_id = @item_id;";
         }
@@ -911,6 +947,7 @@ created_by,
         public string re_order_qty { get; set; }
         public string approval_status { get; set; }
         public string availability { get; set; }
+        public string received_qty { get; set; }
         public long? supplier_id { get; set; }
         public DateTime? expected_arrival_datetime { get; set; }
         public DateTime? arrival_datetime { get; set; }
@@ -945,7 +982,6 @@ created_by,
 
         internal static string commitment_mast_select(Get_Commitment_Request_ListReqDTO obj)
         {
-
             string condition = $@" a.is_active = 1
                     AND(@commitment_id IS NULL OR a.commitment_id = @commitment_id)
                     AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
@@ -986,6 +1022,340 @@ created_by,
 
         #endregion
 
+    }
+
+    public class Create_Bounce_RequestReqDTO
+    {
+        public long? bounce_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? clinic_id { get; set; }
+        public long? received_clinic_id { get; set; }
+        public string phone_no { get; set; }
+        public long? requested_by { get; set; }
+        public string requested_emp_name { get; set; }
+        public DateTime? requested_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public string approved_emp_name { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public long? ordered_by { get; set; }
+        public string ordered_emp_name { get; set; }
+        public DateTime? ordered_datetime { get; set; }
+        public long? received_by { get; set; }
+        public string received_emp_name { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public long? assigned_by { get; set; }
+        public string assigned_emp_name { get; set; }
+        public DateTime? assigned_datetime { get; set; }
+        public DateTime? shipped_datetime { get; set; }
+        public string start_location { get; set; }
+        public DateTime? delivery_datetime { get; set; }
+        public string end_location { get; set; }
+        public string delivery_emp_name { get; set; }
+        public DateTime? hold_datetime { get; set; }
+        public long? cancelled_by { get; set; }
+        public string cancelled_emp_name { get; set; }
+        public DateTime? cancelled_datetime { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public string product_provided_type { get; set; }
+        public string bounce_status { get; set; }
+        public string remarks { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        public int? delivered_by_id { get; set; }
+        public int? hold_reason_id { get; set; }
+        public string hold_reason { get; set; }
+        public int? verify_otp { get; set; }
+        public string patient_name { get; set; }
+        public long? delivery_id { get; set; }
+        public long? emp_id { get; set; }
+        public string delivery_boy_phone_no { get; set; }
+        public string clinic_name { get; set; }
+        public string area_name { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public string bounce_type { get; set; }
+        public long[]? partial_item_id { get; set; }
+        public string requested_remarks { get; set; }
+        public string approval_remarks { get; set; }
+        public string ordered_remarks { get; set; }
+        public string crm_remarks { get; set; }
+        public string recived_remarks { get; set; }
+        public long? main_bounce_id { get; set; }
+        public List<Bounce_Request_Item_ResDTO> bounce_items { get; set; }
+
+        #region Query
+        internal static string bounce_items_select()
+        {
+            return $@"SELECT item_id, bounce_id, product_code, product_name, wanted_qty, wanted_uom,  product_type, physical_stock, re_order_qty, approval_status, reject_notes,main_bounce_id, received_qty,
+                    availability, supplier_id, non_availability_notes, purchase_qty, expected_arrival_datetime, arrival_datetime, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.bounce_items}
+                    WHERE bounce_id = @bounce_id;";
+        }
+
+        internal static string bounce_mast_insert()
+        {
+            return $@"INSERT INTO {Tbl.bounce_mast}
+                    (patient_id, clinic_id,  phone_no, requested_by, product_provided_type, requested_remarks,
+                    bounce_status, remarks, created_by)
+                    VALUES (@patient_id, @clinic_id, @phone_no, @requested_by, @product_provided_type, @requested_remarks,
+                    'requested', @remarks, @created_by);";
+
+        }
+        internal static string bounce_items_insert()
+        {
+            return $@"INSERT INTO {Tbl.bounce_items}
+                    (bounce_id, product_code, product_name, wanted_qty, product_type, physical_stock, re_order_qty, created_by, wanted_uom)
+                    VALUES (@bounce_id, @product_code, @product_name, @wanted_qty, @product_type, @physical_stock, @re_order_qty, @created_by, @wanted_uom);";
+        }
+
+        internal static string delivery_details_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, phone_no = @delivery_boy_phone_no, delivery_status = @bounce_status
+                    WHERE delivery_id = @delivery_id AND bounce_id = @bounce_id;";
+        }
+        internal static string bounce_mast_select()
+        {
+
+            return $@"SELECT a.bounce_id, a.patient_id, a.clinic_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
+                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
+                    a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime, a.product_provided_type, 
+                    a.bounce_status, a.remarks, a.created_by, a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.bounce_type ,
+                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.recived_remarks, a.received_clinic_id,
+                    b.patient_name, b.gu_id as patient_gu_id,
+                    c.delivery_id,
+                    c.emp_id, c.phone_no as delivery_boy_phone_no,
+                    d.clinic_name, d.area_name
+                    FROM {Tbl.bounce_mast} AS a
+                                LEFT JOIN {Tbl.patients} AS b
+                                ON a.patient_id = b.patient_id
+                                LEFT JOIN {Tbl.delivery_details} AS c
+                                ON a.bounce_id = c.bounce_id
+                                LEFT JOIN {Tbl.clinic_master} AS d
+                                ON a.clinic_id = d.clinic_id
+                    WHERE  a.is_active = 1
+                    AND(@bounce_id IS NULL OR a.bounce_id = @bounce_id)                    
+                    order by c.delivery_id desc";
+        }
+
+        internal static string bounce_mast_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, product_provided_type = @product_provided_type, requested_remarks = @requested_remarks
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string bounce_items_update()
+        {
+            return $@"UPDATE {Tbl.bounce_items}
+                    SET product_code = @product_code, product_name = @product_name, wanted_qty = @wanted_qty, product_type = @product_type, physical_stock = @physical_stock, re_order_qty = @re_order_qty, wanted_uom = @wanted_uom
+                    WHERE item_id = @item_id;";
+        }
+
+
+        internal static string bounce_mast_approved_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, approval_remarks = @approval_remarks,
+                    approved_by = @approved_by, approved_datetime = @approved_datetime
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string bounce_items_approved_insert()
+        {
+            return $@"INSERT INTO {Tbl.bounce_items}
+                    (bounce_id, product_code, product_name, wanted_qty, product_type, physical_stock, re_order_qty, approval_status, created_by, reject_notes)
+                    VALUES (@bounce_id, @product_code, @product_name, @wanted_qty, @product_type, @physical_stock, @re_order_qty, @approval_status, @created_by, @reject_notes);";
+        }
+
+        internal static string bounce_items_approved_update()
+        {
+            return $@"UPDATE {Tbl.bounce_items}
+                    SET product_code = @product_code, product_name = @product_name, re_order_qty = @re_order_qty , approval_status = @approval_status, reject_notes = @reject_notes
+                    WHERE item_id = @item_id;";
+        }
+
+
+
+        internal static string bounce_mast_ordered_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, ordered_remarks = @ordered_remarks,
+                    ordered_by = @ordered_by, ordered_datetime = @ordered_datetime
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string bounce_items_ordered_update()
+        {
+            return $@"UPDATE {Tbl.bounce_items}
+                    SET product_code = @product_code, product_name = @product_name, availability = @availability,
+                    supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, non_availability_notes = @non_availability_notes, purchase_qty = @purchase_qty
+                    WHERE item_id = @item_id;";
+        }
+
+
+        internal static string bounce_mast_received_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, recived_remarks = @recived_remarks, received_clinic_id = @received_clinic_id,
+                    received_by = @received_by, received_datetime = @received_datetime, product_provided_type = @product_provided_type
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string bounce_items_received_update()
+        {
+            return $@"UPDATE {Tbl.bounce_items}
+                    SET product_code = @product_code, product_name = @product_name, availability = @availability, received_qty = @received_qty,
+                    supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime, arrival_datetime = @arrival_datetime
+                    WHERE item_id = @item_id;";
+        }
+
+
+        internal static string bounce_mast_Partial_insert()
+        {
+            return $@"INSERT INTO {Tbl.bounce_mast}
+                        (patient_id, clinic_id,  phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime,,
+                        product_provided_type, bounce_status, created_by, bounce_type, requested_remarks, approval_remarks, ordered_remarks)
+                        VALUES (@patient_id, @clinic_id, @phone_no, @requested_by, @requested_datetime, @approved_by, @approved_datetime, @ordered_by, @ordered_datetime,
+                        @product_provided_type, @bounce_status, @created_by, @bounce_type, @requested_remarks, @approval_remarks, @ordered_remarks);";
+        }
+        internal static string bounce_items_Partial_item_update()
+        {
+            return $@"UPDATE {Tbl.bounce_items}
+                    SET bounce_id = @main_bounce_id, main_bounce_id = @bounce_id, product_code = @product_code, product_name = @product_name,
+                    wanted_qty = @wanted_qty, product_type = @product_type, physical_stock = @physical_stock, re_order_qty = @re_order_qty, created_by = @created_by,
+                    wanted_uom = @wanted_uom, approval_status = @approval_status, availability = @availability, supplier_id = @supplier_id, expected_arrival_datetime = @expected_arrival_datetime,
+                    reject_notes = @reject_notes, non_availability_notes = @non_availability_notes, purchase_qty = @purchase_qty
+                    WHERE item_id = @item_id;";
+        }
+
+
+        internal static string bounce_mast_assigned_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET patient_id = @patient_id,  phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status,
+                    received_datetime = @received_datetime, product_provided_type = @product_provided_type,
+                    shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, assigned_by = @assigned_by, assigned_datetime = @assigned_datetime
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string delivery_details_insert()
+        {
+            return $@"INSERT INTO {Tbl.delivery_details}
+                    (clinic_id, emp_id, bounce_id, phone_no, delivery_status)
+                    VALUES(@clinic_id, @emp_id, @bounce_id, @delivery_boy_phone_no, @bounce_status)";
+        }
+
+        internal static string bounce_mast_cancelled_update()
+        {
+            return $@"UPDATE {Tbl.bounce_mast}
+                    SET remarks = @remarks, bounce_status = @bounce_status,
+                    cancelled_by = @cancelled_by, cancelled_datetime = @cancelled_datetime
+                    WHERE bounce_id = @bounce_id";
+        }
+
+        internal static string delivery_details_cancelled_update()
+        {
+            return $@"UPDATE {Tbl.delivery_details}
+                    SET clinic_id = @clinic_id, emp_id = @emp_id, phone_no = @phone_no, delivery_status = @bounce_status, canceled_datetime = @cancelled_datetime
+                    WHERE bounce_id = @bounce_id;";
+        }
+
+
+        #endregion
+
+    }
+
+
+    public class Bounce_Request_Item_ResDTO
+    {
+        public long? item_id { get; set; }
+        public long? bounce_id { get; set; }
+        public string product_code { get; set; }
+        public string product_name { get; set; }
+        public string wanted_qty { get; set; }
+        public string product_type { get; set; }
+        public string physical_stock { get; set; }
+        public string re_order_qty { get; set; }        
+        public string approval_status { get; set; }
+        public string availability { get; set; }
+        public long? supplier_id { get; set; }
+        public string received_qty { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public DateTime? arrival_datetime { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public long? main_bounce_id { get; set; }
+        public string wanted_uom { get; set; }
+        public string reject_notes { get; set; }
+        public string non_availability_notes { get; set; }
+        public string purchase_qty { get; set; }
+        public bool? is_active { get; set; }
+    }
+
+
+    public class Get_Bounce_Request_ListReqDTO
+    {
+        public long? bounce_id { get; set; }
+        public long? patient_id { get; set; }
+        public long? clinic_id { get; set; }
+        public string phone_no { get; set; }
+        public string bounce_status { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        #region Query
+
+        internal static string bounce_mast_select(Get_Bounce_Request_ListReqDTO obj)
+        {
+            string condition = $@" a.is_active = 1
+                    AND(@bounce_id IS NULL OR a.bounce_id = @bounce_id)
+                    AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
+                    AND (@phone_no IS NULL OR a.phone_no  LIKE '%'+@phone_no+'%')
+                    AND (@bounce_status IS NULL OR a.bounce_status = @bounce_status)
+                    AND  (@from_date IS NULL OR @to_date IS NULL OR
+                    (requested_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+
+            string tableName = $@"{Tbl.bounce_mast} AS a
+                                LEFT JOIN {Tbl.patients} AS b
+                                ON a.patient_id = b.patient_id
+                                LEFT JOIN {Tbl.clinic_master} AS d
+                                ON a.clinic_id = d.clinic_id";
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+               FROM {tableName}
+                WHERE {condition};
+                SELECT a.bounce_id, a.patient_id, a.clinic_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
+                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.bounce_type, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
+                    a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,a.product_provided_type,
+                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.recived_remarks,
+                    a.bounce_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp,
+                    b.patient_name,                    
+                    d.clinic_name, d.area_name
+                    FROM {tableName}
+                    WHERE {condition}
+                    ORDER BY {obj.sortColumn} {obj.orderBy}
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        internal static string delivery_details_select()
+        {
+            return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location
+                        from {Tbl.delivery_details}
+                        where bounce_id  = @bounce_id;";
+        }
+
+        #endregion
 
     }
 

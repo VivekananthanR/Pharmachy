@@ -17,7 +17,7 @@ namespace chc_pharma_API.DTO.ResDTO
         public string patient_remarks { get; set; }
         public string payment_remarks { get; set; }
         public int previous_appointment_id { get; set; }
-        public DateTime next_date { get; set; }
+        public DateTime? next_date { get; set; }
         public bool later_pay { get; set; }
         public double consult_fees { get; set; }
 
@@ -39,8 +39,8 @@ namespace chc_pharma_API.DTO.ResDTO
         public double sutures_charges_fee { get; set; }
         public double total_amount { get; set; }
         public double balance_amount { get; set; }
-        public DateTime appointment_date { get; set; }
-        public TimeSpan appointment_time { get; set; }
+        public DateTime? appointment_date { get; set; }
+        public TimeSpan? appointment_time { get; set; }
 
 
         public double fees { get; set; }
@@ -52,7 +52,7 @@ namespace chc_pharma_API.DTO.ResDTO
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public string gender { get; set; }
-        public DateTime date_of_birth { get; set; }
+        public DateTime? date_of_birth { get; set; }
         public int age { get; set; }
         public string address { get; set; }
         public int country_id { get; set; }

@@ -552,6 +552,52 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
 
                         }
+                        else if (item.bounce_id != null)
+                        {
+                            query = UpcomingDeliveryListResDTO.bounce_mast_select();
+                            var data3 = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { bounce_id = item.bounce_id }, Ecom_db)).FirstOrDefault();
+                            if (data3 != null)
+                            {
+                                item.requested_datetime = data3.requested_datetime;
+                                item.bounce_status = data3.bounce_status;
+                                item.patient_name = data3.patient_name;
+                                item.product_provided_type = data3.product_provided_type;
+                                item.remarks = data3.remarks;
+
+                                query = UpcomingDeliveryListResDTO.clinic_master_select();
+                                var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = item.clinic_id }, Ecom_db)).FirstOrDefault();
+                                if (fromclinicData != null)
+                                {
+                                    item.start_address = fromclinicData.area_name;
+                                    item.start_location_latitude = fromclinicData.location_latitude;
+                                    item.start_location_longitude = fromclinicData.location_longitude;
+                                }
+
+                                if (item.product_provided_type != null)
+                                {
+                                    var clinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = data3.clinic_id }, Ecom_db)).FirstOrDefault();
+
+                                    if (clinicData != null)
+                                    {
+                                        item.address_id = null;
+                                        item.house_no_and_name = clinicData.house_no_and_name;
+                                        item.street_name = clinicData.street_name;
+                                        item.area_name = clinicData.area_name;
+                                        item.city = clinicData.city;
+                                        item.postal_code = clinicData.postal_code;
+                                        item.location_latitude = clinicData.location_latitude;
+                                        item.location_longitude = clinicData.location_longitude;
+
+                                        item.end_address = clinicData.house_no_and_name + " " + clinicData.street_name + " " + clinicData.area_name + " " + clinicData.city + " " + clinicData.postal_code;
+                                        item.end_location_latitude = clinicData.location_latitude;
+                                        item.end_location_longitude = clinicData.location_longitude;
+                                        item.phone_no = clinicData.phone_no;
+                                    }
+                                    item.product_provided_type = "Counter Pickup";
+                                }
+                            }
+
+                        }
                     }
                 }
 
@@ -605,7 +651,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     #endregion
 
                 }
-                else
+                else if(obj.commitment_id != null)
                 {
                     var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
 
@@ -631,7 +677,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
                         cDC.phone_no = data.phone_no;
                         cDC.patient_name = data.patient_name;
-                        cDC.deliveryed_by = data.clinic_location + " " + data.emp_name;
+                        cDC.deliveryed_by = data.emp_name + " from " + data.clinic_location;
                         cDC.otp = obj.verify_otp.ToString();
                         cDC.order_id = data.commitment_id.ToString();
                         await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
@@ -652,6 +698,20 @@ namespace chc_pharma_API.Service.Clinic_manager
                         #endregion
 
                     }
+                }
+                else if (obj.bounce_id != null)
+                {
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.bounce_mast_select(), obj, Ecom_db)).FirstOrDefault();
+
+                    obj.verify_otp = CommonFunctions.GenerateOtp(4);
+                    if (data.assigned_datetime != null)
+                    {
+                        obj.shipped_datetime = DateTime.Now;
+                        data.product_provided_type = "Counter Pickup";
+                    }
+
+                    query = StartDeliveryReqDTO.commitment_mast_update();
+                    await _dp.Execute(query, obj, Ecom_db);
                 }
 
                 return new ResponseDTO(true, "Delivery Started");
@@ -756,7 +816,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         return new ResponseDTO(false, "Please Enter Valid OTP");
                     }
                 }
-                else
+                else if (obj.commitment_id != null)
                 {
                     var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
                     if (data.shipped_datetime != null)
@@ -783,7 +843,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         if (obj.order_status == "delivered")
                         {
 
-                            if (data != null && data.product_provided_type == "Home Delivery")
+                            if (data != null && obj.product_provided_type == "Home Delivery")
                             {
                                 ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
                                 cDC.phone_no = data.phone_no;
@@ -835,6 +895,39 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 notify.DeviceToken = data.patient_gu_id.ToString();
                                 await _firebaseService.SendToDevice(notify);
                             }
+                            return new ResponseDTO(true, "Delivery Hold");
+                        }
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, "Please Enter Valid OTP");
+                    }
+                }
+                else if (obj.bounce_id != null)
+                {
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.bounce_mast_select(), obj, Ecom_db)).FirstOrDefault();
+                    if (data.shipped_datetime != null)
+                    {
+                        obj.sub_delivery_datetime = data.sub_delivery_datetime;
+                        obj.delivery_datetime = DateTime.Now;
+                        obj.product_provided_type = data.product_provided_type;
+                    }
+
+                    if (obj.order_status == "hold" || (obj.product_provided_type == "Counter Pickup" || obj.verify_otp == data.otp))
+                    {
+                        query = EndDeliveryReqDTO.delivery_details_update(obj);
+                        await _dp.Execute(query, obj, Ecom_db);
+
+
+                        query = EndDeliveryReqDTO.bounce_mast_update(obj);
+                        await _dp.Execute(query, obj, Ecom_db);
+
+                        if (obj.order_status == "delivered")
+                        {
+                            return new ResponseDTO(true, "Thank You for Delivery");
+                        }
+                        else
+                        {
                             return new ResponseDTO(true, "Delivery Hold");
                         }
                     }
@@ -1017,7 +1110,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
-                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive()?10:4);
+                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
                         return new ResponseDTO(true, "Request Created");
                     }
                 }
@@ -1109,7 +1202,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1181,7 +1274,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1235,7 +1328,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 13 : 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
 
@@ -1337,7 +1430,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 4);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1697,7 +1790,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> Get_Commitment_Request_List(Get_Commitment_Request_ListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1855,7 +1947,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.start_desctiption = "A new commitment request requires your review and approval.";
                             emailObj.end_desctiption = "Please log in to the dashboard to review the full details and take the necessary action.";
 
-                            body = await Getemailtemplate(emailObj);                           
+                            body = await Getemailtemplate(emailObj);
 
                             if (!string.IsNullOrEmpty(toEmpObj.email_id))
                             {
@@ -2038,7 +2130,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return true;
         }
-
 
         public async Task<string> Getemailtemplate(CommitementEmailtemplate Obj)
         {
@@ -2239,7 +2330,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             tabletd += $@"
         <tr>
             <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; border-bottom: none;"">
-                CRM Updated Date
+                Received Date
             </td>
             <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; border-bottom: none;"">
                 {Obj.received_datetime}
@@ -2258,6 +2349,606 @@ namespace chc_pharma_API.Service.Clinic_manager
         public async Task<string> returnstyle(string datetime)
         {
             return datetime != null ? "" : "border-bottom: none;";
+        }
+
+        public async Task<ResponseDTO> Create_Bounce_Request(Create_Bounce_RequestReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
+                if (obj.bounce_items == null || obj.bounce_items.Count == 0) return new ResponseDTO(false, "Please add the Bounce Product list");
+                if (obj.bounce_id == null)
+                {
+
+                    if (obj.bounce_status != "requested")
+                    {
+                        return new ResponseDTO(false, "Please select the status as Requested");
+                    }
+                    obj.requested_by = obj.created_by;
+                    obj.requested_remarks = obj.remarks;
+                    query = Create_Bounce_RequestReqDTO.bounce_mast_insert();
+                    obj.bounce_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    if (obj.bounce_id != null && (obj.bounce_items != null && obj.bounce_items.Count > 0))
+                    {
+                        foreach (var item in obj.bounce_items)
+                        {
+                            item.bounce_id = obj.bounce_id;
+                            item.created_by = obj.requested_by;
+                            query = Create_Bounce_RequestReqDTO.bounce_items_insert();
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        await SentCommitementEmail(obj.bounce_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        return new ResponseDTO(true, "Request Created");
+                    }
+
+                }
+                else
+                {
+                    var pastBounce = (await _dp.SelectQuery<Create_Bounce_RequestReqDTO>(Create_Bounce_RequestReqDTO.bounce_mast_select(), new { bounce_id = obj.bounce_id }, Ecom_db)).FirstOrDefault();
+                    pastBounce.bounce_items = (await _dp.SelectQuery<Bounce_Request_Item_ResDTO>(Create_Bounce_RequestReqDTO.bounce_items_select(), new { bounce_id = obj.bounce_id }, Ecom_db)).ToList();
+
+                    if (pastBounce == null)
+                    {
+                        return new ResponseDTO(false, "Bounce Request not found");
+                    }
+                    if (pastBounce.bounce_status == "cancelled" && obj.bounce_status != "cancelled")
+                    {
+                        return new ResponseDTO(false, "You cannot update the status as it is already cancelled");
+                    }
+
+                    if (obj.bounce_status == "requested")
+                    {
+                        if (pastBounce.bounce_status == obj.bounce_status)
+                        {
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.requested_remarks = obj.remarks;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_update();
+                            await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"You cannot update the status to Ordered, as it is already in a {pastBounce.bounce_status} status");
+                        }
+                    }
+                    else if (obj.bounce_status == "approved")
+                    {
+                        if (pastBounce.approved_datetime == null)
+                        {
+                            if (pastBounce.bounce_status != "requested") return new ResponseDTO(false, "You cannot update the status to Approved, as it is not in Requested status");
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = DateTime.Now;
+                            obj.approved_by = obj.created_by;
+                            obj.approval_remarks = obj.remarks;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_approved_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_approved_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_approved_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+
+                                #region Push Notification
+
+                                if (pastBounce.patient_gu_id != null)
+                                {
+                                    notify.Title = "✅ Bounce Request Approved";
+                                    notify.Body = $"✅ Bounce for {pastBounce.bounce_id} approved! 🎉";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = pastBounce.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+
+                                #endregion
+
+                                await SentCommitementEmail(obj.bounce_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 2);
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else if (pastBounce.approved_datetime != null && pastBounce.bounce_status == obj.bounce_status)
+                        {
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.approved_by = pastBounce.approved_by;
+                            obj.approval_remarks = obj.remarks;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_approved_update();
+                            await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    if (item.item_id == null)
+                                    {
+                                        item.created_by = obj.created_by;
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_approved_insert();
+                                    }
+                                    else
+                                    {
+                                        query = Create_Bounce_RequestReqDTO.bounce_items_approved_update();
+                                    }
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"You cannot update the status to Ordered, as it is already in a {pastBounce.bounce_status} status");
+                        }
+
+                    }
+                    else if (obj.bounce_status == "ordered")
+                    {
+                        if (pastBounce.ordered_datetime == null)
+                        {
+                            if (pastBounce.bounce_status != "approved") return new ResponseDTO(false, "You cannot update the status to Ordered, as it is not in Approved status");
+
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_by = obj.created_by;
+                            obj.ordered_datetime = DateTime.Now;
+                            obj.ordered_remarks = obj.remarks;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_ordered_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    //item.expected_arrival_datetime = DateTime.Now;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_ordered_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                #region Push Notification
+
+                                if (pastBounce.patient_gu_id != null)
+                                {
+                                    notify.Title = "📦 Bounce Request Ordered";
+                                    notify.Body = $"📦 Bounce request for {pastBounce.bounce_id} placed 🛍️. Awaiting product receipt. Track progress in the panel 📊";
+                                    notify.appName = AppName.pharmacyApp;
+                                    notify.DeviceToken = pastBounce.patient_gu_id.ToString();
+                                    await _firebaseService.SendToDevice(notify);
+                                }
+
+                                #endregion
+
+                                await SentCommitementEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else if (pastBounce.ordered_datetime != null && pastBounce.bounce_status == obj.bounce_status)
+                        {
+                            obj.ordered_by = pastBounce.created_by;
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_datetime = pastBounce.ordered_datetime;
+                            obj.ordered_remarks = obj.remarks;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_ordered_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_ordered_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"You cannot update the status to Ordered, as it is already in a {pastBounce.bounce_status} status");
+                        }
+
+                    }
+                    else if (obj.bounce_status == "received")
+                    {
+                        if (obj.partial_item_id.Length == 0 && obj.bounce_type == "Partial")
+                        {
+                            return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
+                        }
+                        if (pastBounce.received_datetime == null)
+                        {
+                            if (pastBounce.bounce_status != "ordered") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in ordered status");
+                            obj.received_by = obj.created_by;
+
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_datetime = pastBounce.ordered_datetime;
+                            obj.received_datetime = DateTime.Now;
+                            obj.recived_remarks = obj.remarks;
+                            obj.received_clinic_id = obj.received_by != null ? (await GetEmployeeObj(obj.received_by.Value))?.clinic_id : null;
+
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_received_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.partial_item_id != null && obj.bounce_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count() != obj.bounce_items.Count())
+                            {
+                                query = Create_Bounce_RequestReqDTO.bounce_mast_Partial_insert();
+                                obj.received_by = null;
+                                obj.received_datetime = null;
+                                obj.requested_by = pastBounce.requested_by;
+                                obj.approved_by = pastBounce.approved_by;
+                                obj.ordered_by = pastBounce.ordered_by;
+                                obj.bounce_status = "ordered";
+                                obj.requested_remarks = pastBounce.requested_remarks;
+                                obj.approval_remarks = pastBounce.approval_remarks;
+                                obj.ordered_remarks = pastBounce.ordered_remarks;
+                                obj.crm_remarks = pastBounce.crm_remarks;
+                                long partial_bounce_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                                if (partial_bounce_id > 0 && obj.bounce_items.Count > 0)
+                                {
+                                    var itemsToRemove = new List<Bounce_Request_Item_ResDTO>(); // Assuming BounceItem is the type
+
+                                    foreach (var item in obj.bounce_items)
+                                    {
+                                        if (!(obj.partial_item_id.Contains(item.item_id.Value)))
+                                        {
+                                            item.bounce_id = pastBounce.bounce_id;
+                                            item.main_bounce_id = item.main_bounce_id ?? partial_bounce_id;
+                                            item.created_by = pastBounce.created_by;
+
+                                            query = Create_Bounce_RequestReqDTO.bounce_items_Partial_item_update();
+                                            await _dp.Execute(query, item, Ecom_db);
+
+                                            itemsToRemove.Add(item); // Mark for removal after loop
+                                        }
+                                    }
+
+                                    // Remove marked items
+                                    foreach (var item in itemsToRemove)
+                                    {
+                                        obj.bounce_items.Remove(item);
+                                    }
+                                }
+
+                            }
+
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    item.bounce_id = obj.bounce_id;
+                                    item.arrival_datetime = DateTime.Now;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+
+                                await SentCommitementEmail(obj.bounce_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else if (pastBounce.received_datetime != null && pastBounce.bounce_status == obj.bounce_status)
+                        {
+                            obj.received_by = pastBounce.received_by;
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_datetime = pastBounce.ordered_datetime;
+                            obj.received_datetime = pastBounce.received_datetime;
+                            obj.recived_remarks = obj.remarks;
+                            obj.received_clinic_id = obj.received_by != null ? (await GetEmployeeObj(obj.received_by.Value))?.clinic_id : null;
+
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_received_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.partial_item_id != null && obj.bounce_type == "Partial" && obj.partial_item_id.Count() > 0 && obj.partial_item_id.Count() != obj.bounce_items.Count())
+                            {
+                                query = Create_Bounce_RequestReqDTO.bounce_mast_Partial_insert();
+                                obj.received_by = null;
+                                obj.received_datetime = null;
+                                obj.requested_by = pastBounce.requested_by;
+                                obj.approved_by = pastBounce.approved_by;
+                                obj.ordered_by = pastBounce.ordered_by;
+                                obj.bounce_status = "ordered";
+                                long partial_bounce_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                                if (partial_bounce_id > 0 && obj.bounce_items.Count > 0)
+                                {
+                                    var itemsToRemove = new List<Bounce_Request_Item_ResDTO>(); // Assuming BounceItem is the type
+
+                                    foreach (var item in obj.bounce_items)
+                                    {
+                                        if (!(obj.partial_item_id.Contains(item.item_id.Value)))
+                                        {
+                                            item.bounce_id = pastBounce.bounce_id;
+                                            item.main_bounce_id = item.main_bounce_id ?? partial_bounce_id;
+                                            item.created_by = pastBounce.created_by;
+
+                                            query = Create_Bounce_RequestReqDTO.bounce_items_Partial_item_update();
+                                            await _dp.Execute(query, item, Ecom_db);
+
+                                            itemsToRemove.Add(item); // Mark for removal after loop
+                                        }
+                                    }
+
+                                    // Remove marked items
+                                    foreach (var item in itemsToRemove)
+                                    {
+                                        obj.bounce_items.Remove(item);
+                                    }
+                                }
+                            }
+
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    var pastarrivaldatetime = pastBounce.bounce_items.FirstOrDefault(x => x.item_id == item.item_id)?.arrival_datetime;
+                                    item.bounce_id = obj.bounce_id;
+                                    item.arrival_datetime = pastarrivaldatetime == null ? DateTime.Now : pastarrivaldatetime;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                                return new ResponseDTO(true, "Request Updated");
+                            }
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"You cannot update the status to Ordered, as it is already in a {pastBounce.bounce_status} status");
+                        }
+                    }
+                    else if (obj.bounce_status == "assigned")
+                    {
+                        if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
+                        if (pastBounce.assigned_datetime == null)
+                        {
+                            if (pastBounce.bounce_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in Received status");
+
+                            obj.assigned_by = obj.created_by;
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_datetime = pastBounce.ordered_datetime;
+                            obj.received_datetime = pastBounce.received_datetime;
+                            obj.assigned_datetime = DateTime.Now;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_assigned_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            obj.clinic_id = pastBounce.received_clinic_id;
+                            query = Create_Bounce_RequestReqDTO.delivery_details_insert();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            return new ResponseDTO(true, "Request Updated");
+
+                        }
+                        else if (pastBounce.assigned_datetime != null && (pastBounce.bounce_status == obj.bounce_status || pastBounce.bounce_status != "delivered"))
+                        {
+                            obj.assigned_by = pastBounce.assigned_by;
+                            obj.requested_datetime = pastBounce.requested_datetime;
+                            obj.approved_datetime = pastBounce.approved_datetime;
+                            obj.ordered_datetime = pastBounce.ordered_datetime;
+                            obj.received_datetime = pastBounce.received_datetime;
+                            obj.assigned_datetime = pastBounce.assigned_datetime;
+
+                            if (obj.emp_id != pastBounce.emp_id)
+                            {
+                                obj.delivery_id = pastBounce.delivery_id;
+                                obj.clinic_id = pastBounce.received_clinic_id;
+                                query = Create_Bounce_RequestReqDTO.delivery_details_update();
+                                await _dp.Execute(query, obj, Ecom_db);
+                                obj.assigned_by = obj.created_by;
+                                obj.assigned_datetime = DateTime.Now;
+                            }
+
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_assigned_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            return new ResponseDTO(true, "Request Updated");
+                        }
+                        else
+                        {
+                            return new ResponseDTO(true, "Request Updated");
+                        }
+
+                    }
+                    else if (obj.bounce_status == "shipped")
+                    {
+                        if (pastBounce.shipped_datetime == null)
+                        {
+                            if (pastBounce.bounce_status != "assigned") return new ResponseDTO(false, "You cannot update the status to Shipped, as it is not in Assigned status");
+
+                            obj.shipped_datetime = DateTime.Now;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_received_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            obj.delivery_id = pastBounce.delivery_id;
+                            query = Create_Bounce_RequestReqDTO.delivery_details_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            return new ResponseDTO(true, "Request Updated");
+
+                        }
+                        else if (pastBounce.shipped_datetime != null && pastBounce.bounce_status == obj.bounce_status)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.bounce_status == "delivered")
+                    {
+                        if (pastBounce.delivery_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.bounce_status == "hold")
+                    {
+                        if (pastBounce.hold_datetime != null)
+                        {
+
+                        }
+                        else
+                        {
+
+                        }
+                    }
+                    else if (obj.bounce_status == "cancelled")
+                    {
+                        if (pastBounce.delivery_datetime != null) return new ResponseDTO(false, "The Order is delivered, So Can't Cancelled");
+                        if (pastBounce.cancelled_datetime == null)
+                        {
+                            obj.cancelled_by = obj.created_by;
+                            obj.cancelled_datetime = DateTime.Now;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_cancelled_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    var pastarrivaldatetime = pastBounce.bounce_items.FirstOrDefault(x => x.item_id == item.item_id)?.arrival_datetime;
+                                    item.bounce_id = obj.bounce_id;
+                                    item.arrival_datetime = pastarrivaldatetime;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                            }
+                            if (pastBounce.emp_id != null)
+                            {
+                                query = Create_Bounce_RequestReqDTO.delivery_details_cancelled_update();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+
+                            #region Push Notification
+
+                            if (pastBounce.patient_gu_id != null)
+                            {
+                                notify.Title = "❌ Bounce Cancelled";
+                                notify.Body = $"❌ Bounce request for {pastBounce.bounce_id} has been cancelled.";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = pastBounce.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            #endregion
+
+                            return new ResponseDTO(true, "Request Cancelled");
+                        }
+                        else if (pastBounce.cancelled_datetime != null && pastBounce.bounce_status == obj.bounce_status)
+                        {
+                            obj.cancelled_by = pastBounce.cancelled_by;
+                            obj.cancelled_datetime = pastBounce.cancelled_datetime;
+                            query = Create_Bounce_RequestReqDTO.bounce_mast_cancelled_update();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            if (obj.bounce_items.Count > 0)
+                            {
+                                foreach (var item in obj.bounce_items)
+                                {
+                                    var pastarrivaldatetime = pastBounce.bounce_items.FirstOrDefault(x => x.item_id == item.item_id)?.arrival_datetime;
+                                    item.bounce_id = obj.bounce_id;
+                                    item.arrival_datetime = pastarrivaldatetime;
+                                    query = Create_Bounce_RequestReqDTO.bounce_items_received_update();
+                                    await _dp.Execute(query, item, Ecom_db);
+                                }
+                            }
+                            if (pastBounce.emp_id != null)
+                            {
+                                query = Create_Bounce_RequestReqDTO.delivery_details_cancelled_update();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            return new ResponseDTO(true, "Request Cancelled");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> Get_Bounce_Request_List(Get_Bounce_Request_ListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = Get_Bounce_Request_ListReqDTO.bounce_mast_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, Create_Bounce_RequestReqDTO>(query, obj, Ecom_db);
+                if (data != null)
+                {
+                    foreach (var item in data)
+                    {
+                        item.requested_emp_name = item.requested_by != null ? (await GetEmployeeObj(item.requested_by.Value))?.emp_name : null;
+                        item.approved_emp_name = item.approved_by != null ? (await GetEmployeeObj(item.approved_by.Value))?.emp_name : null;
+                        item.ordered_emp_name = item.ordered_by != null ? (await GetEmployeeObj(item.ordered_by.Value))?.emp_name : null;
+                        item.received_emp_name = item.received_by != null ? (await GetEmployeeObj(item.received_by.Value))?.emp_name : null;
+                        item.assigned_emp_name = item.assigned_by != null ? (await GetEmployeeObj(item.assigned_by.Value))?.emp_name : null;
+                        item.cancelled_emp_name = item.cancelled_by != null ? (await GetEmployeeObj(item.cancelled_by.Value))?.emp_name : null;
+
+                        query = Get_Bounce_Request_ListReqDTO.delivery_details_select();
+                        var deliveryDetails = (await _dp.SelectQuery<Create_Bounce_RequestReqDTO>(query, new { bounce_id = item.bounce_id }, Ecom_db)).FirstOrDefault();
+                        if (deliveryDetails != null)
+                        {
+                            item.delivery_id = deliveryDetails.delivery_id;
+                            item.emp_id = deliveryDetails.emp_id;
+                            item.delivery_boy_phone_no = deliveryDetails.delivery_boy_phone_no;
+                            item.start_location = deliveryDetails.start_location;
+                            item.end_location = deliveryDetails.end_location;
+                            item.delivery_emp_name = item.emp_id != null ? (await GetEmployeeObj(item.emp_id.Value))?.emp_name : null;
+                        }
+
+                        item.bounce_items = (await _dp.SelectQuery<Bounce_Request_Item_ResDTO>(Create_Bounce_RequestReqDTO.bounce_items_select(), new { bounce_id = item.bounce_id }, Ecom_db)).ToList();
+                        item.main_bounce_id = item.bounce_items.Where(x => x.main_bounce_id != null).Select(x => x.main_bounce_id).FirstOrDefault();
+                    }
+                }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                return new ResponseDTO(response);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
 
@@ -2280,4 +2971,6 @@ namespace chc_pharma_API.Service.Clinic_manager
         public string received_datetime { get; set; }
         public string delivered_datetime { get; set; }
     }
+
+
 }

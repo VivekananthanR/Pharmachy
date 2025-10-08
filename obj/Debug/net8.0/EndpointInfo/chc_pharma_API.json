@@ -1267,6 +1267,120 @@
         }
       }
     },
+    "/api/Clinic/Create_Bounce_Request": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Bounce_RequestReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Bounce_RequestReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create_Bounce_RequestReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Clinic/Get_Bounce_Request_List": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Bounce_Request_ListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Bounce_Request_ListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Bounce_Request_ListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/AddDays": {
       "post": {
         "tags": [
@@ -10447,6 +10561,114 @@
         },
         "additionalProperties": false
       },
+      "Bounce_Request_Item_ResDTO": {
+        "type": "object",
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "bounce_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "wanted_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "physical_stock": {
+            "type": "string",
+            "nullable": true
+          },
+          "re_order_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "expected_arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "main_bounce_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "wanted_uom": {
+            "type": "string",
+            "nullable": true
+          },
+          "reject_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "non_availability_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchase_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CancelConsultationReqDTO": {
         "type": "object",
         "properties": {
@@ -11363,6 +11585,282 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Presciprtions"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Create_Bounce_RequestReqDTO": {
+        "type": "object",
+        "properties": {
+          "bounce_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "received_clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "requested_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "requested_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "requested_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ordered_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "ordered_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordered_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "received_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "received_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "assigned_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "assigned_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigned_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shipped_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "start_location": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivery_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "end_location": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivery_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "hold_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelled_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "cancelled_emp_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelled_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expected_arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "product_provided_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "bounce_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "delivered_by_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hold_reason_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hold_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "verify_otp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "delivery_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "emp_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "delivery_boy_phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "patient_gu_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "bounce_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "partial_item_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "requested_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordered_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "crm_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "recived_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_bounce_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "bounce_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bounce_Request_Item_ResDTO"
             },
             "nullable": true
           }
@@ -13228,6 +13726,66 @@
           "doctor_gu_id": {
             "type": "string",
             "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Get_Bounce_Request_ListReqDTO": {
+        "type": "object",
+        "properties": {
+          "bounce_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "bounce_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "from_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

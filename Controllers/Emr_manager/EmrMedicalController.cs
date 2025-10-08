@@ -28,7 +28,7 @@ namespace chc_pharma_API.Controllers.Emr_manager
         #endregion
 
         #region HttpPost=api/EmrMedical/EMRBillDetails_SP
-        [HttpPost("EMRBillDetails_SP"), Authorize]
+        [HttpPost("EMRBillDetails_SP")]
         public async Task<ActionResult<ResponseDTO>> EMRBillDetails_SP(MedicalBillListReqDTO obj)
         {
             return await _emrMedicalService.EMRBillDetails_SP(obj);

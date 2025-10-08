@@ -536,6 +536,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
+        public long? bounce_id { get; set; }
         public int otp { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
@@ -600,6 +601,27 @@ namespace chc_pharma_API.DTO.ReqDTO
                 ON a.clinic_id = f.clinic_id
                 WHERE a.is_active = 1
                 AND a.commitment_id = @commitment_id 
+                AND b.delivery_id = @delivery_id
+                ORDER BY delivery_id DESC;";
+        }
+
+        internal static string bounce_mast_select()
+        {
+            return $@"SELECT a.bounce_id, a.patient_id, a.phone_no, a.product_provided_type, a.shipped_datetime, a.assigned_datetime,
+                d.patient_name, a.verify_otp as otp,
+                f.clinic_name,f.area_name as clinic_location, f.google_review_link,
+                e.emp_id,e.emp_name, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
+                FROM {Tbl.bounce_mast} AS a
+                LEFT JOIN {Tbl.delivery_details} AS b
+                ON a.bounce_id = b.bounce_id
+                LEFT JOIN {Tbl.patients} AS d
+                ON a.patient_id = d.patient_id
+                LEFT JOIN {Tbl.employee_master} AS e
+                ON b.emp_id = e.emp_id
+                LEFT JOIN {Tbl.clinic_master} AS f
+                ON a.clinic_id = f.clinic_id
+                WHERE a.is_active = 1
+                AND a.bounce_id = @bounce_id 
                 AND b.delivery_id = @delivery_id
                 ORDER BY delivery_id DESC;";
         }

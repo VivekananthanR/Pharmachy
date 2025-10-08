@@ -157,7 +157,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.employee_master}
                     SET otp= @otp,expiry_datetime=DATEADD(MINUTE, 10, GETDATE())
-                    WHERE (phone_no = @phone_no OR email_id = @phone_no ) OR is_active = 1";
+                    WHERE (phone_no = @phone_no OR email_id = @phone_no ) AND is_active = 1";
         }
 
         internal static string clinic_master_select()

@@ -33,5 +33,7 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> Get_City_Area(long? main_city_id);
         Task<ResponseDTO> Create_Commitment_Request(Create_Commitment_RequestReqDTO obj);
         Task<ResponseDTO> Get_Commitment_Request_List(Get_Commitment_Request_ListReqDTO obj);
+        Task<ResponseDTO> Create_Bounce_Request(Create_Bounce_RequestReqDTO obj);
+        Task<ResponseDTO> Get_Bounce_Request_List(Get_Bounce_Request_ListReqDTO obj);
     }
 }
