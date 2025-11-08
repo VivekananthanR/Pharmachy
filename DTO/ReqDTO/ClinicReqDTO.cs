@@ -443,17 +443,19 @@ created_by,
 
         internal static string delivery_details_select()
         {
-            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id, a.clinic_id
+            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id,a.bounce_id, a.clinic_id
                     FROM {Tbl.delivery_details} AS a
                     LEFT JOIN {Tbl.orders} AS b
                     ON a.order_id = b.order_id
                     LEFT JOIN {Tbl.commitment_mast} AS c
                     ON a.commitment_id= c.commitment_id
+                    LEFT JOIN {Tbl.bounce_mast} AS d
+                    ON a.bounce_id= d.bounce_id
                     WHERE a.emp_id = @emp_id
                     AND a.delivery_status <> 'delivered'
-                    AND ((b.order_status = 'confirmed' OR b.order_status = 'shipped') OR (c.commitment_status = 'assigned' OR c.commitment_status = 'shipped'))
+                    AND ((b.order_status = 'confirmed' OR b.order_status = 'shipped') OR (c.commitment_status = 'assigned' OR c.commitment_status = 'shipped') OR (d.bounce_status = 'assigned' OR d.bounce_status = 'shipped'))
                     AND a.is_active = 1
-                    AND (b.is_active = 1 OR c.is_active = 1);";
+                    AND (b.is_active = 1 OR c.is_active = 1 OR d.is_active = 1);";
         }
 
 
@@ -930,7 +932,6 @@ created_by,
                     WHERE commitment_id = @commitment_id;";
         }
 
-
         #endregion
     }
 
@@ -1098,9 +1099,9 @@ created_by,
         internal static string bounce_mast_insert()
         {
             return $@"INSERT INTO {Tbl.bounce_mast}
-                    (patient_id, clinic_id,  phone_no, requested_by, product_provided_type, requested_remarks,
+                    (patient_id, clinic_id,  phone_no, requested_by, product_provided_type, requested_remarks, bounce_type,
                     bounce_status, remarks, created_by)
-                    VALUES (@patient_id, @clinic_id, @phone_no, @requested_by, @product_provided_type, @requested_remarks,
+                    VALUES (@patient_id, @clinic_id, @phone_no, @requested_by, @product_provided_type, @requested_remarks, @bounce_type,
                     'requested', @remarks, @created_by);";
 
         }
@@ -1159,7 +1160,7 @@ created_by,
         internal static string bounce_mast_approved_update()
         {
             return $@"UPDATE {Tbl.bounce_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, approval_remarks = @approval_remarks,
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, approval_remarks = @approval_remarks, bounce_type = @bounce_type,
                     approved_by = @approved_by, approved_datetime = @approved_datetime
                     WHERE bounce_id = @bounce_id";
         }
@@ -1200,8 +1201,8 @@ created_by,
         internal static string bounce_mast_received_update()
         {
             return $@"UPDATE {Tbl.bounce_mast}
-                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, recived_remarks = @recived_remarks, received_clinic_id = @received_clinic_id,
-                    received_by = @received_by, received_datetime = @received_datetime, product_provided_type = @product_provided_type
+                    SET patient_id = @patient_id, clinic_id = @clinic_id, phone_no = @phone_no, remarks = @remarks, bounce_status = @bounce_status, recived_remarks = @recived_remarks, bounce_type = @bounce_type,
+                    received_clinic_id = @received_clinic_id, received_by = @received_by, received_datetime = @received_datetime, product_provided_type = @product_provided_type
                     WHERE bounce_id = @bounce_id";
         }
 
@@ -1217,10 +1218,10 @@ created_by,
         internal static string bounce_mast_Partial_insert()
         {
             return $@"INSERT INTO {Tbl.bounce_mast}
-                        (patient_id, clinic_id,  phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime,,
-                        product_provided_type, bounce_status, created_by, bounce_type, requested_remarks, approval_remarks, ordered_remarks)
+                        (patient_id, clinic_id,  phone_no, requested_by, requested_datetime, approved_by, approved_datetime, ordered_by, ordered_datetime,
+                        product_provided_type, bounce_status, created_by,  requested_remarks, approval_remarks, ordered_remarks)
                         VALUES (@patient_id, @clinic_id, @phone_no, @requested_by, @requested_datetime, @approved_by, @approved_datetime, @ordered_by, @ordered_datetime,
-                        @product_provided_type, @bounce_status, @created_by, @bounce_type, @requested_remarks, @approval_remarks, @ordered_remarks);";
+                        @product_provided_type, @bounce_status, @created_by, @requested_remarks, @approval_remarks, @ordered_remarks);";
         }
         internal static string bounce_items_Partial_item_update()
         {

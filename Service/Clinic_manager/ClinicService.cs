@@ -651,7 +651,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     #endregion
 
                 }
-                else if(obj.commitment_id != null)
+                else if (obj.commitment_id != null)
                 {
                     var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
 
@@ -710,7 +710,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         data.product_provided_type = "Counter Pickup";
                     }
 
-                    query = StartDeliveryReqDTO.commitment_mast_update();
+                    query = StartDeliveryReqDTO.bounce_mast_update();
                     await _dp.Execute(query, obj, Ecom_db);
                 }
 
@@ -1614,11 +1614,11 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
                         else
                         {
-                            if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                             if (pastCommitment.assigned_datetime == null)
                             {
                                 if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in Received status");
 
+                                if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                                 obj.assigned_by = obj.created_by;
                                 obj.requested_datetime = pastCommitment.requested_datetime;
                                 obj.approved_datetime = pastCommitment.approved_datetime;
@@ -1636,6 +1636,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
                             else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                             {
+                                if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                                 obj.assigned_by = pastCommitment.assigned_by;
                                 obj.requested_datetime = pastCommitment.requested_datetime;
                                 obj.approved_datetime = pastCommitment.approved_datetime;
@@ -1660,6 +1661,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
                             else
                             {
+                                if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1915,7 +1917,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your Commitment Request #{commitmentObj.commitment_id} Has Been Submitted (UAT)";
+                            subject = $"Confirmation: Your Commitment Request #{commitmentObj.commitment_id} Has Been Submitted";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -1936,7 +1938,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New Commitment Request #{commitmentObj.commitment_id} Awaits Your Approval (UAT)";
+                            subject = $"Action Required: New Commitment Request #{commitmentObj.commitment_id} Awaits Your Approval";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -1978,7 +1980,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Approved and Ready for Order (UAT)";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Approved and Ready for Order";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -2022,7 +2024,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Ordered - Awaiting CRM Update (UAT)";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} is Ordered - Awaiting CRM Update";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -2068,7 +2070,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} Order Confirmed - Proceed with GRN (UAT)";
+                            subject = $"Action Required: Commitment #{commitmentObj.commitment_id} Order Confirmed - Proceed with GRN";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -2094,7 +2096,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Received by your side (UAT)";
+                            subject = $"Commitment Requested ID - {commitmentObj.commitment_id} as been Received by your side";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = toEmpObj.emp_name;
@@ -2133,28 +2135,31 @@ namespace chc_pharma_API.Service.Clinic_manager
 
         public async Task<string> Getemailtemplate(CommitementEmailtemplate Obj)
         {
-            switch (Obj.commitment_status)
+            string status = string.Empty;
+            Obj.commitment_id = (Obj.commitment_id != null && Obj.commitment_id != 0) ? Obj.commitment_id : Obj.bounce_id;
+
+            switch ((Obj.commitment_status != null ? Obj.commitment_status : Obj.bounce_status))
             {
                 case "requested":
-                    Obj.commitment_status = "Requested";
+                    status = "Requested";
                     break;
                 case "approved":
-                    Obj.commitment_status = "Approved";
+                    status = "Approved";
                     break;
                 case "ordered":
-                    Obj.commitment_status = "Ordered";
+                    status = "Ordered";
                     break;
                 case "CRM updated":
-                    Obj.commitment_status = "CRM Updated";
+                    status = "CRM Updated";
                     break;
                 case "received":
-                    Obj.commitment_status = "Received";
+                    status = "Received";
                     break;
                 case "delivered":
-                    Obj.commitment_status = "Delivered";
+                    status = "Delivered";
                     break;
                 default:
-                    Obj.commitment_status = "Requested";
+                    status = "Requested";
                     break;
             }
 
@@ -2181,11 +2186,11 @@ namespace chc_pharma_API.Service.Clinic_manager
             
             <h1 style=""font-size: 24px;
             color: #D33339;
-            margin-bottom: 10px;"">Commitment Request #{Obj.commitment_id}</h1>
+            margin-bottom: 10px;"">{await CommitmentOrBounce(Obj.commitment_status)} Request #{Obj.commitment_id}</h1>
             <p style="" margin-bottom: 15px;
             font-size: 16px;
             color: #475569;"">Status: <span class=""status-requested"" style=""color: #f59e0b;
-            font-weight: 600;"">{Obj.commitment_status}</span></p>
+            font-weight: 600;"">{status}</span></p>
         </div>
         
         <div class=""email-body"" style = ""padding:15px 30px 0 30px;"">
@@ -2215,7 +2220,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 <tr>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
-            color: #475569;"">Commitment ID</td>
+            color: #475569;"">{await CommitmentOrBounce(Obj.commitment_status)} ID</td>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
             color: #475569;"">{Obj.commitment_id}</td>
@@ -2231,14 +2236,14 @@ namespace chc_pharma_API.Service.Clinic_manager
                 <tr>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
-            color: #475569;"">Commitment Status</td>
+            color: #475569;"">{await CommitmentOrBounce(Obj.commitment_status)} Status</td>
                     <td class=""status-requested"" style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
             color: #f59e0b;
-            font-weight: 600;"">{Obj.commitment_status}</td>
+            font-weight: 600;"">{status}</td>
                 </tr>
 
-                {await GetTableDatetime(Obj)}
+                {await GetTableDatetime(Obj, await CommitmentOrBounce(Obj.commitment_status))}
 
 
             </table>            
@@ -2277,7 +2282,12 @@ namespace chc_pharma_API.Service.Clinic_manager
             return template;
         }
 
-        public async Task<string> GetTableDatetime(CommitementEmailtemplate Obj)
+        public async Task<string> CommitmentOrBounce(string commitment_status)
+        {
+            return ((commitment_status != null && commitment_status != "") ? "Commitment" : "Bounce");
+        }
+
+        public async Task<string> GetTableDatetime(CommitementEmailtemplate Obj, string commitment_status)
         {
 
             string tabletd = $@"
@@ -2314,9 +2324,12 @@ namespace chc_pharma_API.Service.Clinic_manager
             </td>
         </tr>";
 
-                    if (Obj.crm_datetime != null)
+                    if (Obj.crm_datetime != null || commitment_status == "Bounce")
                     {
-                        tabletd += $@"
+                        if (Obj.crm_datetime != null)
+                        {
+
+                            tabletd += $@"
         <tr>
             <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; {await returnstyle(Obj.received_datetime)}"">
                 CRM Updated Date
@@ -2325,6 +2338,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                 {Obj.crm_datetime}
             </td>
         </tr>";
+                        }
+
                         if (Obj.received_datetime != null)
                         {
                             tabletd += $@"
@@ -2359,6 +2374,8 @@ namespace chc_pharma_API.Service.Clinic_manager
             {
                 DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 if (obj.bounce_items == null || obj.bounce_items.Count == 0) return new ResponseDTO(false, "Please add the Bounce Product list");
+
+                obj.product_provided_type = "Counter Pickup";
                 if (obj.bounce_id == null)
                 {
 
@@ -2379,7 +2396,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Bounce_RequestReqDTO.bounce_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
-                        await SentCommitementEmail(obj.bounce_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentBounceEmail(obj.bounce_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
                         return new ResponseDTO(true, "Request Created");
                     }
 
@@ -2432,6 +2449,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.bounce_status == "approved")
                     {
+                        obj.bounce_type = "Full";
                         if (pastBounce.approved_datetime == null)
                         {
                             if (pastBounce.bounce_status != "requested") return new ResponseDTO(false, "You cannot update the status to Approved, as it is not in Requested status");
@@ -2471,7 +2489,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.bounce_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -2543,7 +2561,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -2579,6 +2597,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         {
                             return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
                         }
+
                         if (pastBounce.received_datetime == null)
                         {
                             if (pastBounce.bounce_status != "ordered") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in ordered status");
@@ -2606,7 +2625,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 obj.requested_remarks = pastBounce.requested_remarks;
                                 obj.approval_remarks = pastBounce.approval_remarks;
                                 obj.ordered_remarks = pastBounce.ordered_remarks;
-                                obj.crm_remarks = pastBounce.crm_remarks;
                                 long partial_bounce_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
                                 if (partial_bounce_id > 0 && obj.bounce_items.Count > 0)
@@ -2617,8 +2635,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     {
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
-                                            item.bounce_id = pastBounce.bounce_id;
-                                            item.main_bounce_id = item.main_bounce_id ?? partial_bounce_id;
+                                            item.bounce_id = item.main_bounce_id ?? pastBounce.bounce_id;
+                                            item.main_bounce_id = partial_bounce_id;
+
                                             item.created_by = pastBounce.created_by;
 
                                             query = Create_Bounce_RequestReqDTO.bounce_items_Partial_item_update();
@@ -2647,7 +2666,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.bounce_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -2683,8 +2702,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     {
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
-                                            item.bounce_id = pastBounce.bounce_id;
-                                            item.main_bounce_id = item.main_bounce_id ?? partial_bounce_id;
+                                            item.bounce_id = item.main_bounce_id ?? pastBounce.bounce_id;
+                                            item.main_bounce_id = partial_bounce_id;
                                             item.created_by = pastBounce.created_by;
 
                                             query = Create_Bounce_RequestReqDTO.bounce_items_Partial_item_update();
@@ -2722,11 +2741,11 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.bounce_status == "assigned")
                     {
-                        if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
+
                         if (pastBounce.assigned_datetime == null)
                         {
                             if (pastBounce.bounce_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in Received status");
-
+                            if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                             obj.assigned_by = obj.created_by;
                             obj.requested_datetime = pastBounce.requested_datetime;
                             obj.approved_datetime = pastBounce.approved_datetime;
@@ -2744,6 +2763,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
                         else if (pastBounce.assigned_datetime != null && (pastBounce.bounce_status == obj.bounce_status || pastBounce.bounce_status != "delivered"))
                         {
+                            if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                             obj.assigned_by = pastBounce.assigned_by;
                             obj.requested_datetime = pastBounce.requested_datetime;
                             obj.approved_datetime = pastBounce.approved_datetime;
@@ -2768,6 +2788,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         }
                         else
                         {
+                            if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                             return new ResponseDTO(true, "Request Updated");
                         }
 
@@ -2952,18 +2973,187 @@ namespace chc_pharma_API.Service.Clinic_manager
         }
 
 
+        public async Task<bool> SentBounceEmail(long bounce_id, long from_emp_id, long to_emp_id)
+        {
+            string subject = string.Empty;
+            string body = string.Empty;
+            try
+            {
+                var bounceObj = (await _dp.SelectQuery<Create_Bounce_RequestReqDTO>(Create_Bounce_RequestReqDTO.bounce_mast_select(), new { bounce_id = bounce_id }, Ecom_db)).FirstOrDefault();
+                if (bounceObj != null)
+                {
+                    var fromEmpObj = from_emp_id != 0 ? await GetEmployeeObj(from_emp_id) : null;
+                    var toEmpObj = to_emp_id != 0 ? await GetEmployeeObj(to_emp_id) : null;
+
+                    string query = UpcomingDeliveryListResDTO.clinic_master_select();
+                    var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = bounceObj.clinic_id }, Ecom_db)).FirstOrDefault();
+                    CommitementEmailtemplate emailObj = new CommitementEmailtemplate();
+                    if (bounceObj.bounce_status == "requested")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Confirmation: Your Bounce Request #{bounceObj.bounce_id} Has Been Submitted (UAT)";
+
+                            emailObj.to_name = fromEmpObj.emp_name;
+                            emailObj.from_name = "CHC Pharmacy System";
+                            emailObj.bounce_id = bounceObj.bounce_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.bounce_status = bounceObj.bounce_status;
+                            emailObj.requested_datetime = bounceObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "This email confirms that your bounce request has been successfully submitted and is awaiting approval.";
+                            emailObj.end_desctiption = "You will be notified once an update is available. You can also check the status of your request at any time by logging into the dashboard.";
+
+                            body = await Getemailtemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"Action Required: New Bounce Request #{bounceObj.bounce_id} Awaits Your Approval (UAT)";
+
+                            emailObj.to_name = toEmpObj.emp_name;
+                            emailObj.from_name = fromEmpObj.emp_name;
+                            emailObj.bounce_id = bounceObj.bounce_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.bounce_status = bounceObj.bounce_status;
+                            emailObj.requested_datetime = bounceObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "A new bounce request requires your review and approval.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to review the full details and take the necessary action.";
+
+                            body = await Getemailtemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (bounceObj.bounce_status == "approved")
+                    {
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Approved and Ready for Order (UAT)";
+
+                            emailObj.to_name = toEmpObj.emp_name;
+                            emailObj.from_name = fromEmpObj.emp_name;
+                            emailObj.bounce_id = bounceObj.bounce_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.bounce_status = bounceObj.bounce_status;
+                            emailObj.requested_datetime = bounceObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.approved_datetime = bounceObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "The following bounce request has been approved and is now ready for you to process the order.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to view the details and proceed with ordering.";
+
+                            body = await Getemailtemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (bounceObj.bounce_status == "ordered")
+                    {
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Order Confirmed - Proceed with GRN (UAT)";
+
+                            emailObj.to_name = toEmpObj.emp_name;
+                            emailObj.from_name = fromEmpObj.emp_name;
+                            emailObj.bounce_id = bounceObj.bounce_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.bounce_status = bounceObj.bounce_status;
+                            emailObj.requested_datetime = bounceObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.approved_datetime = bounceObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.ordered_datetime = bounceObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "The order for the bounce below has been placed.  Please proceed with the Goods Receipt Note (GRN) process.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to complete the GRN process.";
+
+                            body = await Getemailtemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (bounceObj.bounce_status == "received")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Bounce Requested ID - {bounceObj.bounce_id} as been Received by your side (UAT)";
+
+                            emailObj.to_name = fromEmpObj.emp_name;
+                            emailObj.from_name = toEmpObj.emp_name;
+                            emailObj.bounce_id = bounceObj.bounce_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.bounce_status = bounceObj.bounce_status;
+                            emailObj.requested_datetime = bounceObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.approved_datetime = bounceObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.ordered_datetime = bounceObj.ordered_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.received_datetime = bounceObj.received_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "A new bounce request has been Received to Assign the delivery boy.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to Assign the delivery Boy.";
+
+                            body = await Getemailtemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (bounceObj.bounce_status == "delivered")
+                    {
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("Email", ex.ToString());
+                return false;
+            }
+            return true;
+        }
+
     }
 
 
     public class CommitementEmailtemplate
     {
-        public long commitment_id { get; set; }
+        public long? commitment_id { get; set; }
+        public long? bounce_id { get; set; }
         public string from_name { get; set; }
         public string to_name { get; set; }
         public string start_desctiption { get; set; }
         public string end_desctiption { get; set; }
         public string requested_pharmacy { get; set; }
         public string commitment_status { get; set; }
+        public string bounce_status { get; set; }
+        public string requested_datetime { get; set; }
+        public string approved_datetime { get; set; }
+        public string ordered_datetime { get; set; }
+        public string crm_datetime { get; set; }
+        public string received_datetime { get; set; }
+        public string delivered_datetime { get; set; }
+    }
+
+    public class BounceEmailtemplate
+    {
+        public long? bounce_id { get; set; }
+        public string from_name { get; set; }
+        public string to_name { get; set; }
+        public string start_desctiption { get; set; }
+        public string end_desctiption { get; set; }
+        public string requested_pharmacy { get; set; }
+        public string bounce_status { get; set; }
         public string requested_datetime { get; set; }
         public string approved_datetime { get; set; }
         public string ordered_datetime { get; set; }

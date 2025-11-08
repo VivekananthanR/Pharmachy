@@ -1,0 +1,17 @@
+2025-10-11 09:46:50.783 +05:30 [ERR] (New Error) => Object = 3 and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@clinic_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Clinic_manager.ClinicService.UpcomingDeliveryList(Int64 emp_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 558
+ClientConnectionId:83a1f6a3-98b3-4fe7-9f8f-8daa420795e3
+Error Number:137,State:2,Class:15
+2025-10-11 11:52:12.070 +05:30 [ERR] (New Error) => Object = {"delivery_id":60,"order_id":null,"commitment_id":null,"bounce_id":3,"location_latitude":"12.2888","location_longitude":"78.7411","verify_otp":1473,"shipped_datetime":null,"sub_shipped_datetime":null,"$type":"StartDeliveryReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Clinic_manager.ClinicService.StartDelivery(StartDeliveryReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 707
+2025-10-11 11:55:13.999 +05:30 [ERR] (New Error) => Object = {"delivery_id":60,"order_id":null,"commitment_id":null,"bounce_id":3,"location_latitude":"12.2888","location_longitude":"78.7411","verify_otp":9856,"shipped_datetime":null,"sub_shipped_datetime":null,"$type":"StartDeliveryReqDTO"} and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.Service.Clinic_manager.ClinicService.StartDelivery(StartDeliveryReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 707

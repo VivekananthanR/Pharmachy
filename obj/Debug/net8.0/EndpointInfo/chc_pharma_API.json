@@ -10611,6 +10611,10 @@
             "format": "int64",
             "nullable": true
           },
+          "received_qty": {
+            "type": "string",
+            "nullable": true
+          },
           "expected_arrival_datetime": {
             "type": "string",
             "format": "date-time",
@@ -11375,6 +11379,10 @@
             "nullable": true
           },
           "availability": {
+            "type": "string",
+            "nullable": true
+          },
+          "received_qty": {
             "type": "string",
             "nullable": true
           },
@@ -13156,6 +13164,11 @@
             "nullable": true
           },
           "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "bounce_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -15141,6 +15154,11 @@
             "nullable": true
           },
           "commitment_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "bounce_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
