@@ -2561,7 +2561,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentBounceEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }

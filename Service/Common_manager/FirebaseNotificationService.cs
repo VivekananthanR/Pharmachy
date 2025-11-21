@@ -107,6 +107,7 @@ namespace chc_pharma_API.Service.Common_manager
             catch (Exception ex)
             {
                 Console.WriteLine($"Error sending message: {ex.Message}");
+                CommonFunctions.ILoging("", ex.ToString());
                 throw; 
             }
         }
@@ -167,6 +168,7 @@ namespace chc_pharma_API.Service.Common_manager
             }
             catch (Exception e)
             {
+                CommonFunctions.ILoging("", e.ToString());
                 return false;
             }
         }
