@@ -67,7 +67,7 @@ namespace chc_pharma_API.Controllers.Common_manager
         {
             try
             {
-                await _deviceTokenService.AddToken(request.UserId, request.Token, request.appName);
+                await _deviceTokenService.AddToken(request.UserId, request.Token, request.appName, request.type);
                 return new ResponseDTO(true, "Token registered successfully.");
             }
             catch (Exception ex)
@@ -126,7 +126,8 @@ namespace chc_pharma_API.Controllers.Common_manager
     {
         public string UserId { get; set; }
         public string Token { get; set; }
-        public string appName { get; set;}
+        public string appName { get; set; }
+        public string? type { get; set; }
     }
 
     public class UnregisterTokenRequest

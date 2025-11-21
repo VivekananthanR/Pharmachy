@@ -9,22 +9,27 @@ namespace chc_pharma_API.Service.Common_manager
 {
     public class DeviceTokenService : IDeviceTokenService
     {
-        public async Task AddToken(string userId, string token, string appName)
+        public async Task AddToken(string userId, string token, string appName,string? type=null)
         {
             try
             {
-                var data = await ReadData(appName);
+                //var data = await ReadData(appName);
+                var data = await ReadDataNew(appName);
 
                 if (!data.ContainsKey(userId))
-                    data[userId] = new List<string>();
-
-                if (!data[userId].Contains(token))
+                //data[userId] = new List<string>();
+                    data[userId] = new DeviceInfo();
+                type = (type == null ? "android":type);
+                //if (!data[userId].Contains(token))
+                if (data[userId].token != token || data[userId].type != type)
                 {
-                    data[userId].Clear();
-                    data[userId].Add(token);
+                    //data[userId].Clear();                    
+                    //data[userId].Add(token);
+                    data[userId].token = token;
+                    data[userId].type = type;
                 }
 
-                await WriteData(data, appName);
+                await WriteDataNew(data, appName);
             }
             catch (Exception ex)
             {
@@ -34,13 +39,19 @@ namespace chc_pharma_API.Service.Common_manager
 
         public async Task RemoveToken(string token, string appName)
         {
-            var data = await ReadData(appName);
+            var data = await ReadDataNew(appName);
 
             foreach (var userId in data.Keys.ToList())
-                data[userId].Remove(token);
+            {
+                if (data[userId].token == token)
+                {
+                    data.Remove(userId);  // remove whole user entry
+                }
+            }
 
             await WriteData(data, appName);
         }
+
 
         public async Task<ResponseDTO> SendEmailMessage()
         {
@@ -261,20 +272,33 @@ namespace chc_pharma_API.Service.Common_manager
         }
 
 
-        public async Task<List<string>> GetTokensForUser(string userId, string appName)
+        //public async Task<List<string>> GetTokensForUserOld(string userId, string appName)
+        //{
+        //    var data = await ReadData(appName);
+        //    //return data.ContainsKey(userId) ? new List<string>(data[userId]) : new List<string>();
+        //}
+
+        public async Task<DeviceInfo> GetTokensForUser(string userId, string appName)
         {
-            var data = await ReadData(appName);
-            return data.ContainsKey(userId) ? new List<string>(data[userId]) : new List<string>();
+            var data = await ReadDataNew(appName);
+
+            if (data.ContainsKey(userId) && !string.IsNullOrWhiteSpace(data[userId].token))
+            {
+                return data[userId];
+            }
+
+            return new DeviceInfo(); // empty list
         }
 
-        public async Task<Dictionary<string, List<string>>> ReadData(string appName)
+
+        public async Task<Dictionary<string, DeviceInfo>> ReadData(string appName)
         {
             string filePath = CommonFunctions.deviceToken_GetFilePath(appName);
 
             if (!File.Exists(filePath))
             {
                 // Return a new dictionary if file doesn't exist
-                return new Dictionary<string, List<string>>();
+                return new Dictionary<string, DeviceInfo>();
             }
 
             var jsonString = await File.ReadAllTextAsync(filePath);
@@ -282,26 +306,55 @@ namespace chc_pharma_API.Service.Common_manager
             if (string.IsNullOrWhiteSpace(jsonString))
             {
                 // Return an empty dictionary if file is empty
-                return new Dictionary<string, List<string>>();
+                return new Dictionary<string, DeviceInfo>();
             }
 
             try
             {
-                var data = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(jsonString);
-                return data ?? new Dictionary<string, List<string>>();
+                var data = JsonSerializer.Deserialize<Dictionary<string, DeviceInfo>>(jsonString);
+                return data ?? new Dictionary<string, DeviceInfo>();
             }
             catch (JsonException ex)
             {
                 // Optionally log the issue
                 Console.WriteLine("Failed to parse device tokens JSON: " + ex.Message);
-                return new Dictionary<string, List<string>>();
+                return new Dictionary<string, DeviceInfo>();
+            }
+        }
+
+        public async Task<Dictionary<string, DeviceInfo>> ReadDataNew(string appName)
+        {
+            string filePath = CommonFunctions.deviceToken_GetFilePath(appName);
+
+            if (!File.Exists(filePath))
+            {
+                return new Dictionary<string, DeviceInfo>();
+            }
+
+            var jsonString = await File.ReadAllTextAsync(filePath);
+
+            if (string.IsNullOrWhiteSpace(jsonString))
+            {
+                return new Dictionary<string, DeviceInfo>();
+            }
+
+            try
+            {
+                var data = JsonSerializer.Deserialize<Dictionary<string, DeviceInfo>>(jsonString);
+                return data ?? new Dictionary<string, DeviceInfo>();
+            }
+            catch (JsonException ex)
+            {
+                Console.WriteLine("Failed to parse device tokens JSON: " + ex.Message);
+                return new Dictionary<string, DeviceInfo>();
             }
         }
 
 
 
 
-        public async Task WriteData(Dictionary<string, List<string>> data, string appName)
+
+        public async Task WriteData(Dictionary<string, DeviceInfo> data, string appName)
         {
             string filePath = CommonFunctions.deviceToken_GetFilePath(appName); ;
 
@@ -312,6 +365,27 @@ namespace chc_pharma_API.Service.Common_manager
 
             await File.WriteAllTextAsync(filePath, jsonString);
         }
+        public async Task WriteDataNew(Dictionary<string, DeviceInfo> data, string appName)
+        {
+            string filePath = CommonFunctions.deviceToken_GetFilePath(appName);
+
+            var jsonString = JsonSerializer.Serialize(
+                data,
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                }
+            );
+
+            await File.WriteAllTextAsync(filePath, jsonString);
+        }
+
 
     }
+    public class DeviceInfo
+    {
+        public string token { get; set; }
+        public string type { get; set; }
+    }
+
 }

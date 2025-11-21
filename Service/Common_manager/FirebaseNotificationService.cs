@@ -47,7 +47,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-pharmacy-firebase-adminsdk.json"),
                     ProjectId = "chc-pharmacy-9fc37"
                 }, "pharmacyApp");
-            _messagingClients["pharmacyApp"] = FirebaseMessaging.GetMessaging(pharmacyApp);
+            _messagingClients["pharmacyAppAndroid"] = FirebaseMessaging.GetMessaging(pharmacyApp);
 
             // Doctor App
             var doctorApp = FirebaseApp.GetInstance("doctorApp") ??
@@ -56,7 +56,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-doctor-firebase-adminsdk.json"),
                     ProjectId = "chc-doctor"
                 }, "doctorApp");
-            _messagingClients["doctorApp"] = FirebaseMessaging.GetMessaging(doctorApp);
+            _messagingClients["doctorAppAndroid"] = FirebaseMessaging.GetMessaging(doctorApp);
 
             // Delivery App
             var deliveryApp = FirebaseApp.GetInstance("deliveryApp") ??
@@ -65,7 +65,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-delivery-firebase-adminsdk.json"),
                     ProjectId = "chc-delivery"
                 }, "deliveryApp");
-            _messagingClients["deliveryApp"] = FirebaseMessaging.GetMessaging(deliveryApp);
+            _messagingClients["deliveryAppAndroid"] = FirebaseMessaging.GetMessaging(deliveryApp);
         }
 
 
@@ -107,7 +107,7 @@ namespace chc_pharma_API.Service.Common_manager
             catch (Exception ex)
             {
                 Console.WriteLine($"Error sending message: {ex.Message}");
-                CommonFunctions.ILoging("", ex.ToString());
+                CommonFunctions.ILoging(message, ex.ToString());
                 throw; 
             }
         }
@@ -143,9 +143,10 @@ namespace chc_pharma_API.Service.Common_manager
             try
             {
                 var datas = await _deviceTokenService.GetTokensForUser(request.DeviceToken,request.appName);
-                foreach (var token in datas)
-                {
-                    string getTookensForUser = token;
+                
+                //foreach (var token in datas)
+                //{
+                    string getTookensForUser = datas.token;
                     var result = await SendNotificationToDevice(
                                     getTookensForUser,
                                     request.Title,
@@ -159,7 +160,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                     string data = request.Data != null ? CommonFunctions.DictionaryToString(request.Data):null;
                     int changes = await _dp.Execute(query, new { to_gu_id = request.DeviceToken, deviceToken = getTookensForUser, title = request.Title, body = request.Body, data = data, message_id = result }, Ecom_db);
-                }
+                //}
                 //string getTookensForUser = ((await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault()).ToString();
 
 

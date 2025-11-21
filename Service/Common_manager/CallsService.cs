@@ -111,18 +111,17 @@ namespace chc_pharma_API.Service.Common_manager
 
                     var datas = await _deviceTokenService.GetTokensForUser(recevier_token, request.app_name);
 
-                    foreach (var device_token in datas)
-                    {
-                        await _firebaseNotificationService.SendMessageAsync(request.app_name, new Message
+                   
+                        await _firebaseNotificationService.SendMessageAsync(request.app_name+datas.type, new Message
                         {
-                            Token = device_token,
+                            Token = datas.token,
                             Data = new Dictionary<string, string>
-                    {
+                        {
                         { "type", "call_ended" },
                         { "channelName", request.channelName }
-                    }
+                        }
                         });
-                    }
+                    
 
 
                     return new ResponseDTO(true, "Call Ended");
@@ -162,12 +161,12 @@ namespace chc_pharma_API.Service.Common_manager
                 {
                     //Get Token List
                     var datas = await _deviceTokenService.GetTokensForUser(request.ReceiverId, request.appName);
-                    foreach (var device_token in datas)
-                    {
+                    //foreach (var device_token in datas)
+                    //{
 
                         var message = new Message
                         {
-                            Token = device_token,
+                            Token = datas.token,
                             Notification = new Notification
                             {
                                 Title = $"Incoming {request.CallerType} call",
@@ -226,8 +225,8 @@ namespace chc_pharma_API.Service.Common_manager
                                 }
                             }
                         };
-                        await _firebaseNotificationService.SendMessageAsync(request.appName, message);
-                    }
+                        await _firebaseNotificationService.SendMessageAsync(request.appName+datas.type, message);
+                    //}
                 }
 
                 return new ResponseDTO(true, call.call_id.ToString());

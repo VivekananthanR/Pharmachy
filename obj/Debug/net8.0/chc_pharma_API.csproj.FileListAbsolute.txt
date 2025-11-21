@@ -176,3 +176,4 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\refint\chc_
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_pharma_API.pdb
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\chc_pharma_API.genruntimeconfig.cache
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\ref\chc_pharma_API.dll
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net8.0\swae.build.ex.cache
