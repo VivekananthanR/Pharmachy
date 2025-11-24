@@ -112,7 +112,7 @@ namespace chc_pharma_API.Service.Common_manager
                     var datas = await _deviceTokenService.GetTokensForUser(recevier_token, request.app_name);
 
                    
-                        await _firebaseNotificationService.SendMessageAsync(request.app_name+datas.type, new Message
+                        await _firebaseNotificationService.SendMessageAsync(request.app_name, new Message
                         {
                             Token = datas.token,
                             Data = new Dictionary<string, string>
@@ -225,7 +225,7 @@ namespace chc_pharma_API.Service.Common_manager
                                 }
                             }
                         };
-                        await _firebaseNotificationService.SendMessageAsync(request.appName+datas.type, message);
+                        await _firebaseNotificationService.SendMessageAsync(request.appName, message);
                     //}
                 }
 

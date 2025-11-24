@@ -1,12 +1,1 @@
-{
-  "Version": 1,
-  "Hash": "KkElZD/Pib6kXMClvG/ycHkXPHqejlHXIfdPyTW0AEE=",
-  "Source": "chc_pharma_API",
-  "BasePath": "_content/chc_pharma_API",
-  "Mode": "Default",
-  "ManifestType": "Publish",
-  "ReferencedProjectsConfiguration": [],
-  "DiscoveryPatterns": [],
-  "Assets": [],
-  "Endpoints": []
-}
+{"Version":1,"Hash":"m0jJqC17CL8DCMfcxewM3y9a2gviiT4HfhsHRMoEeVw=","Source":"chc_pharma_API","BasePath":"/","Mode":"Root","ManifestType":"Publish","ReferencedProjectsConfiguration":[],"DiscoveryPatterns":[],"Assets":[],"Endpoints":[]}

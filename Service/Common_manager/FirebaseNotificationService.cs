@@ -47,7 +47,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-pharmacy-firebase-adminsdk.json"),
                     ProjectId = "chc-pharmacy-9fc37"
                 }, "pharmacyApp");
-            _messagingClients["pharmacyAppAndroid"] = FirebaseMessaging.GetMessaging(pharmacyApp);
+            _messagingClients["pharmacyApp"] = FirebaseMessaging.GetMessaging(pharmacyApp);
 
             // Doctor App
             var doctorApp = FirebaseApp.GetInstance("doctorApp") ??
@@ -56,7 +56,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-doctor-firebase-adminsdk.json"),
                     ProjectId = "chc-doctor"
                 }, "doctorApp");
-            _messagingClients["doctorAppAndroid"] = FirebaseMessaging.GetMessaging(doctorApp);
+            _messagingClients["doctorApp"] = FirebaseMessaging.GetMessaging(doctorApp);
 
             // Delivery App
             var deliveryApp = FirebaseApp.GetInstance("deliveryApp") ??
@@ -65,7 +65,7 @@ namespace chc_pharma_API.Service.Common_manager
                     Credential = GoogleCredential.FromFile("Firebase/chc-delivery-firebase-adminsdk.json"),
                     ProjectId = "chc-delivery"
                 }, "deliveryApp");
-            _messagingClients["deliveryAppAndroid"] = FirebaseMessaging.GetMessaging(deliveryApp);
+            _messagingClients["deliveryApp"] = FirebaseMessaging.GetMessaging(deliveryApp);
         }
 
 
@@ -78,6 +78,25 @@ namespace chc_pharma_API.Service.Common_manager
                 {
                     Title = title,
                     Body = body
+                },
+                // Additional Android settings
+                Android = new AndroidConfig()
+                {
+                    Priority = Priority.High
+                },
+
+                // Additional iOS settings
+                Apns = new ApnsConfig()
+                {
+                    Aps = new Aps()
+                    {
+                        ContentAvailable = true,
+                        Alert = new ApsAlert
+                        {
+                            Title = title,
+                            Body = body
+                        }
+                    }
                 },
                 Data = data
             };

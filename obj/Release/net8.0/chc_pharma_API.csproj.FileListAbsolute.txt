@@ -99,3 +99,4 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjimswa.d
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjsmrazor.dswa.cache.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\rjsmcshtml.dswa.cache.json
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\staticwebassets.build.json.cache
+D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Release\net8.0\swae.build.ex.cache
