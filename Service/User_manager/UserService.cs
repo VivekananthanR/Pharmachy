@@ -1297,6 +1297,8 @@ namespace chc_pharma_API.Service.User_manager
 
 
 
+
+
         public async Task<List<EMRPatientReqDTO>> GetPatientDetails(EMRPatientReqDTO obj)
         {
             string query = EMRPatientReqDTO.EMR_patients_select(obj);

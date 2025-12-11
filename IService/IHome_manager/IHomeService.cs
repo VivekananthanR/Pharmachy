@@ -36,6 +36,16 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> Add_and_Update_customer_communication(Add_and_Update_customer_communicationReqDTO obj);
         Task<ResponseDTO> Get_customer_communication();
         Task<ResponseDTO> EMRAppointmentDetails(EMR_AppointmentDetailsReqDTO obj);
+        Task<ResponseDTO> AddUpdateCombination(AddUpdateCombinationReqDTO obj);
+        Task<ResponseDTO> GetCombinationList(AddUpdateCombinationReqDTO obj);
+        Task<ResponseDTO> AddUpdateDosage(AddUpdateDosageReqDTO obj);
+        Task<ResponseDTO> GetDosageList(AddUpdateDosageReqDTO obj);
+        Task<ResponseDTO> AddUpdateDose(AddUpdateDoseReqDTO obj);
+        Task<ResponseDTO> GetDoseList(AddUpdateDoseReqDTO obj);
+        Task<ResponseDTO> AddUpdateUOM(AddUpdateUOMReqDTO obj);
+        Task<ResponseDTO> GetUOMList(AddUpdateUOMReqDTO obj);
+        Task<ResponseDTO> AddUpdateSaleUnit(AddUpdateSaleUnitReqDTO obj);
+        Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj);
 
     }
 }

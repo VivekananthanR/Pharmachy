@@ -75,6 +75,12 @@
         public static readonly string bounce_mast = "tbl_bounce_mast";
         public static readonly string bounce_items = "tbl_bounce_items";
 
+        public static readonly string combination = "tbl_combination";
+        public static readonly string dosage = "tbl_dosage";
+        public static readonly string dose = "tbl_dose";
+        public static readonly string uom = "tbl_uom";
+        public static readonly string sale_unit = "tbl_sale_unit";
+
         public static readonly string EMR_user_master = "tbl_user_master";
         public static readonly string EMR_patients = "tbl_patients";
         public static readonly string EMR_book_appointment = "tbl_book_appointment";

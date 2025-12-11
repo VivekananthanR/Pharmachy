@@ -611,4 +611,52 @@ WHERE patient_id = @patient_id;";
         #endregion
     }
 
+    public class AddUpdateCombinationReqDTO
+    {
+        public long? combination_id { get; set; }
+        public string combination_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string combination_insert()
+        {
+            return $@"INSERT INTO {Tbl.combination}
+                    (combination_name, created_by)
+                    VALUES(@combination_name, @created_by);";
+        }
+
+        internal static string combination_update()
+        {
+            return $@"UPDATE {Tbl.combination}
+                    SET combination_name= @combination_name, is_active = @is_active,
+                    deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
+                    WHERE combination_id = @combination_id";
+        }
+
+        internal static string combination_select()
+        {
+            return $@"SELECT combination_id, combination_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.combination}
+                    WHERE (@combination_name IS NULL OR  @combination_name = '')OR
+                    combination_name  LIKE '%'+@combination_name+'%';";
+        }
+
+
+        internal static string Validate_combination_select()
+        {
+            return $@"SELECT combination_id
+                    FROM {Tbl.combination}
+                    WHERE combination_name = @combination_name
+                    AND (@combination_id IS NULL OR combination_id <> @combination_id);";
+        }
+
+
+        #endregion
+    }
+
 }

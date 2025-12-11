@@ -7,6 +7,7 @@ using chc_pharma_API.Service.Home_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace chc_pharma_API.Controllers.Home_manager
 {
@@ -259,6 +260,101 @@ namespace chc_pharma_API.Controllers.Home_manager
         public async Task<ActionResult<ResponseDTO>> Get_customer_communication()
         {
             return await _homeService.Get_customer_communication();
+        }
+        #endregion
+
+
+
+        #region HttpGet=api/Home/AddUpdateCombination
+        [HttpPost("AddUpdateCombination"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateCombination([FromHeader] string Authorization, AddUpdateCombinationReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _homeService.AddUpdateCombination(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetCombinationList
+        [HttpPost("GetCombinationList")]
+        public async Task<ActionResult<ResponseDTO>> GetCombinationList(AddUpdateCombinationReqDTO obj)
+        {
+            return await _homeService.GetCombinationList(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/AddUpdateDosage
+        [HttpPost("AddUpdateDosage")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDosage(AddUpdateDosageReqDTO obj)
+        {
+            return await _homeService.AddUpdateDosage(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetDosageList
+        [HttpPost("GetDosageList")]
+        public async Task<ActionResult<ResponseDTO>> GetDosageList(AddUpdateDosageReqDTO obj)
+        {
+            return await _homeService.GetDosageList(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/AddUpdateDose
+        [HttpPost("AddUpdateDose")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateDose(AddUpdateDoseReqDTO obj)
+        {
+            return await _homeService.AddUpdateDose(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetDoseList
+        [HttpPost("GetDoseList")]
+        public async Task<ActionResult<ResponseDTO>> GetDoseList(AddUpdateDoseReqDTO obj)
+        {
+            return await _homeService.GetDoseList(obj);
+        }
+        #endregion
+
+
+
+        #region HttpGet=api/Home/AddUpdateUOM
+        [HttpPost("AddUpdateUOM")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateUOM(AddUpdateUOMReqDTO obj)
+        {
+            return await _homeService.AddUpdateUOM(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetUOMList
+        [HttpPost("GetUOMList")]
+        public async Task<ActionResult<ResponseDTO>> GetUOMList(AddUpdateUOMReqDTO obj)
+        {
+            return await _homeService.GetUOMList(obj);
+        }
+        #endregion
+
+
+
+        #region HttpGet=api/Home/AddUpdateSaleUnit
+        [HttpPost("AddUpdateSaleUnit")]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateSaleUnit(AddUpdateSaleUnitReqDTO obj)
+        {
+            return await _homeService.AddUpdateSaleUnit(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Home/GetSaleUnitList
+        [HttpPost("GetSaleUnitList")]
+        public async Task<ActionResult<ResponseDTO>> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj)
+        {
+            return await _homeService.GetSaleUnitList(obj);
         }
         #endregion
 

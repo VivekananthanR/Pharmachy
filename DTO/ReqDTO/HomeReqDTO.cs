@@ -1039,5 +1039,172 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
     }
 
 
+    public class AddUpdateDosageReqDTO
+    {
+        public long? dosage_id { get; set; }
+        public string dosage_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string dosage_insert()
+        {
+            return $@"INSERT INTO {Tbl.dosage}
+                    (dosage_name, created_by)
+                    VALUES(@dosage_name, @created_by);";
+        }
+
+        internal static string dosage_update()
+        {
+            return $@"UPDATE {Tbl.dosage}
+                    SET dosage_name= @dosage_name, is_active = @is_active,
+                        deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
+                        WHERE dosage_id = @dosage_id;";
+        }
+
+
+        internal static string dosage_select()
+        {
+            return $@"SELECT dosage_id, dosage_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.dosage}
+                    WHERE @dosage_name IS NULL OR
+                    dosage_id = @dosage_name OR
+                    dosage_name = @dosage_name;";
+        }
+
+
+        #endregion
+
+    }
+
+    public class AddUpdateDoseReqDTO
+    {
+
+        public long? dose_id { get; set; }
+        public string dose_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string dose_insert()
+        {
+            return $@"INSERT INTO {Tbl.dose}
+                    (dose_name, created_by)
+                    VALUES(@dose_name, @created_by);";
+        }
+
+        internal static string dose_update()
+        {
+            return $@"UPDATE {Tbl.dose}
+                    SET dose_name= @dose_name, is_active = @is_active,
+                        deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
+                        WHERE dose_id = @dose_id;";
+        }
+
+
+        internal static string dose_select()
+        {
+            return $@"SELECT dose_id, dose_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.dose}
+                    WHERE @dose_name IS NULL OR
+                    dose_id = @dose_name OR
+                    dose_name = @dose_name;";
+        }
+
+
+        #endregion
+    }
+
+    public class AddUpdateUOMReqDTO
+    {
+
+        public long? uom_id { get; set; }
+        public string uom_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string uom_insert()
+        {
+            return $@"INSERT INTO {Tbl.uom}
+                    (uom_name, created_by)
+                    VALUES(@uom_name, @created_by);";
+        }
+
+        internal static string uom_update()
+        {
+            return $@"UPDATE {Tbl.uom}
+                    SET uom_name= @uom_name, is_active = @is_active,
+                        deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
+                        WHERE uom_id = @uom_id;";
+        }
+
+
+        internal static string uom_select()
+        {
+            return $@"SELECT uom_id, uom_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.uom}
+                    WHERE @uom_name IS NULL OR
+                    uom_id = @uom_name OR
+                    uom_name = @uom_name;";
+        }
+
+
+        #endregion
+    }
+    public class AddUpdateSaleUnitReqDTO
+    {
+
+        public long? sale_unit_id { get; set; }
+        public string sale_unit_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string sale_unit_insert()
+        {
+            return $@"INSERT INTO {Tbl.sale_unit}
+                    (sale_unit_name, created_by)
+                    VALUES(@sale_unit_name, @created_by);";
+        }
+
+        internal static string sale_unit_update()
+        {
+            return $@"UPDATE {Tbl.sale_unit}
+                    SET sale_unit_name= @sale_unit_name, is_active = @is_active,
+                        deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
+                        WHERE sale_unit_id = @sale_unit_id;";
+        }
+
+
+        internal static string sale_unit_select()
+        {
+            return $@"SELECT sale_unit_id, sale_unit_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+                    FROM {Tbl.sale_unit}
+                    WHERE @sale_unit_name IS NULL OR
+                    sale_unit_id = @sale_unit_name OR
+                    sale_unit_name = @sale_unit_name;";
+        }
+
+
+        #endregion
+    }
+
 
 }

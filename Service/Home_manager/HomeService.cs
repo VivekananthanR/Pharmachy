@@ -1144,5 +1144,293 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
         #endregion
+
+
+        public async Task<ResponseDTO> AddUpdateCombination(AddUpdateCombinationReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                obj.combination_name = obj.combination_name.ToUpper().Trim();
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateCombinationReqDTO.Validate_combination_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Combination Name Already Exists");
+                }
+
+
+                if (obj.combination_id == null || obj.combination_id == 0)
+                {
+                    obj.combination_id = null;
+                    query = AddUpdateCombinationReqDTO.combination_insert();
+                }
+                else
+                {
+                    query = AddUpdateCombinationReqDTO.combination_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.combination_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetCombinationList(AddUpdateCombinationReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateCombinationReqDTO.combination_select();
+                var data = (await _dp.SelectQuery<AddUpdateCombinationReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+
+        public async Task<ResponseDTO> AddUpdateDosage(AddUpdateDosageReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.dosage_id == null || obj.dosage_id == 0)
+                {
+                    query = AddUpdateDosageReqDTO.dosage_insert();
+                }
+                else
+                {
+                    query = AddUpdateDosageReqDTO.dosage_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.dosage_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetDosageList(AddUpdateDosageReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateDosageReqDTO.dosage_select();
+                var data = (await _dp.SelectQuery<AddUpdateDosageReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<ResponseDTO> AddUpdateDose(AddUpdateDoseReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.dose_id == null || obj.dose_id == 0)
+                {
+                    query = AddUpdateDoseReqDTO.dose_insert();
+                }
+                else
+                {
+                    query = AddUpdateDoseReqDTO.dose_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.dose_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetDoseList(AddUpdateDoseReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateDoseReqDTO.dose_select();
+                var data = (await _dp.SelectQuery<AddUpdateDoseReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> AddUpdateUOM(AddUpdateUOMReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.uom_id == null || obj.uom_id == 0)
+                {
+                    query = AddUpdateUOMReqDTO.uom_insert();
+                }
+                else
+                {
+                    query = AddUpdateUOMReqDTO.uom_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.uom_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetUOMList(AddUpdateUOMReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateUOMReqDTO.uom_select();
+                var data = (await _dp.SelectQuery<AddUpdateUOMReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<ResponseDTO> AddUpdateSaleUnit(AddUpdateSaleUnitReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.sale_unit_id == null || obj.sale_unit_id == 0)
+                {
+                    query = AddUpdateSaleUnitReqDTO.sale_unit_insert();
+                }
+                else
+                {
+                    query = AddUpdateSaleUnitReqDTO.sale_unit_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.sale_unit_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateSaleUnitReqDTO.sale_unit_select();
+                var data = (await _dp.SelectQuery<AddUpdateSaleUnitReqDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
     }
 }

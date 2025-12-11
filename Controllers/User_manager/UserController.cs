@@ -285,6 +285,7 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.EmrRegisterPatient(obj);
         }
         #endregion
+       
         #region HttpPost=api/User/EmrPatientDetails
         [HttpPost("EmrPatientDetails")]
         public async Task<ActionResult<ResponseDTO>> EmrPatientDetails(EMRPatientReqDTO obj)

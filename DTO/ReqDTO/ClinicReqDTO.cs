@@ -13,6 +13,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string fssai_no { get; set; }
         public long? incharge_emp_id { get; set; }
         public string location_latitude { get; set; }
+        public string bssid { get; set; }
         public string location_longitude { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
@@ -57,6 +58,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     area_name,
                     a.city,
                     a.state_id,
+                    a.bssid,
                     c.state_name,
                     c.country_id,
                     postal_code,
