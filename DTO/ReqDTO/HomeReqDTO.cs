@@ -1071,11 +1071,17 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         {
             return $@"SELECT dosage_id, dosage_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.dosage}
-                    WHERE @dosage_name IS NULL OR
-                    dosage_id = @dosage_name OR
-                    dosage_name = @dosage_name;";
+                    WHERE  (@dosage_name IS NULL OR  @dosage_name = '')OR
+                    dosage_name  LIKE '%'+@dosage_name+'%';";
         }
 
+        internal static string Validate_dosage_select()
+        {
+            return $@"SELECT dosage_id
+                    FROM {Tbl.dosage}
+                    WHERE dosage_name = @dosage_name
+                    AND (@dosage_id IS NULL OR dosage_id <> @dosage_id);";
+        }
 
         #endregion
 
@@ -1114,9 +1120,16 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         {
             return $@"SELECT dose_id, dose_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.dose}
-                    WHERE @dose_name IS NULL OR
-                    dose_id = @dose_name OR
-                    dose_name = @dose_name;";
+                    WHERE  (@dose_name IS NULL OR  @dose_name = '')OR
+                    dose_name  LIKE '%'+@dose_name+'%';";
+        }
+
+        internal static string Validate_dose_select()
+        {
+            return $@"SELECT dose_id
+                    FROM {Tbl.dose}
+                    WHERE dose_name = @dose_name
+                    AND (@dose_id IS NULL OR dose_id <> @dose_id);";
         }
 
 
@@ -1156,9 +1169,15 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         {
             return $@"SELECT uom_id, uom_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.uom}
-                    WHERE @uom_name IS NULL OR
-                    uom_id = @uom_name OR
-                    uom_name = @uom_name;";
+                    WHERE  (@uom_name IS NULL OR  @uom_name = '')OR
+                    uom_name  LIKE '%'+@uom_name+'%';";
+        }
+        internal static string Validate_uom_select()
+        {
+            return $@"SELECT uom_id
+                    FROM {Tbl.uom}
+                    WHERE uom_name = @uom_name
+                    AND (@uom_id IS NULL OR uom_id <> @uom_id);";
         }
 
 
@@ -1197,9 +1216,15 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         {
             return $@"SELECT sale_unit_id, sale_unit_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.sale_unit}
-                    WHERE @sale_unit_name IS NULL OR
-                    sale_unit_id = @sale_unit_name OR
-                    sale_unit_name = @sale_unit_name;";
+                    WHERE  (@sale_unit_name IS NULL OR  @sale_unit_name = '')OR
+                    sale_unit_name  LIKE '%'+@sale_unit_name+'%';";
+        }
+        internal static string Validate_sale_unit_select()
+        {
+            return $@"SELECT sale_unit_id
+                    FROM {Tbl.sale_unit}
+                    WHERE sale_unit_name = @sale_unit_name
+                    AND (@sale_unit_id IS NULL OR sale_unit_id <> @sale_unit_id);";
         }
 
 

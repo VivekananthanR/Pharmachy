@@ -1209,16 +1209,21 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
 
-
-
         public async Task<ResponseDTO> AddUpdateDosage(AddUpdateDosageReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
+                obj.dosage_name = obj.dosage_name.ToUpper().Trim();
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateDosageReqDTO.Validate_dosage_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Dosage Name Already Exists");
+                }
+
                 if (obj.dosage_id == null || obj.dosage_id == 0)
                 {
+                    obj.dosage_id = null;
                     query = AddUpdateDosageReqDTO.dosage_insert();
                 }
                 else
@@ -1236,7 +1241,7 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
                 int a = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(a > 0, a > 0 ? (obj.dosage_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.dosage_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -1273,8 +1278,15 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+                obj.dose_name = obj.dose_name.ToUpper().Trim();
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateDoseReqDTO.Validate_dose_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Dose Name Already Exists");
+                }
+
                 if (obj.dose_id == null || obj.dose_id == 0)
                 {
+                    obj.dose_id = null;
                     query = AddUpdateDoseReqDTO.dose_insert();
                 }
                 else
@@ -1292,7 +1304,7 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
                 int a = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(a > 0, a > 0 ? (obj.dose_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.dose_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -1327,8 +1339,14 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+                obj.uom_name = obj.uom_name.ToUpper().Trim();
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateUOMReqDTO.Validate_uom_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "UOM Name Already Exists");
+                }
                 if (obj.uom_id == null || obj.uom_id == 0)
                 {
+                    obj.uom_id = null;
                     query = AddUpdateUOMReqDTO.uom_insert();
                 }
                 else
@@ -1346,7 +1364,7 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
                 int a = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(a > 0, a > 0 ? (obj.uom_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.uom_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -1383,8 +1401,15 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+                obj.sale_unit_name = obj.sale_unit_name.ToUpper().Trim();
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateSaleUnitReqDTO.Validate_sale_unit_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Sale Unit Name Already Exists");
+                }
+
                 if (obj.sale_unit_id == null || obj.sale_unit_id == 0)
                 {
+                    obj.sale_unit_id = null;
                     query = AddUpdateSaleUnitReqDTO.sale_unit_insert();
                 }
                 else
@@ -1402,7 +1427,7 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
                 int a = await _dp.Execute(query, obj, Ecom_db);
-                return new ResponseDTO(a > 0, a > 0 ? (obj.sale_unit_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.sale_unit_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
