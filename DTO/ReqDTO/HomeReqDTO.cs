@@ -1,6 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using Microsoft.VisualBasic;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {

@@ -3,16 +3,24 @@
   "WorkspaceRootPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\reqdto\\doctorreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\doctorreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\common_manager\\qikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\common_manager\\qikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,17 +30,17 @@
       "DocumentGroups": [
         {
           "DockedWidth": 235,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 3,
               "Title": "HomeService.cs",
               "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
               "RelativeDocumentMoniker": "Service\\Home_manager\\HomeService.cs",
               "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
               "RelativeToolTip": "Service\\Home_manager\\HomeService.cs",
-              "ViewState": "AgIAACoFAAAAAAAAAAAhwDcFAABLAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-12-11T10:34:35.913Z",
               "IsPinned": true,
@@ -41,19 +49,45 @@
             {
               "$type": "Document",
               "DocumentIndex": 2,
+              "Title": "QikberrychatService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Common_manager\\QikberrychatService.cs",
+              "RelativeDocumentMoniker": "Service\\Common_manager\\QikberrychatService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Common_manager\\QikberrychatService.cs",
+              "RelativeToolTip": "Service\\Common_manager\\QikberrychatService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T11:07:02.903Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "DoctorReqDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\DoctorReqDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ReqDTO\\DoctorReqDTO.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\DoctorReqDTO.cs",
+              "RelativeToolTip": "DTO\\ReqDTO\\DoctorReqDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T11:06:51.587Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
               "Title": "HomeController.cs",
               "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Home_manager\\HomeController.cs",
               "RelativeDocumentMoniker": "Controllers\\Home_manager\\HomeController.cs",
               "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Home_manager\\HomeController.cs",
               "RelativeToolTip": "Controllers\\Home_manager\\HomeController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwBAAA1AAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-12-11T10:33:44.323Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "HomeReqDTO.cs",
               "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
               "RelativeDocumentMoniker": "DTO\\ReqDTO\\HomeReqDTO.cs",
@@ -61,8 +95,7 @@
               "RelativeToolTip": "DTO\\ReqDTO\\HomeReqDTO.cs",
               "ViewState": "AgIAAIsEAAAAAAAAAAASwJcEAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-11T10:43:46.68Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-12-11T10:43:46.68Z"
             }
           ]
         }

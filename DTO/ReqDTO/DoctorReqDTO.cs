@@ -1,7 +1,5 @@
 ﻿using chc_pharma_API.Common;
-using Microsoft.OpenApi.Writers;
-using static System.Net.WebRequestMethods;
-using System.Reflection;
+
 
 namespace chc_pharma_API.DTO.ReqDTO
 {

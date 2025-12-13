@@ -3,14 +3,9 @@ using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
-using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Standard_api;
-using Microsoft.OpenApi.Writers;
 using System.Net.Http.Headers;
-using System.Net.Http;
 using System.Text;
 using System.Text.Json;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace chc_pharma_API.Service.Common_manager
 {

@@ -4,11 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
-using SharpCompress.Common;
-using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using ZstdSharp.Unsafe;
-using static System.Net.Mime.MediaTypeNames;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Home_manager
@@ -984,7 +980,6 @@ namespace chc_pharma_API.Service.Home_manager
             return true;
         }
 
-
         public async Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1017,7 +1012,6 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> Get_Suppliers_mast()
         {
             ErrorMessage = string.Empty;
@@ -1039,7 +1033,6 @@ namespace chc_pharma_API.Service.Home_manager
             string query = Add_and_Update_suppliers_mastReqDTO.suppliers_mast_select();
             var data = (await _dp.SelectQuery<Add_and_Update_suppliers_mastReqDTO>(query, connectionString: Ecom_db)).ToList();
             return data;
-
         }
 
         public async Task<ResponseDTO> Add_and_Update_customer_communication(Add_and_Update_customer_communicationReqDTO obj)
@@ -1076,7 +1069,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
 
         public async Task<ResponseDTO> Get_customer_communication()
         {
@@ -1145,7 +1137,6 @@ namespace chc_pharma_API.Service.Home_manager
 
         #endregion
 
-
         public async Task<ResponseDTO> AddUpdateCombination(AddUpdateCombinationReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1189,7 +1180,6 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> GetCombinationList(AddUpdateCombinationReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1207,7 +1197,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
 
         public async Task<ResponseDTO> AddUpdateDosage(AddUpdateDosageReqDTO obj)
         {
@@ -1251,7 +1240,6 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<ResponseDTO> GetDosageList(AddUpdateDosageReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1269,8 +1257,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
-
 
         public async Task<ResponseDTO> AddUpdateDose(AddUpdateDoseReqDTO obj)
         {
@@ -1313,7 +1299,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
 
         public async Task<ResponseDTO> GetDoseList(AddUpdateDoseReqDTO obj)
         {
@@ -1393,8 +1378,6 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
-
         public async Task<ResponseDTO> AddUpdateSaleUnit(AddUpdateSaleUnitReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1436,7 +1419,6 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
 
         public async Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj)
         {
