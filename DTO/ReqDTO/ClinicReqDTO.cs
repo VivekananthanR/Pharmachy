@@ -1362,4 +1362,338 @@ created_by,
 
     }
 
+    //rol
+
+    public class Rol_Excel_Insert_ResDTO
+    {
+        public IFormFile file { get; set; }
+        public long? rol_id { get; set; }
+        public string rol_status { get; set; }
+        public DateTime? uploaded_datetime { get; set; }
+        public string product_type { get; set; }
+        public long? clinic_id { get; set; }
+
+        public long? uploaded_by { get; set; }
+        public long? created_by { get; set; }
+        public List<Rol_Update_Item_ResDTO> rol_items { get; set; }
+        public List<Rol_Draft_items_ResDTO> rol_draft_items { get; set; }
+        public static string rol_mast_insert()
+        {
+            return $@"insert into  {Tbl.rol_mast} (rol_status,requested_datetime,requested_by,created_by,product_type,clinic_id) 
+              values (@rol_status,@requested_datetime,@requested_by,@created_by,@product_type,@clinic_id)";
+        }
+    }
+
+    public class Rol_Update_Item_Master_ResDTO
+    {
+        public long? rol_id { get; set; }
+        public string product_type { get; set; }
+        public string rol_status { get; set; }
+        public DateTime? uploaded_datetime { get; set; }
+        public long? uploaded_by { get; set; }
+        public DateTime? requested_datetime { get; set; }
+        public long? requested_by { get; set; }
+        public string? requested_remarks { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public string approval_remarks { get; set; }
+        public DateTime? ordered_datetime { get; set; }
+        public long? ordered_by { get; set; }
+        public string ordered_remarks { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public long? received_by { get; set; }
+        public string received_remarks { get; set; }
+        public DateTime? cancelled_datetime { get; set; }
+        public long? cancelled_by { get; set; }
+        public string cancel_remarks { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public int? is_active { get; set; }
+        public string remarks { get; set; }
+        public long? clinic_id { get; set; }
+        public List<Rol_Update_Item_ResDTO>? rol_items { get; set; }
+        public List<Rol_Draft_items_ResDTO>? rol_draft_items { get; set; }
+        public static string Rol_Mast_List_Get_Query()
+        {
+            return $@"select rol_id,product_type,rol_status,uploaded_datetime,uploaded_by,requested_datetime,requested_by,requested_remarks,approved_datetime,
+approved_by,approval_remarks,ordered_datetime,ordered_by,ordered_remarks,received_datetime,received_by,received_remarks,
+cancelled_datetime,cancelled_by,cancel_remarks,created_datetime from {Tbl.rol_mast} where rol_id=@rol_id";
+        }
+        public static string Rol_Update_Request_Query()
+        {
+            return $@"update {Tbl.rol_mast} set rol_status=@rol_status,requested_datetime=@requested_datetime,requested_by=@requested_by,requested_remarks=@remarks,product_type=@product_type
+             where rol_id=@rol_id";
+        }
+
+        public static string Rol_Update_Approved_Query()
+        {
+            return $@"update {Tbl.rol_mast} set rol_status=@rol_status,approved_datetime=@approved_datetime,approved_by=@approved_by,approval_remarks=@remarks where rol_id=@rol_id;";
+        }
+        public static string Rol_Update_Ordered_Query()
+        {
+            return $@"update tbl_rol_master set rol_status=@rol_status, ordered_datetime=@ordered_datetime,ordered_by=@ordered_by,ordered_remarks=@remarks where rol_id=@rol_id;";
+        }
+        public static string Rol_Update_Received_Query()
+        {
+            return $@"update tbl_rol_master set rol_status=@rol_status,received_by=@received_by,received_datetime=@received_datetime,received_remarks=@remarks where rol_id=@rol_id";
+        }
+        public static string Rol_Update_Cancel_Query()
+        {
+            return $@"update tbl_rol_master set rol_status=@rol_status,cancelled_datetime=@cancelled_datetime,cancelled_by=@cancelled_by,cancel_remarks=@remarks;";
+        }
+
+
+
+    }
+    public class Rol_Update_Item_ResDTO
+    {
+
+        public long? rol_item_id { get; set; }
+        public long? rol_id { get; set; }
+        public string product_code { get; set; }
+        public string product_name { get; set; }
+        public string product_type { get; set; }
+        public string warehouse_stock { get; set; }
+        public int wanted_qty { get; set; }
+        public string sale_unit { get; set; }
+        public string approval_status { get; set; }
+        public string approval_qty { get; set; }
+        public string reject_notes { get; set; }
+        public string availability { get; set; }
+        public string purchase_qty { get; set; }
+        public string non_availability_notes { get; set; }
+        public long? supplier_id { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public string received_status { get; set; }
+        public string received_qty { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public int? is_active { get; set; }
+
+
+        public static string rol_items_insert()
+        {
+            return $@"insert into {Tbl.rol_items} (rol_id,product_code,product_name,warehouse_stock,wanted_qty,product_type,sale_unit,created_by) 
+         values (@rol_id,@product_code,@product_name,@warehouse_stock,@wanted_qty,@product_type,@sale_unit,@created_by);";
+        }
+
+        public static string Rol_Items_Approved_Query()
+        {
+            return $@"update {Tbl.rol_items} set approval_qty=@approval_qty,approval_status=@approval_status,reject_notes=@reject_notes where rol_item_id=@rol_item_id;
+";
+        }
+        public static string Rol_Items_Ordered_Query()
+        {
+            return $@"update {Tbl.rol_items} set availability =@availability,purchase_qty=@purchase_qty,non_availability_notes=@non_availability_notes,supplier_id=@supplier_id,
+            expected_arrival_datetime=@expected_arrival_datetime where rol_item_id=@rol_item_id;";
+        }
+        public static string Rol_Items_Received_Query()
+        {
+            return $@"update  tbl_rol_items set received_status=@received_status,received_qty=@received_qty,received_datetime=@received_datetime where rol_item_id=@rol_item_id";
+        }
+        public static string Get_Rol_Ordered_Items_Available_Query()
+        {
+            return $@"select a.rol_item_id,a.rol_id,a.product_code,a.product_name,a.warehouse_stock,
+            a.wanted_qty,a.sale_unit,a.approval_status,a.approval_qty, a.reject_notes,
+            a.availability,a.purchase_qty,a.non_availability_notes,a.supplier_id,a.expected_arrival_datetime,a.received_status,
+            a.approval_qty,a.received_datetime from tbl_rol_items as a where rol_id=@rol_id and availability='Available';";
+        }
+
+
+    }
+
+    public class Get_Rol_Request_ListReqDTO
+    {
+        public long? search_key { get; set; }
+        public string product_type { get; set; }
+        public string rol_status { get; set; }
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public string orderBy { get; set; } = "DESC";
+        public int? pageNumber { get; set; }
+        public int? pageSize { get; set; }
+        public int? offset => (pageNumber - 1) * pageSize;
+
+        public static string Rol_List_Get_Query(Get_Rol_Request_ListReqDTO obj)
+        {
+            string condition = $@" (@search_key IS NULL OR a.rol_id  = @search_key )
+                            AND (@product_type IS NULL OR a.product_type = @product_type)
+                          AND (@rol_status IS NULL OR a.rol_status = @rol_status)
+                             AND(
+                                 @from_date IS NULL
+                                OR @to_date IS NULL
+                                OR a.created_datetime >= CAST(@from_date AS DATE)
+                                AND a.created_datetime < DATEADD(DAY, 1, CAST(@to_date AS DATE))
+                                 ) AND a.is_active=1";
+
+            string tablename = $@"{Tbl.rol_mast} AS a
+LEFT JOIN {Tbl.employee_master} AS u  ON a.uploaded_by = u.emp_id 
+LEFT JOIN {Tbl.employee_master} AS r  ON a.requested_by = r.emp_id 
+LEFT JOIN {Tbl.employee_master} AS ap ON a.approved_by = ap.emp_id 
+LEFT JOIN {Tbl.employee_master} AS o  ON a.ordered_by = o.emp_id 
+LEFT JOIN {Tbl.employee_master} AS c  ON a.cancelled_by = c.emp_id 
+LEFT JOIN {Tbl.employee_master} AS re ON a.received_by = re.emp_id ";
+
+            return $@"SELECT COUNT(1)  as totalRecord 
+               FROM {tablename}
+                WHERE {condition};SELECT a.*,
+    u.emp_name  AS upload_emp_name,
+    r.emp_name  AS requested_emp_name,
+    ap.emp_name AS approved_emp_name,
+    o.emp_name  AS ordered_emp_name,
+    re.emp_name AS received_emp_name,
+    c.emp_name AS cancelled_emp_name
+FROM {tablename}
+WHERE {condition}
+   
+ORDER BY rol_id {obj.orderBy}
+OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        public static string Rol_Items_Get_Query()
+        {
+            return $@"select a.rol_item_id,a.rol_id,a.product_code,a.product_name,a.warehouse_stock,
+a.wanted_qty,a.product_type,a.sale_unit,a.approval_status,a.approval_qty, a.reject_notes,
+a.availability,a.purchase_qty,a.non_availability_notes,a.supplier_id,a.expected_arrival_datetime,a.received_status,
+a.received_qty,a.received_datetime from tbl_rol_items as a where rol_id=@rol_id and is_active=1;";
+        }
+    }
+
+    public class Get_Rol_Request_ListResDTO
+    {
+        public long? rol_id { get; set; }
+        public string product_type { get; set; }
+        public string rol_status { get; set; }
+        public DateTime? uploaded_datetime { get; set; }
+        public long? uploaded_by { get; set; }
+        public DateTime? requested_datetime { get; set; }
+        public long? requested_by { get; set; }
+        public string requested_remarks { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public string approval_remarks { get; set; }
+        public DateTime? ordered_datetime { get; set; }
+        public long? ordered_by { get; set; }
+        public string ordered_remarks { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public long? received_by { get; set; }
+        public string received_remarks { get; set; }
+        public DateTime? cancelled_datetime { get; set; }
+        public long? cancelled_by { get; set; }
+        public string cancelled_emp_name { get; set; }
+        public string cancel_remarks { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+        public long? clinic_id { get; set; }
+        public string upload_emp_name { get; set; }
+        public string requested_emp_name { get; set; }
+        public string approved_emp_name { get; set; }
+        public string ordered_emp_name { get; set; }
+        public string received_emp_name { get; set; }
+        public List<Get_RolItem_Request_ListResDTO>? rol_items { get; set; }
+        public List<Rol_Draft_items_ResDTO>? rol_draft_items { get; set; }
+
+
+        #region Query
+
+
+        internal static string rol_mast_select()
+        {
+            return $@"SELECT a.rol_id,a.product_type, a.clinic_id, a.requested_by, a.requested_datetime, a.approved_by,
+                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.received_by, a.received_datetime,
+                  a.cancelled_by, a.cancelled_datetime,
+                    a.rol_status, a.created_by, 
+                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, 
+                    b.clinic_name, b.area_name
+                    FROM {Tbl.rol_mast} AS a
+                                LEFT JOIN {Tbl.clinic_master} AS b
+                                ON a.clinic_id = b.clinic_id
+                    WHERE  a.is_active = 1
+                    AND(@rol_id IS NULL OR a.rol_id = @rol_id)";
+        }
+
+        #endregion
+
+
+    }
+
+    public class Get_RolItem_Request_ListResDTO
+    {
+        public long? rol_item_id { get; set; }
+        public long? rol_id { get; set; }
+        public string product_code { get; set; }
+        public string product_type { get; set; }
+        public string product_name { get; set; }
+        public string warehouse_stock { get; set; }
+        public string wanted_qty { get; set; }
+        public string sale_unit { get; set; }
+        public string approval_status { get; set; }
+        public string approval_qty { get; set; }
+        public string reject_notes { get; set; }
+        public string availability { get; set; }
+        public string purchase_qty { get; set; }
+        public string non_availability_notes { get; set; }
+        public long? supplier_id { get; set; }
+        public DateTime? expected_arrival_datetime { get; set; }
+        public string received_status { get; set; }
+        public string received_qty { get; set; }
+        public DateTime? received_datetime { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool? is_active { get; set; }
+        public List<Rol_Draft_items_ResDTO> draft_items { get; set; }
+    }
+
 }
+
+public class Rol_Draft_items_ResDTO
+{
+    public long? rol_item_draft_id { get; set; }
+    public long? rol_id { get; set; }
+    public string product_code { get; set; }
+    public string Product { get; set; }
+    public string Department { get; set; }
+    public string WarehouseStock { get; set; }
+    public string OrderedQty { get; set; }
+    public string SaleUnit { get; set; }
+    public string RolQty { get; set; }
+    public string Store { get; set; }
+    public long? clinic_id { get; set; }
+    public long? created_by { get; set; }
+
+    public static string Rol_Draft_Items_Insert_Query()
+    {
+        return $@"insert into {Tbl.tbl_rol_items_draft} (rol_id,product_code,Product,Department,WarehouseStock,OrderedQty,SaleUnit,RolQty,Store,clinic_id,created_by)
+        values (@rol_id,@product_code,@Product,@Department,@WarehouseStock,@OrderedQty,@SaleUnit,@RolQty,@Store,@clinic_id,@created_by);";
+    }
+
+    public static string Rol_Draft_Items_Get_Query()
+    {
+        return $@"select  rol_item_draft_id, rol_id,product_code,Product,Department,WarehouseStock,OrderedQty,SaleUnit,RolQty,Store,clinic_id from tbl_rol_items_draft where rol_id=@rol_id";
+    }
+
+    public static string Draft_Items_Get_Query()
+    {
+        return $@"SELECT * FROM tbl_rol_items_draft where rol_id=@rol_id and Product=@product_name";
+    }
+
+}
+
+public enum ROL_STATUS
+{
+    Uploaded,
+    Requested,
+    Approved,
+    Ordered,
+    Received,
+    Completed,
+    Cancelled,
+}
+public enum ROL_PRODUCT_TYPE { Medicine, FMCG, SURGICAL };

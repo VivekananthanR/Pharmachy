@@ -1,11 +1,13 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
-using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IClinic_manager;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Drawing;
 using System.Net;
 
 namespace chc_pharma_API.Controllers.Clinic_manager
@@ -248,6 +250,77 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             return await _clinicService.Get_Bounce_Request_List(obj);
+        }
+        #endregion
+
+
+
+        #region HttpPost=api/Clinic/Download_ROL_Excel_Format
+
+
+        //rol
+        [HttpGet("Download_ROL_Excel_Format")]
+        public IActionResult Download_ROL_Excel_Format()
+        {
+            using (var workbook = new XLWorkbook())
+            {
+                var ws = workbook.Worksheets.Add("ROL_Format");
+
+                // Headers
+                ws.Cell(1, 1).Value = "product_code";
+                ws.Cell(1, 2).Value = "product_name";
+                ws.Cell(1, 3).Value = "warehouse_stock";
+                ws.Cell(1, 4).Value = "order_qty";
+                ws.Cell(1, 5).Value = "sale_unit";
+
+                // Style Header
+                var headerRange = ws.Range(1, 1, 1, 5);
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.BackgroundColor = XLColor.LightGray;
+                headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                ws.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    stream.Position = 0;
+
+                    return File(
+                        stream.ToArray(),
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "ROL_Format.xlsx"
+                    );
+                }
+            }
+        }
+        #endregion
+
+        #region HttpPost=api/Clinic/Insert_ROL_excel
+        [HttpPost("Insert_ROL_excel")]
+        public async Task<ActionResult<ResponseDTO>> Insert_ROL_excel([FromHeader] string Authorization, Rol_Excel_Insert_ResDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _clinicService.Insert_ROL_excel(obj);
+        }
+        #endregion
+
+        #region HTttpPost=api/Clinic/Update_Rol_request
+        [HttpPost("Update_Rol_request")]
+        public async Task<ActionResult<ResponseDTO>> Update_Rol_request([FromHeader] string Authorization, Rol_Update_Item_Master_ResDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _clinicService.Update_Rol_request(obj);
+        }
+        #endregion
+
+        #region HTttpPost= api/Clinic/Get_Rol_List
+        [HttpPost("Get_Rol_List")]
+        public async Task<ActionResult<ResponseDTO>> Get_Rol_List([FromHeader] string Authorization, Get_Rol_Request_ListReqDTO obj)
+        {
+            return await _clinicService.Get_Rol_List(obj);
         }
         #endregion
 

@@ -1328,7 +1328,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
 
@@ -1430,7 +1430,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -2133,6 +2133,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return true;
         }
 
+
         public async Task<string> Getemailtemplate(CommitementEmailtemplate Obj)
         {
             string status = string.Empty;
@@ -2281,6 +2282,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 </html>";
             return template;
         }
+
 
         public async Task<string> CommitmentOrBounce(string commitment_status)
         {
@@ -2561,7 +2563,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentBounceEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -2666,7 +2668,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentBounceEmail(obj.bounce_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 13 : 2);
+                                await SentBounceEmail(obj.bounce_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -3123,6 +3125,746 @@ namespace chc_pharma_API.Service.Clinic_manager
             return true;
         }
 
+
+        public async Task<ResponseDTO> Insert_ROL_excel(Rol_Excel_Insert_ResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+
+            try
+            {
+                if (obj.file == null || obj.file.Length == 0)
+                    return new ResponseDTO(false, "No file selected");
+
+                string validation = Validation.ExcelFileValidation(obj.file);
+                if (validation != null)
+                    return new ResponseDTO(false, validation);
+
+                // EXPECTING THESE HEADERS (ANY ORDER)
+                var expectedHeaders = new List<string>()
+        {
+            "Product",
+            "Department",
+            "WarehouseStock",
+            "OrderedQty",
+            "SaleUnit",
+            "RolQty",
+            "Store"
+        };
+
+                List<ClinicReqDTO> clinic_list = new List<ClinicReqDTO>();
+                clinic_list = await GetClinicList(new ClinicReqDTO { });
+
+                string[] Department_arr = { "Medicine", "FMCG", "Surgical", "ND FMCG" };
+                string[] clinic_shortcut = { "WM", "VM", "MW", "VGM" };
+
+                List<Rol_Draft_items_ResDTO> excelRows = new List<Rol_Draft_items_ResDTO>();
+
+                using (var stream = new MemoryStream())
+                {
+                    obj.file.CopyTo(stream);
+                    using (var workbook = new ClosedXML.Excel.XLWorkbook(stream))
+                    {
+                        var worksheet = workbook.Worksheet(1);
+                        var headerRow = worksheet.FirstRowUsed().RowUsed();
+
+                        // 🔥 DYNAMIC HEADER MAPPING
+                        Dictionary<string, int> headerMap = new Dictionary<string, int>();
+
+                        foreach (var header in expectedHeaders)
+                        {
+                            var cell = headerRow.Cells().FirstOrDefault(c =>
+                                c.Value.ToString().Trim().Equals(header, StringComparison.OrdinalIgnoreCase));
+
+                            if (cell == null)
+                                return new ResponseDTO(false, $"Missing header: {header}");
+
+                            // Save column index
+                            headerMap[header] = cell.Address.ColumnNumber;
+                        }
+
+                        var rows = worksheet.RangeUsed().RowsUsed().Skip(1);
+                        int rowNo = 2;
+
+                        foreach (var row in rows)
+                        {
+                            string product = row.Cell(headerMap["Product"]).GetString().Trim();
+                            string department = row.Cell(headerMap["Department"]).GetString().Trim();
+                            string warehouseStock = row.Cell(headerMap["WarehouseStock"]).GetString().Trim();
+                            string orderedQty = row.Cell(headerMap["OrderedQty"]).GetString().Trim();
+                            string saleUnit = row.Cell(headerMap["SaleUnit"]).GetString().Trim();
+                            string rolQty = row.Cell(headerMap["RolQty"]).GetString().Trim();
+                            string storeText = row.Cell(headerMap["Store"]).GetString().Trim();
+
+                            long store_id = 0;
+
+                            // ====== VALIDATIONS ======
+
+                            if (string.IsNullOrWhiteSpace(product))
+                                return new ResponseDTO(false, $"Row {rowNo}: Product should not be empty");
+
+                            if (string.IsNullOrWhiteSpace(department))
+                                return new ResponseDTO(false, $"Row {rowNo}: Department should not be empty");
+
+                            if (!decimal.TryParse(warehouseStock, out _))
+                                return new ResponseDTO(false, $"Row {rowNo}: WarehouseStock must be numeric");
+
+                            if (!decimal.TryParse(orderedQty, out _))
+                                return new ResponseDTO(false, $"Row {rowNo}: OrderedQty must be numeric");
+
+                            if (!decimal.TryParse(saleUnit, out _))
+                                return new ResponseDTO(false, $"Row {rowNo}: SaleUnit must be numeric");
+
+                            if (!decimal.TryParse(rolQty, out _))
+                                return new ResponseDTO(false, $"Row {rowNo}: RolQty must be numeric");
+
+                            // Store validation
+                            if (string.IsNullOrWhiteSpace(storeText))
+                                return new ResponseDTO(false, $"Row {rowNo}: Store cannot be empty");
+
+                            bool department_exists = Department_arr
+                                .Select(x => x.ToLower())
+                                .Contains(department.ToLower());
+
+                            if (!department_exists)
+                            {
+                                return new ResponseDTO(false,
+                                    $"Row {rowNo} Department '{department}' not matching. Allowed: {string.Join(", ", Department_arr)}");
+                            }
+
+                            if (!clinic_shortcut.Select(x => x.ToLower()).Contains(storeText.ToLower()))
+                                return new ResponseDTO(false, $"Row {rowNo}: Clinic shortcut '{storeText}' not found");
+
+                            // Assign store_id based on shortcut
+                            if (storeText.Equals("WM", StringComparison.OrdinalIgnoreCase)) store_id = 1;
+                            else if (storeText.Equals("VM", StringComparison.OrdinalIgnoreCase)) store_id = 2;
+                            else if (storeText.Equals("MW", StringComparison.OrdinalIgnoreCase)) store_id = 3;
+                            else if (storeText.Equals("VGM", StringComparison.OrdinalIgnoreCase)) store_id = 4;
+
+                            if (store_id == 0)
+                                return new ResponseDTO(false, $"Row {rowNo}: Store not valid");
+
+                            // Add row
+                            excelRows.Add(new Rol_Draft_items_ResDTO
+                            {
+                                product_code = null,
+                                Product = product,
+                                Department = department,
+                                WarehouseStock = warehouseStock,
+                                OrderedQty = orderedQty,
+                                SaleUnit = saleUnit,
+                                RolQty = rolQty,
+                                Store = storeText,
+                                clinic_id = store_id,
+                                created_by = obj.created_by
+                            });
+
+                            rowNo++;
+                        }
+                    }
+                }
+
+                return new ResponseDTO(excelRows);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+
+        public async Task<ResponseDTO> Update_Rol_request(Rol_Update_Item_Master_ResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            string rol_id = "";
+            try
+            {
+                if (obj.rol_id == null)
+                {
+                    List<Rol_Update_Item_ResDTO> medecine_list = new List<Rol_Update_Item_ResDTO>();
+                    List<Rol_Update_Item_ResDTO> FMGC_list = new List<Rol_Update_Item_ResDTO>();
+                    List<Rol_Update_Item_ResDTO> Surgical_list = new List<Rol_Update_Item_ResDTO>();
+                    List<Rol_Draft_items_ResDTO> draft_medecine_list = new List<Rol_Draft_items_ResDTO>();
+                    List<Rol_Draft_items_ResDTO> draft_FMGC_list = new List<Rol_Draft_items_ResDTO>();
+                    List<Rol_Draft_items_ResDTO> draft_Surgical_list = new List<Rol_Draft_items_ResDTO>();
+
+                    string[] department_arr = { "Medicine", "FMCG", "Surgical", "ND FMCG" };
+
+                    if (obj.rol_items.Count > 0)
+                    {
+                        foreach (var item in obj.rol_items)
+                        {
+                            if (item.product_type.ToLower() == department_arr[0].ToLower())
+                            {
+                                medecine_list.Add(item);
+                            }
+                            if (item.product_type.ToLower() == department_arr[1].ToLower() || item.product_type.ToLower() == department_arr[3].ToLower())
+                            {
+                                FMGC_list.Add(item);
+                            }
+                            if (item.product_type.ToLower() == department_arr[2].ToLower())
+                            {
+                                Surgical_list.Add(item);
+                            }
+                        }
+                    }
+
+                    if (obj.rol_draft_items.Count > 0)
+                    {
+                        foreach (var item in obj.rol_draft_items)
+                        {
+                            if (item.Department.ToLower() == department_arr[0].ToLower())
+                            {
+                                draft_medecine_list.Add(item);
+                            }
+                            if (item.Department.ToLower() == department_arr[1].ToLower() || item.Department.ToLower() == department_arr[3].ToLower())
+                            {
+                                draft_FMGC_list.Add(item);
+                            }
+                            if (item.Department.ToLower() == department_arr[2].ToLower())
+                            {
+                                draft_Surgical_list.Add(item);
+                            }
+                        }
+                    }
+                    obj.requested_by = obj.created_by;
+                    obj.requested_datetime = DateTime.Now;
+                    if (medecine_list.Count > 0)
+                    {
+                        obj.product_type = department_arr[0];
+                        query = Rol_Excel_Insert_ResDTO.rol_mast_insert();
+                        obj.rol_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                        rol_id = obj.rol_id.ToString();
+
+                        foreach (var item in medecine_list)
+                        {
+                            query = Rol_Update_Item_ResDTO.rol_items_insert();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        foreach (var item in draft_medecine_list)
+                        {
+                            query = Rol_Draft_items_ResDTO.Rol_Draft_Items_Insert_Query();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+
+                        await SentROLEmail(obj.rol_id.Value,obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                    }
+                    if (FMGC_list.Count > 0)
+                    {
+                        obj.product_type = department_arr[1];
+                        query = Rol_Excel_Insert_ResDTO.rol_mast_insert();
+                        obj.rol_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                        rol_id = rol_id == "" ? obj.rol_id.ToString() : rol_id + ", " + obj.rol_id.ToString();
+                        foreach (var item in FMGC_list)
+                        {
+                            query = Rol_Update_Item_ResDTO.rol_items_insert();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        foreach (var item in draft_FMGC_list)
+                        {
+                            query = Rol_Draft_items_ResDTO.Rol_Draft_Items_Insert_Query();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                    }
+                    if (Surgical_list.Count > 0)
+                    {
+                        obj.product_type = department_arr[2];
+                        query = Rol_Excel_Insert_ResDTO.rol_mast_insert();
+                        obj.rol_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                        rol_id = rol_id == "" ? obj.rol_id.ToString() : rol_id + ", " + obj.rol_id.ToString();
+                        foreach (var item in Surgical_list)
+                        {
+                            query = Rol_Update_Item_ResDTO.rol_items_insert();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        foreach (var item in draft_Surgical_list)
+                        {
+                            query = Rol_Draft_items_ResDTO.Rol_Draft_Items_Insert_Query();
+                            item.rol_id = obj.rol_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                    }
+
+                    return new ResponseDTO(true, $"Requested Successfully" +
+                        $" ID {rol_id}");
+
+                }
+                else
+                {
+                    var past_rol = (await _dp.SelectQuery<Rol_Update_Item_Master_ResDTO>(Rol_Update_Item_Master_ResDTO.Rol_Mast_List_Get_Query(), new { rol_id = obj.rol_id }, Ecom_db)).FirstOrDefault();
+                    past_rol.rol_items = (await _dp.SelectQuery<Rol_Update_Item_ResDTO>(Get_Rol_Request_ListReqDTO.Rol_Items_Get_Query(), new { rol_id = obj.rol_id }, Ecom_db)).ToList();
+
+                    if (past_rol.cancelled_datetime != null)
+                    {
+                        return new ResponseDTO(false, "This item already cancelled");
+                    }
+                    else if (obj.rol_status == ROL_STATUS.Requested.ToString())
+                    {
+                        if (past_rol.approved_datetime == null)
+                        {
+                            obj.requested_datetime = past_rol.requested_datetime == null ? DateTime.Now : past_rol.requested_datetime;
+                            obj.requested_by = obj.created_by;
+                            obj.requested_remarks = obj.remarks == null ? past_rol.requested_remarks : obj.remarks;
+                            query = Rol_Update_Item_Master_ResDTO.Rol_Update_Request_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            return new ResponseDTO(true, "Request Updated");
+
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"This is already {past_rol.rol_status}");
+                        }
+
+                    }
+                    else if (obj.rol_status == ROL_STATUS.Approved.ToString())
+                    {
+                        if (past_rol.requested_datetime == null) return new ResponseDTO(true, "Do not update the status approved");
+                        if (past_rol.ordered_datetime == null)
+                        {
+                            obj.approved_datetime = past_rol.approved_datetime == null ? DateTime.Now : past_rol.approved_datetime;
+                            obj.approved_by = obj.created_by;
+                            obj.approval_remarks = obj.remarks == null ? past_rol.approval_remarks : obj.remarks;
+                            query = Rol_Update_Item_Master_ResDTO.Rol_Update_Approved_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                            foreach (var item in obj.rol_items)
+                            {
+                                query = Rol_Update_Item_ResDTO.Rol_Items_Approved_Query();
+                                await _dp.Execute(query, item, Ecom_db);
+                            }
+
+                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30: 11) : 2);
+
+                            return new ResponseDTO(true, "Request Approved");
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"This is already {past_rol.rol_status}");
+                        }
+
+                    }
+                    else if (obj.rol_status == ROL_STATUS.Ordered.ToString())
+                    {
+                        if (past_rol.requested_datetime == null || past_rol.approved_datetime == null) return new ResponseDTO(true, "Do not update the status ordered");
+                        if (past_rol.received_by == null)
+                        {
+                            obj.ordered_by = obj.created_by;
+                            obj.ordered_datetime = past_rol.ordered_datetime == null ? DateTime.Now : past_rol.ordered_datetime;
+                            obj.ordered_remarks = obj.remarks == null ? past_rol.ordered_remarks : obj.remarks;
+                            query = Rol_Update_Item_Master_ResDTO.Rol_Update_Ordered_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+                            foreach (var item in obj.rol_items)
+                            {
+                                query = Rol_Update_Item_ResDTO.Rol_Items_Ordered_Query();
+                                await _dp.Execute(query, item, Ecom_db);
+                            }
+
+                            return new ResponseDTO(true, "Request Ordered");
+
+                        }
+                        else
+                        {
+                            return new ResponseDTO(false, $"This is already {past_rol.rol_status}");
+                        }
+
+                    }
+                    else if (obj.rol_status == ROL_STATUS.Received.ToString())
+                    {
+                        if (past_rol.requested_datetime == null || past_rol.approved_datetime == null || past_rol.ordered_datetime == null) return new ResponseDTO(false, "Do not update the status received");
+
+                        obj.received_by = obj.created_by;
+                        obj.remarks = obj.remarks == null ? past_rol.received_remarks : obj.remarks;
+
+                        query = Rol_Update_Item_Master_ResDTO.Rol_Update_Received_Query();
+
+                        await _dp.Execute(query, obj, Ecom_db);
+
+                        foreach (var item in obj.rol_items)
+                        {
+                            query = Rol_Update_Item_ResDTO.Rol_Items_Received_Query();
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+
+                        List<Rol_Update_Item_ResDTO> recived_items;
+                        query = Rol_Update_Item_ResDTO.Get_Rol_Ordered_Items_Available_Query();
+                        recived_items = (await _dp.SelectQuery<Rol_Update_Item_ResDTO>(query, new { rol_id = obj.rol_id }, Ecom_db)).ToList();
+
+                        bool check_all_items_received = true;
+
+                        foreach (var item in recived_items)
+                        {
+                            if (item.received_status == null)
+                            {
+                                check_all_items_received = false; break;
+                            }
+                        }
+
+                        if (check_all_items_received)
+                        {
+                            obj.received_datetime = DateTime.Now;
+                            obj.rol_status = ROL_STATUS.Completed.ToString();
+                            query = Rol_Update_Item_Master_ResDTO.Rol_Update_Received_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+
+                        }
+
+                        return new ResponseDTO(true, !check_all_items_received ? "Product received" : "All Products received");
+
+                    }
+                    else if (obj.rol_status == ROL_STATUS.Cancelled.ToString())
+                    {
+                        if (past_rol.ordered_datetime != null)
+                        {
+                            return new ResponseDTO(false, "Do not able cancel the order");
+                        }
+                        if (string.IsNullOrWhiteSpace(obj.remarks))
+                        {
+                            return new ResponseDTO(false, "Enter cancel remarks");
+                        }
+                        else
+                        {
+                            obj.cancelled_by = obj.created_by;
+                            obj.cancelled_datetime = DateTime.Now;
+                            query = Rol_Update_Item_Master_ResDTO.Rol_Update_Cancel_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
+                        return new ResponseDTO(true, "Rol cancelled");
+
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> Get_Rol_List(Get_Rol_Request_ListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = Get_Rol_Request_ListReqDTO.Rol_List_Get_Query(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Rol_Request_ListResDTO>(query, obj, Ecom_db);
+                if (data != null)
+                {
+                    foreach (var item in data)
+                    {
+                        query = Get_Rol_Request_ListReqDTO.Rol_Items_Get_Query();
+                        item.rol_items = (await _dp.SelectQuery<Get_RolItem_Request_ListResDTO>(query, new { rol_id = item.rol_id }, Ecom_db)).ToList();
+                        foreach (var rol_item in item.rol_items)
+                        {
+                            query = Rol_Draft_items_ResDTO.Draft_Items_Get_Query();
+
+                            rol_item.draft_items = (await _dp.SelectQuery<Rol_Draft_items_ResDTO>(query, new { rol_id = item.rol_id, product_name = rol_item.product_name }, Ecom_db)).ToList();
+                        }
+                        query = Rol_Draft_items_ResDTO.Rol_Draft_Items_Get_Query();
+                        item.rol_draft_items = (await _dp.SelectQuery<Rol_Draft_items_ResDTO>(query, new { rol_id = item.rol_id }, Ecom_db)).ToList();
+
+                    }
+                }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
+        public async Task<bool> SentROLEmail(long rol_id, long from_emp_id, long to_emp_id)
+        {
+            string subject = string.Empty;
+            string body = string.Empty;
+            try
+            {
+                var rolObj = (await _dp.SelectQuery<Get_Rol_Request_ListResDTO>(Get_Rol_Request_ListResDTO.rol_mast_select(), new { rol_id = rol_id }, Ecom_db)).FirstOrDefault();
+
+                if (rolObj != null)
+                {
+                    var fromEmpObj = from_emp_id != 0 ? await GetEmployeeObj(from_emp_id) : null;
+                    var toEmpObj = to_emp_id != 0 ? await GetEmployeeObj(to_emp_id) : null;
+
+                    string query = UpcomingDeliveryListResDTO.clinic_master_select();
+                    var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = rolObj.clinic_id }, Ecom_db)).FirstOrDefault();
+                    ROLEmailtemplate emailObj = new ROLEmailtemplate();
+
+
+                    if (rolObj.rol_status == "Requested")
+                    {
+                        if (fromEmpObj != null)
+                        {
+                            subject = $"Confirmation: Your ROL Request #{rolObj.rol_id} Has Been Submitted (UAT)";
+
+                            emailObj.to_name = fromEmpObj.emp_name;
+                            emailObj.from_name = "CHC Pharmacy System";
+                            emailObj.rol_id = rolObj.rol_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.rol_status = rolObj.rol_status;
+                            emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "This email confirms that your rol request has been successfully submitted and is awaiting approval.";
+                            emailObj.end_desctiption = "You will be notified once an update is available. You can also check the status of your request at any time by logging into the dashboard.";
+
+                            body = await GetROLEmailTemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(fromEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(fromEmpObj.email_id, subject, body);
+                            }
+                        }
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"Action Required: New ROL Request #{rolObj.rol_id} Awaits Your Approval (UAT)";
+
+                            emailObj.to_name = toEmpObj.emp_name;
+                            emailObj.from_name = fromEmpObj.emp_name;
+                            emailObj.rol_id = rolObj.rol_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.rol_status = rolObj.rol_status;
+                            emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "A new rol request requires your review and approval.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to review the full details and take the necessary action.";
+
+                            body = await GetROLEmailTemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                    else if (rolObj.rol_status == "Approved")
+                    {
+
+                        if (toEmpObj != null)
+                        {
+                            subject = $"Action Required: ROL #{rolObj.rol_id} is Approved and Ready for Order (UAT)";
+
+                            emailObj.to_name = toEmpObj.emp_name;
+                            emailObj.from_name = fromEmpObj.emp_name;
+                            emailObj.rol_id = rolObj.rol_id.Value;
+                            emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
+                            emailObj.rol_status = rolObj.rol_status;
+                            emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.approved_datetime = rolObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
+                            emailObj.start_desctiption = "The following rol request has been approved and is now ready for you to process the order.";
+                            emailObj.end_desctiption = "Please log in to the dashboard to view the details and proceed with ordering.";
+
+                            body = await GetROLEmailTemplate(emailObj);
+
+                            if (!string.IsNullOrEmpty(toEmpObj.email_id))
+                            {
+                                await _deviceTokenService.SendEmail(toEmpObj.email_id, subject, body);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("Email", ex.ToString());
+                return false;
+            }
+            return true;
+        }
+
+
+        public async Task<string> GetROLEmailTemplate(ROLEmailtemplate Obj)
+        {
+            string status = Obj.rol_status;
+
+            string template = $@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+  
+</head>
+<body style = ""background-color: #f5f7f9;
+            color: #333333;
+            line-height: 1.6;
+            padding: 20px;"">
+    <div class=""email-container"" style = ""max-width: 650px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);"">
+        <div class=""email-header"" style = "" background: linear-gradient(180deg, #fff 30%, #fffaf0 80%, #efd1d1);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;"">
+            <!-- <div class=""logo"">CHC Pharmacy</div> -->
+            
+            <h1 style=""font-size: 24px;
+            color: #D33339;
+            margin-bottom: 10px;"">ROL Request #{Obj.rol_id}</h1>
+            <p style="" margin-bottom: 15px;
+            font-size: 16px;
+            color: #475569;"">Status: <span class=""status-requested"" style=""color: #f59e0b;
+            font-weight: 600;"">{status}</span></p>
+        </div>
+        
+        <div class=""email-body"" style = ""padding:15px 30px 0 30px;"">
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">Dear <b>{Obj.to_name}</b>,</p>
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">{Obj.start_desctiption}</p>
+            
+            <table class=""details-table"" style=""width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 8px;
+             font-size: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);"">
+                <tr>
+                    <th style=""background-color: #f1f5f9;
+            text-align: center;
+            padding: 15px;
+            font-weight: 600;
+            color: #334155;
+            border-bottom: 2px solid #e2e8f0;""  colspan=""2"">Request Details</th>
+                   
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">ROL ID</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">{Obj.rol_id}</td>
+                </tr>                
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">Requested Pharmacy</td>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">{Obj.requested_pharmacy}</td>
+                </tr>
+                <tr>
+                    <td style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;"">ROL Status</td>
+                    <td class=""status-requested"" style="" padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #f59e0b;
+            font-weight: 600;"">{status}</td>
+                </tr>
+
+                {await GetROLTableDatetime(Obj)}
+
+
+            </table>            
+            
+            
+            <p style="" margin-bottom: 15px;
+            font-size: 14px;
+            color: #475569;"">{Obj.end_desctiption}</p>
+            
+            <div style=""font-size: 14px; 
+            color: #475569;"">Best regards,<br><b>{Obj.from_name}</b></div>
+
+            <a href=""https://dashboard.chcpharmacy.com/"" class=""button"" style=""display: inline-block;
+            background: #D33339;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-weight: 600;
+            margin: 20px 0;
+            transition: background 0.3s;"">Login to Dashboard</a>
+        </div>
+        
+        <div class=""email-footer"" style=""  background: #f1f5f9;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 14px;
+            color: #64748b;"">
+            <p>© 2025 CHC Pharmacy System. All rights reserved.</p>
+            <p>This is an automated notification. Please do not reply to this email.</p>
+        </div>
+
+            </div>
+        </body>
+        </html>";
+            return template;
+        }
+
+        public async Task<string> GetROLTableDatetime(ROLEmailtemplate Obj)
+        {
+
+            string tabletd = $@"
+        <tr>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; {await returnstyle(Obj.approved_datetime)}"">
+                Requested Date
+            </td>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; {await returnstyle(Obj.approved_datetime)}"">
+                {Obj.requested_datetime}
+            </td>
+        </tr>";
+
+            if (Obj.approved_datetime != null)
+            {
+                tabletd += $@"
+        <tr>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; {await returnstyle(Obj.ordered_datetime)}"">
+                Approved Date
+            </td>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; {await returnstyle(Obj.ordered_datetime)}"">
+                {Obj.approved_datetime}
+            </td>
+        </tr>";
+
+                if (Obj.ordered_datetime != null)
+                {
+                    tabletd += $@"
+        <tr>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; border-bottom: none;"">
+                Ordered Date
+            </td>
+            <td style=""padding: 15px; border-bottom: 1px solid #e2e8f0; color: #475569; border-bottom: none;"">
+                {Obj.ordered_datetime}
+            </td>
+        </tr>";
+
+                }
+            }
+
+            return tabletd;
+        }
+
+
     }
 
 
@@ -3160,6 +3902,19 @@ namespace chc_pharma_API.Service.Clinic_manager
         public string crm_datetime { get; set; }
         public string received_datetime { get; set; }
         public string delivered_datetime { get; set; }
+    }
+    public class ROLEmailtemplate
+    {
+        public long? rol_id { get; set; }
+        public string from_name { get; set; }
+        public string to_name { get; set; }
+        public string start_desctiption { get; set; }
+        public string end_desctiption { get; set; }
+        public string requested_pharmacy { get; set; }
+        public string rol_status { get; set; }
+        public string requested_datetime { get; set; }
+        public string approved_datetime { get; set; }
+        public string ordered_datetime { get; set; }
     }
 
 

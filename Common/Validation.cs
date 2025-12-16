@@ -50,6 +50,31 @@ namespace chc_pharma_API.Common
         }
         #endregion
 
+
+        public static string ExcelFileValidation(IFormFile obj)
+        {
+            // Valid Excel extensions
+            var allowedExtensions = new[] { ".xls", ".xlsx" };
+
+            // Get file extension
+            var extension = Path.GetExtension(obj.FileName).ToLower();
+
+            if (!allowedExtensions.Contains(extension))
+                return "Only Excel files (.xls, .xlsx) are allowed.";
+
+            // Check MIME types for Excel
+            var allowedMimeTypes = new[]
+                                            {
+                                        "application/vnd.ms-excel",                     // .xls
+                                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" // .xlsx
+                                    };
+
+            if (!allowedMimeTypes.Contains(obj.ContentType))
+                return "Invalid Excel file format.";
+
+            return null;
+        }
+
         #region Token Claim Validation
         public static TokenClaim ClaimValues(string authorization)
         {

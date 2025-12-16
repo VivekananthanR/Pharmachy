@@ -35,5 +35,8 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> Get_Commitment_Request_List(Get_Commitment_Request_ListReqDTO obj);
         Task<ResponseDTO> Create_Bounce_Request(Create_Bounce_RequestReqDTO obj);
         Task<ResponseDTO> Get_Bounce_Request_List(Get_Bounce_Request_ListReqDTO obj);
+        Task<ResponseDTO> Insert_ROL_excel(Rol_Excel_Insert_ResDTO obj);
+        Task<ResponseDTO> Update_Rol_request(Rol_Update_Item_Master_ResDTO obj);
+        Task<ResponseDTO> Get_Rol_List(Get_Rol_Request_ListReqDTO obj);
     }
 }
