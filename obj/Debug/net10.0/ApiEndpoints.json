@@ -328,6 +328,16 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Download_ROL_Excel_Format",
+    "RelativePath": "api/Clinic/Download_ROL_Excel_Format",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "EndDelivery",
     "RelativePath": "api/Clinic/EndDelivery",
     "HttpMethod": "POST",
@@ -430,6 +440,37 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.Get_Commitment_Request_ListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Get_Rol_List",
+    "RelativePath": "api/Clinic/Get_Rol_List",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Get_Rol_Request_ListReqDTO",
         "IsRequired": true
       }
     ],
@@ -689,6 +730,82 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Insert_ROL_excel",
+    "RelativePath": "api/Clinic/Insert_ROL_excel",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "file",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
+      },
+      {
+        "Name": "rol_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "rol_status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "uploaded_datetime",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "product_type",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "clinic_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "uploaded_by",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "created_by",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "rol_items",
+        "Type": "System.Collections.Generic.List\u00601[[chc_pharma_API.DTO.ReqDTO.Rol_Update_Item_ResDTO, chc_pharma_API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "rol_draft_items",
+        "Type": "System.Collections.Generic.List\u00601[[Rol_Draft_items_ResDTO, chc_pharma_API, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
     "Method": "OrderDeliveredByList",
     "RelativePath": "api/Clinic/OrderDeliveredByList",
     "HttpMethod": "GET",
@@ -776,6 +893,37 @@
         "Name": "Authorization",
         "Type": "System.String",
         "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Clinic_manager.ClinicController",
+    "Method": "Update_Rol_request",
+    "RelativePath": "api/Clinic/Update_Rol_request",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.Rol_Update_Item_Master_ResDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [

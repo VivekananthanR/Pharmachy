@@ -525,6 +525,7 @@ namespace chc_pharma_API.Service.Home_manager
                         item.subCategories = categoriesList;
 
                         item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
                         ProductImgReqDTO productimgObj = new ProductImgReqDTO();
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
@@ -740,8 +741,6 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
 
-
-
                 if (obj.ProductCode == 0)
                 {
                     query = Add_and_Update_Product_MasterReqDTO.product_insert();
@@ -781,6 +780,16 @@ namespace chc_pharma_API.Service.Home_manager
 
                         query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
                         await _dp.Execute(query, obj.featuresResDTOs, Ecom_db);
+                    }
+                    if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
+                    {
+                        foreach (var combinations in obj.productCombinationResDTOs)
+                        {
+                            combinations.ProductCode = obj.ProductCode;
+                        }
+
+                        query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
+                        await _dp.Execute(query, obj.productCombinationResDTOs, Ecom_db);
                     }
 
                     if (obj.productimgReqDTOs.Count > 0)
@@ -823,7 +832,6 @@ namespace chc_pharma_API.Service.Home_manager
                         }
 
                     }
-
                     if (obj.featuresResDTOs.Count > 0)
                     {
                         List<long> feature_id = new List<long>();
@@ -848,6 +856,45 @@ namespace chc_pharma_API.Service.Home_manager
                         query = Add_and_Update_Product_MasterReqDTO.product_features_delete();
                         int changes = await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
                     }
+                    if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
+                    {
+
+                        List<long> combination_id = new List<long>();
+
+                        foreach (var combination in obj.productCombinationResDTOs)
+                        {
+                            combination.ProductCode = obj.ProductCode;
+
+                            if (combination.combination_id != null && combination.combination_id != 0)
+                            {
+                                query = Add_and_Update_Product_MasterReqDTO.product_combination_update();
+
+                                int a =  await _dp.Execute(query, combination, Ecom_db);
+                                combination_id.Add(combination.combination_id.Value);
+
+                                if(a == 0)
+                                {
+                                    query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
+                                    var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
+                                    combination_id.Add(combination_id_exe);
+                                }
+                            }
+                            else
+                            {
+                                query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
+
+                                var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
+                                combination_id.Add(combination_id_exe);
+                            }
+
+                        }
+                        var combination_ids = string.Join(",", combination_id);
+                        query = Add_and_Update_Product_MasterReqDTO.product_combinations_delete();
+
+                        int changes = await _dp.Execute(query, new { ProductCode = obj.ProductCode, combination_id = combination_ids }, Ecom_db);
+
+                    }
+
                     if (obj.productimgReqDTOs.Count > 0)
                     {
 
@@ -887,7 +934,7 @@ namespace chc_pharma_API.Service.Home_manager
                         await insertImages(obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList(), obj.ProductCode);
                         return new ResponseDTO(true, "Product Updated");
                     }
-
+                   
                 }
 
             }
@@ -1384,19 +1431,33 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-                obj.sale_unit_name = obj.sale_unit_name.ToUpper().Trim();
+
+
                 if ((await _dp.SelectQuery<dynamic>(AddUpdateSaleUnitReqDTO.Validate_sale_unit_select(), obj, Ecom_db)).Any())
                 {
                     return new ResponseDTO(false, "Sale Unit Name Already Exists");
                 }
+                else if (string.IsNullOrWhiteSpace(obj.sale_unit_name))
+                {
+
+                    return new ResponseDTO(false, "Sale Unit Name is required");
+                }
+                else if (string.IsNullOrWhiteSpace(obj.unit_short_name))
+                {
+                    return new ResponseDTO(false, "Unit Short Name is required");
+                }
 
                 if (obj.sale_unit_id == null || obj.sale_unit_id == 0)
                 {
-                    obj.sale_unit_id = null;
+
+                    obj.sale_unit_name = obj.sale_unit_name.ToUpper().Trim();
+
+                    //obj.sale_unit_id = null;
                     query = AddUpdateSaleUnitReqDTO.sale_unit_insert();
                 }
                 else
                 {
+
                     query = AddUpdateSaleUnitReqDTO.sale_unit_update();
                     if (obj.is_active == false)
                     {
@@ -1439,5 +1500,74 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
 
+        public async Task<ResponseDTO> AddUpdateManufacturer(AddUpdateManufacturerResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                if ((await _dp.SelectQuery<dynamic>(AddUpdateManufacturerResDTO.Validate_manufacturer_select(), obj, Ecom_db)).Any())
+                {
+                    return new ResponseDTO(false, "Manufacturer Name Already Exists");
+                }
+                if (obj.manufacturer_id == null || obj.manufacturer_id == 0)
+                {
+                    if (string.IsNullOrWhiteSpace(obj.manufacturer_name))
+                    {
+                        return new ResponseDTO(false, "Manufacturer Name is required");
+                    }
+
+                    obj.manufacturer_name = obj.manufacturer_name.ToUpper().Trim();
+                    query = AddUpdateManufacturerResDTO.manufacturer_insert();
+                }
+                else
+                {
+                    if (string.IsNullOrWhiteSpace(obj.manufacturer_name))
+                    {
+                        return new ResponseDTO(false, "Manufacturer Name is required");
+                    }
+                    query = AddUpdateManufacturerResDTO.manufacturer_update();
+                    if (obj.is_active == false)
+                    {
+                        obj.deleted_by = obj.created_by;
+                        obj.deleted_datetime = DateTime.Now;
+                    }
+                    else
+                    {
+                        obj.deleted_by = null;
+                        obj.deleted_datetime = null;
+
+                    }
+                }
+                int a = await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(a > 0, a > 0 ? (obj.manufacturer_id == null ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetManufacturerList(AddUpdateManufacturerResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = AddUpdateManufacturerResDTO.manufacturer_select();
+                var data = (await _dp.SelectQuery<AddUpdateManufacturerResDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
     }
 }

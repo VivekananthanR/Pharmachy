@@ -427,12 +427,18 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double PerUnitSalesPrice { get; set; }
         public double DefaultDiscountPercentage { get; set; }
         public DateTime? created_datetime { get; set; }
+        public long? sale_unit_id { get; set; }
+        public long? uom_id { get; set; }
+        public long? dosage_id { get; set; }
+        public string class_name { get; set; }
         public string description { get; set; }
         public long categories_id { get; set; }
+        public string sale_eligible { get; set; }
         public List<SubCategoryResDTO> mainSubCategories { get; set; }
         public List<SubCategoryResDTO> subCategories { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+        public List<ProductCombinationResDTO> productCombinationResDTOs { get; set; }
         public bool is_active { get; set; }
         public bool with_prescription { get; set; }
 
@@ -527,6 +533,11 @@ SELECT
     a.DefaultDiscountPercentage,
     a.created_datetime,
     a.description,
+    a.sale_unit_id, 
+    a.uom_id, 
+    a.dosage_id, 
+    a.class_name,
+    a.sale_eligible,
     a.is_active,
 a.with_prescription 
 FROM {Tbl.product} AS a
@@ -550,7 +561,7 @@ GROUP BY
     a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.SaleUnit, 
     a.SalesPrice, a.MRP, a.CombinationCode, a.CombinationName, a.PurchaseUnit, 
     a.PerUnitSalesPrice, a.DefaultDiscountPercentage, a.created_datetime, 
-    a.description, a.is_active, a.with_prescription
+    a.description, a.is_active,a.sale_unit_id,a.uom_id, a.dosage_id,  a.class_name, a.with_prescription, a.sale_eligible
 ORDER BY a.ProductCode ASC";
 
             // Add pagination if needed
@@ -803,10 +814,16 @@ WHERE product_img_id=@product_img_id;";
         public double DefaultDiscountPercentage { get; set; }
         public string description { get; set; }
         public bool with_prescription { get; set; }
+        public long? sale_unit_id { get; set; }
+        public long? uom_id { get; set; }
+        public long? dosage_id { get; set; }
+        public string class_name { get; set; }
         public long created_by { get; set; }
+        public string sale_eligible { get; set; }
         public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<productimgReqDTO> productimgReqDTOs {  get; set; }
+        public List<ProductCombinationResDTO>? productCombinationResDTOs { get; set; }
         public bool is_active { get; set; }
 
         #region Query
@@ -816,10 +833,10 @@ WHERE product_img_id=@product_img_id;";
             return $@"INSERT INTO {Tbl.product}
                         (ProductName, ManufacturerCode, ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
                         SaleUnit, SalesPrice, MRP, CombinationCode, CombinationName, PurchaseUnit, PerUnitSalesPrice, DefaultDiscountPercentage,
-                        description, created_by, with_prescription, is_active)
+                        description, created_by, with_prescription, is_active, sale_unit_id, uom_id, dosage_id, class_name, sale_eligible)
                         VALUES(@ProductName, @ManufacturerCode, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
                          @SaleUnit, @SalesPrice, @MRP, @CombinationCode, @CombinationName, @PurchaseUnit, @PerUnitSalesPrice, @DefaultDiscountPercentage,
-                         @description, @created_by , @with_prescription, @is_active);";
+                         @description, @created_by , @with_prescription, @is_active, @sale_unit_id, @uom_id, @dosage_id, @class_name, @sale_eligible);";
         }
 
         internal static string product_update()
@@ -829,7 +846,8 @@ WHERE product_img_id=@product_img_id;";
                         EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
                         SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
-                        description = @description, created_by = @created_by ,is_active = @is_active, with_prescription = @with_prescription
+                        description = @description, created_by = @created_by ,is_active = @is_active, with_prescription = @with_prescription,
+                        sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible
                         WHERE ProductCode = @ProductCode";
         }
 
@@ -853,11 +871,24 @@ WHERE product_img_id=@product_img_id;";
                         (ProductCode,features,created_by)
                         VALUES(@ProductCode, @features, @created_by);";
         }
+
+        internal static string product_combinations_insert()
+        {
+            return $@" INSERT INTO {Tbl.product_combinations}
+                        (ProductCode, combination_id, dose)
+                        VALUES(@ProductCode, @combination_id, @dose);";
+        }
         internal static string product_features_update()
         {
             return $@"UPDATE {Tbl.product_features}
                     SET ProductCode = @ProductCode, features = @features
                     WHERE features_id = @features_id;";
+        }
+        internal static string product_combination_update()
+        {
+            return $@"UPDATE {Tbl.product_combinations}
+                    SET ProductCode = @ProductCode, combination_id = @combination_id, dose = @dose
+                    WHERE ProductCode = @ProductCode AND combination_id = @combination_id;";
         }
 
         internal static string product_features_delete()
@@ -865,6 +896,13 @@ WHERE product_img_id=@product_img_id;";
             return $@"DELETE {Tbl.product_features}
                     WHERE ProductCode = @ProductCode
                     AND features_id NOT IN(SELECT value FROM STRING_SPLIT(@features_id, ','))";
+        } 
+
+        internal static string product_combinations_delete()
+        {
+            return $@"DELETE {Tbl.product_combinations}
+                    WHERE ProductCode = @ProductCode
+                    AND combination_id NOT IN(SELECT value FROM STRING_SPLIT(@combination_id, ','))";
         } 
 
         internal static string product_img_select()
@@ -883,6 +921,36 @@ WHERE product_img_id=@product_img_id;";
         }
 
         #endregion
+
+    }
+
+    public class ProductCombinationResDTO
+    {
+        public long? product_combination_id { get; set; }
+        public long? ProductCode { get; set; }
+        public long? combination_id { get; set; }
+        public string combination_name { get; set; }
+        
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public string dose { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string product_combinations_select()
+        {
+            return $@"SELECT b.combination_id, b.combination_name, b.created_by, b.created_datetime	, b.deleted_by	, b.deleted_datetime, b.is_active ,dose 
+                    FROM {Tbl.product_combinations} AS a
+                    LEFT JOIN {Tbl.combination} AS b
+                    ON a.combination_id = b.combination_id
+                    WHERE ProductCode = @ProductCode;";
+        }
+
+        #endregion
+
 
     }
 
@@ -1183,9 +1251,9 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
     }
     public class AddUpdateSaleUnitReqDTO
     {
-
         public long? sale_unit_id { get; set; }
         public string sale_unit_name { get; set; }
+        public string unit_short_name { get; set; }
         public long? created_by { get; set; }
         public DateTime? created_datetime { get; set; }
         public long? deleted_by { get; set; }
@@ -1197,14 +1265,14 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string sale_unit_insert()
         {
             return $@"INSERT INTO {Tbl.sale_unit}
-                    (sale_unit_name, created_by)
-                    VALUES(@sale_unit_name, @created_by);";
+                    (sale_unit_name,unit_short_name, created_by)
+                    VALUES(@sale_unit_name,@unit_short_name, @created_by);";
         }
 
         internal static string sale_unit_update()
         {
             return $@"UPDATE {Tbl.sale_unit}
-                    SET sale_unit_name= @sale_unit_name, is_active = @is_active,
+                    SET sale_unit_name= @sale_unit_name,unit_short_name = @unit_short_name, is_active = @is_active,
                         deleted_by = @deleted_by, deleted_datetime = @deleted_datetime
                         WHERE sale_unit_id = @sale_unit_id;";
         }
@@ -1212,7 +1280,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
 
         internal static string sale_unit_select()
         {
-            return $@"SELECT sale_unit_id, sale_unit_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
+            return $@"SELECT sale_unit_id, sale_unit_name,unit_short_name, created_by, created_datetime, deleted_by, deleted_datetime, is_active
                     FROM {Tbl.sale_unit}
                     WHERE  (@sale_unit_name IS NULL OR  @sale_unit_name = '')OR
                     sale_unit_name  LIKE '%'+@sale_unit_name+'%';";
@@ -1229,5 +1297,59 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         #endregion
     }
 
+    public class AddUpdateManufacturerResDTO
+    {
+        public long? manufacturer_id { get; set; }
+        public string manufacturer_name { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        //Insert Manufacturer
+        internal static string manufacturer_insert()
+        {
+            return $@"INSERT INTO {Tbl.manufacuturer}
+                               (manufacturer_name,created_by)
+                     VALUES (@manufacturer_name,@created_by);";
+        }
+
+        //Update Manufacturer
+        internal static string manufacturer_update()
+        {
+            return $@"UPDATE {Tbl.manufacuturer}
+                     SET manufacturer_name  = @manufacturer_name ,
+                         deleted_by = @deleted_by,
+                         deleted_datetime = @deleted_datetime,
+                         is_active = @is_active
+                        WHERE manufacturer_id = @manufacturer_id;";
+        }
+
+        //Select Manufacturer
+        internal static string manufacturer_select()
+        {
+            return $@"SELECT  manufacturer_id,manufacturer_name,created_by,created_datetime,deleted_by,deleted_datetime,is_active
+                      FROM {Tbl.manufacuturer}
+                      WHERE (@manufacturer_name IS NULL OR @manufacturer_name='') OR 
+                             manufacturer_name LIKE '%' + @manufacturer_name + '%';";
+        }
+
+
+        //Valid Manufacturer 
+        internal static string Validate_manufacturer_select()
+        {
+            return $@"SELECT manufacturer_id
+                      FROM {Tbl.manufacuturer}
+                      WHERE manufacturer_name = @manufacturer_name
+                      AND (@manufacturer_id IS NULL OR manufacturer_id <> @manufacturer_id); ";
+        }
+
+        #endregion
+
+
+    }
 
 }

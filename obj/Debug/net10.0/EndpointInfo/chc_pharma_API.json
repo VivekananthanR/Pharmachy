@@ -1284,6 +1284,239 @@
         }
       }
     },
+    "/api/Clinic/Download_ROL_Excel_Format": {
+      "get": {
+        "tags": [
+          "Clinic"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Clinic/Insert_ROL_excel": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "parameters": [
+          {
+            "name": "rol_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "rol_status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uploaded_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "product_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clinic_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uploaded_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "rol_items",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Rol_Update_Item_ResDTO"
+              }
+            }
+          },
+          {
+            "name": "rol_draft_items",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Rol_Draft_items_ResDTO"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Clinic/Update_Rol_request": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rol_Update_Item_Master_ResDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rol_Update_Item_Master_ResDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Rol_Update_Item_Master_ResDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Clinic/Get_Rol_List": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Rol_Request_ListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Rol_Request_ListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Get_Rol_Request_ListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/AddDays": {
       "post": {
         "tags": [
@@ -10321,9 +10554,32 @@
           "with_prescription": {
             "type": "boolean"
           },
+          "sale_unit_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "uom_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "class_name": {
+            "type": "string",
+            "nullable": true
+          },
           "created_by": {
             "type": "integer",
             "format": "int64"
+          },
+          "sale_eligible": {
+            "type": "string",
+            "nullable": true
           },
           "sub_category": {
             "type": "array",
@@ -10344,6 +10600,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/productimgReqDTO"
+            },
+            "nullable": true
+          },
+          "productCombinationResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCombinationResDTO"
             },
             "nullable": true
           },
@@ -14171,6 +14434,55 @@
         },
         "additionalProperties": false
       },
+      "Get_Rol_Request_ListReqDTO": {
+        "type": "object",
+        "properties": {
+          "search_key": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "rol_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "from_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "to_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Get_Sub_Category_MasterReqDTO": {
         "type": "object",
         "properties": {
@@ -14857,6 +15169,59 @@
         },
         "additionalProperties": false
       },
+      "ProductCombinationResDTO": {
+        "type": "object",
+        "properties": {
+          "product_combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProductImgReqDTO": {
         "type": "object",
         "properties": {
@@ -15285,6 +15650,323 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Rol_Draft_items_ResDTO": {
+        "type": "object",
+        "properties": {
+          "rol_item_draft_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "rol_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "product": {
+            "type": "string",
+            "nullable": true
+          },
+          "department": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouseStock": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderedQty": {
+            "type": "string",
+            "nullable": true
+          },
+          "saleUnit": {
+            "type": "string",
+            "nullable": true
+          },
+          "rolQty": {
+            "type": "string",
+            "nullable": true
+          },
+          "store": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Rol_Update_Item_Master_ResDTO": {
+        "type": "object",
+        "properties": {
+          "rol_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "rol_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploaded_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "uploaded_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "requested_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "requested_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "requested_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approval_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "ordered_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ordered_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "ordered_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "received_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "received_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelled_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelled_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "cancel_remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "rol_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rol_Update_Item_ResDTO"
+            },
+            "nullable": true
+          },
+          "rol_draft_items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rol_Draft_items_ResDTO"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Rol_Update_Item_ResDTO": {
+        "type": "object",
+        "properties": {
+          "rol_item_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "rol_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "warehouse_stock": {
+            "type": "string",
+            "nullable": true
+          },
+          "wanted_qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sale_unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "reject_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "availability": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchase_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "non_availability_notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "supplier_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "expected_arrival_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "received_qty": {
+            "type": "string",
+            "nullable": true
+          },
+          "received_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false

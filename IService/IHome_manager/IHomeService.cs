@@ -46,6 +46,7 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetUOMList(AddUpdateUOMReqDTO obj);
         Task<ResponseDTO> AddUpdateSaleUnit(AddUpdateSaleUnitReqDTO obj);
         Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj);
-
+        Task<ResponseDTO> AddUpdateManufacturer(AddUpdateManufacturerResDTO obj);
+        Task<ResponseDTO> GetManufacturerList(AddUpdateManufacturerResDTO obj);
     }
 }

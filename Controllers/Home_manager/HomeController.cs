@@ -356,6 +356,26 @@ namespace chc_pharma_API.Controllers.Home_manager
         #endregion
 
 
+        #region HttpGet=api/Home/AddUpdateManufacturer
+        [HttpPost("AddUpdateManufacturer"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateManufacturer([FromHeader] string Authorization, AddUpdateManufacturerResDTO obj)
+        {
+
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _homeService.AddUpdateManufacturer(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/GetManufacturerList
+        [HttpPost("GetManufacturer")]
+        public async Task<ActionResult<ResponseDTO>> GetManufacturer(AddUpdateManufacturerResDTO obj)
+        {
+            return await _homeService.GetManufacturerList(obj);
+        }
+        #endregion
+
+
         #region EMR
 
         #region HttpPost=api/Home/EMRAppointmentDetails
