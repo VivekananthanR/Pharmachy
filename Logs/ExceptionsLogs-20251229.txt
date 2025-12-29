@@ -1,0 +1,125 @@
+2025-12-29 11:49:51.508 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":100,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The multi-part identifier "a.ProductId" could not be bound.
+The multi-part identifier "a.ProductCode" could not be bound.
+The multi-part identifier "a.ProductName" could not be bound.
+The multi-part identifier "a.category_id" could not be bound.
+The multi-part identifier "a.sub_category_id" could not be bound.
+The multi-part identifier "a.ProductId" could not be bound.
+The multi-part identifier "a.ProductCode" could not be bound.
+The multi-part identifier "a.ProductName" could not be bound.
+The multi-part identifier "a.ProductFullName" could not be bound.
+The multi-part identifier "a.AlternateProductCode" could not be bound.
+The multi-part identifier "a.UnitDescription" could not be bound.
+The multi-part identifier "a.EANCode" could not be bound.
+The multi-part identifier "a.SeasonCode" could not be bound.
+The multi-part identifier "a.SeasonDescription" could not be bound.
+The multi-part identifier "a.ColorCode" could not be bound.
+The multi-part identifier "a.ColorName" could not be bound.
+The multi-part identifier "a.SizeCode" could not be bound.
+The multi-part identifier "a.SizeDescription" could not be bound.
+The multi-part identifier "a.ToonLabelCode" could not be bound.
+The multi-part identifier "a.ToonLabelDescription" could not be bound.
+The multi-part identifier "a.ManufacturerCode" could not be bound.
+The multi-part identifier "a.ManufacturerName" could not be bound.
+The multi-part identifier "a.ManufacturerCountryCode" could not be bound.
+The multi-part identifier "a.ManufacturerCountryName" could not be bound.
+The multi-part identifier "a.DepartmentCode" could not be bound.
+The multi-part identifier "a.DepartmentName" could not be bound.
+The multi-part identifier "a.DeptAltCode" could not be bound.
+The multi-part identifier "a.DeptShortName" could not be bound.
+The multi-part identifier "a.ClassCode" could not be bound.
+The multi-part identifier "a.ClassName" could not be bound.
+The multi-part identifier "a.category_id" could not be bound.
+The multi-part identifier "a.ClassShortName" could not be bound.
+The multi-part identifier "a.SubClassCode" could not be bound.
+The multi-part identifier "a.SubClassName" could not be bound.
+The multi-part identifier "a.sub_category_id" could not be bound.
+The multi-part identifier "a.EffectiveTaxPercentage" could not be bound.
+The multi-part identifier "a.CentralSalesTax" could not be bound.
+The multi-part identifier "a.LocalSalesTax" could not be bound.
+The multi-part identifier "a.TaxDescription" could not be bound.
+The multi-part identifier "a.SalesPrice" could not be bound.
+The multi-part identifier "a.MRP" could not be bound.
+The multi-part identifier "a.ActiveStatus" could not be bound.
+The multi-part identifier "a.CreatedOn" could not be bound.
+The multi-part identifier "a.ModifiedOn" could not be bound.
+The multi-part identifier "a.TaxCategoryCode" could not be bound.
+The multi-part identifier "a.WebActiveStatus" could not be bound.
+The multi-part identifier "a.SaleUnit" could not be bound.
+The multi-part identifier "a.PurchaseUnit" could not be bound.
+The multi-part identifier "a.ScheduleCode" could not be bound.
+The multi-part identifier "a.ScheduleTypeCode" could not be bound.
+The multi-part identifier "a.ScheduleTypeDescription" could not be bound.
+The multi-part identifier "a.CombinationCode" could not be bound.
+The multi-part identifier "a.CombinationName" could not be bound.
+The multi-part identifier "a.PackageInformation" could not be bound.
+The multi-part identifier "a.HasMultipleUnits" could not be bound.
+The multi-part identifier "a.PriceUOMCode" could not be bound.
+The multi-part identifier "a.PriceUOMDescription" could not be bound.
+The multi-part identifier "a.StockUOMCode" could not be bound.
+The multi-part identifier "a.UOMDescription" could not be bound.
+The multi-part identifier "a.WebSalesPrice" could not be bound.
+The multi-part identifier "a.WebMRP" could not be bound.
+The multi-part identifier "a.ProtectedProduct" could not be bound.
+The multi-part identifier "a.DefaultDiscountPercentage" could not be bound.
+The multi-part identifier "a.LastModifiedOn" could not be bound.
+The multi-part identifier "a.PerUnitSalesPrice" could not be bound.
+The multi-part identifier "a.description" could not be bound.
+The multi-part identifier "a.is_active" could not be bound.
+The multi-part identifier "a.with_prescription" could not be bound.
+The multi-part identifier "u.uom_id" could not be bound.
+The multi-part identifier "u.uom_name" could not be bound.
+The multi-part identifier "s.sale_unit_id" could not be bound.
+The multi-part identifier "s.sale_unit_name" could not be bound.
+The multi-part identifier "s.unit_short_name" could not be bound.
+The multi-part identifier "d.dosage_id" could not be bound.
+The multi-part identifier "d.dosage_name" could not be bound.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 470
+ClientConnectionId:574b1c43-153d-4e32-82ba-273594a1737c
+Error Number:4104,State:1,Class:16
+2025-12-29 12:38:06.765 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":100,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.ObjectDisposedException: The reader has been disposed; this can happen after all data has been consumed
+Object name: 'Dapper.SqlMapper+GridReader'.
+   at Dapper.SqlMapper.GridReader.OnBeforeGrid() in /_/Dapper/SqlMapper.GridReader.cs:line 185
+   at Dapper.SqlMapper.GridReader.ValidateAndMarkConsumed(Type type, Int32& index) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 183
+   at Dapper.SqlMapper.GridReader.ReadAsyncImpl[T](Type type, Boolean buffered) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 169
+   at Dapper.SqlMapper.GridReader.ReadAsync[T](Boolean buffered) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 107
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 95
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 470
+2025-12-29 16:17:45.031 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":4,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'CombinationId'.
+Invalid column name 'CombinationName'.
+Invalid column name 'CombinationId'.
+Invalid column name 'CombinationName'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 497
+ClientConnectionId:2339e2ae-98b5-49b4-8479-11aa3597a68f
+Error Number:207,State:1,Class:16
+2025-12-29 16:18:23.892 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":4,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'CombinationId'.
+Invalid column name 'CombinationName'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 497
+ClientConnectionId:a5090581-21b2-4029-bddd-db873ba7242f
+Error Number:207,State:1,Class:16

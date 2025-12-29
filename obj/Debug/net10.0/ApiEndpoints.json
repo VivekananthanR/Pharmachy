@@ -3132,6 +3132,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "AddUpdateManufacturer",
+    "RelativePath": "api/Home/AddUpdateManufacturer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateManufacturerResDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddUpdateProductImg",
     "RelativePath": "api/Home/AddUpdateProductImg",
     "HttpMethod": "POST",
@@ -3455,6 +3486,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateDoseReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "GetManufacturer",
+    "RelativePath": "api/Home/GetManufacturer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateManufacturerResDTO",
         "IsRequired": true
       }
     ],

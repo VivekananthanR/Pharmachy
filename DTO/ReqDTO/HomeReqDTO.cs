@@ -657,47 +657,69 @@ ORDER BY a.ProductCode ASC";
         #region query
         internal static string product_select(GetProductListReqDTO obj)
         {
-            string condition = $@" (@ProductId = 0 OR ProductId = @ProductId)
-                                AND (@ProductCode = 0 OR ProductCode = @ProductCode)
-                                AND (@ProductName IS NULL OR ProductName LIKE '%'+@ProductName+'%')
-                                AND (@category_id = 0 OR category_id = @category_id)
-                                AND (@sub_category_id = 0 OR sub_category_id = @sub_category_id)
-                                AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
+            string condition = $@" (@ProductId = 0 OR a.ProductId = @ProductId)
+                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                                AND (@ProductName IS NULL OR a.ProductName LIKE '%'+@ProductName+'%')
+                                AND (@category_id = 0 OR a.category_id = @category_id)
+                                AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
+                                AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
+                                
+                                
 
-            string query = $@"SELECT COUNT(1)  as totalRecord 
-                FROM {Tbl.product} 
-                WHERE {condition};
-SELECT ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
-SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
-DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, category_id, ClassShortName, SubClassCode, SubClassName, sub_category_id, 
-SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
-EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
-SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
-PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage, LastModifiedOn,PerUnitSalesPrice ,
-description, is_active, with_prescription
-FROM {Tbl.product}
-WHERE {condition}
-ORDER BY {obj.sortColumn} {obj.orderBy}";
+                     string query = $@"SELECT COUNT(1) AS totalRecord 
 
-            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+                        FROM {Tbl.product} AS a
+
+                        left join {Tbl.uom} as u on a.uom_id = u.uom_id 
+                        left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
+                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
+
+                       WHERE {condition};
+
+                        select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerName, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
+                        SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+                        a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+                        a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
+                        a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
+                        a.description, a.is_active, a.with_prescription,
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name
+
+                        FROM {Tbl.product} AS a
+
+                        left join {Tbl.uom} as u on a.uom_id = u.uom_id 
+                        left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
+                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
+
+                        WHERE {condition}
+                        ORDER BY {obj.sortColumn} {obj.orderBy}";
+
+                        return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
 
         }
 
 
         internal static string product_select()
         {
-            string condition = $@" (@ProductId = 0 OR ProductId = @ProductId)
-                                AND (@ProductCode = 0 OR ProductCode = @ProductCode)";
+            string condition = $@" (@ProductId = 0 OR a.ProductId = @ProductId)
+                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)";
 
-            return $@"SELECT ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
-SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
-DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, category_id, ClassShortName, SubClassCode, SubClassName, sub_category_id, 
-SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
-EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
-SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
-PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage , LastModifiedOn, PerUnitSalesPrice ,
-description, is_active, with_prescription
-FROM {Tbl.product}
+            return $@"select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerName, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
+                        SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+                        a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+                        a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
+                        a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
+                        a.description, a.is_active, a.with_prescription,
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name
+
+                        FROM {Tbl.product} AS a
+
+                        left join {Tbl.uom} as u on a.uom_id = u.uom_id 
+                        left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
+                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id
 WHERE {condition};";
         }
 

@@ -6509,6 +6509,102 @@
         }
       }
     },
+    "/api/Home/AddUpdateManufacturer": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/GetManufacturer": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdateManufacturerResDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/EMRAppointmentDetails": {
       "post": {
         "tags": [
@@ -10399,6 +10495,45 @@
         },
         "additionalProperties": false
       },
+      "AddUpdateManufacturerResDTO": {
+        "type": "object",
+        "properties": {
+          "manufacturer_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "manufacturer_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "AddUpdateSaleUnitReqDTO": {
         "type": "object",
         "properties": {
@@ -10408,6 +10543,10 @@
             "nullable": true
           },
           "sale_unit_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit_short_name": {
             "type": "string",
             "nullable": true
           },
@@ -15169,6 +15308,33 @@
         },
         "additionalProperties": false
       },
+      "ProductCombinationListResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProductCombinationResDTO": {
         "type": "object",
         "properties": {
@@ -15560,6 +15726,44 @@
           },
           "with_prescription": {
             "type": "boolean",
+            "nullable": true
+          },
+          "uom_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "uom_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sale_unit_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "sale_unit_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit_short_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "dosage_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCombinationListResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCombinationListResDTO"
+            },
             "nullable": true
           },
           "productImgReqDTOs": {

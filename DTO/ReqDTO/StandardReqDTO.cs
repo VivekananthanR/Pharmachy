@@ -94,6 +94,17 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string description { get; set; }
         public bool? is_active { get; set; }
         public bool? with_prescription { get; set; }
+
+        public long? uom_id { get; set;}
+        public string uom_name { get; set; }
+        public long? sale_unit_id { get; set; }
+        public string sale_unit_name { get; set; }
+        public string unit_short_name { get; set; }
+        public long? dosage_id { get; set; }
+        public string dosage_name { get; set; }
+
+        public List<ProductCombinationListResDTO> ProductCombinationListResDTOs { get; set; }
+
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
         #region Query
@@ -222,5 +233,35 @@ VALUES
     }
 
 
+    public class ProductCombinationListResDTO   
+    { 
+        public long? ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+
+        public double? MRP { get; set; }
+
+
+
+
+        #region Query
+
+        internal static string product_combinations_select()
+        {
+            return $@"select b.ProductCode , b.ProductName, b.MRP
+                    from {Tbl.product_combinations}  as a
+                    left join {Tbl.product} as b
+                    on a.ProductCode = b.ProductCode
+                    where combination_id in (SELECT value FROM STRING_SPLIT(@combination_id, ','))
+                    and dose in (SELECT value FROM STRING_SPLIT(@dose, ','))
+                    group by b.ProductCode , b.ProductName, b.MRP";
+
+
+        }
+
+        #endregion 
+
+
+    }
 
 }

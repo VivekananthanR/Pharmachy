@@ -467,15 +467,45 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 query = GetProductListReqDTO.product_select(obj);
 
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductList2ResDTO>(query, obj, Ecom_db);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductList2ResDTO>(query, obj, connectionString: Ecom_db);
 
                 if (data != null && data.Any())
                 {
                     foreach (var item in data)
                     {
+                       
                         ProductImgReqDTO productimgObj = new ProductImgReqDTO();
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
+
+                       
+
+                        var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), 
+                                                                new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
+
+                        List<long> combination_id = new List<long>();
+                        List<string> dose = new List<string>();
+
+                        foreach (var obj_sub in combinationList)
+                        {
+                            combination_id.Add(obj_sub.combination_id.Value);
+                            dose.Add(obj_sub.dose);
+                        }
+                        var combination_ids = string.Join(",", combination_id);
+                        var doses = string.Join(",", dose);
+                        query = ProductCombinationListResDTO.product_combinations_select();
+
+                        item.ProductCombinationListResDTOs =  (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
+
+                        foreach (var comb in item.ProductCombinationListResDTOs)
+                        {
+                            ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
+                            productimgObj2.ProductCode = comb.ProductCode.Value;
+                            comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
+                        }
+
+
                     }
                 }
                 var response = new
