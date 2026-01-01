@@ -742,15 +742,15 @@ WHERE {condition};";
         internal static string product_img_insert()
         {
             return $@"INSERT INTO {Tbl.product_img}
-(ProductCode, priority)
-VALUES(@ProductCode, @priority);";
+                        (ProductCode, priority)
+                        VALUES(@ProductCode, @priority);";
         }
 
         internal static string IMG_product_img_update()
         {
             return $@"UPDATE {Tbl.product_img}
-SET img_name=@img_name
-WHERE product_img_id=@product_img_id;";
+                        SET img_name=@img_name
+                        WHERE product_img_id=@product_img_id;";
         }
 
 
@@ -950,25 +950,27 @@ WHERE product_img_id=@product_img_id;";
     {
         public long? product_combination_id { get; set; }
         public long? ProductCode { get; set; }
+        public string dose { get; set; }
         public long? combination_id { get; set; }
         public string combination_name { get; set; }
-        
         public long? created_by { get; set; }
         public DateTime? created_datetime { get; set; }
         public long? deleted_by { get; set; }
         public DateTime? deleted_datetime { get; set; }
-        public string dose { get; set; }
+       
         public bool? is_active { get; set; }
 
         #region Query
 
         internal static string product_combinations_select()
         {
-            return $@"SELECT b.combination_id, b.combination_name, b.created_by, b.created_datetime	, b.deleted_by	, b.deleted_datetime, b.is_active ,dose 
+            return $@"SELECT a.product_combination_id, a.ProductCode, a.dose,
+                             b.combination_id, b.combination_name, b.created_by, b.created_datetime, b.deleted_by, b.deleted_datetime, b.is_active 
+                              
                     FROM {Tbl.product_combinations} AS a
                     LEFT JOIN {Tbl.combination} AS b
                     ON a.combination_id = b.combination_id
-                    WHERE ProductCode = @ProductCode;";
+                    WHERE a.ProductCode = @ProductCode;";
         }
 
         #endregion

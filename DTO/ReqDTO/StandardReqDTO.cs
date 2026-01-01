@@ -3,6 +3,7 @@ using Newtonsoft.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Primitives;
 using chc_pharma_API.Common;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -103,9 +104,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? dosage_id { get; set; }
         public string dosage_name { get; set; }
 
-        public List<ProductCombinationListResDTO> ProductCombinationListResDTOs { get; set; }
-
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+        public List<ProductCombinationResDTO> productCombinationResDTOs { get; set; }
+        public List<VariantsResDTO> variantsResDTOs { get; set; }      
+        public List<RelatedProductListResDTO> RelatedProductListResDTOs { get; set; }
 
         #region Query
         internal static string product_insert()
@@ -118,7 +120,7 @@ SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, Art
 EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
 SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
 PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage)
-VALUES
+VALUES       
 (@ProductCode, @ProductName, @ProductFullName, @AlternateProductCode, @UnitDescription, @EANCode, @SeasonCode, @SeasonDescription, @ColorCode, @ColorName, 
 @SizeCode, @SizeDescription, @ToonLabelCode, @ToonLabelDescription, @ManufacturerCode, @ManufacturerName, @ManufacturerCountryCode, @ManufacturerCountryName,
 @DepartmentCode, @DepartmentName, @DeptAltCode, @DeptShortName, @ClassCode, @ClassName, @category_id, @ClassShortName, @SubClassCode, @SubClassName, @sub_category_id, 
@@ -129,6 +131,125 @@ VALUES
         }
         #endregion
     }
+
+    public class VariantsResDTO
+    {
+        public long? ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public string ManufacturerName { get; set; }
+        public double? MRP { get; set; }
+        public double? SalesPrice { get; set; }
+
+        public long? product_combination_id { get; set; }
+        public string dose { get; set; }
+        public long? combination_id { get; set; }
+        public string combination_name { get; set; }
+
+        public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+        #region Query
+
+        internal static string variants_select()
+        {
+            return $@"  SELECT
+                        a.product_combination_id,
+                        a.dose,
+                        b.ProductCode,
+                        b.ProductName,
+                        b.ManufacturerName,
+                        b.MRP,
+                        b.SalesPrice,
+                        c.combination_id,
+                        c.combination_name
+                    FROM {Tbl.product_combinations} a
+                    INNER JOIN {Tbl.product} b
+                        ON a.ProductCode = b.ProductCode
+                    LEFT JOIN {Tbl.combination} c
+                        ON a.combination_id = c.combination_id
+                    WHERE
+                        a.ProductCode <> @ProductCode  
+                        AND EXISTS (
+                            SELECT 1
+                            FROM {Tbl.product_combinations} base
+                            WHERE base.ProductCode = @ProductCode
+                              AND base.combination_id = a.combination_id
+                              AND base.dose = a.dose )";
+        }
+
+        #endregion 
+    }
+
+
+    public class RelatedProductListResDTO
+    {
+        public long? ProductCode { get; set; }      
+        public string ProductName { get; set; }
+        public string ManufacturerName { get; set; }
+        public double? SalesPrice { get; set; }
+        public double? MRP { get; set; }
+        public string img_name { get; set; }
+       
+            
+
+        #region Query
+
+        internal static string related_products_select()
+        {
+            return $@"  WITH SelectedComb AS (
+                        SELECT DISTINCT combination_id
+                        FROM {Tbl.product_combinations}
+                        WHERE ProductCode = @ProductCode
+                    ),
+                    SelectedCount AS (
+                        SELECT COUNT(*) AS cnt FROM SelectedComb
+                    ),
+                    ProductMatchComb AS (
+                        SELECT pc.ProductCode, pc.combination_id
+                        FROM {Tbl.product_combinations} pc
+                        INNER JOIN SelectedComb sc
+                            ON pc.combination_id = sc.combination_id
+                    )
+                    SELECT TOP 15
+                        b.ProductCode,
+                        b.ProductName,
+                        b.ManufacturerName,
+                        b.SalesPrice,
+                        b.MRP,
+                        c.img_name
+                    FROM {Tbl.product} b
+                    INNER JOIN ProductMatchComb pmc
+                        ON b.ProductCode = pmc.ProductCode
+                    LEFT JOIN {Tbl.product_img} c
+                        ON b.ProductCode = c.ProductCode
+                        AND c.priority = 1
+                    CROSS JOIN SelectedCount sc
+                    WHERE b.is_active = 1
+                      AND b.ProductCode <> @ProductCode
+                    GROUP BY
+                        b.ProductCode,
+                        b.ProductName,
+                        b.ManufacturerName,
+                        b.SalesPrice,
+                        b.MRP,
+                        c.img_name,
+                        sc.cnt
+                    HAVING
+                       
+                        COUNT(DISTINCT pmc.combination_id) = sc.cnt
+                       
+                        AND (
+                            SELECT COUNT(DISTINCT pc2.combination_id)
+                            FROM {Tbl.product_combinations} pc2
+                            WHERE pc2.ProductCode = b.ProductCode
+                        ) = sc.cnt
+                    ORDER BY b.ProductCode DESC;
+                    ";
+
+        }
+
+        #endregion
+    }
+
+    
 
 
     public class SearchCustomerReqDTO
@@ -233,35 +354,7 @@ VALUES
     }
 
 
-    public class ProductCombinationListResDTO   
-    { 
-        public long? ProductCode { get; set; }
-        public string ProductName { get; set; }
-        public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
+    
 
-        public double? MRP { get; set; }
-
-
-
-
-        #region Query
-
-        internal static string product_combinations_select()
-        {
-            return $@"select b.ProductCode , b.ProductName, b.MRP
-                    from {Tbl.product_combinations}  as a
-                    left join {Tbl.product} as b
-                    on a.ProductCode = b.ProductCode
-                    where combination_id in (SELECT value FROM STRING_SPLIT(@combination_id, ','))
-                    and dose in (SELECT value FROM STRING_SPLIT(@dose, ','))
-                    group by b.ProductCode , b.ProductName, b.MRP";
-
-
-        }
-
-        #endregion 
-
-
-    }
-
+    
 }

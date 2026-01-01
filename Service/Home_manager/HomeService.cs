@@ -478,32 +478,47 @@ namespace chc_pharma_API.Service.Home_manager
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
 
-                       
 
-                        var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), 
+                        item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
                                                                 new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
 
+                        //var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
+                        //                                        new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
 
-                        List<long> combination_id = new List<long>();
-                        List<string> dose = new List<string>();
+                        //List<long> combination_id = new List<long>();
+                        //List<string> dose = new List<string>();
 
-                        foreach (var obj_sub in combinationList)
-                        {
-                            combination_id.Add(obj_sub.combination_id.Value);
-                            dose.Add(obj_sub.dose);
-                        }
-                        var combination_ids = string.Join(",", combination_id);
-                        var doses = string.Join(",", dose);
-                        query = ProductCombinationListResDTO.product_combinations_select();
+                        //foreach (var obj_sub in combinationList)
+                        //{
+                        //    combination_id.Add(obj_sub.combination_id.Value);
+                        //    dose.Add(obj_sub.dose);
+                        //}
+                        //var combination_ids = string.Join(",", combination_id);
+                        //var doses = string.Join(",", dose);
+                        //query = ProductCombinationListResDTO.product_combinations_select();
 
-                        item.ProductCombinationListResDTOs =  (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
+                        //item.ProductCombinationListResDTOs =  (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
 
-                        foreach (var comb in item.ProductCombinationListResDTOs)
+
+                        //foreach (var comb in item.ProductCombinationListResDTOs)
+                        //{
+                        //    ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
+                        //    productimgObj2.ProductCode = comb.ProductCode.Value;
+                        //    comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
+                        //}
+
+                        query = VariantsResDTO.variants_select();
+
+                        item.variantsResDTOs = (await _dp.SelectQuery<VariantsResDTO>(query, new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        foreach (var comb in item.variantsResDTOs)
                         {
                             ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
                             productimgObj2.ProductCode = comb.ProductCode.Value;
                             comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
                         }
+
+
+                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(RelatedProductListResDTO.related_products_select(), new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
 
 
                     }

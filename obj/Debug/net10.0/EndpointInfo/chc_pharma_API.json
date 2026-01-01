@@ -15308,33 +15308,6 @@
         },
         "additionalProperties": false
       },
-      "ProductCombinationListResDTO": {
-        "type": "object",
-        "properties": {
-          "productCode": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "productName": {
-            "type": "string",
-            "nullable": true
-          },
-          "productImgReqDTOs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductImgReqDTO"
-            },
-            "nullable": true
-          },
-          "mrp": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "ProductCombinationResDTO": {
         "type": "object",
         "properties": {
@@ -15346,6 +15319,10 @@
           "productCode": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string",
             "nullable": true
           },
           "combination_id": {
@@ -15375,10 +15352,6 @@
           "deleted_datetime": {
             "type": "string",
             "format": "date-time",
-            "nullable": true
-          },
-          "dose": {
-            "type": "string",
             "nullable": true
           },
           "is_active": {
@@ -15759,17 +15732,31 @@
             "type": "string",
             "nullable": true
           },
-          "productCombinationListResDTOs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductCombinationListResDTO"
-            },
-            "nullable": true
-          },
           "productImgReqDTOs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
+            "nullable": true
+          },
+          "productCombinationResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCombinationResDTO"
+            },
+            "nullable": true
+          },
+          "variantsResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantsResDTO"
+            },
+            "nullable": true
+          },
+          "relatedProductListResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedProductListResDTO"
             },
             "nullable": true
           }
@@ -15792,6 +15779,39 @@
             "nullable": true
           },
           "type": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RelatedProductListResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "img_name": {
             "type": "string",
             "nullable": true
           }
@@ -16632,6 +16652,60 @@
             "type": "integer",
             "format": "int32",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VariantsResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "product_combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
