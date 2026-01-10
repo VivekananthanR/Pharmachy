@@ -668,31 +668,34 @@ ORDER BY a.ProductCode ASC";
 
                      string query = $@"SELECT COUNT(1) AS totalRecord 
 
-                        FROM {Tbl.product} AS a
+                      FROM {Tbl.product} AS a
 
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
+                        left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName
 
-                       WHERE {condition};
+                      WHERE {condition};
 
                         select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
-                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerName, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode, a.ManufacturerCountryName,
                         a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
                         SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
                         a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name 
 
-                        FROM {Tbl.product} AS a
+                      FROM {Tbl.product} AS a
 
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
+                        left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName   
 
-                        WHERE {condition}
+                      WHERE {condition}
+
                         ORDER BY {obj.sortColumn} {obj.orderBy}";
 
                         return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
@@ -713,19 +716,22 @@ ORDER BY a.ProductCode ASC";
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name 
 
                         FROM {Tbl.product} AS a
 
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id
-WHERE {condition};";
+                        left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName     
+
+                        WHERE {condition};";
         }
 
         #endregion
 
     }
+
 
     public class ProductImgReqDTO
     {
@@ -820,7 +826,7 @@ WHERE {condition};";
     {
         public long ProductCode { get; set; }
         public string ProductName { get; set; }
-        public long? ManufacturerCode { get; set; }
+        //public long? ManufacturerCode { get; set; }
         public string ManufacturerName { get; set; }
         public string HSNCode { get; set; }
         public double EffectiveTaxPercentage { get; set; }
@@ -853,10 +859,11 @@ WHERE {condition};";
         internal static string product_insert()
         {
             return $@"INSERT INTO {Tbl.product}
-                        (ProductName, ManufacturerCode, ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
+                        (ProductName,ManufacturerName, HSNCode, EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax,
                         SaleUnit, SalesPrice, MRP, CombinationCode, CombinationName, PurchaseUnit, PerUnitSalesPrice, DefaultDiscountPercentage,
                         description, created_by, with_prescription, is_active, sale_unit_id, uom_id, dosage_id, class_name, sale_eligible)
-                        VALUES(@ProductName, @ManufacturerCode, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
+
+                        VALUES (@ProductName, @ManufacturerName, @HSNCode, @EffectiveTaxPercentage, @CentralSalesTax, @LocalSalesTax,
                          @SaleUnit, @SalesPrice, @MRP, @CombinationCode, @CombinationName, @PurchaseUnit, @PerUnitSalesPrice, @DefaultDiscountPercentage,
                          @description, @created_by , @with_prescription, @is_active, @sale_unit_id, @uom_id, @dosage_id, @class_name, @sale_eligible);";
         }
@@ -864,7 +871,7 @@ WHERE {condition};";
         internal static string product_update()
         {
             return $@"UPDATE {Tbl.product}
-                        SET ProductName = @ProductName, ManufacturerCode = @ManufacturerCode, ManufacturerName = @ManufacturerName, HSNCode = @HSNCode,
+                        SET ProductName = @ProductName,ManufacturerName=@ManufacturerName HSNCode = @HSNCode,
                         EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
                         SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
@@ -872,6 +879,12 @@ WHERE {condition};";
                         sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible
                         WHERE ProductCode = @ProductCode";
         }
+        //internal static string manufacturer_insert()
+        //{
+        //    return $@"INSERT INTO {Tbl.manufacturer} (manufacturer_name,created_by,)
+        //                        VALUES (@manufacturer_name, @created_by)";
+        //}
+
 
         internal static string product_sub_category_insert()
         {
@@ -1336,7 +1349,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         //Insert Manufacturer
         internal static string manufacturer_insert()
         {
-            return $@"INSERT INTO {Tbl.manufacuturer}
+            return $@"INSERT INTO {Tbl.manufacturer}
                                (manufacturer_name,created_by)
                      VALUES (@manufacturer_name,@created_by);";
         }
@@ -1344,7 +1357,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         //Update Manufacturer
         internal static string manufacturer_update()
         {
-            return $@"UPDATE {Tbl.manufacuturer}
+            return $@"UPDATE {Tbl.manufacturer}
                      SET manufacturer_name  = @manufacturer_name ,
                          deleted_by = @deleted_by,
                          deleted_datetime = @deleted_datetime,
@@ -1356,7 +1369,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string manufacturer_select()
         {
             return $@"SELECT  manufacturer_id,manufacturer_name,created_by,created_datetime,deleted_by,deleted_datetime,is_active
-                      FROM {Tbl.manufacuturer}
+                      FROM {Tbl.manufacturer}
                       WHERE (@manufacturer_name IS NULL OR @manufacturer_name='') OR 
                              manufacturer_name LIKE '%' + @manufacturer_name + '%';";
         }
@@ -1366,7 +1379,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string Validate_manufacturer_select()
         {
             return $@"SELECT manufacturer_id
-                      FROM {Tbl.manufacuturer}
+                      FROM {Tbl.manufacturer}
                       WHERE manufacturer_name = @manufacturer_name
                       AND (@manufacturer_id IS NULL OR manufacturer_id <> @manufacturer_id); ";
         }

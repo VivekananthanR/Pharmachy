@@ -34,5 +34,7 @@
         public static string WS_SUCCESS = "SUCCESS";
         public static string WS_FAILURE = "FAILURE";
 
+        public static string UnAuthorized = "UnAuthorized";
+
     }
 }

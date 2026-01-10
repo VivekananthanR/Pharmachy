@@ -4820,6 +4820,39 @@
         }
       }
     },
+    "/api/Geocoding/GetReviewsByPlaceId": {
+      "get": {
+        "tags": [
+          "Geocoding"
+        ],
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/Geocoding/GetAllBranchReviews": {
+      "get": {
+        "tags": [
+          "Geocoding"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Home/AddandUpdateCategory": {
       "post": {
         "tags": [
@@ -5535,6 +5568,83 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/Get_Recent_View_Product": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/GetBuyItAgainProducts": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -7369,6 +7479,102 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/ReviewReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/AddUpdateProductReviews": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/GetProductReview": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductReviewReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductReviewReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetProductReviewReqDTO"
               }
             }
           }
@@ -10625,11 +10831,6 @@
           },
           "productName": {
             "type": "string",
-            "nullable": true
-          },
-          "manufacturerCode": {
-            "type": "integer",
-            "format": "int64",
             "nullable": true
           },
           "manufacturerName": {
@@ -14215,6 +14416,21 @@
         },
         "additionalProperties": false
       },
+      "GetProductReviewReqDTO": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "GetProductsReqDTO": {
         "type": "object",
         "additionalProperties": false
@@ -15308,6 +15524,39 @@
         },
         "additionalProperties": false
       },
+      "ProductCombinationListResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProductCombinationResDTO": {
         "type": "object",
         "properties": {
@@ -15463,14 +15712,6 @@
             "nullable": true
           },
           "toonLabelDescription": {
-            "type": "string",
-            "nullable": true
-          },
-          "manufacturerCode": {
-            "type": "string",
-            "nullable": true
-          },
-          "manufacturerName": {
             "type": "string",
             "nullable": true
           },
@@ -15732,6 +15973,15 @@
             "type": "string",
             "nullable": true
           },
+          "manufacturer_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "manufacturer_name": {
+            "type": "string",
+            "nullable": true
+          },
           "productImgReqDTOs": {
             "type": "array",
             "items": {
@@ -15739,10 +15989,10 @@
             },
             "nullable": true
           },
-          "productCombinationResDTOs": {
+          "productCombinationListResDTO": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProductCombinationResDTO"
+              "$ref": "#/components/schemas/ProductCombinationListResDTO"
             },
             "nullable": true
           },
@@ -15759,6 +16009,88 @@
               "$ref": "#/components/schemas/RelatedProductListResDTO"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductReviewImgReqDTO": {
+        "type": "object",
+        "properties": {
+          "product_review_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "file_name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductReviewReqDTO": {
+        "type": "object",
+        "properties": {
+          "review_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_review_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_ratings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "review_title": {
+            "type": "string",
+            "nullable": true
+          },
+          "review_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchase_verified": {
+            "type": "boolean"
+          },
+          "review_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "patient_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "profile_img": {
+            "type": "string",
+            "nullable": true
+          },
+          "review_product_images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductReviewImgReqDTO"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecentlyViewedReqDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false
