@@ -3013,23 +3013,23 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\APP Developer\\.nuget\\packages\\": {},
+    "C:\\Users\\admin\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\Project\\API\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
+      "projectUniqueName": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
       "projectName": "chc_pharma_API",
-      "projectPath": "D:\\Project\\API\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
-      "packagesPath": "C:\\Users\\APP Developer\\.nuget\\packages\\",
-      "outputPath": "D:\\Project\\API\\CHC-Pharmacy-Healthcare-API\\obj\\",
+      "projectPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
+      "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
+      "outputPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\APP Developer\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
