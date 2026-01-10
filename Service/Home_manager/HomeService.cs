@@ -4,6 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
@@ -17,14 +18,16 @@ namespace chc_pharma_API.Service.Home_manager
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService)
+        public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IHttpContextAccessor httpContextAccessor)
         {
             _dp = dp;
             _config = config;
             _tokenService = tokenService;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
+            _httpContextAccessor = httpContextAccessor;
         }
 
         public async Task<ResponseDTO> AddandUpdateCategory(CategoryReqDTO obj)
@@ -465,17 +468,65 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+
                 query = GetProductListReqDTO.product_select(obj);
 
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductList2ResDTO>(query, obj, Ecom_db);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductList2ResDTO>(query, obj, connectionString: Ecom_db);
 
                 if (data != null && data.Any())
                 {
                     foreach (var item in data)
                     {
+                       
                         ProductImgReqDTO productimgObj = new ProductImgReqDTO();
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
+
+
+                        //item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
+                        //                                        new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
+                        var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
+                                                                new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
+                        List<long> combination_id = new List<long>();
+                        List<string> dose = new List<string>();
+
+                        foreach (var obj_sub in combinationList)
+                        {
+                            combination_id.Add(obj_sub.combination_id.Value);
+                            dose.Add(obj_sub.dose);
+                        }
+                        var combination_ids = string.Join(",", combination_id);
+                        var doses = string.Join(",", dose);
+                        query = ProductCombinationListResDTO.product_combinations_select();
+
+                        item.ProductCombinationListResDTO = (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { ProductCode = item.ProductCode, dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
+
+
+                        //foreach (var comb in item.ProductCombinationListResDTOs)
+                        //{
+                        //    ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
+                        //    productimgObj2.ProductCode = comb.ProductCode.Value;
+                        //    comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
+                        //}
+
+                        query = VariantsResDTO.variants_select();
+
+                        item.variantsResDTOs = (await _dp.SelectQuery<VariantsResDTO>(query, new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        foreach (var comb in item.variantsResDTOs)
+                        {
+                            ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
+                            productimgObj2.ProductCode = comb.ProductCode.Value;
+                            comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
+                        }
+
+
+                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(RelatedProductListResDTO.related_products_select(), new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
+
+
                     }
                 }
                 var response = new
@@ -548,6 +599,102 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+        //Recently Added Products STORE / UPDATE
+        public async Task<ResponseDTO> Get_Recent_View_Product(RecentlyViewedReqDTO obj)
+        {
+            try
+            {
+                var user = _httpContextAccessor.HttpContext?.User;
+
+                if (user == null)
+                    return new ResponseDTO(false, ResponseMessage.UnAuthorized);
+
+                var patientIdClaim = user.FindFirst("id")?.Value;
+
+                if (string.IsNullOrEmpty(patientIdClaim))
+                    return new ResponseDTO(false, ResponseMessage.UnAuthorized);
+
+                long patient_id = Convert.ToInt64(patientIdClaim);
+
+                string patientCheckQuery = $@"SELECT COUNT(1)
+                                                FROM {Tbl.patients}
+                                                WHERE patient_id = @patient_id";
+
+                int count = await _dp.Execute(patientCheckQuery,new { patient_id }, Ecom_db);
+
+                if (count == 0)
+                {
+                    return new ResponseDTO(false, "Invalid patient");
+                };
+
+                string upsertQuery = $@"
+                                        IF EXISTS (
+                                            SELECT 1 FROM {Tbl.recently_view_product}
+                                            WHERE patient_id = @patient_id AND ProductCode = @ProductCode
+                                        )
+                                        BEGIN
+                                            UPDATE {Tbl.recently_view_product}
+                                            SET viewed_datetime = GETDATE()
+                                            WHERE patient_id = @patient_id AND ProductCode = @ProductCode
+                                        END
+                                        ELSE
+                                        BEGIN
+                                            INSERT INTO {Tbl.recently_view_product} (patient_id, ProductCode)
+                                            VALUES (@patient_id, @ProductCode)
+                                        END";
+
+                await _dp.Execute( upsertQuery,new { patient_id = patient_id, ProductCode = obj.ProductCode }, Ecom_db);
+
+                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( RecentlyViewedProductResDTO.RecentlyViewedProducts(),  new { patient_id }, Ecom_db)).ToList();
+
+                return new ResponseDTO(new
+                {
+                    totalCount = items.Count,
+                    items
+                });
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("ViewProductAndGetRecent", ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+
+        // BUY-IT-AGAIN Product list
+        public async Task<ResponseDTO> GetBuyItAgainProducts()
+        {
+            try
+            {
+                var user = _httpContextAccessor.HttpContext?.User;
+
+                if (user == null || !user.Identity.IsAuthenticated)
+                    return new ResponseDTO(false, ResponseMessage.UnAuthorized);
+
+                var patientIdClaim = user.FindFirst("id")?.Value;
+
+                if (string.IsNullOrEmpty(patientIdClaim))
+                    return new ResponseDTO(false, ResponseMessage.UnAuthorized);
+
+                long patient_id = Convert.ToInt64(patientIdClaim);
+
+                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>(BuyItAgainProductResDTO.buy_it_again_select(), Ecom_db)).ToList();
+
+                return new ResponseDTO(new
+                {
+                    totalCount = items.Count,
+                    items
+                });
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("GetBuyItAgainProducts", ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+
+
 
 
 

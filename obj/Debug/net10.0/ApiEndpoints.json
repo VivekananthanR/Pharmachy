@@ -2826,6 +2826,16 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
+    "Method": "GetAllBranchReviews",
+    "RelativePath": "api/Geocoding/GetAllBranchReviews",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
     "Method": "GetLatLngFromAddress",
     "RelativePath": "api/Geocoding/GetLatLngFromAddress",
     "HttpMethod": "GET",
@@ -2849,6 +2859,22 @@
         "StatusCode": 200
       }
     ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
+    "Method": "GetReviewsByPlaceId",
+    "RelativePath": "api/Geocoding/GetReviewsByPlaceId",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "placeId",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
@@ -3132,6 +3158,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "AddUpdateManufacturer",
+    "RelativePath": "api/Home/AddUpdateManufacturer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateManufacturerResDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "AddUpdateProductImg",
     "RelativePath": "api/Home/AddUpdateProductImg",
     "HttpMethod": "POST",
@@ -3328,6 +3385,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "Get_Recent_View_Product",
+    "RelativePath": "api/Home/Get_Recent_View_Product",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.RecentlyViewedReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "Get_Sub_Category_Master",
     "RelativePath": "api/Home/Get_Sub_Category_Master",
     "HttpMethod": "POST",
@@ -3356,6 +3439,26 @@
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "Get_Suppliers_mast",
     "RelativePath": "api/Home/Get_Suppliers_mast",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "GetBuyItAgainProducts",
+    "RelativePath": "api/Home/GetBuyItAgainProducts",
     "HttpMethod": "GET",
     "IsController": true,
     "Order": 0,
@@ -3455,6 +3558,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateDoseReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "GetManufacturer",
+    "RelativePath": "api/Home/GetManufacturer",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdateManufacturerResDTO",
         "IsRequired": true
       }
     ],
@@ -4093,6 +4222,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "AddUpdateProductReviews",
+    "RelativePath": "api/Order/AddUpdateProductReviews",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ProductReviewReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
     "Method": "AddUpdateReviews",
     "RelativePath": "api/Order/AddUpdateReviews",
     "HttpMethod": "POST",
@@ -4299,6 +4454,32 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.OrderReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Order_manager.OrderController",
+    "Method": "GetProductReview",
+    "RelativePath": "api/Order/GetProductReview",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GetProductReviewReqDTO",
         "IsRequired": true
       }
     ],

@@ -52,12 +52,12 @@ namespace chc_pharma_API.Common
                 // Local
                 if (db == "ecom")
                 {
-                    return "Server=DESKTOP-K6B12IN\\SQLEXPRESS; Initial Catalog = chc_pharma_DB; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
+                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
 
                 }
                 if (db == "emr")
                 {
-                    return "Server=DESKTOP-K6B12IN\\SQLEXPRESS; Initial Catalog = chc_pharma_emr; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
+                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_emr; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
                 }
                 else return "";
             }

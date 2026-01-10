@@ -65,4 +65,6 @@ namespace chc_pharma_API.DTO.ResDTO
         public List<AppointmentDateReqDTO> appointment_Dates {  get; set; } 
     }
 
+   
+
 }

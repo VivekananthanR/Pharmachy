@@ -39,6 +39,7 @@
         public static readonly string product_img = "tbl_product_img";
         public static readonly string product_features = "tbl_product_features";
         public static readonly string product_combinations = "tbl_product_combinations";
+        public static readonly string recently_view_product = "tbl_recently_view_product";
         public static readonly string cart = "tbl_cart";
 
 
@@ -46,6 +47,8 @@
         public static readonly string order_items = "tbl_order_items";
         public static readonly string delivery_details = "tbl_delivery_details";
         public static readonly string review = "tbl_review";
+        public static readonly string product_order_review = "tbl_product_order_review";
+        public static readonly string product_reivew_img = "tbl_product_review_img";
 
 
         public static readonly string consultation_bookings = "tbl_consultation_bookings";
@@ -84,7 +87,7 @@
         public static readonly string dose = "tbl_dose";
         public static readonly string uom = "tbl_uom";
         public static readonly string sale_unit = "tbl_sale_unit";
-        public static readonly string manufacuturer = "tbl_manufacturer";
+        public static readonly string manufacturer = "tbl_manufacturer";
 
         public static readonly string EMR_user_master = "tbl_user_master";
         public static readonly string EMR_patients = "tbl_patients";

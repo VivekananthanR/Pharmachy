@@ -5,6 +5,7 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IHome_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace chc_pharma_API.Controllers.Home_manager
 {
@@ -144,7 +145,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         
         #region HttpPost=api/Home/GetProductList
         [HttpPost("GetProductList")]
-        public async Task<ActionResult<ResponseDTO>> GetProductList(GetProductListReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> GetProductList([FromBody] GetProductListReqDTO obj)
         {
             return await _homeService.GetProductList(obj);
         }
@@ -157,6 +158,28 @@ namespace chc_pharma_API.Controllers.Home_manager
         {
             return await _homeService.Get_Product_List_Master(obj);
         }
+        #endregion
+
+
+        #region HttpPost=api/Home/Get_Recent_View_Product
+        [Authorize]
+        [HttpPost("Get_Recent_View_Product")]
+        public async Task<ActionResult<ResponseDTO>> Get_Recent_View_Product ([FromBody] RecentlyViewedReqDTO obj)
+        {
+            return await _homeService.Get_Recent_View_Product(obj);
+        }
+
+        #endregion
+
+        #region HttpGet=api/Home/GetBuyItAgainProducts
+        [Authorize]
+        [HttpGet("GetBuyItAgainProducts")]
+        public async Task<ActionResult<ResponseDTO>> GetBuyItAgainProducts()
+        {
+            
+            return await _homeService.GetBuyItAgainProducts();
+        }
+
         #endregion
 
 

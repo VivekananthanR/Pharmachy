@@ -265,7 +265,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class ReviewReqDTO
     {
-        public long review_id { get; set; }
+        public long review_id { get; set; } 
         public long? order_id { get; set; }
         public long? patient_id { get; set; }
         public long? delivery_id { get; set; }
@@ -323,8 +323,178 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
-    public class OrderDetailsReqDTO
+    //Product Order Review 
+
+    public class ProductReviewReqDTO    
     {
+        public long? review_id { get; set; }
+        public long? ProductCode { get; set; }
+
+        public long? product_review_id { get; set; }
+        public int product_ratings { get; set; }
+        public string review_title { get; set; }
+        public string review_description { get; set; }
+
+        public bool purchase_verified { get; set; }
+        public DateTime review_datetime { get; set; } = DateTime.UtcNow;
+        public bool is_active { get; set; }
+
+        public string patient_name { get; set; }
+        public string profile_img { get; set; }
+
+        public List<ProductReviewImgReqDTO> review_product_images { get; set; }
+
+
+
+        #region Query
+        internal static string tbl_product_review_select()
+        {
+            return $@"
+        SELECT product_review_id
+        FROM {Tbl.product_order_review}
+        WHERE 
+            review_id = @review_id
+        AND ProductCode = @ProductCode
+        AND is_active = 1
+    ";
+        }
+
+        internal static string product_review_insert()
+        {
+            return $@"
+            INSERT INTO {Tbl.product_order_review}
+            (
+             review_id,
+            ProductCode,
+            product_ratings,
+            review_title,
+            review_description,
+            purchase_verified,
+            review_datetime,
+            is_active
+            )
+            VALUES
+            (@review_id,
+            @ProductCode,
+            @product_ratings,
+            @review_title,
+            @review_description,
+            @purchase_verified,
+            GETDATE(),
+            1
+            )";
+        }
+
+        internal static string product_review_update()
+        {
+            return $@"
+            UPDATE {Tbl.product_order_review}
+           SET
+            product_ratings    = @product_ratings,
+            review_title       = @review_title,
+            review_description = @review_description,
+            purchase_verified  = @purchase_verified,
+            is_active          = 1
+        WHERE product_review_id = @product_review_id
+        ";
+        }
+ 
+        #endregion
+    }
+
+
+    public class GetProductReviewReqDTO
+    {
+        public long? review_id { get; set; }
+        public long ProductCode { get; set; }
+
+        #region Query
+
+        internal static string product_review_get()
+        {
+            return $@"
+        SELECT
+            a.product_review_id,
+            a.review_id,
+            a.ProductCode,
+            a.product_ratings,
+            a.review_title,
+            a.review_description,
+            a.purchase_verified,
+            a.review_datetime,
+            c.profile_img,
+            c.patient_name
+        FROM {Tbl.product_order_review} a
+        LEFT JOIN {Tbl.review} b
+            ON a.review_id = b.review_id
+        LEFT JOIN {Tbl.patients} c
+            ON b.patient_id = c.patient_id
+        WHERE a.is_active = 1
+          AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+          AND (@review_id = 0 OR a.review_id = @review_id)
+        ORDER BY a.review_datetime DESC";
+        }
+
+        #endregion
+    }
+
+    public class ProductReviewImgReqDTO
+    {
+        public long product_review_id { get; set; }
+        public string file_name { get; set; }
+
+        #region Query
+
+        internal static string product_review_image_get()
+        {
+            return $@"
+        SELECT
+            product_review_img_id,
+            product_review_id,
+            file_name
+        FROM {Tbl.product_reivew_img}
+        WHERE is_active = 1
+          AND is_visible = 1
+          AND (@product_review_id = 0 OR product_review_id = @product_review_id)";
+        }
+
+        internal static string product_review_image_insert()
+        {
+            return $@"
+        INSERT INTO {Tbl.product_reivew_img}
+        (
+            product_review_id,
+            file_name,
+            is_visible,
+            is_active
+        )
+        VALUES
+        (
+            @product_review_id,
+            @file_name,
+            1,
+            1
+        )";
+        }
+
+
+        internal static string product_review_img_delete()
+        {
+            return $@"
+        UPDATE {Tbl.product_reivew_img}
+        SET
+            is_active = 0,
+            is_visible = 0
+        WHERE product_review_id = @product_review_id
+          AND is_active = 1";
+        }
+
+        #endregion
+
+    }
+
+    public class OrderDetailsReqDTO
+        {
         public long order_id { get; set; }
         public string patient_name { get; set; }
         public string order_status { get; set; }
@@ -394,7 +564,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE a.is_active = 1
                     AND a.order_id = @order_id;";
         }
-
+       
     }
 
     public class OrderDetailsResDTO

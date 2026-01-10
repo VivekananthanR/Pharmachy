@@ -209,13 +209,13 @@ namespace chc_pharma_API.Service.Standard_api
                                         ? ToonLabelDescription.GetString()
                                         : string.Empty,
 
-                                    ManufacturerCode = item.TryGetValue("ManufacturerCode", out var ManufacturerCode)
-                                        ? ManufacturerCode.GetString()
-                                        : string.Empty,
+                                    //ManufacturerCode = item.TryGetValue("ManufacturerCode", out var ManufacturerCode)
+                                    //    ? ManufacturerCode.GetString()
+                                    //    : string.Empty,
 
-                                    ManufacturerName = item.TryGetValue("ManufacturerName", out var ManufacturerName)
-                                        ? ManufacturerName.GetString()
-                                        : string.Empty,
+                                    //ManufacturerName = item.TryGetValue("ManufacturerName", out var ManufacturerName)
+                                    //    ? ManufacturerName.GetString()
+                                    //    : string.Empty,
 
                                     ManufacturerCountryCode = item.TryGetValue("ManufacturerCountryCode", out var ManufacturerCountryCode)
                                         ? ManufacturerCountryCode.GetString()

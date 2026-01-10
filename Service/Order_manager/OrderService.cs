@@ -334,6 +334,116 @@ namespace chc_pharma_API.Service.Order_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        //Product-Review
+        public async Task<ResponseDTO> AddUpdateProductReviews(ProductReviewReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            int changed = 0;
+
+            try
+            {
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+                if (obj.ProductCode == null)
+                    return new ResponseDTO(false, "ProductCode request");
+
+                query = ProductReviewReqDTO.tbl_product_review_select();
+                bool exists = (await _dp.SelectQuery<dynamic>(
+                                    query, obj, Ecom_db)).Any();
+
+                long productReviewId;
+
+                if (exists)
+                {
+                    query = ProductReviewReqDTO.product_review_update();
+                    changed = await _dp.Execute(query, obj, Ecom_db);
+                    productReviewId = (long)obj.product_review_id;
+                }
+                else
+                {
+                    query = ProductReviewReqDTO.product_review_insert();
+                    productReviewId = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    changed = productReviewId > 0 ? 1 : 0;
+                }
+
+                
+                if (changed > 0 &&
+                    obj.review_product_images != null &&
+                    obj.review_product_images.Any())
+                {
+                    if (exists)
+                    {
+                        await _dp.Execute(
+                            ProductReviewImgReqDTO.product_review_img_delete(),
+                            new { product_review_id = productReviewId },
+                            Ecom_db);
+                    }
+
+                    foreach (var img in obj.review_product_images)
+                    {
+                        if (string.IsNullOrWhiteSpace(img.file_name))
+                            continue;
+
+                        await _dp.Execute(
+                            ProductReviewImgReqDTO.product_review_image_insert(),
+                            new
+                            {
+                                product_review_id = productReviewId,
+                                img.file_name
+                            },
+                            Ecom_db);
+                    }
+                }
+
+                return new ResponseDTO(
+                    true,
+                    exists ? ResponseMessage.Updated_Successfully
+                           : ResponseMessage.Saved_Successfully
+                );
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+
+        public async Task<ResponseDTO> GetProductReview(GetProductReviewReqDTO obj)
+        {
+            try
+            {
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+
+                var reviews = (await _dp.SelectQuery<ProductReviewReqDTO>(
+                                GetProductReviewReqDTO.product_review_get(),
+                                obj, Ecom_db)).ToList();
+
+                if (!reviews.Any())
+                    return new ResponseDTO(false, ResponseMessage.Results_NotFound);
+
+                var images = (await _dp.SelectQuery<ProductReviewImgReqDTO>(
+                                GetProductReviewReqDTO.product_review_get(),
+                                obj, Ecom_db)).ToList();
+
+                foreach (var review in reviews)
+                {
+                    review.review_product_images = images
+                        .Where(x => x.product_review_id == review.product_review_id)
+                        .ToList();
+                }
+
+                return new ResponseDTO(reviews);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+
+
         public async Task<ResponseDTO> PlaceOrder(OrderReqDTO Obj)
         {
             ErrorMessage = string.Empty;
