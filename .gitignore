@@ -6,3 +6,4 @@ obj/Release/net10.0/chc_pharma_API.assets.cache
 obj/Release/net10.0/chc_pharma_API.csproj.AssemblyReference.cache
 obj/Release/net10.0/chc_pharma_API.GeneratedMSBuildEditorConfig.editorconfig
 obj/Release/net10.0/rpswa.dswa.cache.json
+*.vsidx

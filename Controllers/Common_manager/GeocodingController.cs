@@ -10,8 +10,6 @@ namespace chc_pharma_API.Controllers.Common_manager
     [ApiController]
     public class GeocodingController : ControllerBase
     {
-
-
         private readonly IGeocodingService _geocodingService;
 
         public GeocodingController(IGeocodingService geocodingService)
