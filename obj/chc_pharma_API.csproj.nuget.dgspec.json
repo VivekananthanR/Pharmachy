@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj": {}
+    "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj": {}
   },
   "projects": {
-    "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj": {
+    "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
+        "projectUniqueName": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
         "projectName": "chc_pharma_API",
-        "projectPath": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
-        "packagesPath": "C:\\Users\\Administrator\\.nuget\\packages\\",
-        "outputPath": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\obj\\",
+        "projectPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\chc_pharma_API.csproj",
+        "packagesPath": "C:\\Users\\admin\\.nuget\\packages\\",
+        "outputPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\Administrator\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\admin\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,6 +26,7 @@
         ],
         "sources": {
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "C:\\Program Files\\dotnet\\library-packs": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
