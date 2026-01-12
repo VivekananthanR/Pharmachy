@@ -1,4 +1,6 @@
-﻿using chc_pharma_API.DTO.ResDTO;
+﻿using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using static chc_pharma_API.Service.Common_manager.GeocodingService;
 
 namespace chc_pharma_API.IService.ICommon_manager
 {
@@ -8,9 +10,8 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<(double? lat, double? lng, string error)> GetLatLngFromAddressAsync(string address);
 
         //Review Api
-        Task<ResponseDTO> GetReviewsByPlaceId(string placeId);
-
-        Task<ResponseDTO> GetAllBranchReviews(List<(string Name, string PlaceId)> branches);
+        Task<List<BranchPlaceDTO>> GetBranchPlaceIds();
+        Task<ResponseDTO> GetAllBranchReviews(GoogleReviewsReqDTO req);
 
 
     }
