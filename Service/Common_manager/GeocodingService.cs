@@ -18,16 +18,16 @@ namespace chc_pharma_API.Service.Common_manager
         private readonly string _apiKey;
         private readonly string _geocodingUrl = "https://maps.googleapis.com/maps/api/geocode/json";
 
-        private readonly string _textsearchurl ="https://maps.googleapis.com/maps/api/place/textsearch/json";
+        private readonly string _textsearchurl = "https://maps.googleapis.com/maps/api/place/textsearch/json";
 
-        private readonly string _placeidurl ="https://maps.googleapis.com/maps/api/place/details/json";
+        private readonly string _placeidurl = "https://maps.googleapis.com/maps/api/place/details/json";
 
 
-        public GeocodingService(HttpClient httpClient, IConfiguration configuration )
+        public GeocodingService(HttpClient httpClient, IConfiguration configuration)
         {
             _httpClient = httpClient;
             _apiKey = configuration["GoogleMaps:ApiKey"]; // Load API Key from appsettings.json
-           
+
         }
 
 
@@ -178,13 +178,17 @@ namespace chc_pharma_API.Service.Common_manager
                     var name = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : string.Empty;
 
                     var placeId = item.TryGetProperty("place_id", out var placeIdEl) ? placeIdEl.GetString() : string.Empty;
+                    var rating = item.TryGetProperty("rating", out var ratingEl) ? ratingEl.GetDouble() : 0;
+                    var user_ratings_total = item.TryGetProperty("user_ratings_total", out var user_ratings_totalEl) ? user_ratings_totalEl.GetInt64() : 0;
 
-                    if (!string.IsNullOrWhiteSpace(placeId)) 
+                    if (!string.IsNullOrWhiteSpace(placeId))
                     {
                         list.Add(new BranchPlaceDTO
                         {
                             BranchName = name,
-                            PlaceId = placeId
+                            PlaceId = placeId,
+                            rating = rating,
+                            user_ratings_total = user_ratings_total
                         });
                     }
                 }
@@ -221,7 +225,7 @@ namespace chc_pharma_API.Service.Common_manager
                         allReviews.Add(review);
                     }
                 }
-         
+
                 if (!string.IsNullOrWhiteSpace(obj.BranchName))
                 {
                     allReviews = allReviews.Where(r => r.BranchName != null && r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -236,11 +240,14 @@ namespace chc_pharma_API.Service.Common_manager
                     _ => allReviews.OrderBy(r => r.ReviewTime)
                 };
 
-                var pagedData = ordered .Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize) .ToList();
+
+                var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
 
                 return new ResponseDTO(new
-                {                 
-                    Data = pagedData
+                {
+                    totalreviewCount = branches.Sum(x => x.user_ratings_total),
+                    average_ratings = branches.Sum(x => x.rating) / branches.Count(),
+                    items = pagedData
                 });
             }
             catch (Exception ex)
@@ -290,13 +297,15 @@ namespace chc_pharma_API.Service.Common_manager
                 }
             }
 
-            return  reviews;
+            return reviews;
         }
 
         public class BranchPlaceDTO
         {
             public string BranchName { get; set; }
             public string PlaceId { get; set; }
+            public double? rating { get; set; }
+            public long? user_ratings_total { get; set; }
         }
 
         internal class GoogleReviewDTO
