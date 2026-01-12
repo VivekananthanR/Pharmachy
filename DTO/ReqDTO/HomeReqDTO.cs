@@ -871,7 +871,7 @@ ORDER BY a.ProductCode ASC";
         internal static string product_update()
         {
             return $@"UPDATE {Tbl.product}
-                        SET ProductName = @ProductName,ManufacturerName=@ManufacturerName HSNCode = @HSNCode,
+                        SET ProductName = @ProductName,ManufacturerName=@ManufacturerName,
                         EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
                         SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
