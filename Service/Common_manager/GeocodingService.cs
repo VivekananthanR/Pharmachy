@@ -204,16 +204,17 @@ namespace chc_pharma_API.Service.Common_manager
                 var branches = await GetBranchPlaceIds();
                 var allReviews = new List<GoogleReviewDTO>();
 
+
                 foreach (var branch in branches)
                 {
                     var reviewResponse = await GetReviewsByPlaceId(branch.PlaceId);
 
-                    if (!reviewResponse.Status || reviewResponse.Data == null)
+                    if (reviewResponse.Count == 0)
                         continue;
 
-                    var data = (dynamic)reviewResponse.Data;
+                    var data = reviewResponse;
 
-                    foreach (var review in data.Reviews)
+                    foreach (var review in data)
                     {
                         review.BranchName = branch.BranchName;
                         review.PlaceId = branch.PlaceId;
@@ -247,11 +248,12 @@ namespace chc_pharma_API.Service.Common_manager
                 CommonFunctions.ILoging("ALL_BRANCH_REVIEWS", ex.ToString());
                 return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
             }
+
         }
 
 
 
-        private async Task<ResponseDTO> GetReviewsByPlaceId(string placeId)
+        private async Task<List<GoogleReviewDTO>> GetReviewsByPlaceId(string placeId)
         {
             var url = $"{_placeidurl}?place_id={placeId}&fields=name,rating,reviews&key={_apiKey}";
 
@@ -260,7 +262,7 @@ namespace chc_pharma_API.Service.Common_manager
             using var doc = JsonDocument.Parse(json);
 
             if (doc.RootElement.GetProperty("status").GetString() != "OK")
-                return new ResponseDTO(false, "Invalid place");
+                return new List<GoogleReviewDTO>();
 
             var result = doc.RootElement.GetProperty("result");
 
@@ -288,11 +290,7 @@ namespace chc_pharma_API.Service.Common_manager
                 }
             }
 
-            return new ResponseDTO(new
-            {
-                PlaceName = result.GetProperty("name").GetString(),
-                Reviews = reviews   
-            });
+            return  reviews;
         }
 
         public class BranchPlaceDTO
