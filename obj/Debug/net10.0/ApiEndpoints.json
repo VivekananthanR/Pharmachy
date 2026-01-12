@@ -2828,11 +2828,27 @@
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
     "Method": "GetAllBranchReviews",
     "RelativePath": "api/Geocoding/GetAllBranchReviews",
-    "HttpMethod": "GET",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": []
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.GoogleReviewsReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
@@ -2859,22 +2875,6 @@
         "StatusCode": 200
       }
     ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Common_manager.GeocodingController",
-    "Method": "GetReviewsByPlaceId",
-    "RelativePath": "api/Geocoding/GetReviewsByPlaceId",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "placeId",
-        "Type": "System.String",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": []
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",

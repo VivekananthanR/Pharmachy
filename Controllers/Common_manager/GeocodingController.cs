@@ -14,6 +14,8 @@ namespace chc_pharma_API.Controllers.Common_manager
 
         private readonly IGeocodingService _geocodingService;
 
+       
+
         public GeocodingController(IGeocodingService geocodingService)
         {
             _geocodingService = geocodingService;
@@ -27,33 +29,18 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
-        #region HttpGet = api/Geocoding/GetReviewsByPlaceId?placeId=
-        [HttpGet("GetReviewsByPlaceId")]
-        public async Task<IActionResult> GetReviewsByPlaceId([FromQuery] string placeId)
+
+        #region HttpPost = api/Geocoding/GetAllBranchReviews
+        [HttpPost("GetAllBranchReviews")]
+        public async Task<ActionResult<ResponseDTO>> GetAllBranchReviews([FromBody] GoogleReviewsReqDTO obj)
         {
-            var result = await _geocodingService.GetReviewsByPlaceId(placeId);
-            return Ok(result);
+
+            return await _geocodingService.GetAllBranchReviews(obj);
+
         }
+
         #endregion
 
-        #region HttpGet = api/Geocoding/GetAllBranchReviews
-        [HttpGet("GetAllBranchReviews")]
-        public async Task<IActionResult> GetAllBranchReviews()
-        {
-            var branches = new List<(string Name, string PlaceId)>
-            {
-                ("CHC Pharmacy & Clinic,West Mambalam", "ChIJ438Yw3tnUjoRWWFbs0xwAkU"),
-                ("CHC Pharmacy & Clinic,Nungambakkam", "ChIJtftzk1FnUjoR3aNaz-8uIJE"),
-                ("CHC Pharmacy & Clinic,Virugambakkam", "ChIJV_qDZvJnUjoRfwV3_oDI6W4"),
-                ("CHC Pharmacy Mini,Valasaravakkam", "ChIJc28HbilhUjoRR0G_nV6nHgo"),
-                ("CHC Pharmacy Mini,Mogappair West", "ChIJqXhcUBJjUjoRXvoTimXTQ0w")
 
-            };
-            var result = await _geocodingService.GetAllBranchReviews(branches);
-            return Ok(result);
-        }
-        #endregion
-
-                
     }
 }
