@@ -109,9 +109,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string dosage_name { get; set; }
         public long? manufacturer_id { get; set; }
         public string manufacturer_name { get; set; }
+        public string combination { get; set; } 
 
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
-        public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }
+        //public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }
         public List<VariantsResDTO> variantsResDTOs { get; set; }      
         public List<RelatedProductListResDTO> RelatedProductListResDTOs { get; set; }
 
@@ -235,6 +236,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? SalesPrice { get; set; }
         public double? MRP { get; set; }
         public string img_name { get; set; }
+
                  
 
         #region Query
@@ -312,7 +314,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
         public double? MRP { get; set; }
-        public string Image { get; set; }
+        public string img_name { get; set; }
 
         #region Query
 
@@ -324,7 +326,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             p.ManufacturerName,
                             p.SalesPrice,
                             p.MRP,
-                            ISNULL(img.img_name, 'no-image.png') AS Image
+                            img.img_name
                         FROM { Tbl.recently_view_product} rv
                         INNER JOIN { Tbl.product} p
                             ON p.ProductCode = rv.ProductCode
@@ -350,7 +352,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ManufacturerName { get; set; }
         public double SalesPrice { get; set; }
         public double MRP { get; set; }
-        public string Image { get; set; }
+        public string img_name { get; set; }
 
         internal static string buy_it_again_select()
         {
@@ -361,7 +363,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             p.ManufacturerName,
             p.SalesPrice,
             p.MRP,
-            img.img_name AS Image,
+            img.img_name,
             MAX(o.order_datetime) AS last_order_date
         FROM {Tbl.orders} o
         INNER JOIN {Tbl.order_items} oi

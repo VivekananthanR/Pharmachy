@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.Controllers.Doctor_manager
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]")] 
     [ApiController]
     public class DoctorController : ControllerBase
     {

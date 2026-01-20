@@ -9,6 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? clinic_id { get; set; }
         public long specialty_type_id { get; set; }
         public string specialty_type { get; set; }
+        public List<Doctor_physiotheraphy_trans_ReqDTO>? doctor_Physiotheraphy_Trans_ReqDTOs { get; set; }
         public Guid gu_id { get; set; }
         public string doctor_name { get; set; }
         public string img_name { get; set; }
@@ -86,7 +87,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
         internal static string doctors_select()
         {
-            return $@";WITH DoctorWithRowNum AS (
+            return $@"WITH DoctorWithRowNum AS (
     SELECT
         a.doctors_id,
         a.specialty_type_id,
@@ -159,6 +160,30 @@ WHERE rn = 1;
 
         #endregion
     }
+
+    public class Doctor_physiotheraphy_trans_ReqDTO
+    {
+        public long? doctor_physiotheraphy_trans_id { get; set; }
+        public long? doctors_id { get; set; }
+        public long? physiotherapy_specialty_type_id { get; set; }
+
+        internal static string Doctor_physiotheraphy_trans_insert()
+        {
+            return $@" INSERT INTO {Tbl.doctor_physiotheraphy_trans}
+                        ( doctors_id, physiotherapy_specialty_type_id )
+                       VALUES ( @doctors_id, @physiotherapy_specialty_type_id )";
+        }
+
+        internal static string Doctor_physiotheraphy_trans_delete()
+        {
+            {
+                return $@" DELETE FROM {Tbl.doctor_physiotheraphy_trans}
+                             WHERE doctors_id = @doctors_id";
+            }
+        }
+    }
+
+    
 
     public class DoctorAvailableReqDTO
     {
@@ -235,7 +260,7 @@ WHERE rn = 1;
         #endregion
     }
 
-
+        
     public class DoctorDayTimeReqDTO
     {
         public long day_time_id { get; set; }

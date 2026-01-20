@@ -13,11 +13,12 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics.Arm;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Transactions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Doctor_manager
 {
-    public class DoctorService : IDoctorService
+    public class DoctorService : IDoctorService 
     {
 
         private readonly IDapperSqlService _dp;
@@ -161,7 +162,7 @@ namespace chc_pharma_API.Service.Doctor_manager
 
         public async Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj)
         {
-            ErrorMessage = string.Empty;
+                ErrorMessage = string.Empty;
             string query = string.Empty;
             int changed = 0;
             try
@@ -201,6 +202,13 @@ namespace chc_pharma_API.Service.Doctor_manager
                     query = DoctorReqDTO.doctors_update();
                     changed = await _dp.Execute(query, obj, Ecom_db);
                 }
+                //physiotherapy
+
+                if (changed <= 0)
+                    return new ResponseDTO(false, ResponseMessage.Failed);
+
+                await AddUpdate_Physiotheraphy(obj);
+
 
                 if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
                 //if (changed > 0 && !string.IsNullOrWhiteSpace(base64String))
@@ -263,6 +271,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                     await UploadImgDoctor(uploadImgReqDTO);
                 }
 
+
                 return new ResponseDTO(changed > 0, changed > 0 ? (doctor_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);
             }
             catch (Exception ex)
@@ -272,6 +281,39 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        //-- Add or Update Physiotherapy Specialties for a Doctor--
+        private async Task AddUpdate_Physiotheraphy(DoctorReqDTO obj)
+        {
+            if (obj == null || obj.doctors_id == 0)
+                throw new Exception("Invalid doctor");
+
+            if (obj.doctor_Physiotheraphy_Trans_ReqDTOs == null ||
+                !obj.doctor_Physiotheraphy_Trans_ReqDTOs.Any())
+                return; // optional → specialties not mandatory
+
+          
+            await _dp.Execute(
+                Doctor_physiotheraphy_trans_ReqDTO.Doctor_physiotheraphy_trans_delete(),
+                new { doctors_id = obj.doctors_id },
+                Ecom_db
+            );
+
+           
+            foreach (var item in obj.doctor_Physiotheraphy_Trans_ReqDTOs)
+            {
+                await _dp.Execute(
+                    Doctor_physiotheraphy_trans_ReqDTO.Doctor_physiotheraphy_trans_insert(),
+                    new
+                    {
+                        doctors_id = obj.doctors_id,
+                        physiotherapy_specialty_type_id = item.physiotherapy_specialty_type_id
+                    },
+                    Ecom_db
+                );
+            }
+        }
+
 
         public async Task<ResponseDTO> UploadImgDoctor(UploadImgReqDTO obj)
         {
