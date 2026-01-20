@@ -115,6 +115,13 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
 
+        internal static string physiotherapy_specialty_type_insert()    
+        {
+            return $@"UPDATE {Tbl.physiotherapy_specialty_type_mast}
+                            SET img_name= @File_path 
+                            WHERE physiotherapy_specialty_type_id= @physiotherapy_specialty_type_id;";         
+        }
+
 
         internal static string doctors_insert()
         {
@@ -122,7 +129,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET img_name = @File_path
                     WHERE gu_id = @gu_id;";
         }
-
+      
 
 
 
@@ -663,10 +670,10 @@ ORDER BY a.ProductCode ASC";
                                 AND (@category_id = 0 OR a.category_id = @category_id)
                                 AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
                                 AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
-                                
-                                
 
-                     string query = $@"SELECT COUNT(1) AS totalRecord 
+
+
+            string query = $@"SELECT COUNT(1) AS totalRecord 
 
                       FROM {Tbl.product} AS a
 
@@ -674,8 +681,8 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
                         left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName
-
-                      WHERE {condition};
+                       
+                      WHERE {condition};          
 
                         select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
                         a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode, a.ManufacturerCountryName,
@@ -685,7 +692,8 @@ ORDER BY a.ProductCode ASC";
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name 
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name,
+                        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination
 
                       FROM {Tbl.product} AS a
 
@@ -693,12 +701,26 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
                         left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName   
+                        INNER JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
+                        INNER JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
 
                       WHERE {condition}
 
+
+                        GROUP BY
+                        a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
+                        SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+                        a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+                        a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
+                        a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
+                        a.description, a.is_active, a.with_prescription,
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name
+                        
                         ORDER BY {obj.sortColumn} {obj.orderBy}";
 
-                        return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
 
         }
 
@@ -716,7 +738,8 @@ ORDER BY a.ProductCode ASC";
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name 
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name,
+                        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination
 
                         FROM {Tbl.product} AS a
 
@@ -724,12 +747,13 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id
                         left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName     
+                        INNER JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
+                        INNER JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
 
                         WHERE {condition};";
         }
 
         #endregion
-
     }
 
 

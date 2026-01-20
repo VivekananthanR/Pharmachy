@@ -206,6 +206,7 @@ namespace chc_pharma_API.Service.Common_manager
             try
             {
                 var branches = await GetBranchPlaceIds();
+
                 var allReviews = new List<GoogleReviewDTO>();
 
 
@@ -244,7 +245,7 @@ namespace chc_pharma_API.Service.Common_manager
                 var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
 
                 return new ResponseDTO(new
-                {
+                {   
                     totalreviewCount = branches.Sum(x => x.user_ratings_total),
                     average_ratings = branches.Sum(x => x.rating) / branches.Count(),
                     items = pagedData

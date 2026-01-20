@@ -1,0 +1,73 @@
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
+using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
+using chc_pharma_API.IService.IConsultation_manager;
+using chc_pharma_API.Service.Consultation_manager;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace chc_pharma_API.Controllers.Consultation_manager
+{
+    [Route("api/[controller]")]
+    [ApiController] 
+    public class PhysiotheraphyController : ControllerBase
+    {
+        private readonly IPhysiotheraphyService _physiotheraphyService;
+
+        public PhysiotheraphyController(IPhysiotheraphyService physiotheraphyService)
+        {
+            _physiotheraphyService = physiotheraphyService;
+        }
+
+
+
+        #region HttpPost=api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type
+        
+        [HttpPost("AddUpdate_Physiotheraphy_specialty_type"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization,AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
+        {
+
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _physiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Physiotheraphy/PhysiotheraphyUploadImgSpecialityType
+        [HttpPost("PhysiotheraphyUploadImgSpecialityType")]
+        public async Task<ActionResult<ResponseDTO>> PhysiotheraphyUploadImgSpecialityType(UploadImgReqDTO obj)
+        {
+            return await _physiotheraphyService.PhysiotheraphyUploadImgSpecialityType(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/Physiotheraphy/GetPhysiotheraphySpecialityType?specialty_type=
+        [HttpGet("GetPhysiotheraphySpecialityType")]
+        public async Task<ActionResult<ResponseDTO>> GetPhysiotheraphySpecialityType(string specialty_type)
+        {
+            return await _physiotheraphyService.GetPhysiotheraphySpecialityType(specialty_type);
+        }
+        #endregion
+
+        #region HttpPost=api/Physiotheraphy/GetPhysiotheraphySpecialityType_SP
+        [HttpPost("GetPhysiotheraphySpecialityType_SP")]
+        public async Task<ActionResult<ResponseDTO>> GetPhysiotheraphySpecialityType_SP(GetPhysiotheraphySpecialityType_SPReqDTO obj)
+        {
+            return await _physiotheraphyService.GetPhysiotheraphySpecialityType_SP(obj);
+        }
+        #endregion  
+
+        #region HttpGet=api/Physiotheraphy/RemovePhysiotheraphySpecialityType?physiotherapy_specialty_type_id=
+        [HttpGet("RemovePhysiotheraphySpecialityType")]
+        public async Task<ActionResult<ResponseDTO>> RemovePhysiotheraphySpecialityType(long  physiotherapy_specialty_type_id)
+        {           
+            return await _physiotheraphyService.RemovePhysiotheraphySpecialityType(physiotherapy_specialty_type_id);
+        }
+        #endregion
+
+
+    }
+}

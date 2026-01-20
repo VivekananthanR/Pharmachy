@@ -484,26 +484,26 @@ namespace chc_pharma_API.Service.Home_manager
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
 
-
+                        #region
                         //item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
                         //                                        new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
 
-                        var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
-                                                                new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        //var combinationList = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(),
+                        //                                        new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
 
-                        List<long> combination_id = new List<long>();
-                        List<string> dose = new List<string>();
+                        //List<long> combination_id = new List<long>();
+                        //List<string> dose = new List<string>();
 
-                        foreach (var obj_sub in combinationList)
-                        {
-                            combination_id.Add(obj_sub.combination_id.Value);
-                            dose.Add(obj_sub.dose);
-                        }
-                        var combination_ids = string.Join(",", combination_id);
-                        var doses = string.Join(",", dose);
-                        query = ProductCombinationListResDTO.product_combinations_select();
+                        //foreach (var obj_sub in combinationList)
+                        //{
+                        //    combination_id.Add(obj_sub.combination_id.Value);
+                        //    dose.Add(obj_sub.dose);
+                        //}
+                        //var combination_ids = string.Join(",", combination_id);
+                        //var doses = string.Join(",", dose);
+                        //query = ProductCombinationListResDTO.product_combinations_select();
 
-                        item.ProductCombinationListResDTO = (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { ProductCode = item.ProductCode, dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
+                        //item.ProductCombinationListResDTO = (await _dp.SelectQuery<ProductCombinationListResDTO>(query, new { ProductCode = item.ProductCode, dose = doses, combination_id = combination_ids }, Ecom_db)).ToList();
 
 
                         //foreach (var comb in item.ProductCombinationListResDTOs)
@@ -512,10 +512,12 @@ namespace chc_pharma_API.Service.Home_manager
                         //    productimgObj2.ProductCode = comb.ProductCode.Value;
                         //    comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
                         //}
+                        #endregion
 
                         query = VariantsResDTO.variants_select();
 
                         item.variantsResDTOs = (await _dp.SelectQuery<VariantsResDTO>(query, new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
                         foreach (var comb in item.variantsResDTOs)
                         {
                             ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
@@ -535,8 +537,8 @@ namespace chc_pharma_API.Service.Home_manager
                     items = data
                 };
 
-
                 return new ResponseDTO(response);
+
             }
             catch (Exception ex)
             {
@@ -669,17 +671,19 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 var user = _httpContextAccessor.HttpContext?.User;
 
-                if (user == null || !user.Identity.IsAuthenticated)
+                if (user?.Identity?.IsAuthenticated != true)
                     return new ResponseDTO(false, ResponseMessage.UnAuthorized);
 
                 var patientIdClaim = user.FindFirst("id")?.Value;
 
-                if (string.IsNullOrEmpty(patientIdClaim))
+                if (!long.TryParse(patientIdClaim, out long patient_id))
                     return new ResponseDTO(false, ResponseMessage.UnAuthorized);
 
-                long patient_id = Convert.ToInt64(patientIdClaim);
-
-                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>(BuyItAgainProductResDTO.buy_it_again_select(), Ecom_db)).ToList();
+                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>(
+                    BuyItAgainProductResDTO.buy_it_again_select(),
+                    new { patient_id = patient_id },
+                    Ecom_db
+                )).ToList();
 
                 return new ResponseDTO(new
                 {
@@ -689,10 +693,11 @@ namespace chc_pharma_API.Service.Home_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("GetBuyItAgainProducts", ex.ToString());
+                CommonFunctions.ILoging(nameof(GetBuyItAgainProducts), ex.ToString());
                 return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
             }
         }
+
 
 
 
