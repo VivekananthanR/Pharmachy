@@ -4229,7 +4229,7 @@
     "Order": 0,
     "Parameters": [
       {
-        "Name": "review_id",
+        "Name": "order_id",
         "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
@@ -4705,9 +4705,54 @@
         "IsRequired": false
       },
       {
-        "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdate_Physiotheraphy_specialty_typeReqDTO",
-        "IsRequired": true
+        "Name": "physiotherapy_specialty_type_id",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "gu_id",
+        "Type": "System.Guid",
+        "IsRequired": false
+      },
+      {
+        "Name": "specialty_type",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "priority",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "created_by",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "created_datetime",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "deleted_by",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "deleted_datetime",
+        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "is_active",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "img_name",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -4760,68 +4805,6 @@
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.GetPhysiotheraphySpecialityType_SPReqDTO",
         "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "PhysiotheraphyUploadImgSpecialityType",
-    "RelativePath": "api/Physiotheraphy/PhysiotheraphyUploadImgSpecialityType",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "id",
-        "Type": "System.Int64",
-        "IsRequired": false
-      },
-      {
-        "Name": "gu_id",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "img_file",
-        "Type": "Microsoft.AspNetCore.Http.IFormFile",
-        "IsRequired": false
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "RemovePhysiotheraphySpecialityType",
-    "RelativePath": "api/Physiotheraphy/RemovePhysiotheraphySpecialityType",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "physiotherapy_specialty_type_id",
-        "Type": "System.Int64",
-        "IsRequired": false
       }
     ],
     "ReturnTypes": [

@@ -36,52 +36,93 @@ namespace chc_pharma_API.Service.Consultation_manager
 
         public async Task<ResponseDTO> AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
         {
-            string ErrorMessage = string.Empty;
             string query = string.Empty;
+            ErrorMessage = string.Empty;
             try
             {
-                if (obj.physiotherapy_specialty_type_id == 0)
-                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_mast_insert(obj);
-                else
-                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_mast_update(obj);
-                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
 
-        public async Task<ResponseDTO> PhysiotheraphyUploadImgSpecialityType(UploadImgReqDTO obj)
-        {
-            ErrorMessage = string.Empty;    
-            string query = string.Empty;
-            try
-            {
-                if (Validation.FileValidation(obj.img_file) != null)
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+
+                long specialtyId;
+
+                if (string.IsNullOrWhiteSpace(obj.specialty_type))
+                    return new ResponseDTO(false, "Specialty type is required");
+
+                if (obj.physiotherapy_specialty_type_id == null || obj.physiotherapy_specialty_type_id == 0)
                 {
-                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+
+                    obj.gu_id = Guid.NewGuid();
+
+                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO
+                            .tbl_physiotherapy_specialty_type_mast_insert();
+                    specialtyId = await _dp.ExecuteAndGetId(
+                        query,
+                        obj,
+                        Ecom_db);
+
+                    if (specialtyId <= 0)
+                        return new ResponseDTO(false, ResponseMessage.Failed);
+
+                    obj.physiotherapy_specialty_type_id = specialtyId;
+                    ErrorMessage = ResponseMessage.Saved_Successfully;
+                }
+                else
+                {
+                    specialtyId = obj.physiotherapy_specialty_type_id.Value;
+
+                    var guidList = await _dp.SelectQuery<Guid>(
+                        AddUpdate_Physiotheraphy_specialty_typeReqDTO
+                            .physiotherapy_specialty_type_get_guid(),
+                        new { physiotherapy_specialty_type_id = specialtyId },
+                        Ecom_db);
+
+                    if (!guidList.Any())
+                        return new ResponseDTO(false, "GUID not found");
+
+                    obj.gu_id = guidList.First();
+
+                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO
+                            .tbl_physiotherapy_specialty_type_mast_update();
+
+                    await _dp.Execute(query, obj, Ecom_db);
+                    ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
 
-                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                var newFileName = obj.gu_id + extension;
-                var folderPath = CommonFunctions.FolderPath("Img\\Physiotherapy\\SpecialityType");
-                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
-                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
 
-                query = UploadImgReqDTO.physiotherapy_specialty_type_insert();
-                var parameters = new
+                if (specialtyId > 0 )
                 {
-                    physiotherapy_specialty_type_id  = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
-                };
+                    
+                    var validationMsg = Validation.FileValidation(obj.img_name);
+                    if (validationMsg != null)
+                        return new ResponseDTO(false, validationMsg);
 
-                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+                    var extension = Path.GetExtension(obj.img_name.FileName);
+                    var fileName = $"{obj.gu_id}{extension}";
 
+                    var folderPath = CommonFunctions.FolderPath("Img\\Physiotherapy\\SpecialityType");
+                    Directory.CreateDirectory(folderPath);
+
+                    string path = await CommonFunctions.InsertImage(obj.img_name, folderPath, fileName);
+
+                    if (path == "Image not Uploaded")
+                        return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                    int rows = await _dp.Execute(AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_img_insert(),
+                            new
+                            {
+                                physiotherapy_specialty_type_id = specialtyId, 
+                                File_path = path.Replace(
+                                    Directory.GetCurrentDirectory() + "\\", "")
+                            },
+                            Ecom_db);
+
+
+                    if (rows == 0)
+                        return new ResponseDTO(false, "Image path not updated in DB");
+                }
+
+                return new ResponseDTO(true, ErrorMessage);
             }
             catch (Exception ex)
             {
@@ -135,26 +176,6 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
-
-        public async Task<ResponseDTO> RemovePhysiotheraphySpecialityType(long physiotherapy_specialty_type_id)
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;
-            try
-            {
-                query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_mast_delete(physiotherapy_specialty_type_id);
-                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Remove_Successfully : ResponseMessage.Failed);
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(physiotherapy_specialty_type_id, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
-
 
     }
 }

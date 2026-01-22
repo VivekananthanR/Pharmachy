@@ -7533,7 +7533,7 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "review_id": {
+                  "order_id": {
                     "type": "integer",
                     "format": "int64"
                   },
@@ -7568,7 +7568,7 @@
                 }
               },
               "encoding": {
-                "review_id": {
+                "order_id": {
                   "style": "form"
                 },
                 "ProductCode": {
@@ -7954,83 +7954,79 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Physiotheraphy/PhysiotheraphyUploadImgSpecialityType": {
-      "post": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "gu_id",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "img_file": {
+                  "physiotherapy_specialty_type_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "specialty_type": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "img_name": {
                     "type": "string",
                     "format": "binary"
                   }
                 }
               },
               "encoding": {
-                "img_file": {
+                "physiotherapy_specialty_type_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "specialty_type": {
+                  "style": "form"
+                },
+                "priority": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_by": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "img_name": {
                   "style": "form"
                 }
               }
@@ -8123,45 +8119,6 @@
             }
           }
         },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Physiotheraphy/RemovePhysiotheraphySpecialityType": {
-      "get": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "parameters": [
-          {
-            "name": "physiotherapy_specialty_type_id",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -11126,52 +11083,6 @@
         },
         "additionalProperties": false
       },
-      "AddUpdate_Physiotheraphy_specialty_typeReqDTO": {
-        "type": "object",
-        "properties": {
-          "physiotherapy_specialty_type_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "specialty_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "priority": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "created_by": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "created_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "deleted_by": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "deleted_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "Add_and_Update_Product_MasterReqDTO": {
         "type": "object",
         "properties": {
@@ -13941,9 +13852,23 @@
           },
           "specialty_type_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_Physiotheraphy_Trans_Json": {
             "type": "string",
             "nullable": true
           },
@@ -14132,6 +14057,10 @@
           "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -16435,14 +16364,15 @@
             "type": "integer",
             "format": "int64"
           },
-          "review_id": {
+          "order_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
           },
           "productCode": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "product_ratings": {
             "type": "integer",

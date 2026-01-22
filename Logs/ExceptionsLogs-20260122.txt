@@ -1,0 +1,112 @@
+2026-01-22 13:22:51.830 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":21,"gu_id":"78037cf5-0d25-4147-8c5f-9d3667082b0c","specialty_type":"apitestxxx","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 99
+ClientConnectionId:ba6093a0-7491-4afe-b057-0df3ff18660e
+Error Number:137,State:2,Class:15
+2026-01-22 13:29:14.525 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":26,"gu_id":"00000000-0000-0000-0000-000000000000","specialty_type":"apitestxxx","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@gu_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 90
+ClientConnectionId:c85dac1e-496b-49b0-ae27-3895bdcde3ac
+Error Number:137,State:2,Class:15
+2026-01-22 13:37:45.888 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":29,"gu_id":"00000000-0000-0000-0000-000000000000","specialty_type":"apitestxxx","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@gu_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 95
+ClientConnectionId:eb4f0357-8e3b-45e2-b845-9ecfce521e71
+Error Number:137,State:2,Class:15
+2026-01-22 13:37:52.709 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":30,"gu_id":"00000000-0000-0000-0000-000000000000","specialty_type":"apitestxxx","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@gu_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 95
+ClientConnectionId:eb4f0357-8e3b-45e2-b845-9ecfce521e71
+Error Number:137,State:2,Class:15
+2026-01-22 14:08:32.134 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":35,"gu_id":"00000000-0000-0000-0000-000000000000","specialty_type":"qwertyyuiop","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":true,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4646,"Name":"img_name","FileName":"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 94
+ClientConnectionId:c6a361dd-a7e1-4471-8344-e61e03c3e1d6
+Error Number:137,State:2,Class:15
+2026-01-22 14:39:32.449 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":36,"gu_id":"15e3e65d-539e-4adc-b00b-0abb786e1bf2","specialty_type":"asdfggh","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4646,"Name":"img_name","FileName":"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 108
+ClientConnectionId:662b1e74-701d-4dfe-8f1b-a77b77ca4ba9
+Error Number:137,State:2,Class:15
+2026-01-22 14:41:54.964 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":37,"gu_id":"964f5c14-190e-4fdf-981b-333dc1a32975","specialty_type":"asdfggh","priority":null,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4646,"Name":"img_name","FileName":"FE9FF829-8FB6-40E9-9CE5-0EEDCA0147DE.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 108
+ClientConnectionId:662b1e74-701d-4dfe-8f1b-a77b77ca4ba9
+Error Number:137,State:2,Class:15

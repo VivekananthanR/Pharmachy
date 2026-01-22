@@ -79,7 +79,7 @@ namespace chc_pharma_API.Controllers.Doctor_manager
 
         #region HttpPost=api/Doctor/GetDoctorList
         [HttpPost("GetDoctorList")]
-        public async Task<ActionResult<ResponseDTO>> GetDoctorList(DoctorReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> GetDoctorList([FromBody] DoctorReqDTO obj)
         {
             return await _doctorService.GetDoctorList(obj);
         }
