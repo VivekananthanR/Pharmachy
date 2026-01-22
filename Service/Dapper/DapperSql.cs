@@ -172,5 +172,7 @@ namespace chc_pharma_API.Service.Dapper
                 return await connection.QuerySingleAsync<T>(sql, parameters);
             }
         }
+
+     
     }
 }

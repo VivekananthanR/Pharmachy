@@ -5,7 +5,6 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.Service.Consultation_manager;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.Controllers.Consultation_manager
@@ -26,7 +25,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #region HttpPost=api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type
         
         [HttpPost("AddUpdate_Physiotheraphy_specialty_type"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization,AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization, [FromForm] AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
         {
 
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
@@ -34,15 +33,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _physiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(obj);
         }
         #endregion
-
-        #region HttpPost=api/Physiotheraphy/PhysiotheraphyUploadImgSpecialityType
-        [HttpPost("PhysiotheraphyUploadImgSpecialityType")]
-        public async Task<ActionResult<ResponseDTO>> PhysiotheraphyUploadImgSpecialityType(UploadImgReqDTO obj)
-        {
-            return await _physiotheraphyService.PhysiotheraphyUploadImgSpecialityType(obj);
-        }
-        #endregion
-
 
         #region HttpGet=api/Physiotheraphy/GetPhysiotheraphySpecialityType?specialty_type=
         [HttpGet("GetPhysiotheraphySpecialityType")]
@@ -60,13 +50,6 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion  
 
-        #region HttpGet=api/Physiotheraphy/RemovePhysiotheraphySpecialityType?physiotherapy_specialty_type_id=
-        [HttpGet("RemovePhysiotheraphySpecialityType")]
-        public async Task<ActionResult<ResponseDTO>> RemovePhysiotheraphySpecialityType(long  physiotherapy_specialty_type_id)
-        {           
-            return await _physiotheraphyService.RemovePhysiotheraphySpecialityType(physiotherapy_specialty_type_id);
-        }
-        #endregion
 
 
     }

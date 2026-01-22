@@ -1,5 +1,4 @@
-﻿using System;
-using System.Data;
+﻿using System.Data;
 
 
 namespace chc_pharma_API.IService.IDapper
@@ -22,5 +21,6 @@ namespace chc_pharma_API.IService.IDapper
         Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> ExecuteProcedure<T1, T2, T3>
                 (string ProcedureName, object parameters = null, string connectionString = null, CommandType commandType = CommandType.StoredProcedure);
         Task<T> QuerySingle<T>(string sql, object parameters = null, string connectionString = null);
+
     }
 }

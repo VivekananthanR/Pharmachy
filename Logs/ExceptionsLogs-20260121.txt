@@ -1,0 +1,302 @@
+2026-01-21 10:19:02.465 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":[{"doctor_physiotheraphy_trans_id":0,"doctors_id":0,"physiotherapy_specialty_type_id":2,"$type":"Doctor_physiotheraphy_trans_ReqDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dummy Test","img_name":null,"date_of_birth":"2000-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"6385234932","emerceny_avail":true,"consult_type_id":0,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":1,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_docto__consu__1C873BEC". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_consult_type", column 'consult_type_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 194
+ClientConnectionId:77f1afbf-d4b7-45a5-a801-4fd39741efe7
+Error Number:547,State:0,Class:16
+2026-01-21 10:33:49.190 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":4,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.282 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":1,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.330 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":6,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.404 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":44,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.446 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":25,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.495 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":47,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.541 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":145,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.589 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":131,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.638 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":108,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 10:33:49.687 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":196,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":0,"pageSize":0,"offset":0,"sortColumn":null,"orderBy":null,"$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.ProductId' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductListObj(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 752
+ClientConnectionId:6b26e265-86bb-48d6-83c1-11ead4418437
+Error Number:8120,State:1,Class:16
+2026-01-21 12:11:27.422 +05:30 [ERR] (New Error) => Object = {"order_id":20,"ProductCode":1,"product_review_id":null,"product_ratings":5,"review_title":"Test API 1","review_description":"Testing 1","purchase_verified":null,"product_review_images":[{"ContentDisposition":"form-data; name=\"product_review_images\"; filename=\"52325626-b136-4546-bf74-dd57266d3f2f.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"product_review_images\"; filename=\"52325626-b136-4546-bf74-dd57266d3f2f.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2668,"Name":"product_review_images","FileName":"52325626-b136-4546-bf74-dd57266d3f2f.png","$type":"FormFile"},{"ContentDisposition":"form-data; name=\"product_review_images\"; filename=\"E0EF4759-9F9E-4B82-8D06-E6602391BE6B.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"product_review_images\"; filename=\"E0EF4759-9F9E-4B82-8D06-E6602391BE6B.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2413,"Name":"product_review_images","FileName":"E0EF4759-9F9E-4B82-8D06-E6602391BE6B.png","$type":"FormFile"}],"$type":"AddUpdateProductReviewReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_produ__revie__542C7691". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_review", column 'review_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.InternalEndExecuteReader(IAsyncResult asyncResult, String endMethod)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteReader(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Order_manager.OrderService.AddUpdateProductReviews(AddUpdateProductReviewReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 363
+ClientConnectionId:8bb53262-22c5-4663-b80a-d22bebf7c14f
+Error Number:547,State:0,Class:16
+2026-01-21 12:50:02.052 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physio_specialty_type".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 465
+ClientConnectionId:17ec6210-df05-4e55-942a-a0541990cc83
+Error Number:137,State:2,Class:15
+2026-01-21 13:23:51.016 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":[{"doctor_physiotheraphy_trans_id":0,"doctors_id":0,"physiotherapy_specialty_type_id":0,"specialty_type":null,"$type":"Doctor_physiotheraphy_trans_ReqDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'FROM'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:d23a814b-d164-42f7-ac6b-af28f29ebd72
+Error Number:156,State:1,Class:15
+2026-01-21 14:30:40.077 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":[{"doctor_physiotheraphy_trans_id":0,"doctors_id":0,"physiotherapy_specialty_type_id":0,"specialty_type":null,"$type":"Doctor_physiotheraphy_trans_ReqDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:9c71486d-b73d-4487-a825-610002905a4b
+Error Number:137,State:2,Class:15
+2026-01-21 14:31:44.540 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":[{"doctor_physiotheraphy_trans_id":0,"doctors_id":0,"physiotherapy_specialty_type_id":0,"specialty_type":null,"$type":"Doctor_physiotheraphy_trans_ReqDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:032144c2-ff76-4130-aa2a-34347e4d8ed5
+Error Number:137,State:2,Class:15
+2026-01-21 14:47:29.512 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":[{"doctor_physiotheraphy_trans_id":0,"doctors_id":0,"physiotherapy_specialty_type_id":0,"specialty_type":null,"$type":"Doctor_physiotheraphy_trans_ReqDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:10f1ec7f-265f-4cd2-8c39-94e9f7564091
+Error Number:137,State:2,Class:15
+2026-01-21 16:18:27.299 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":"Cardiopulmonary Rehabiliation","doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@main_city_idOR".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:69cdab75-e887-4798-a7cc-e945d1e7f9e0
+Error Number:137,State:2,Class:15
+2026-01-21 16:19:20.852 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":1,"specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@main_city_idOR".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:69cdab75-e887-4798-a7cc-e945d1e7f9e0
+Error Number:137,State:2,Class:15
+2026-01-21 16:41:10.055 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'ISNULL'.
+Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:95f59ae2-f7cb-409e-a5e7-02fe321b4fa0
+Error Number:102,State:1,Class:15
+2026-01-21 16:43:54.628 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":true,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj)
+ClientConnectionId:a4cac9ef-80d1-4019-9836-79e1cfb518ab
+Error Number:137,State:2,Class:15
+2026-01-21 18:19:20.492 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":0,"gu_id":null,"specialty_type":"Test1","priority":0,"created_by":31,"created_datetime":null,"deleted_by":null,"deleted_datetime":null,"is_active":true,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4F23F3AE-CB98-40F3-B580-70153C3AE218.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4F23F3AE-CB98-40F3-B580-70153C3AE218.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":2981,"Name":"img_name","FileName":"4F23F3AE-CB98-40F3-B580-70153C3AE218.png","$type":"FormFile"},"$type":"AddUpdate_Physiotheraphy_specialty_typeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'FormFile'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 50
+ClientConnectionId:a53e7099-a910-4385-b83e-6b33291dd142
+Error Number:102,State:1,Class:15

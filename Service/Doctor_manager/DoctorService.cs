@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.Service.Common_manager;
+using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
@@ -461,21 +462,48 @@ namespace chc_pharma_API.Service.Doctor_manager
         {
             try
             {
-                string query = DoctorReqDTO.doctors_select();                
+                string query = DoctorReqDTO.doctors_select();
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
-                if (data != null && data.Count() > 0)
+
+                if (data != null && data.Any())
                 {
                     DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
+
                     foreach (var d in data)
                     {
-                        reqObj.doctors_id = d.doctors_id;
-                        d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
+                        d.doctor_Physiotheraphy_Trans_ReqDTOs =
+                            string.IsNullOrWhiteSpace(d.doctor_Physiotheraphy_Trans_Json)
+                            ? new List<Doctor_physiotheraphy_trans_ReqDTO>()
+                            : JsonConvert.DeserializeObject<
+                                List<Doctor_physiotheraphy_trans_ReqDTO>
+                              >(d.doctor_Physiotheraphy_Trans_Json);
 
-                        d.consult_type = (await _consultationService.GetConsultTypeArray())
-                                            .Where(a => a.consult_type_id == d.consult_type_id)
-                                            .Select(a => a.constult_type).FirstOrDefault();
+                        reqObj.doctors_id = d.doctors_id;
+                        d.doctorAvailableList =
+                            await GetDoctorAvailableDayArray(reqObj);
+
+                        d.consult_type =
+                            (await _consultationService.GetConsultTypeArray())
+                                .Where(a => a.consult_type_id == d.consult_type_id)
+                                .Select(a => a.constult_type)
+                                .FirstOrDefault();
                     }
                 }
+
+                //var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
+                //if (data != null && data.Count() > 0)
+                //{
+                //    DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
+                //    foreach (var d in data)
+                //    {
+                //        reqObj.doctors_id = d.doctors_id;
+                //        d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
+
+                //        d.consult_type = (await _consultationService.GetConsultTypeArray())
+                //                            .Where(a => a.consult_type_id == d.consult_type_id)
+                //                            .Select(a => a.constult_type).FirstOrDefault();
+                //    }
+                //}
                 return data;
             }
             catch (Exception ex)

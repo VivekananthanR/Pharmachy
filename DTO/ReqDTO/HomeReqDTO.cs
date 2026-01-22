@@ -115,23 +115,12 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
 
-        internal static string physiotherapy_specialty_type_insert()    
-        {
-            return $@"UPDATE {Tbl.physiotherapy_specialty_type_mast}
-                            SET img_name= @File_path 
-                            WHERE physiotherapy_specialty_type_id= @physiotherapy_specialty_type_id;";         
-        }
-
-
         internal static string doctors_insert()
         {
             return $@"UPDATE {Tbl.doctors}
                     SET img_name = @File_path
                     WHERE gu_id = @gu_id;";
         }
-      
-
-
 
         #endregion
     }
