@@ -343,21 +343,34 @@ namespace chc_pharma_API.Service.Clinic_manager
         public async Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
         {
             ErrorMessage = string.Empty;
-            string query = string.Empty;
+
             try
             {
-                query = GetEmployeeListBaseOnRoleReqDTO.employee_master_select();
-                var data = (await _dp.SelectQuery<GetEmployeeListBaseOnRoleResDTO>(query, obj, Ecom_db)).ToList();
-                return new ResponseDTO(data);
+                if (obj.emp_type_ids != null && obj.emp_type_ids.Any())
+                {
+                    obj.emp_types = string.Join(",", obj.emp_type_ids);
+                }
+                else
+                {
+                    obj.emp_types = null;
+                }
 
+                string query = GetEmployeeListBaseOnRoleReqDTO.employee_master_select();
+
+                var data = (await _dp
+                    .SelectQuery<GetEmployeeListBaseOnRoleResDTO>(query, obj, Ecom_db))
+                    .ToList();
+
+                return new ResponseDTO(data);
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
+                return new ResponseDTO(false, ErrorMessage);
             }
-            return new ResponseDTO(false, ErrorMessage);
         }
+
         public async Task<ResponseDTO> DeliveryPersonLogin(DeliveryPersonLoginReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -367,7 +380,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 if (!Validation.IsPhone(obj.phone_no) && !Validation.IsEmail(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
 
                 DeliveryPersonLoginResDTO data = await GetEmployeeDetails(obj);
-                if (data == null || data.emp_type_id != 4) return new ResponseDTO(false, ResponseMessage.Access_Denied);
+                if (data == null || (data.emp_type_id != 4 && data.emp_type_id != 3)) return new ResponseDTO(false, ResponseMessage.Access_Denied);
 
                 if (obj.otp == null || obj.otp == 0)
                 {
@@ -1359,6 +1372,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         {
                             return new ResponseDTO(false, "Can't updated full item into parital. Please select and few items");
                         }
+
                         if (pastCommitment.received_datetime == null)
                         {
                             if (pastCommitment.commitment_status != "CRM updated") return new ResponseDTO(false, "You cannot update the status to Received, as it is not in CRM updated status");
@@ -1401,7 +1415,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
                                             item.commitment_id = pastCommitment.commitment_id;
-                                            item.main_commitment_id = item.main_commitment_id ?? partial_commitment_id;
+                                            item.main_commitment_id = partial_commitment_id;
                                             item.created_by = pastCommitment.created_by;
 
                                             query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
@@ -1430,7 +1444,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.received_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1468,8 +1482,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     {
                                         if (!(obj.partial_item_id.Contains(item.item_id.Value)))
                                         {
-                                            item.commitment_id = pastCommitment.commitment_id;
-                                            item.main_commitment_id = item.main_commitment_id ?? partial_commitment_id;
+                                            item.commitment_id = item.commitment_id;
+                                            item.main_commitment_id = partial_commitment_id;
                                             item.created_by = pastCommitment.created_by;
 
                                             query = Create_Commitment_RequestReqDTO.commitment_items_Partial_item_update();
@@ -1786,7 +1800,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("", ex.ToString());
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
@@ -3351,7 +3365,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value,obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
                     }
                     if (FMGC_list.Count > 0)
                     {
@@ -3449,7 +3463,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 await _dp.Execute(query, item, Ecom_db);
                             }
 
-                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30: 11) : 2);
+                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30 : 11) : 2);
 
                             return new ResponseDTO(true, "Request Approved");
                         }
@@ -3597,8 +3611,6 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
-
 
         public async Task<bool> SentROLEmail(long rol_id, long from_emp_id, long to_emp_id)
         {

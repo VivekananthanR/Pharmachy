@@ -319,20 +319,37 @@ created_by,
     {
         public long clinic_id { get; set; }
         public long emp_type_id { get; set; }
+        public List<long> emp_type_ids { get; set; }
         public string emp_type { get; set; }
+        public string emp_types { get; set; }
 
         #region Query
 
         internal static string employee_master_select()
         {
-            return $@"select emp_id,a.gu_id,a.clinic_id,a.emp_type_id,profile_img,emp_code,emp_name,phone_no, emp_type
-                    FROM {Tbl.employee_master} AS a
+            return $@"SELECT 
+    a.emp_id,
+    a.gu_id,
+    a.clinic_id,
+    a.emp_type_id,
+    a.profile_img,
+    a.emp_code,
+    a.emp_name,
+    a.phone_no,
+    b.emp_type
+FROM {Tbl.employee_master} AS a
                     LEFT JOIN {Tbl.employee_type} AS b
-                    ON a.emp_type_id = b.emp_type_id
-                    WHERE a.is_active = 1
-                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
-                    AND (@emp_type_id = 0 OR a.emp_type_id = @emp_type_id)
-                    AND (@emp_type IS NULL OR emp_type = @emp_type);";
+    ON a.emp_type_id = b.emp_type_id
+WHERE a.is_active = 1
+  AND (@clinic_id = 0 OR a.clinic_id = @clinic_id)
+  AND (
+        @emp_types IS NULL
+        OR a.emp_type_id IN (
+            SELECT CAST(value AS BIGINT)
+            FROM STRING_SPLIT(@emp_types, ',')
+        )
+      )
+  AND (@emp_type IS NULL OR b.emp_type = @emp_type);";
         }
 
         #endregion
@@ -1433,15 +1450,17 @@ cancelled_datetime,cancelled_by,cancel_remarks,created_datetime from {Tbl.rol_ma
         }
         public static string Rol_Update_Ordered_Query()
         {
-            return $@"update tbl_rol_master set rol_status=@rol_status, ordered_datetime=@ordered_datetime,ordered_by=@ordered_by,ordered_remarks=@remarks where rol_id=@rol_id;";
+            return $@"update {Tbl.rol_mast} set rol_status=@rol_status, ordered_datetime=@ordered_datetime,ordered_by=@ordered_by,ordered_remarks=@remarks where rol_id=@rol_id;";
         }
         public static string Rol_Update_Received_Query()
         {
-            return $@"update tbl_rol_master set rol_status=@rol_status,received_by=@received_by,received_datetime=@received_datetime,received_remarks=@remarks where rol_id=@rol_id";
+            return $@"update {Tbl.rol_mast} set rol_status=@rol_status,received_by=@received_by,received_datetime=@received_datetime,received_remarks=@remarks where rol_id=@rol_id";
         }
         public static string Rol_Update_Cancel_Query()
         {
-            return $@"update tbl_rol_master set rol_status=@rol_status,cancelled_datetime=@cancelled_datetime,cancelled_by=@cancelled_by,cancel_remarks=@remarks;";
+            return $@"update {Tbl.rol_mast} 
+                    set rol_status=@rol_status,cancelled_datetime=@cancelled_datetime,cancelled_by=@cancelled_by,cancel_remarks=@remarks
+                         where rol_id = @rol_id;";
         }
 
 

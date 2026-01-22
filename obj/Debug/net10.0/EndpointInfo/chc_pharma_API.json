@@ -14685,7 +14685,19 @@
             "type": "integer",
             "format": "int64"
           },
+          "emp_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
           "emp_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "emp_types": {
             "type": "string",
             "nullable": true
           }
