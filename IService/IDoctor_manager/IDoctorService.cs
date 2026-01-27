@@ -6,8 +6,8 @@ namespace chc_pharma_API.IService.IDoctor_manager
     public interface IDoctorService
     {
         Task<ResponseDTO> AddSpecialityType(AddSpecialityTypeReqDTO obj);
-        Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj);
-        Task<ResponseDTO> GetSpecialityType(string speciality_type);
+        //Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj);
+        Task<ResponseDTO> GetSpecialityType(string specialty_type); 
         Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj);
         Task<ResponseDTO> RemoveSpecialityType(long speciality_type_id);
         Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj);

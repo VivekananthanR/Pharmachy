@@ -690,8 +690,8 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
                         left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName   
-                        INNER JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
-                        INNER JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
+                        left JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
+                        left JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
 
                       WHERE {condition}
 

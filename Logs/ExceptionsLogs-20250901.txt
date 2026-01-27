@@ -1,6 +1,0 @@
-2025-09-01 14:41:35.685 +05:30 [ERR] (New Error) => Object =  and Error = System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-   at System.Collections.Generic.List`1.Enumerator.MoveNext()
-   at chc_pharma_API.Service.Clinic_manager.ClinicService.Create_Commitment_Request(Create_Commitment_RequestReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 1256
-2025-09-01 14:43:04.216 +05:30 [ERR] (New Error) => Object =  and Error = System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-   at System.Collections.Generic.List`1.Enumerator.MoveNext()
-   at chc_pharma_API.Service.Clinic_manager.ClinicService.Create_Commitment_Request(Create_Commitment_RequestReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 1256

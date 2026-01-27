@@ -48,46 +48,94 @@ namespace chc_pharma_API.Service.Doctor_manager
             string query = string.Empty;
             try
             {
-                if (obj.specialty_type_id == 0) query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_insert(obj);
-                else query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_Update(obj);
-                int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
 
-        public async Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj)
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;
-            try
-            {
-                if (Validation.FileValidation(obj.img_file) != null)
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+
+                long specialtyId;
+
+                if (string.IsNullOrWhiteSpace(obj.specialty_type))
+                    return new ResponseDTO(false, "Specialty type is required");
+
+                if (obj.specialty_type_id == null || obj.specialty_type_id == 0)
                 {
-                    return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+
+                    obj.gu_id = Guid.NewGuid();
+
+                    query = AddSpecialityTypeReqDTO
+                            .tbl_doctors_specialty_type_insert();
+                    specialtyId = await _dp.ExecuteAndGetId(
+                        query,
+                        obj,
+                        Ecom_db);
+
+                    if (specialtyId <= 0)
+                        return new ResponseDTO(false, ResponseMessage.Failed);
+
+                    obj.specialty_type_id = specialtyId;
+                    ErrorMessage = ResponseMessage.Saved_Successfully;
+                }
+                else
+                {
+                    specialtyId = obj.specialty_type_id.Value;
+
+                    var guidList = await _dp.SelectQuery<Guid>(
+                        AddSpecialityTypeReqDTO
+                            .tbl_doctors_specialty_type_get_guid(),
+                        new { specialty_type_id = specialtyId },
+                        Ecom_db);
+                        
+                    if (!guidList.Any())
+                        return new ResponseDTO(false, "GUID not found");
+
+                    obj.gu_id = guidList.First();
+
+                    query = AddSpecialityTypeReqDTO
+                            .tbl_doctors_specialty_type_Update();
+
+                    await _dp.Execute(query, obj, Ecom_db);
+                    ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
 
-                var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                var newFileName = obj.gu_id + extension;
-                var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\SpecialityType");
-                string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
-                if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
 
-                query = UploadImgReqDTO.doctors_specialty_type_insert();
-                var parameters = new
+                if (specialtyId > 0)
                 {
-                    Specialty_type_id = obj.id,
-                    File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
-                };
 
-                int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
-                return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+                    var validationMsg = Validation.FileValidation(obj.img_name);
+                    if (validationMsg != null)
+                        return new ResponseDTO(false, validationMsg);
 
+                    var extension = Path.GetExtension(obj.img_name.FileName);
+                    var fileName = $"{obj.gu_id}{extension}";
+
+                    var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\SpecialityType");
+                    Directory.CreateDirectory(folderPath);
+
+                    string path = await CommonFunctions.InsertImage(obj.img_name, folderPath, fileName);
+
+                    if (path == "Image not Uploaded")
+                        return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                    int rows = await _dp.Execute(AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_img_insert(),
+                            new
+                            {
+                                specialty_type_id = specialtyId,
+                                File_path = path.Replace(
+                                    Directory.GetCurrentDirectory() + "\\", "")
+                            },
+                            Ecom_db);
+
+                        
+                    if (rows == 0)
+                        return new ResponseDTO(false, "Image path not updated in DB");
+                }
+
+                return new ResponseDTO(true, ErrorMessage);
+
+                //if (obj.specialty_type_id == 0) query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_insert(obj);
+                //else query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_Update(obj);
+                //int a = await _dp.Execute(query, connectionString: _config[App.Conn]);
+                //return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
             }
             catch (Exception ex)
             {
@@ -97,19 +145,55 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> GetSpecialityType(string speciality_type)
+        //public async Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    string query = string.Empty;
+        //    try
+        //    {
+        //        if (Validation.FileValidation(obj.img_file) != null)
+        //        {
+        //            return new ResponseDTO(false, Validation.FileValidation(obj.img_file));
+        //        }
+
+        //        var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+        //        var newFileName = obj.gu_id + extension;
+        //        var folderPath = CommonFunctions.FolderPath("Img\\Doctor\\SpecialityType");
+        //        string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+        //        if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+        //        query = UploadImgReqDTO.doctors_specialty_type_insert();
+        //        var parameters = new
+        //        {
+        //            Specialty_type_id = obj.id,
+        //            File_path = path.Replace(Directory.GetCurrentDirectory() + "\\", "")
+        //        };
+
+        //        int a = await _dp.Execute(query, parameters, connectionString: _config[App.Conn]);
+        //        return new ResponseDTO(a > 0, a > 0 ? ResponseMessage.File_Uploaded : ResponseMessage.Failed);
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
+
+        public async Task<ResponseDTO> GetSpecialityType(string specialty_type)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_select(speciality_type);
+                query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_select(specialty_type);
                 var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).ToList();
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(speciality_type, ex.ToString());
+                CommonFunctions.ILoging(specialty_type, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
@@ -374,7 +458,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
-        }
+        }    
 
 
         public async Task<ResponseDTO> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)
@@ -465,18 +549,18 @@ namespace chc_pharma_API.Service.Doctor_manager
                 string query = DoctorReqDTO.doctors_select();
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
 
+
+
+                string transQuery = Doctor_physiotheraphy_trans_ReqDTO.select_all();
+                var transList = (await _dp .SelectQuery<Doctor_physiotheraphy_trans_ReqDTO>(transQuery, null, Ecom_db)) .ToList();
+
                 if (data != null && data.Any())
                 {
                     DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
 
                     foreach (var d in data)
                     {
-                        d.doctor_Physiotheraphy_Trans_ReqDTOs =
-                            string.IsNullOrWhiteSpace(d.doctor_Physiotheraphy_Trans_Json)
-                            ? new List<Doctor_physiotheraphy_trans_ReqDTO>()
-                            : JsonConvert.DeserializeObject<
-                                List<Doctor_physiotheraphy_trans_ReqDTO>
-                              >(d.doctor_Physiotheraphy_Trans_Json);
+                        d.doctor_Physiotheraphy_Trans_ReqDTOs = transList.Where(t => t.doctors_id == d.doctors_id).ToList();
 
                         reqObj.doctors_id = d.doctors_id;
                         d.doctorAvailableList =

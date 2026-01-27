@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.Common;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System;
+using System.ComponentModel.DataAnnotations;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -329,7 +330,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? order_id { get; set; } 
         public long? ProductCode { get; set; }
 
-        public long? product_review_id { get; set; }
+        public long? product_review_id { get; set; } 
         public int? product_ratings { get; set; }
 
         public string review_title { get; set; }

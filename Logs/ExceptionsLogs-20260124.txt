@@ -1,0 +1,195 @@
+2026-01-24 14:20:36.345 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'doctors_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:3673543e-9618-4504-9bb9-361c68c472d1
+Error Number:207,State:1,Class:16
+2026-01-24 14:20:53.101 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'doctors_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:3673543e-9618-4504-9bb9-361c68c472d1
+Error Number:207,State:1,Class:16
+2026-01-24 14:23:30.098 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'doctors_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:3673543e-9618-4504-9bb9-361c68c472d1
+Error Number:207,State:1,Class:16
+2026-01-24 14:39:46.771 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":"Cardiopulmonary Rehabiliation","physiotherapy_specialty_type_id":0,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:2f7d4b23-8820-4116-a5fd-3baa296cbf5e
+Error Number:137,State:2,Class:15
+2026-01-24 14:50:39.688 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":"ENT Specialist","physiotherapy_specialty_type_id":0,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:0e0795a2-6403-4736-a142-4c361f8c2b39
+Error Number:137,State:2,Class:15
+2026-01-24 14:50:49.550 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@physiotherapy_specialty_type".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:0e0795a2-6403-4736-a142-4c361f8c2b39
+Error Number:137,State:2,Class:15
+2026-01-24 15:04:25.686 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":"General Physician","physiotherapy_specialty_type_id":0,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The multi-part identifier "pt2.specialty_type" could not be bound.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:28a720cd-0ba8-44d5-bd48-e36ba3a3fd61
+Error Number:4104,State:1,Class:16
+2026-01-24 15:04:36.816 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The multi-part identifier "pt2.specialty_type" could not be bound.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:28a720cd-0ba8-44d5-bd48-e36ba3a3fd61
+Error Number:4104,State:1,Class:16
+2026-01-24 15:10:09.858 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near ','.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 550
+ClientConnectionId:a94657ed-4759-46d3-814c-72494855f0ea
+Error Number:102,State:1,Class:15
+2026-01-24 16:10:31.824 +05:30 [ERR] (New Error) => Object = {"review_id":0,"order_id":0,"patient_id":31,"delivery_id":1,"order_ratings":0,"delivery_ratings":0,"notes":null,"created_datetime":"0001-01-01T00:00:00.0000000","is_active":false,"$type":"ReviewReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_revie__order__39237A9A". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_orders", column 'order_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Order_manager.OrderService.AddUpdateReviews(ReviewReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 156
+ClientConnectionId:63147380-27d3-47aa-8bca-d7a68abcc20e
+Error Number:547,State:0,Class:16
+2026-01-24 17:16:45.067 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): A transport-level error has occurred when receiving results from the server. (provider: TCP Provider, error: 0 - The semaphore timeout period has expired.)
+ ---> System.ComponentModel.Win32Exception (121): The semaphore timeout period has expired.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.Consultation_Reminding_Schedular()
+ClientConnectionId:81bc03f0-16eb-48dd-b4f5-5f0dc0e472b4
+Error Number:121,State:0,Class:20
+2026-01-24 17:18:06.222 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+ ---> System.ComponentModel.Win32Exception (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.Consultation_Reminding_Schedular()
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:10060,State:0,Class:20
+2026-01-24 17:18:57.490 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+ ---> System.ComponentModel.Win32Exception (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.User_manager.UserService.TokenValidation(TokenValidationReqDTO obj)
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:10060,State:0,Class:20
+2026-01-24 17:19:21.342 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): Connection Timeout Expired.  The timeout period elapsed while attempting to consume the pre-login handshake acknowledgement.  This could be because the pre-login handshake failed or the server was unable to respond back in time.  The duration spent while attempting to connect to this server was - [Pre-Login] initialization=15036; handshake=4; 
+ ---> System.ComponentModel.Win32Exception (258): The wait operation timed out.
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.Consultation_Reminding_Schedular()
+ClientConnectionId:5f277dbe-0eaa-4f16-b57d-3e2d51863f6d
+Error Number:-2,State:0,Class:11

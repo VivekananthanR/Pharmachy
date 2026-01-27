@@ -51,7 +51,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         @is_active,
                         GETDATE(),
                         @created_by,
-                        ISNULL((SELECT MAX(priority) + 1 FROM tbl_physiotherapy_specialty_type_mast), 1)
+                        ISNULL((SELECT MAX(priority) + 1 FROM {Tbl.physiotherapy_specialty_type_mast}), 1)
                     );
 
                     SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
@@ -91,7 +91,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                             gu_id,
                             specialty_type,
                             img_name,
-                            priority
+                            priority,
+                            is_active
                         FROM {Tbl.physiotherapy_specialty_type_mast}
                         WHERE is_active = 1";
 

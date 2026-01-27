@@ -337,10 +337,18 @@ namespace chc_pharma_API.Service.Order_manager
         //Product-Review
         public async Task<ResponseDTO> AddUpdateProductReviews(AddUpdateProductReviewReqDTO obj)
         {
+            
             try
             {
+
                 if (obj == null || obj.ProductCode == 0)
                     return new ResponseDTO(false, "Invalid request");
+
+                if (!obj.ProductCode.HasValue || obj.ProductCode <= 0)
+                    return new ResponseDTO(false, "Invalid Product Code");
+
+                if (!obj.product_ratings.HasValue || obj.product_ratings < 1 || obj.product_ratings > 5)
+                    return new ResponseDTO(false, "Rating must be between 1 and 5");
 
                 bool exists = (await _dp.SelectQuery<int>(
                     AddUpdateProductReviewReqDTO.review_exists(),
@@ -351,6 +359,9 @@ namespace chc_pharma_API.Service.Order_manager
 
                 if (exists)
                 {
+                    if (!obj.product_review_id.HasValue || obj.product_review_id <= 0)
+                        return new ResponseDTO(false, "Invalid Review Id");
+
                     await _dp.Execute(
                         AddUpdateProductReviewReqDTO.review_update(),
                         obj,
@@ -367,10 +378,13 @@ namespace chc_pharma_API.Service.Order_manager
                 }
 
                 // Upload images
-                if (obj.product_review_images != null)
+                if (obj.product_review_images != null && obj.product_review_images.Any())
                 {
                     foreach (var file in obj.product_review_images)
                     {
+                        if (file == null || file.Length == 0)
+                            continue;
+
                         if (Validation.FileValidation(file) != null)
                             continue;
 

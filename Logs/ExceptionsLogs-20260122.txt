@@ -110,3 +110,130 @@ Error Number:137,State:2,Class:15
    at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddUpdate_Physiotheraphy_specialty_type(AddUpdate_Physiotheraphy_specialty_typeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 108
 ClientConnectionId:662b1e74-701d-4dfe-8f1b-a77b77ca4ba9
 Error Number:137,State:2,Class:15
+2026-01-22 15:33:37.547 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:20d8571e-9ee2-49e1-b544-772f2ddb164a
+Error Number:137,State:2,Class:15
+2026-01-22 15:37:29.400 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:864b3740-a37f-4724-a6ea-8162f51ff0cf
+Error Number:137,State:2,Class:15
+2026-01-22 15:37:34.644 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:864b3740-a37f-4724-a6ea-8162f51ff0cf
+Error Number:137,State:2,Class:15
+2026-01-22 15:44:46.356 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:fda710cd-0d61-43d1-9a1c-f551ef1e4ef3
+Error Number:137,State:2,Class:15
+2026-01-22 15:44:52.200 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:fda710cd-0d61-43d1-9a1c-f551ef1e4ef3
+Error Number:137,State:2,Class:15
+2026-01-22 16:08:42.195 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:7ff10724-38d3-408c-8f8f-6ca3d8479ec2
+Error Number:137,State:2,Class:15
+2026-01-22 16:22:10.577 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_id":0,"specialty_type":null,"physiotherapy_specialty_type_id":0,"physiotherapy_specialty_type":null,"doctor_Physiotheraphy_Trans_Json":null,"doctor_Physiotheraphy_Trans_ReqDTOs":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":"\u0000","experience":0,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@doctor_specialty_type".
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 466
+ClientConnectionId:d210ba33-97fa-44f0-8502-f6d438dcd0db
+Error Number:137,State:2,Class:15
+2026-01-22 18:01:04.126 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":12,"gu_id":"09cbcc2d-f448-4499-a6b7-3556a8e30845","specialty_type":"ApiTest","priority":null,"created_by":null,"created_datetime":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddSpecialityTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@specialty_type_id".
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddSpecialityType(AddSpecialityTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 119
+ClientConnectionId:8a9fa9ca-79b6-4f68-b38c-ab1d4327a6a0
+Error Number:137,State:2,Class:15
+2026-01-22 18:13:53.794 +05:30 [ERR] (New Error) => Object = {"specialty_type_id":13,"gu_id":"00000000-0000-0000-0000-000000000000","specialty_type":"ApiTest","priority":null,"created_by":31,"created_datetime":null,"deleted_datetime":null,"is_active":false,"img_name":{"ContentDisposition":"form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\"","ContentType":"image/png","Headers":[{"Key":"Content-Disposition","Value":["form-data; name=\"img_name\"; filename=\"4E629FF6-0F71-4514-A319-B6F7CE08533D.png\""],"$type":"KeyValuePair`2"},{"Key":"Content-Type","Value":["image/png"],"$type":"KeyValuePair`2"}],"Length":4972,"Name":"img_name","FileName":"4E629FF6-0F71-4514-A319-B6F7CE08533D.png","$type":"FormFile"},"$type":"AddSpecialityTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@specialty_type_id".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddSpecialityType(AddSpecialityTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 82
+ClientConnectionId:7d46b471-35a0-4ed5-a227-b23b675fcbdf
+Error Number:137,State:2,Class:15

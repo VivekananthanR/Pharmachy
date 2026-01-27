@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using System.Runtime.Intrinsics.Arm;
 
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -10,8 +11,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? specialty_type_id { get; set; }
         public string? specialty_type { get; set; }
         public long? physiotherapy_specialty_type_id { get; set; }
-        public string? physiotherapy_specialty_type { get; set; }   
-        public string? doctor_Physiotheraphy_Trans_Json { get; set; }
+        public string? physiotherapy_specialty_type { get; set; }
         public List<Doctor_physiotheraphy_trans_ReqDTO>? doctor_Physiotheraphy_Trans_ReqDTOs { get; set; }
         public Guid gu_id { get; set; }
         public string? doctor_name { get; set; }
@@ -70,21 +70,22 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
             AND a.is_active = 1";
         }
+        
         internal static string doctors_insert()
         {
             return $@"INSERT INTO {Tbl.doctors}
                     (specialty_type_id, doctor_name, img_name, date_of_birth, gender, experience, license_number, qulification, is_available_at_clinic, is_available_on_call, email_id,
                     phone_no, emerceny_avail, consult_type_id, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees)
-                    VALUES(NULLIF(@specialty_type_id, 0), @doctor_name, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available_at_clinic, @is_available_on_call, @email_id,
-                    @phone_no, @emerceny_avail, NULLIF(@consult_type_id, 0), @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees)";
+                    VALUES(@specialty_type_id, @doctor_name, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available_at_clinic, @is_available_on_call, @email_id,
+                    @phone_no, @emerceny_avail,@consult_type_id, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees)";
         }
 
         internal static string doctors_update()
         {
             return $@"UPDATE {Tbl.doctors}
-                    SET specialty_type_id = NULLIF(@specialty_type_id, 0), doctor_name = @doctor_name, img_name = @img_name, date_of_birth = @date_of_birth,
+                    SET specialty_type_id = @specialty_type_id, doctor_name = @doctor_name, img_name = @img_name, date_of_birth = @date_of_birth,
                     gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available_at_clinic = @is_available_at_clinic, email_id = @email_id,
-                    phone_no = @phone_no, emerceny_avail = @emerceny_avail, consult_type_id = NULLIF(@consult_type_id, 0), house_no_and_name = @house_no_and_name, is_available_on_call = @is_available_on_call,
+                    phone_no = @phone_no, emerceny_avail = @emerceny_avail, consult_type_id = @consult_type_id, house_no_and_name = @house_no_and_name, is_available_on_call = @is_available_on_call,
                     street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
                     WHERE doctors_id =@doctors_id;";
         }
@@ -94,7 +95,7 @@ namespace chc_pharma_API.DTO.ReqDTO
    SELECT
     a.doctors_id,
     a.specialty_type_id,
-    b.specialty_type,
+    b.specialty_type AS specialty_type,
     a.gu_id,
     a.doctor_name,
     a.img_name,
@@ -131,64 +132,70 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     e.city_id AS main_city_id,
     e.city AS main_city,
- ISNULL(
-    (
-        SELECT
-            dp.doctor_physiotheraphy_trans_id,
-            dp.doctors_id,
-            dp.physiotherapy_specialty_type_id,
-            ps.specialty_type
-        FROM {Tbl.doctor_physiotheraphy_trans} dp
-        LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} ps
-            ON dp.physiotherapy_specialty_type_id = ps.physiotherapy_specialty_type_id
-        WHERE dp.doctors_id = a.doctors_id
-          AND (
-                @physiotherapy_specialty_type_id IS NULL
-             OR @physiotherapy_specialty_type_id = 0
-             OR dp.physiotherapy_specialty_type_id =
-                @physiotherapy_specialty_type_id
-              )
-          AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%')
-        FOR JSON PATH
-    ),
-    '[]'
-    ) AS doctor_Physiotheraphy_Trans_Json
+    pt.physiotherapy_specialty_type_id,
+    pt.specialty_type AS physiotherapy_specialty_type
 
+FROM {Tbl.doctors} AS a
+LEFT JOIN {Tbl.doctors_specialty_type} AS b 
+       ON a.specialty_type_id = b.specialty_type_id 
+LEFT JOIN {Tbl.clinic_doctor} AS c 
+       ON a.doctors_id = c.doctors_id 
+LEFT JOIN {Tbl.clinic_master} AS d 
+       ON c.clinic_id = d.clinic_id 
+LEFT JOIN {Tbl.city} AS e
+       ON d.main_city_id = e.city_id
+LEFT JOIN {Tbl.doctor_physiotheraphy_trans} dt
+    ON a.doctors_id = dt.doctors_id
+LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} pt
+    ON dt.physiotherapy_specialty_type_id = pt.physiotherapy_specialty_type_id
 
-        FROM {Tbl.doctors} AS a
-        LEFT JOIN {Tbl.doctors_specialty_type} AS b 
-        ON a.specialty_type_id = b.specialty_type_id 
-        LEFT JOIN {Tbl.clinic_doctor} AS c 
-        ON a.doctors_id = c.doctors_id 
-        LEFT JOIN {Tbl.clinic_master} AS d 
-        ON c.clinic_id = d.clinic_id 
-        LEFT JOIN {Tbl.city} AS e
-        ON d.main_city_id = e.city_id
-
-           WHERE a.is_active = 1
+WHERE a.is_active = 1
 AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
-AND (@specialty_type_id = 0 OR a.specialty_type_id = @specialty_type_id)
+AND (
+    @specialty_type_id IS NULL
+    OR @specialty_type_id = 0
+    OR a.specialty_type_id = @specialty_type_id
+)
+AND (
+    @specialty_type IS NULL
+    OR @specialty_type = ''
+    OR b.specialty_type LIKE '%' + @specialty_type + '%'
+)
+
 AND (@doctor_name IS NULL OR a.doctor_name LIKE '%' + @doctor_name + '%')
-AND (@specialty_type IS NULL OR b.specialty_type LIKE '%' + @specialty_type + '%')
 AND (@is_available_at_clinic IS NULL OR a.is_available_at_clinic = @is_available_at_clinic)
 AND (@phone_no IS NULL OR d.phone_no LIKE '%' + @phone_no + '%')
 AND (@main_city_id = 0 OR e.city_id = @main_city_id)
 AND (@clinic_area_name IS NULL OR d.area_name LIKE '%' + @clinic_area_name + '%')
 AND (@main_city IS NULL OR e.city LIKE '%' + @main_city + '%')
 AND (
-      @physiotherapy_specialty_type_id IS NULL
-   OR @physiotherapy_specialty_type_id = 0
-   OR EXISTS (
+    @physiotherapy_specialty_type_id IS NULL
+    OR @physiotherapy_specialty_type_id = 0
+    OR EXISTS (
         SELECT 1
-        FROM {Tbl.doctor_physiotheraphy_trans} dp2
-        WHERE dp2.doctors_id = a.doctors_id
-          AND dp2.physiotherapy_specialty_type_id =
-              @physiotherapy_specialty_type_id
-   )
-)";
+        FROM {Tbl.doctor_physiotheraphy_trans} dt2
+        WHERE dt2.doctors_id = a.doctors_id
+          AND dt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
+    )
+)
+AND (
+    @physiotherapy_specialty_type IS NULL
+    OR @physiotherapy_specialty_type = ''
+    OR EXISTS (
+        SELECT 1
+        FROM {Tbl.doctor_physiotheraphy_trans} dt2
+        INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt2
+            ON dt2.physiotherapy_specialty_type_id = pt2.physiotherapy_specialty_type_id
+        WHERE dt2.doctors_id = a.doctors_id
+          AND pt2.specialty_type LIKE '%' + @physiotherapy_specialty_type + '%'
+    )
+)
+
+";
 
         }
         #endregion
+      
     }
 
     public class Doctor_physiotheraphy_trans_ReqDTO
@@ -212,9 +219,26 @@ AND (
                              WHERE doctors_id = @doctors_id";
             }
         }
+        internal static string select_all()
+        {
+            return $@"
+        SELECT 
+            a.doctors_id,
+            a.physiotherapy_specialty_type_id,
+            a.doctor_physiotheraphy_trans_id,
+            b.specialty_type
+            
+        FROM {Tbl.doctor_physiotheraphy_trans} as a 
+left join {Tbl.physiotherapy_specialty_type_mast} as b
+on a.physiotherapy_specialty_type_id = b.physiotherapy_specialty_type_id
+where is_active = 1;
+    ";
+        }
+
+
     }
 
-    
+
 
     public class DoctorAvailableReqDTO
     {
@@ -332,34 +356,107 @@ AND (
 
     public class AddSpecialityTypeReqDTO
     {
-        public long specialty_type_id { get; set; }
+        public long? specialty_type_id { get; set; }
         public Guid gu_id { get; set; }
-        public string speciality_type { get; set; }
-        public long prority { get; set; }
+
+        public string specialty_type { get; set; }  
+
+        public long? priority { get; set; }
+
+        public long? created_by { get; set; }
+
+        public DateTime? created_datetime { get; set; }
+
+        public DateTime? deleted_datetime { get; set; }
+
+        public bool? is_active { get; set; } = true;
+
+        public IFormFile? img_name { get; set; }
+
+        //public long specialty_type_id { get; set; }
+        //public Guid gu_id { get; set; }
+        //public string speciality_type { get; set; }
+        //public long prority { get; set; }
 
         #region Query
-        internal static string tbl_doctors_specialty_type_insert(AddSpecialityTypeReqDTO obj)
+        internal static string tbl_doctors_specialty_type_insert()
         {
-            string query = $@"INSERT INTO {Tbl.doctors_specialty_type} (specialty_type,priority,created_datetime,is_active)
-                            VALUES('{obj.speciality_type}',{obj.prority},GETDATE(),DEFAULT);";
-            return query;
+            return $@"
+                    Insert Into {Tbl.doctors_specialty_type}
+                        (gu_id,specialty_type, is_active,created_datetime,created_by, priority)
+                      VALUES
+                    (
+                        @gu_id,
+                        @specialty_type,
+                        @is_active,
+                        GETDATE(),
+                        @created_by,
+                        ISNULL((SELECT MAX(priority) + 1 FROM {Tbl.doctors_specialty_type}), 1)
+                    );
+
+                    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
+
+            //string query = $@"INSERT INTO {Tbl.doctors_specialty_type} (specialty_type,priority,created_datetime,is_active)
+            //                VALUES('{obj.speciality_type}',{obj.prority},GETDATE(),DEFAULT);";
+            //return query;
         }
 
-        internal static string tbl_doctors_specialty_type_Update(AddSpecialityTypeReqDTO obj)
+        internal static string tbl_doctors_specialty_type_Update()
         {
-            string query = $@"UPDATE {Tbl.doctors_specialty_type} SET specialty_type = '{obj.speciality_type}', priority={obj.prority} 
-                                WHERE specialty_type_id={obj.specialty_type_id};";
-            return query;
+            return $@"
+                    UPDATE {Tbl.doctors_specialty_type}
+                    SET
+                        specialty_type = @specialty_type,
+                        is_active = @is_active
+                    WHERE specialty_type_id = @specialty_type_id";
+
+            //string query = $@"UPDATE {Tbl.doctors_specialty_type} SET specialty_type = '{obj.speciality_type}', priority={obj.prority} 
+            //                    WHERE specialty_type_id={obj.specialty_type_id};";
+            //return query;
         }
 
-        internal static string tbl_doctors_specialty_type_select(string speciality_type)
+        public static string tbl_doctors_specialty_type_get_guid()
         {
-            string query = $"SELECT specialty_type_id,gu_id,specialty_type,img_name,priority FROM {Tbl.doctors_specialty_type} where is_active=1";
-            if (speciality_type != null && speciality_type != "")
+            return $@"
+                    SELECT gu_id
+                    FROM {Tbl.doctors_specialty_type}
+                    WHERE specialty_type_id = @specialty_type_id";
+        }
+
+        public static string tbl_doctors_specialty_type_img_insert()
+        {   
+            return $@"UPDATE {Tbl.doctors_specialty_type}
+                    SET img_name = @File_path
+                    WHERE  specialty_type_id = @specialty_type_id";
+        }
+
+        internal static string tbl_doctors_specialty_type_select(string specialty_type)
+        {
+
+            string query = $@"SELECT 
+                            specialty_type_id,
+                            gu_id,
+                            specialty_type,
+                            img_name,
+                            priority,
+                            is_active
+                        FROM {Tbl.doctors_specialty_type}
+                        WHERE is_active = 1";
+
+            if (!string.IsNullOrWhiteSpace(specialty_type))
             {
-                query += $" and specialty_type like'%{speciality_type}%';";
+                query += $" AND specialty_type LIKE '%{specialty_type}%'";
             }
+
+            query += " ORDER BY priority ASC;";
+
             return query;
+            //string query = $"SELECT specialty_type_id,gu_id,specialty_type,img_name,priority FROM {Tbl.doctors_specialty_type} where is_active=1";
+            //if (speciality_type != null && speciality_type != "")
+            //{
+            //    query += $" and specialty_type like'%{speciality_type}%';";
+            //}
+            //return query;
         }
         internal static string tbl_doctors_specialty_type_delete(long speciality_type_id)
         {

@@ -3407,83 +3407,72 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Doctor/UploadImgSpecialityType": {
-      "post": {
-        "tags": [
-          "Doctor"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "gu_id",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "img_file": {
+                  "specialty_type_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "specialty_type": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "img_name": {
                     "type": "string",
                     "format": "binary"
                   }
                 }
               },
               "encoding": {
-                "img_file": {
+                "specialty_type_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "specialty_type": {
+                  "style": "form"
+                },
+                "priority": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "img_name": {
                   "style": "form"
                 }
               }
@@ -10630,28 +10619,6 @@
         },
         "additionalProperties": false
       },
-      "AddSpecialityTypeReqDTO": {
-        "type": "object",
-        "properties": {
-          "specialty_type_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "speciality_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "prority": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
-      },
       "AddStateReqDTO": {
         "type": "object",
         "properties": {
@@ -13865,10 +13832,6 @@
             "nullable": true
           },
           "physiotherapy_specialty_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "doctor_Physiotheraphy_Trans_Json": {
             "type": "string",
             "nullable": true
           },

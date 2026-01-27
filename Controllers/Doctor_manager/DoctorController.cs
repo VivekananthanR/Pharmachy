@@ -1,5 +1,7 @@
-﻿using chc_pharma_API.DTO.ReqDTO;
+﻿using chc_pharma_API.Common;
+using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IDoctor_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -20,19 +22,21 @@ namespace chc_pharma_API.Controllers.Doctor_manager
 
         #region HttpPost=api/Doctor/AddSpecialityType
         [HttpPost("AddSpecialityType")]
-        public async Task<ActionResult<ResponseDTO>> AddSpecialityType(AddSpecialityTypeReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddSpecialityType([FromHeader] string Authorization, [FromForm] AddSpecialityTypeReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
             return await _doctorService.AddSpecialityType(obj);
         }
         #endregion
 
-        #region HttpPost=api/Doctor/UploadImgSpecialityType
-        [HttpPost("UploadImgSpecialityType")]
-        public async Task<ActionResult<ResponseDTO>> UploadImgSpecialityType(UploadImgReqDTO obj)
-        {
-            return await _doctorService.UploadImgSpecialityType(obj);
-        }
-        #endregion
+        //#region HttpPost=api/Doctor/UploadImgSpecialityType
+        //[HttpPost("UploadImgSpecialityType")]
+        //public async Task<ActionResult<ResponseDTO>> UploadImgSpecialityType(UploadImgReqDTO obj)
+        //{
+        //    return await _doctorService.UploadImgSpecialityType(obj);
+        //}
+        //#endregion
 
         #region HttpGet=api/Doctor/GetSpecialityType?speciality_type=
         [HttpGet("GetSpecialityType")]
