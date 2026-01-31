@@ -1,4 +1,6 @@
 ﻿using chc_pharma_API.Common;
+using FirebaseAdmin.Messaging;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -7,7 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
-    public class AddUpdate_Physiotheraphy_specialty_typeReqDTO
+    public class AddUpdate_Physiotheraphy_specialty_typeReqDTO 
     {
         public long? physiotherapy_specialty_type_id { get; set; }
 
@@ -27,23 +29,58 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public bool? is_active { get; set; } = true;
 
-        public IFormFile? img_name  { get; set; }
+        public IFormFile? img_name { get; set; }
 
 
         #region  Query  
 
         public static string tbl_physiotherapy_specialty_type_mast_insert()
         {
-            return $@"
-                    INSERT INTO {Tbl.physiotherapy_specialty_type_mast}
-                    (
-                        gu_id,
-                        specialty_type,
-                        is_active,
-                        created_datetime,   
-                        created_by,
-                        priority
-                    )
+
+            //return $@"
+            //    SET NOCOUNT ON;
+            //    SET XACT_ABORT ON;
+
+            //    BEGIN TRAN;
+
+            //    DECLARE @nextPriority BIGINT;
+
+            //    SELECT @nextPriority = ISNULL(MAX(priority),0) + 1
+            //    FROM {Tbl.physiotherapy_specialty_type_mast} WITH (UPDLOCK, HOLDLOCK)
+            //    WHERE is_active = 1 AND deleted_datetime IS NULL;
+
+            //    INSERT INTO {Tbl.physiotherapy_specialty_type_mast}
+            //    (
+            //        gu_id,
+            //        specialty_type,
+            //        is_active,
+            //        created_datetime,
+            //        created_by,
+            //        priority
+            //    )
+            //    VALUES
+            //    (
+            //        @gu_id,
+            //        @specialty_type,
+            //        @is_active,
+            //        GETDATE(),
+            //        @created_by,
+            //        @nextPriority
+            //    );
+
+            //    COMMIT;
+
+            //    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
+
+           return $@" INSERT INTO { Tbl.physiotherapy_specialty_type_mast}
+            (
+                gu_id,
+                specialty_type,
+                is_active,
+                created_datetime,
+                created_by,
+                priority
+            )
                     VALUES
                     (
                         @gu_id,
@@ -51,10 +88,10 @@ namespace chc_pharma_API.DTO.ReqDTO
                         @is_active,
                         GETDATE(),
                         @created_by,
-                        ISNULL((SELECT MAX(priority) + 1 FROM {Tbl.physiotherapy_specialty_type_mast}), 1)
+                        ISNULL((SELECT MAX(priority) + 1 FROM { Tbl.physiotherapy_specialty_type_mast}), 1)
                     );
 
-                    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
+            SELECT CAST(SCOPE_IDENTITY() AS BIGINT); ";
         }
 
 
@@ -70,12 +107,12 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public static string physiotherapy_specialty_type_img_insert()
         {
-                return $@"UPDATE {Tbl.physiotherapy_specialty_type_mast}
+            return $@"UPDATE {Tbl.physiotherapy_specialty_type_mast}
                     SET img_name = @File_path
                     WHERE  physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id";
         }
 
-        public static string physiotherapy_specialty_type_get_guid()    
+        public static string physiotherapy_specialty_type_get_guid()
         {
             return $@"
                     SELECT gu_id
@@ -96,14 +133,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                         FROM {Tbl.physiotherapy_specialty_type_mast}
                         WHERE is_active = 1";
 
-                if (!string.IsNullOrWhiteSpace(specialty_type))
-                {
-                    query += $" AND specialty_type LIKE '%{specialty_type}%'";
-                }
+            if (!string.IsNullOrWhiteSpace(specialty_type))
+            {
+                query += $" AND specialty_type LIKE '%{specialty_type}%'";
+            }
 
-                query += " ORDER BY priority ASC;";
+            query += " ORDER BY priority ASC;";
 
-                return query;
+            return query;
         }
 
 
@@ -112,15 +149,15 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
     public class GetPhysiotheraphySpecialityType_SPReqDTO
-        {
-            public long physiotherapy_specialty_type_id { get; set; }
-            public Guid? gu_id { get; set; }
-            public string specialty_type { get; set; }
-            public int pageNumber { get; set; }
-            public int pageSize { get; set; }
+    {
+        public long physiotherapy_specialty_type_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public string specialty_type { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
 
-            // Calculate the offset based on page number and size
-            public int offset => (pageNumber - 1) * pageSize;
+        // Calculate the offset based on page number and size
+        public int offset => (pageNumber - 1) * pageSize;
 
 
         #region Query
@@ -144,6 +181,45 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
         #endregion
+    }
+
+
+    public class UpdatePhysiotherapySpecialtyTypePriorityReqDTO
+    {
+        public List<PhysiotherapyPriorityItem> items { get; set; }
+        public long? created_by { get; set; }
+
+        public class PhysiotherapyPriorityItem
+        {
+            public long physiotherapy_specialty_type_id { get; set; }
+            public long priority { get; set; }
+        }
+
+
+        #region Query
+
+        // temp set to avoid unique clash (optional but safest)
+        internal static string temp_priority_reset()
+        {
+            return $@"
+            UPDATE {Tbl.physiotherapy_specialty_type_mast}
+            SET priority = priority + 100
+            WHERE is_active = 1;";
+        }
+
+        internal static string priority_update()
+        {
+            return $@"
+            UPDATE {Tbl.physiotherapy_specialty_type_mast}
+            SET priority = @priority,
+                created_by = ISNULL(@created_by, created_by),
+                created_datetime = GETDATE()
+            WHERE physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
+              AND is_active = 1;";
+        }
+
+        #endregion
+
     }
 
 }

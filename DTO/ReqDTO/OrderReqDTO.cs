@@ -1,4 +1,6 @@
 ﻿using chc_pharma_API.Common;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -393,6 +395,49 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
     }
+    public class ProductReviewReqDTO
+    {
+        public long? order_id { get; set; }
+        public long? ProductCode { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+
+        internal static string product_review_get(ProductReviewReqDTO obj)
+        {
+            string query = $@"
+                        SELECT COUNT(1)
+                        FROM {Tbl.product_order_review} a
+                        WHERE a.is_active = 1
+                          AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                          AND (@order_id = 0 OR a.order_id = @order_id);
+                       
+                        SELECT
+                            a.product_review_id,
+                            a.order_id,
+                            a.ProductCode,
+                            a.product_ratings,
+                            a.review_title,
+                            a.review_description,
+                            a.purchase_verified,
+                            a.review_datetime,
+                            c.patient_name,
+                            c.profile_img
+                        FROM {Tbl.product_order_review} a
+                        LEFT JOIN {Tbl.orders} b ON a.order_id = b.order_id
+                        LEFT JOIN {Tbl.patients} c ON b.patient_id = c.patient_id
+                        WHERE a.is_active = 1
+                          AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                          AND (@order_id = 0 OR a.order_id = @order_id)
+                        ORDER BY {obj.sortColumn} {obj.orderBy}";
+
+            return query += (obj.pageSize == 0) ? " ; " : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+    }
 
     public class ProductReviewResDTO
     {
@@ -411,28 +456,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public List<ProductReviewImgResDTO> review_product_images { get; set; }
 
-        internal static string product_review_get()
-        {
-            return $@"
-    SELECT
-        a.product_review_id,
-        a.order_id,
-        a.ProductCode,
-        a.product_ratings,
-        a.review_title,
-        a.review_description,
-        a.purchase_verified,
-        a.review_datetime,
-        c.patient_name,
-        c.profile_img
-    FROM {Tbl.product_order_review} a
-    LEFT JOIN {Tbl.orders} b ON a.order_id = b.order_id
-    LEFT JOIN {Tbl.patients} c ON b.patient_id = c.patient_id
-    WHERE a.is_active = 1
-      AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
-      AND (@order_id = 0 OR a.order_id = @order_id)
-    ORDER BY a.review_datetime DESC";
-        }
+       
 
         internal static string product_review_image_get()
         {
@@ -445,8 +469,6 @@ namespace chc_pharma_API.DTO.ReqDTO
     WHERE is_active = 1
       AND is_visible = 1";
         }
-
-
 
     }
 

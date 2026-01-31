@@ -388,7 +388,7 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
+       
 
 
         public async Task<ResponseDTO> GlobalSearch(string searchdata)
@@ -525,8 +525,8 @@ namespace chc_pharma_API.Service.Home_manager
                             comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
                         }
 
-
-                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(RelatedProductListResDTO.related_products_select(), new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
+                        query = VariantsResDTO.variants_select();
+                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(query, new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
 
 
                     }
@@ -606,6 +606,8 @@ namespace chc_pharma_API.Service.Home_manager
         //Recently Added Products STORE / UPDATE
         public async Task<ResponseDTO> Get_Recent_View_Product(RecentlyViewedReqDTO obj)
         {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
             try
             {
                 var user = _httpContextAccessor.HttpContext?.User;
@@ -649,24 +651,32 @@ namespace chc_pharma_API.Service.Home_manager
 
                 await _dp.Execute( upsertQuery,new { patient_id = patient_id, ProductCode = obj.ProductCode }, Ecom_db);
 
-                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( RecentlyViewedProductResDTO.RecentlyViewedProducts(),  new { patient_id }, Ecom_db)).ToList();
+                query = RecentlyViewedProductResDTO.RecentlyViewedProducts();
 
-                return new ResponseDTO(new
-                {
+                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( query,  new { patient_id }, Ecom_db)).ToList();
+
+               var response = new
+               {
                     totalCount = items.Count,
-                    items
-                });
+                    items = items
+                };  
+
+                return new ResponseDTO(response);
+
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging("ViewProductAndGetRecent", ex.ToString());
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
         // BUY-IT-AGAIN Product list
         public async Task<ResponseDTO> GetBuyItAgainProducts()
         {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
             try
             {
                 var user = _httpContextAccessor.HttpContext?.User;
@@ -679,28 +689,141 @@ namespace chc_pharma_API.Service.Home_manager
                 if (!long.TryParse(patientIdClaim, out long patient_id))
                     return new ResponseDTO(false, ResponseMessage.UnAuthorized);
 
-                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>(
-                    BuyItAgainProductResDTO.buy_it_again_select(),
-                    new { patient_id = patient_id },
-                    Ecom_db
-                )).ToList();
+                query = BuyItAgainProductResDTO.buy_it_again_select();
 
-                return new ResponseDTO(new
+                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>( query,  new { patient_id = patient_id }, Ecom_db)).ToList();
+
+                var response = new
                 {
                     totalCount = items.Count,
-                    items
+                    items = items
+                };
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        //Sidebar Filter
+        public async Task<ResponseDTO> GetSidebarFilter(SidebarFilterReqDTO obj)
+        {
+
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = SidebarCategoryDTO.SidebarByCategoryQuery();
+
+                var (categoryCount, byCategory) = (await _dp.SelectQueryWithCount<long, SidebarCategoryDTO>(
+                    query,
+                    obj,
+                    Ecom_db
+                ));
+
+                List<SidebarHealthConcernDTO> byHealthConcern = new();
+
+                if (obj.main_sub_category_id != null && obj.main_sub_category_id.Any())
+                {
+                    query = SidebarHealthConcernDTO.SidebarByHealthConcernQuery();
+                    byHealthConcern = (await _dp.SelectQuery<SidebarHealthConcernDTO>(
+                        query,
+                        new { obj.category_id, obj.main_sub_category_id },
+                        Ecom_db
+                    )).ToList();
+                }   
+
+                query = SidebarProductFormDTO.SidebarByProductFormQuery();
+                var (dosageCount, dosagedata) = await _dp.SelectQueryWithCount<long, SidebarProductFormDTO>(
+                    query,
+                    obj,      
+                    Ecom_db
+                );
+
+                query = SidebarBrandDTO.SidebarByBrandQuery();
+                var (brandCount, brandData) = await _dp.SelectQueryWithCount<long, SidebarBrandDTO>(
+                    query,
+                    obj,
+                    Ecom_db
+                );
+
+                return new ResponseDTO(new
+                {                
+                        ByCategory = new PagedListDTO<SidebarCategoryDTO>
+                        {
+                            title = "ByCategory",
+                            totalCount = categoryCount,
+                            items = byCategory?.ToList() ?? new()
+                        },
+                        ByHealthConcern = new PagedListDTO<SidebarHealthConcernDTO>
+                        {
+                            title = "ByHealthConcern",
+                            totalCount = byHealthConcern?.Count ?? 0,
+                            items = byHealthConcern ?? new()
+                        },
+                        ByProductForm = new PagedListDTO<SidebarProductFormDTO>
+                        {
+                            title= "ByProductForm",
+                            totalCount = dosageCount,                          
+                            items = dosagedata?.ToList() ?? new()
+                        },
+                        ByBrands = new PagedListDTO<SidebarBrandDTO>
+                        {
+                            title= "ByBrands",
+                            totalCount = brandCount,
+                            items = brandData?.ToList() ?? new()
+                        }
+                    
                 });
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging(nameof(GetBuyItAgainProducts), ex.ToString());
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                CommonFunctions.ILoging("SidebarFilter", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
+        //Filter Product List
+
+        public async Task<ResponseDTO> FilterProductList(FilterProductListReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = FilterProductListReqDTO.product_select(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, FilterProductListResDTO>(query, obj, Ecom_db);
+                if (data != null && data.Any())
+                {
+                    foreach (var item in data)
+                    {
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = item.ProductCode;
+                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
+                    }
+                }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
 
 
+                return new ResponseDTO(response);
 
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
 
         public async Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj)

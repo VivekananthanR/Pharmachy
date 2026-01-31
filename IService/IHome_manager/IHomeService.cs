@@ -27,8 +27,12 @@ namespace chc_pharma_API.IService.IHome_manager
         //buy-it-again 
         Task<ResponseDTO> GetBuyItAgainProducts();
 
-        Task<ResponseDTO> GlobalSearch(string searchdata);
-        Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);
+        //Filter
+        Task<ResponseDTO> GetSidebarFilter(SidebarFilterReqDTO obj);
+        Task<ResponseDTO> FilterProductList(FilterProductListReqDTO obj);
+            
+        Task<ResponseDTO> GlobalSearch(string searchdata);      
+        Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);   
         Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj);
         Task<ResponseDTO> AddUpdateProductImg(List<ProductImgReqDTO> obj);
         Task<List<ProductImgReqDTO>> GetProductImgList(ProductImgReqDTO obj);

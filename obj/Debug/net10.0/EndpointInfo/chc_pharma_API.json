@@ -3407,74 +3407,19 @@
         ],
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "specialty_type_id": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "gu_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "specialty_type": {
-                    "type": "string"
-                  },
-                  "priority": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "created_by": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "created_datetime": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "deleted_datetime": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "is_active": {
-                    "type": "boolean"
-                  },
-                  "img_name": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              },
-              "encoding": {
-                "specialty_type_id": {
-                  "style": "form"
-                },
-                "gu_id": {
-                  "style": "form"
-                },
-                "specialty_type": {
-                  "style": "form"
-                },
-                "priority": {
-                  "style": "form"
-                },
-                "created_by": {
-                  "style": "form"
-                },
-                "created_datetime": {
-                  "style": "form"
-                },
-                "deleted_datetime": {
-                  "style": "form"
-                },
-                "is_active": {
-                  "style": "form"
-                },
-                "img_name": {
-                  "style": "form"
-                }
+                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
               }
             }
           }
@@ -3517,6 +3462,54 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/UpdateDoctorSpecialtyTypePriority": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -5759,6 +5752,102 @@
         }
       }
     },
+    "/api/Home/GetSidebarFilter": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/FilterProductList": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterProductListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterProductListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterProductListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/AddUpdateProductImg": {
       "post": {
         "tags": [
@@ -7618,17 +7707,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProductReviewResDTO"
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProductReviewResDTO"
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/ProductReviewResDTO"
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
               }
             }
           }
@@ -7943,81 +8032,19 @@
         ],
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "physiotherapy_specialty_type_id": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "gu_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "specialty_type": {
-                    "type": "string"
-                  },
-                  "priority": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "created_by": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "created_datetime": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "deleted_by": {
-                    "type": "integer",
-                    "format": "int64"
-                  },
-                  "deleted_datetime": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "is_active": {
-                    "type": "boolean"
-                  },
-                  "img_name": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              },
-              "encoding": {
-                "physiotherapy_specialty_type_id": {
-                  "style": "form"
-                },
-                "gu_id": {
-                  "style": "form"
-                },
-                "specialty_type": {
-                  "style": "form"
-                },
-                "priority": {
-                  "style": "form"
-                },
-                "created_by": {
-                  "style": "form"
-                },
-                "created_datetime": {
-                  "style": "form"
-                },
-                "deleted_by": {
-                  "style": "form"
-                },
-                "deleted_datetime": {
-                  "style": "form"
-                },
-                "is_active": {
-                  "style": "form"
-                },
-                "img_name": {
-                  "style": "form"
-                }
+                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
               }
             }
           }
@@ -8060,6 +8087,54 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/UpdatePhysiotherapySpecialtyTypePriority": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -10619,6 +10694,54 @@
         },
         "additionalProperties": false
       },
+      "AddSpecialityTypeReqDTO": {
+        "type": "object",
+        "properties": {
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "img_name": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "AddStateReqDTO": {
         "type": "object",
         "properties": {
@@ -11045,6 +11168,59 @@
           },
           "is_active": {
             "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AddUpdate_Physiotheraphy_specialty_typeReqDTO": {
+        "type": "object",
+        "properties": {
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "img_name": {
+            "type": "string",
+            "format": "binary",
             "nullable": true
           }
         },
@@ -13732,6 +13908,20 @@
         },
         "additionalProperties": false
       },
+      "DocterPriorityItem": {
+        "type": "object",
+        "properties": {
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "DoctorAvailableReqDTO": {
         "type": "object",
         "properties": {
@@ -14382,6 +14572,61 @@
             "nullable": true
           },
           "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FilterProductListReqDTO": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "manufacturer_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
             "type": "string",
             "nullable": true
           }
@@ -15760,6 +16005,20 @@
         },
         "additionalProperties": false
       },
+      "PhysiotherapyPriorityItem": {
+        "type": "object",
+        "properties": {
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "Presciprtions": {
         "type": "object",
         "properties": {
@@ -16302,31 +16561,9 @@
         },
         "additionalProperties": false
       },
-      "ProductReviewImgResDTO": {
+      "ProductReviewReqDTO": {
         "type": "object",
         "properties": {
-          "product_review_img_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "product_review_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "file_name": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProductReviewResDTO": {
-        "type": "object",
-        "properties": {
-          "product_review_id": {
-            "type": "integer",
-            "format": "int64"
-          },
           "order_id": {
             "type": "integer",
             "format": "int64",
@@ -16337,39 +16574,25 @@
             "format": "int64",
             "nullable": true
           },
-          "product_ratings": {
+          "pageNumber": {
             "type": "integer",
             "format": "int32"
           },
-          "review_title": {
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
             "type": "string",
             "nullable": true
           },
-          "review_description": {
+          "orderBy": {
             "type": "string",
-            "nullable": true
-          },
-          "purchase_verified": {
-            "type": "boolean"
-          },
-          "review_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "patient_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "profile_img": {
-            "type": "string",
-            "nullable": true
-          },
-          "review_product_images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductReviewImgResDTO"
-            },
             "nullable": true
           }
         },
@@ -16878,6 +17101,53 @@
         },
         "additionalProperties": false
       },
+      "SidebarFilterReqDTO": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "manufacturer_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
       "SignUpReqDTO": {
         "type": "object",
         "properties": {
@@ -17190,6 +17460,24 @@
         },
         "additionalProperties": false
       },
+      "UpdateDoctorSpecialtyTypePriorityReqDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocterPriorityItem"
+            },
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateOrderDetailsReqDTO": {
         "type": "object",
         "properties": {
@@ -17231,6 +17519,24 @@
           },
           "remarks": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdatePhysiotherapySpecialtyTypePriorityReqDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhysiotherapyPriorityItem"
+            },
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           }
         },

@@ -469,6 +469,44 @@ where is_active = 1;
 
     }
 
+    //doctor UpdateDoctorSpecialtyTypePriorityReqDTO
+
+    public class UpdateDoctorSpecialtyTypePriorityReqDTO
+    {
+        public List<DocterPriorityItem> items { get; set; }
+        public long? created_by { get; set; }
+
+        public class DocterPriorityItem
+        {
+            public long specialty_type_id { get; set; }
+            public long priority { get; set; }
+        }
+        #region Query
+
+        // temp set to avoid unique clash (optional but safest)
+        internal static string temp_priority_reset()
+        {
+            return $@"
+            UPDATE {Tbl.doctors_specialty_type}
+            SET priority = priority + 50
+            WHERE is_active = 1;";
+        }
+
+        internal static string priority_update()
+        {
+            return $@"
+            UPDATE {Tbl.doctors_specialty_type}
+            SET priority = @priority,
+                created_by = ISNULL(@created_by, created_by),
+                created_datetime = GETDATE()
+            WHERE specialty_type_id = @specialty_type_id
+              AND is_active = 1;";
+        }
+
+        #endregion
+
+    }
+
     public class GetAvailableDoctorListReqDTO
     {
         public long doctors_id { get; set; }

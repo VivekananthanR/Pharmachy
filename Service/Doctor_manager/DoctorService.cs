@@ -98,7 +98,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 }
 
 
-                if (specialtyId > 0)
+                if (specialtyId > 0 && obj.img_name != null)
                 {
 
                     var validationMsg = Validation.FileValidation(obj.img_name);
@@ -113,10 +113,8 @@ namespace chc_pharma_API.Service.Doctor_manager
 
                     string path = await CommonFunctions.InsertImage(obj.img_name, folderPath, fileName);
 
-                    if (path == "Image not Uploaded")
-                        return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
-
-                    int rows = await _dp.Execute(AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_img_insert(),
+                    query = AddSpecialityTypeReqDTO.tbl_doctors_specialty_type_img_insert();
+                    int rows = await _dp.Execute(query,
                             new
                             {
                                 specialty_type_id = specialtyId,
@@ -125,7 +123,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                             },
                             Ecom_db);
 
-                        
+
                     if (rows == 0)
                         return new ResponseDTO(false, "Image path not updated in DB");
                 }
@@ -199,6 +197,52 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
+        public async Task<ResponseDTO> UpdateDoctorSpecialtyTypePriority(UpdateDoctorSpecialtyTypePriorityReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj?.items == null || obj.items.Count == 0)
+                    return new ResponseDTO(false, "Invalid request");
+
+                // 1) Duplicate priority validation (request level)
+                if (obj.items.Select(x => x.priority).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Priority duplicate not allowed");
+
+                // 2) Duplicate ID validation (request level)
+                if (obj.items.Select(x => x.specialty_type_id).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Duplicate specialty type id not allowed");
+
+                query = UpdateDoctorSpecialtyTypePriorityReqDTO.temp_priority_reset();
+                string updateQuery = UpdateDoctorSpecialtyTypePriorityReqDTO.priority_update();
+
+                //If your _dp has Transaction methods, use Version B below.
+                // If not, this will still work but is not fully atomic.
+
+                // (Optional) temp shift to avoid unique index clash
+                await _dp.Execute(query, null, Ecom_db);
+
+                foreach (var item in obj.items)
+                {
+                    await _dp.Execute(updateQuery, new
+                    {
+                        physiotherapy_specialty_type_id = item.specialty_type_id,
+                        priority = item.priority,
+                        created_by = obj.created_by
+                    }, Ecom_db);
+                }
+
+                return new ResponseDTO(true, "Priority updated successfully");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj)
         {

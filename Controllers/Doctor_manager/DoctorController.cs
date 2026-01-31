@@ -21,8 +21,9 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
 
         #region HttpPost=api/Doctor/AddSpecialityType
-        [HttpPost("AddSpecialityType")]
-        public async Task<ActionResult<ResponseDTO>> AddSpecialityType([FromHeader] string Authorization, [FromForm] AddSpecialityTypeReqDTO obj)
+        [HttpPost("AddSpecialityType"),Authorize]
+        
+        public async Task<ActionResult<ResponseDTO>> AddSpecialityType([FromHeader] string Authorization,[FromBody]  AddSpecialityTypeReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.created_by = claimResult.id;
@@ -43,6 +44,17 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         public async Task<ActionResult<ResponseDTO>> GetSpecialityType(string speciality_type)
         {
             return await _doctorService.GetSpecialityType(speciality_type);
+        }
+        #endregion
+
+        #region HttpPost = api/Doctor/UpdateDoctorSpecialtyTypePriority
+        [HttpPost("UpdateDoctorSpecialtyTypePriority"), Authorize]
+
+        public async Task<ActionResult<ResponseDTO>> UpdateDoctorSpecialtyTypePriority([FromHeader] string Authorization,[FromBody] UpdateDoctorSpecialtyTypePriorityReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _doctorService.UpdateDoctorSpecialtyTypePriority(obj);
         }
         #endregion
 

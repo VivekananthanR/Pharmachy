@@ -5,7 +5,6 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IHome_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace chc_pharma_API.Controllers.Home_manager
 {
@@ -200,7 +199,24 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.SearchProductList(obj);
         }
         #endregion
-         
+
+        #region HttpGet=/api/Home/GetSidebarFilter?category_id=1&main_sub_category_id=1&dosage_id=2&manufacturer_ids=1
+        [HttpGet("GetSidebarFilter")]
+        public async Task<ActionResult<ResponseDTO>> GetSidebarFilter([FromBody] SidebarFilterReqDTO obj)
+        {
+            return await _homeService.GetSidebarFilter(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/FilterProductList 
+        [HttpPost("FilterProductList")]
+        public async Task<ActionResult<ResponseDTO>> FilterProductList( FilterProductListReqDTO obj)
+        {
+            return await _homeService.FilterProductList(obj);
+        }
+        #endregion
+
+
         #region HttpPost=api/Home/AddUpdateProductImg
         [HttpPost("AddUpdateProductImg")]
         public async Task<ActionResult<ResponseDTO>> AddUpdateProductImg(List<ProductImgReqDTO> obj)
