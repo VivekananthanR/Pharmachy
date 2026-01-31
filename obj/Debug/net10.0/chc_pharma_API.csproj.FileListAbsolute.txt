@@ -102,14 +102,14 @@ D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net10.0\chc_pharma
 D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\obj\Debug\net10.0\ref\chc_pharma_API.dll
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\appsettings.Development.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\appsettings.json
+D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\deviceTokens.json
+D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\firebase-adminsdk.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-delivery-deviceTokens.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-delivery-firebase-adminsdk.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-doctor-deviceTokens.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-doctor-firebase-adminsdk.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-pharmacy-deviceTokens.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\Firebase\chc-pharmacy-firebase-adminsdk.json
-D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\deviceTokens.json
-D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\firebase-adminsdk.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\chc_pharma_API.staticwebassets.endpoints.json
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\chc_pharma_API.exe
 D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\bin\Debug\net10.0\chc_pharma_API.deps.json

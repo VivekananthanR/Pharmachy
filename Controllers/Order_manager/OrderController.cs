@@ -142,7 +142,7 @@ namespace chc_pharma_API.Controllers.Order_manager
 
         #region HttpPost=api/Order/GetProductReview
         [HttpPost("GetProductReview")]
-        public async Task<ActionResult<ResponseDTO>> GetProductReview(ProductReviewResDTO obj)
+        public async Task<ActionResult<ResponseDTO>> GetProductReview(ProductReviewReqDTO obj)
         {
             return await _orderService.GetProductReview(obj);
         }

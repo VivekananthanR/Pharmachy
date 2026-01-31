@@ -54,8 +54,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     obj.gu_id = Guid.NewGuid();
 
-                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO
-                            .tbl_physiotherapy_specialty_type_mast_insert();
+                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_mast_insert();
                     specialtyId = await _dp.ExecuteAndGetId(
                         query,
                         obj,
@@ -72,8 +71,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                     specialtyId = obj.physiotherapy_specialty_type_id.Value;
 
                     var guidList = await _dp.SelectQuery<Guid>(
-                        AddUpdate_Physiotheraphy_specialty_typeReqDTO
-                            .physiotherapy_specialty_type_get_guid(),
+                        AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_get_guid(),
                         new { physiotherapy_specialty_type_id = specialtyId },
                         Ecom_db);
 
@@ -82,17 +80,15 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     obj.gu_id = guidList.First();
 
-                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO
-                            .tbl_physiotherapy_specialty_type_mast_update();
+                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_mast_update();
 
                     await _dp.Execute(query, obj, Ecom_db);
                     ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
 
 
-                if (specialtyId > 0 )
+                if (specialtyId > 0 && obj.img_name != null)
                 {
-                    
                     var validationMsg = Validation.FileValidation(obj.img_name);
                     if (validationMsg != null)
                         return new ResponseDTO(false, validationMsg);
@@ -103,20 +99,22 @@ namespace chc_pharma_API.Service.Consultation_manager
                     var folderPath = CommonFunctions.FolderPath("Img\\Physiotherapy\\SpecialityType");
                     Directory.CreateDirectory(folderPath);
 
-                    string path = await CommonFunctions.InsertImage(obj.img_name, folderPath, fileName);
-
-                    if (path == "Image not Uploaded")
-                        return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
-
-                    int rows = await _dp.Execute(AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_img_insert(),
-                            new
-                            {
-                                physiotherapy_specialty_type_id = specialtyId, 
-                                File_path = path.Replace(
-                                    Directory.GetCurrentDirectory() + "\\", "")
-                            },
-                            Ecom_db);
-
+                    string path = await CommonFunctions.InsertImage(
+                        obj.img_name,
+                        folderPath,
+                        fileName
+                    );
+                    query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_img_insert();
+                    int rows = await _dp.Execute(
+                         query,
+                         new
+                         {
+                             physiotherapy_specialty_type_id = specialtyId,
+                             File_path = path.Replace(
+                                 Directory.GetCurrentDirectory() + "\\", "")
+                         },
+                         Ecom_db
+                     );
 
                     if (rows == 0)
                         return new ResponseDTO(false, "Image path not updated in DB");
@@ -150,6 +148,52 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> UpdatePhysiotherapySpecialtyTypePriority(UpdatePhysiotherapySpecialtyTypePriorityReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj?.items == null || obj.items.Count == 0)
+                    return new ResponseDTO(false, "Invalid request");
+
+                // 1) Duplicate priority validation (request level)
+                if (obj.items.Select(x => x.priority).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Priority duplicate not allowed");
+
+                // 2) Duplicate ID validation (request level)
+                if (obj.items.Select(x => x.physiotherapy_specialty_type_id).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Duplicate specialty type id not allowed");
+
+                 query = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.temp_priority_reset();
+                string updateQuery = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.priority_update();
+
+                // If your _dp has Transaction methods, use Version B below.
+                // If not, this will still work but is not fully atomic.
+
+                // (Optional) temp shift to avoid unique index clash
+                await _dp.Execute(query, null, Ecom_db);
+
+                foreach (var item in obj.items)
+                {
+                    await _dp.Execute(updateQuery, new
+                    {
+                        physiotherapy_specialty_type_id = item.physiotherapy_specialty_type_id,
+                        priority = item.priority,
+                        created_by = obj.created_by
+                    }, Ecom_db);
+                }
+
+                return new ResponseDTO(true, "Priority updated successfully");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        
         public async Task<ResponseDTO> GetPhysiotheraphySpecialityType_SP(GetPhysiotheraphySpecialityType_SPReqDTO obj)
         {
             ErrorMessage = string.Empty;

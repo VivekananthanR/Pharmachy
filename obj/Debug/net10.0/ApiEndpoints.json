@@ -2064,49 +2064,9 @@
         "IsRequired": false
       },
       {
-        "Name": "specialty_type_id",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "gu_id",
-        "Type": "System.Guid",
-        "IsRequired": false
-      },
-      {
-        "Name": "specialty_type",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "priority",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "created_by",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "created_datetime",
-        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "deleted_datetime",
-        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "is_active",
-        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "img_name",
-        "Type": "Microsoft.AspNetCore.Http.IFormFile",
-        "IsRequired": false
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddSpecialityTypeReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -2600,6 +2560,37 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.UpdateDoctorAvailableTimeReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
+    "Method": "UpdateDoctorSpecialtyTypePriority",
+    "RelativePath": "api/Doctor/UpdateDoctorSpecialtyTypePriority",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.UpdateDoctorSpecialtyTypePriorityReqDTO",
         "IsRequired": true
       }
     ],
@@ -3302,6 +3293,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "FilterProductList",
+    "RelativePath": "api/Home/FilterProductList",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.FilterProductListReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "Get_Category_Master",
     "RelativePath": "api/Home/Get_Category_Master",
     "HttpMethod": "GET",
@@ -3668,6 +3685,32 @@
     "IsController": true,
     "Order": 0,
     "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
+    "Method": "GetSidebarFilter",
+    "RelativePath": "api/Home/GetSidebarFilter",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.SidebarFilterReqDTO",
+        "IsRequired": true
+      }
+    ],
     "ReturnTypes": [
       {
         "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
@@ -4523,7 +4566,7 @@
     "Parameters": [
       {
         "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.ProductReviewResDTO",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ProductReviewReqDTO",
         "IsRequired": true
       }
     ],
@@ -4714,54 +4757,9 @@
         "IsRequired": false
       },
       {
-        "Name": "physiotherapy_specialty_type_id",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "gu_id",
-        "Type": "System.Guid",
-        "IsRequired": false
-      },
-      {
-        "Name": "specialty_type",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "priority",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "created_by",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "created_datetime",
-        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "deleted_by",
-        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "deleted_datetime",
-        "Type": "System.Nullable\u00601[[System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "is_active",
-        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-        "IsRequired": false
-      },
-      {
-        "Name": "img_name",
-        "Type": "Microsoft.AspNetCore.Http.IFormFile",
-        "IsRequired": false
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.AddUpdate_Physiotheraphy_specialty_typeReqDTO",
+        "IsRequired": true
       }
     ],
     "ReturnTypes": [
@@ -4813,6 +4811,37 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.GetPhysiotheraphySpecialityType_SPReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
+    "Method": "UpdatePhysiotherapySpecialtyTypePriority",
+    "RelativePath": "api/Physiotheraphy/UpdatePhysiotherapySpecialtyTypePriority",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.UpdatePhysiotherapySpecialtyTypePriorityReqDTO",
         "IsRequired": true
       }
     ],

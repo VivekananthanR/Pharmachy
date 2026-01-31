@@ -337,7 +337,9 @@ namespace chc_pharma_API.Service.Order_manager
         //Product-Review
         public async Task<ResponseDTO> AddUpdateProductReviews(AddUpdateProductReviewReqDTO obj)
         {
-            
+
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
             try
             {
 
@@ -350,10 +352,8 @@ namespace chc_pharma_API.Service.Order_manager
                 if (!obj.product_ratings.HasValue || obj.product_ratings < 1 || obj.product_ratings > 5)
                     return new ResponseDTO(false, "Rating must be between 1 and 5");
 
-                bool exists = (await _dp.SelectQuery<int>(
-                    AddUpdateProductReviewReqDTO.review_exists(),
-                    obj,
-                    Ecom_db)).Any();
+                query = AddUpdateProductReviewReqDTO.review_exists();   
+                bool exists = (await _dp.SelectQuery<int>( query,obj, Ecom_db)).Any();
 
                 long productReviewId;
 
@@ -362,19 +362,19 @@ namespace chc_pharma_API.Service.Order_manager
                     if (!obj.product_review_id.HasValue || obj.product_review_id <= 0)
                         return new ResponseDTO(false, "Invalid Review Id");
 
-                    await _dp.Execute(
-                        AddUpdateProductReviewReqDTO.review_update(),
-                        obj,
-                        Ecom_db);
+                    query = AddUpdateProductReviewReqDTO.review_update();
+
+                    await _dp.Execute(query, obj,  Ecom_db);
 
                     productReviewId = (long)obj.product_review_id;
+                    ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
                 else
                 {
-                    productReviewId = await _dp.ExecuteAndGetId(
-                        AddUpdateProductReviewReqDTO.review_insert(),
-                        obj,
-                        Ecom_db);
+                    query = AddUpdateProductReviewReqDTO.review_insert();
+
+                    productReviewId = await _dp.ExecuteAndGetId( query,obj, Ecom_db);
+                    ErrorMessage = ResponseMessage.Saved_Successfully;
                 }
 
                 // Upload images
@@ -394,8 +394,9 @@ namespace chc_pharma_API.Service.Order_manager
                         var path = await CommonFunctions.InsertImage(file, folder, fileName);
                         if (path == "Image not Uploaded") continue;
 
-                        await _dp.Execute(
-                            ProductReviewImgResDTO.review_image_insert(),
+                        query = ProductReviewImgResDTO.review_image_insert();
+
+                        await _dp.Execute( query,
                             new
                             {
                                 product_review_id = productReviewId,
@@ -403,39 +404,40 @@ namespace chc_pharma_API.Service.Order_manager
                                     Directory.GetCurrentDirectory() + "\\", "")
                             },
                             Ecom_db);
+                        ErrorMessage = ResponseMessage.File_Uploaded;
                     }
+                    
                 }
 
-                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                return new ResponseDTO(true, ErrorMessage);
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
 
 
-        public async Task<ResponseDTO> GetProductReview(ProductReviewResDTO obj)
+        public async Task<ResponseDTO> GetProductReview(ProductReviewReqDTO obj)
         {
+
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
             try
             {
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request");
 
-                var reviews = (await _dp.SelectQuery<ProductReviewResDTO>(
-                    ProductReviewResDTO.product_review_get(),
-                    obj,
-                    Ecom_db)).ToList();
+                query = ProductReviewReqDTO.product_review_get(obj);
 
-                if (!reviews.Any())
-                    return new ResponseDTO(false, ResponseMessage.Results_NotFound);
+                var (totalCount, reviews) = (await _dp.SelectQueryWithCount<long,dynamic>(query, obj, Ecom_db));              
 
-                var images = (await _dp.SelectQuery<ProductReviewImgResDTO>(
-                    ProductReviewResDTO.product_review_image_get(),
-                    null,
-                    Ecom_db)).ToList();
+                query = ProductReviewResDTO.product_review_image_get();
+
+                var images = (await _dp.SelectQuery<ProductReviewImgResDTO>( query,null, Ecom_db)).ToList();
 
                 foreach (var review in reviews)
                 {
@@ -443,14 +445,20 @@ namespace chc_pharma_API.Service.Order_manager
                         .Where(x => x.product_review_id == review.product_review_id)
                         .ToList();
                 }
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = reviews
+                };
 
-                return new ResponseDTO(reviews);
+                return new ResponseDTO(response);
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
 

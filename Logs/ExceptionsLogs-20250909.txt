@@ -1,2 +1,0 @@
-2025-09-09 12:48:44.689 +05:30 [ERR] (New Error) => Object = 3 and Error = System.NullReferenceException: Object reference not set to an instance of an object.
-   at chc_pharma_API.Service.Clinic_manager.ClinicService.UpcomingDeliveryList(Int64 emp_id) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Clinic_manager\ClinicService.cs:line 496
