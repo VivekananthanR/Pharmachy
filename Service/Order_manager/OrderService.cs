@@ -116,7 +116,6 @@ namespace chc_pharma_API.Service.Order_manager
 
         public async Task<ResponseDTO> AddUpdateDeliveryDetails(DeliveryReqDTO obj)
         {
-
             ErrorMessage = string.Empty;
             string query = string.Empty;
             int changed = 0;
@@ -167,7 +166,6 @@ namespace chc_pharma_API.Service.Order_manager
 
         public async Task<ResponseDTO> GetCartList(long patient_id)
         {
-
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
