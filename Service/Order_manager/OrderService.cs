@@ -353,6 +353,12 @@ namespace chc_pharma_API.Service.Order_manager
                 query = AddUpdateProductReviewReqDTO.review_exists();   
                 bool exists = (await _dp.SelectQuery<int>( query,obj, Ecom_db)).Any();
 
+                if (!obj.product_review_id.HasValue || obj.product_review_id == 0)
+                {
+                    if (exists)
+                        return new ResponseDTO(false, "You already reviewed this product");
+                }
+
                 long productReviewId;
 
                 if (exists)

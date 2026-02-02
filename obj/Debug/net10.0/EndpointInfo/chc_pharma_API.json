@@ -5753,7 +5753,7 @@
       }
     },
     "/api/Home/GetSidebarFilter": {
-      "get": {
+      "post": {
         "tags": [
           "Home"
         ],
@@ -7636,6 +7636,10 @@
                   "purchase_verified": {
                     "type": "boolean"
                   },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
                   "product_review_images": {
                     "type": "array",
                     "items": {
@@ -7665,6 +7669,9 @@
                   "style": "form"
                 },
                 "purchase_verified": {
+                  "style": "form"
+                },
+                "created_by": {
                   "style": "form"
                 },
                 "product_review_images": {
@@ -14586,6 +14593,14 @@
             "format": "int64"
           },
           "main_sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "sub_category_id": {
             "type": "array",
             "items": {
               "type": "integer",

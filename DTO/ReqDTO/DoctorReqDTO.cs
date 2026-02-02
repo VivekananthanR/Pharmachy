@@ -488,7 +488,7 @@ where is_active = 1;
         {
             return $@"
             UPDATE {Tbl.doctors_specialty_type}
-            SET priority = priority + 50
+            SET priority = priority + 30
             WHERE is_active = 1;";
         }
 

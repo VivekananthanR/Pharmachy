@@ -1,0 +1,39 @@
+2026-02-02 10:03:30.102 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+ ---> System.ComponentModel.Win32Exception (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.User_manager.UserService.TokenValidation(TokenValidationReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 999
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:10060,State:0,Class:20
+2026-02-02 10:03:30.102 +05:30 [ERR] (New Error) => Object =  and Error = System.Data.SqlClient.SqlException (0x80131904): A network-related or instance-specific error occurred while establishing a connection to SQL Server. The server was not found or was not accessible. Verify that the instance name is correct and that SQL Server is configured to allow remote connections. (provider: TCP Provider, error: 0 - A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.)
+ ---> System.ComponentModel.Win32Exception (10060): A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond.
+   at System.Data.SqlClient.SqlInternalConnectionTds..ctor(DbConnectionPoolIdentity identity, SqlConnectionString connectionOptions, SqlCredential credential, Object providerInfo, String newPassword, SecureString newSecurePassword, Boolean redirectedUserInstance, SqlConnectionString userConnectionOptions, SessionData reconnectSessionData, Boolean applyTransientFaultHandling, String accessToken)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnection(DbConnectionOptions options, DbConnectionPoolKey poolKey, Object poolGroupProviderInfo, DbConnectionPool pool, DbConnection owningConnection, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionFactory.CreatePooledConnection(DbConnectionPool pool, DbConnection owningObject, DbConnectionOptions options, DbConnectionPoolKey poolKey, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionPool.CreateObject(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.UserCreateRequest(DbConnection owningObject, DbConnectionOptions userOptions, DbConnectionInternal oldConnection)
+   at System.Data.ProviderBase.DbConnectionPool.TryGetConnection(DbConnection owningObject, UInt32 waitForMultipleObjectsTimeout, Boolean allowCreate, Boolean onlyOneCheckConnection, DbConnectionOptions userOptions, DbConnectionInternal& connection)
+   at System.Data.ProviderBase.DbConnectionPool.WaitForPendingOpen()
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.Consultation_Reminding_Schedular() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 1265
+ClientConnectionId:00000000-0000-0000-0000-000000000000
+Error Number:10060,State:0,Class:20
+2026-02-02 10:18:30.071 +05:30 [ERR] (New Error) => Object = {"category_id":1,"main_sub_category_id":[0],"dosage_id":[0],"manufacturer_ids":[0],"pageNumber":1,"pageSize":5,"offset":0,"$type":"SidebarFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'manufacturer_id'.
+Invalid column name 'manufacturer_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.GetSidebarFilter(SidebarFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 747
+ClientConnectionId:81e8f9b3-9975-4629-a0b9-cdca6252e3cf
+Error Number:207,State:1,Class:16

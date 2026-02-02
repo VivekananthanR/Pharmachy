@@ -731,10 +731,10 @@ namespace chc_pharma_API.Service.Home_manager
                     query = SidebarHealthConcernDTO.SidebarByHealthConcernQuery();
                     byHealthConcern = (await _dp.SelectQuery<SidebarHealthConcernDTO>(
                         query,
-                        new { obj.category_id, obj.main_sub_category_id },
+                        obj,
                         Ecom_db
                     )).ToList();
-                }   
+                }
 
                 query = SidebarProductFormDTO.SidebarByProductFormQuery();
                 var (dosageCount, dosagedata) = await _dp.SelectQueryWithCount<long, SidebarProductFormDTO>(
@@ -767,7 +767,7 @@ namespace chc_pharma_API.Service.Home_manager
                         ByProductForm = new PagedListDTO<SidebarProductFormDTO>
                         {
                             title= "ByProductForm",
-                            totalCount = dosageCount,                          
+                            totalCount = dosageCount,
                             items = dosagedata?.ToList() ?? new()
                         },
                         ByBrands = new PagedListDTO<SidebarBrandDTO>
@@ -781,7 +781,7 @@ namespace chc_pharma_API.Service.Home_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("SidebarFilter", ex.ToString());
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
