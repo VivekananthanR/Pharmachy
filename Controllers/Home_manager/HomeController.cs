@@ -200,8 +200,8 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-        #region HttpGet=/api/Home/GetSidebarFilter?category_id=1&main_sub_category_id=1&dosage_id=2&manufacturer_ids=1
-        [HttpGet("GetSidebarFilter")]
+        #region HttpPost=/api/Home/GetSidebarFilter
+        [HttpPost("GetSidebarFilter")]
         public async Task<ActionResult<ResponseDTO>> GetSidebarFilter([FromBody] SidebarFilterReqDTO obj)
         {
             return await _homeService.GetSidebarFilter(obj);

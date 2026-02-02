@@ -203,7 +203,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"
             UPDATE {Tbl.physiotherapy_specialty_type_mast}
-            SET priority = priority + 100
+            SET priority = priority + 30
             WHERE is_active = 1;";
         }
 

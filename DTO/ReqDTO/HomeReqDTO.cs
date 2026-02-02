@@ -200,7 +200,9 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public string title { get; set; }
         public long totalCount { get; set; }
-        public List<T> items { get; set; } = new();
+        public List<T> items { get; set; } 
+
+
     }
 
     public class SidebarFilterResDTO
@@ -221,40 +223,89 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string label_name { get; set; }
         public int priority { get; set; }
 
+        public long product_count { get; set; }
+
         #region Query   
         internal static string SidebarByCategoryQuery()
         {
-            //return $@"
-            //    SELECT
-            //        sc.sub_category_id,
-            //        sc.label_name,
-            //        sc.priority
-            //    FROM {Tbl.sub_category} sc
-            //    INNER JOIN {Tbl.sub_category_title} sct
-            //        ON sc.sub_category_title_id = sct.sub_category_title_id
-            //    WHERE
-            //        sct.category_id = @category_id
-            //        AND sc.main_sub_category_id IS NULL";
             return $@"
-                    SELECT COUNT(1) AS totalRecord
-                    FROM {Tbl.sub_category} sc
-                    INNER JOIN {Tbl.sub_category_title} sct
-                        ON sc.sub_category_title_id = sct.sub_category_title_id
-                    WHERE
-                        sct.category_id = @category_id
-                        AND sc.main_sub_category_id IS NULL;
+                     SELECT COUNT(1) AS totalRecord
+                     FROM {Tbl.sub_category} sc
+                     INNER JOIN {Tbl.sub_category_title} sct
+                         ON sc.sub_category_title_id = sct.sub_category_title_id
+                     WHERE sct.category_id = @category_id
+                       AND sc.main_sub_category_id IS NULL
+                       AND sc.is_active = 1;
 
-                    SELECT
-                        sc.sub_category_id,
-                        sc.label_name,
-                        sc.priority
-                    FROM {Tbl.sub_category} sc
-                    INNER JOIN {Tbl.sub_category_title} sct
-                        ON sc.sub_category_title_id = sct.sub_category_title_id
-                    WHERE
-                        sct.category_id = @category_id
-                        AND sc.main_sub_category_id IS NULL";
+                     SELECT
+                         sc.sub_category_id,
+                         sc.label_name,
+                         sc.priority,
+                         COUNT(DISTINCT F.ProductCode) AS product_count
+                     FROM {Tbl.sub_category} sc
+                     INNER JOIN {Tbl.sub_category_title} sct
+                         ON sc.sub_category_title_id = sct.sub_category_title_id
+                     LEFT JOIN {Tbl.sub_category} D
+                         ON sc.sub_category_id = D.main_sub_category_id AND D.is_active = 1
+                     LEFT JOIN {Tbl.product_sub_category} E
+                         ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
+                     LEFT JOIN {Tbl.product} F
+                         ON E.ProductCode = F.ProductCode AND F.is_active = 1
+                     WHERE
+                         sct.category_id = @category_id
+                         AND sc.main_sub_category_id IS NULL
+                         AND sc.is_active = 1
+                     GROUP BY sc.sub_category_id, sc.label_name, sc.priority
+                     HAVING COUNT(DISTINCT F.ProductCode) > 0          -- ✅ hide 0
+                     ORDER BY  sc.label_name";
         }
+        //internal static string SidebarByCategoryQuery()
+        //{
+        //    return $@"
+        //        SELECT COUNT(1) AS totalRecord
+        //        FROM {Tbl.category_menu}
+        //        WHERE is_active = 1;
+
+        //        SELECT
+        //            A.category_id AS sub_category_id,
+        //            A.label_name,
+        //            A.priority,
+        //            COUNT(DISTINCT F.ProductCode) AS product_count
+        //        FROM {Tbl.category_menu} A
+        //        LEFT JOIN {Tbl.sub_category_title} B ON A.category_id = B.category_id AND B.is_active = 1
+        //        LEFT JOIN {Tbl.sub_category} C ON B.sub_category_title_id = C.sub_category_title_id AND C.is_active = 1
+        //        LEFT JOIN {Tbl.sub_category} D ON C.sub_category_id = D.main_sub_category_id AND D.is_active = 1
+        //        LEFT JOIN {Tbl.product_sub_category} E ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
+        //        LEFT JOIN {Tbl.product} F ON E.ProductCode = F.ProductCode AND F.is_active = 1
+        //        WHERE A.is_active = 1
+        //        GROUP BY A.category_id, A.label_name, A.priority
+        //        ORDER BY A.priority, A.label_name;
+
+
+
+        //            SELECT
+        //                sc.sub_category_id,
+        //                sc.label_name,
+        //                sc.priority,
+        //                COUNT(DISTINCT F.ProductCode) AS product_count
+        //            FROM {Tbl.sub_category} sc
+        //            INNER JOIN {Tbl.sub_category_title} sct
+        //                ON sc.sub_category_title_id = sct.sub_category_title_id
+        //            LEFT JOIN {Tbl.sub_category} D
+        //                ON sc.sub_category_id = D.main_sub_category_id AND D.is_active = 1
+        //            LEFT JOIN {Tbl.product_sub_category} E
+        //                ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
+        //            LEFT JOIN {Tbl.product} F
+        //                ON E.ProductCode = F.ProductCode AND F.is_active = 1
+        //            WHERE
+        //                sct.category_id = @category_id
+        //                AND sc.main_sub_category_id IS NULL
+        //                AND sc.is_active = 1
+        //            GROUP BY sc.sub_category_id, sc.label_name, sc.priority
+        //            ORDER BY sc.priority, sc.label_name;
+        //            ";
+        //}
+
 
         #endregion
     }
@@ -265,19 +316,61 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long main_sub_category_id { get; set; }
         public string label_name { get; set; }
         public int priority { get; set; }
+        public long product_count { get; set; }
 
         #region Query
         internal static string SidebarByHealthConcernQuery()
         {
             return $@"
-                SELECT 
-                    sc.sub_category_id,
-                    sc.main_sub_category_id,
-                    sc.label_name,
-                    sc.priority
-                FROM {Tbl.sub_category} sc
-                WHERE main_sub_category_id in @main_sub_category_id";
-                    }
+                    SELECT
+                        sc.sub_category_id,
+                        sc.main_sub_category_id,
+                        sc.label_name,
+                        sc.priority,
+                        COUNT(DISTINCT F.ProductCode) AS product_count
+                    FROM {Tbl.sub_category} sc
+                    LEFT JOIN {Tbl.product_sub_category} E
+                        ON sc.sub_category_id = E.sub_category_id AND E.is_active = 1
+                    LEFT JOIN {Tbl.product} F
+                        ON E.ProductCode = F.ProductCode AND F.is_active = 1
+                    WHERE
+                        sc.is_active = 1
+                        AND sc.main_sub_category_id IN @main_sub_category_id
+                    GROUP BY
+                        sc.sub_category_id,
+                        sc.main_sub_category_id,
+                        sc.label_name,
+                        sc.priority
+                    HAVING COUNT(DISTINCT F.ProductCode) > 0     -- ✅ count=0 items hide
+                    ORDER BY sc.label_name;";
+        }
+
+        //internal static string SidebarByHealthConcernQuery()
+        //{
+        //    return $@"
+        //        SELECT
+        //            sc.sub_category_id,
+        //            sc.main_sub_category_id,
+        //            sc.label_name,
+        //            sc.priority,
+        //            COUNT(DISTINCT F.ProductCode) AS product_count
+        //        FROM {Tbl.sub_category} sc
+        //        LEFT JOIN {Tbl.product_sub_category} E
+        //            ON sc.sub_category_id = E.sub_category_id AND E.is_active = 1
+        //        LEFT JOIN {Tbl.product} F
+        //            ON E.ProductCode = F.ProductCode AND F.is_active = 1
+        //        WHERE
+        //            sc.is_active = 1
+        //            AND sc.main_sub_category_id IN @main_sub_category_id
+
+        //        GROUP BY
+        //            sc.sub_category_id,
+        //            sc.main_sub_category_id,
+        //            sc.label_name,
+        //            sc.priority
+        //        ORDER BY sc.priority, sc.label_name;";
+        //}
+
 
         #endregion
     }
@@ -286,27 +379,67 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long dosage_id { get; set; }
         public string dosage_name { get; set; }
+        public long product_count { get; set; }
 
         #region Query
 
         internal static string SidebarByProductFormQuery()
         {
-          return $@"
-    SELECT COUNT(1) AS totalRecord
-    FROM {Tbl.dosage}
-    WHERE is_active = 1;
-    
+            return $@"
+                    SELECT COUNT(1) AS totalRecord
+                    FROM (
+                        SELECT d.dosage_id
+                        FROM {Tbl.dosage} d
+                        LEFT JOIN {Tbl.product} F
+                            ON F.dosage_id = d.dosage_id AND F.is_active = 1
+                        LEFT JOIN {Tbl.product_sub_category} E
+                            ON E.ProductCode = F.ProductCode AND E.is_active = 1
+                        WHERE d.is_active = 1
+                        GROUP BY d.dosage_id
+                        HAVING COUNT(DISTINCT F.ProductCode) > 0
+                    ) X;
 
-    SELECT 
-        dosage_id,
-        dosage_name
-    FROM {Tbl.dosage}
-    WHERE is_active = 1
-     
-    ORDER BY dosage_name
-    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+                    SELECT
+                        d.dosage_id,
+                        d.dosage_name,
+                        COUNT(DISTINCT F.ProductCode) AS product_count
+                    FROM {Tbl.dosage} d
+                    LEFT JOIN {Tbl.product} F
+                        ON F.dosage_id = d.dosage_id AND F.is_active = 1
+                    LEFT JOIN {Tbl.product_sub_category} E
+                        ON E.ProductCode = F.ProductCode AND E.is_active = 1
+                    WHERE d.is_active = 1
+                    GROUP BY d.dosage_id, d.dosage_name
+                    HAVING COUNT(DISTINCT F.ProductCode) > 0
+                    ORDER BY d.dosage_name
+                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
+        //internal static string SidebarByProductFormQuery()
+        //{
+        //    return $@"
+        //        SELECT COUNT(1) AS totalRecord
+        //        FROM {Tbl.dosage}
+        //        WHERE is_active = 1;
+
+        //        SELECT
+        //            d.dosage_id,
+        //            d.dosage_name,
+        //            COUNT(DISTINCT F.ProductCode) AS product_count
+        //        FROM {Tbl.dosage} d
+        //        LEFT JOIN {Tbl.product} F
+        //            ON F.dosage_id = d.dosage_id
+        //            AND F.is_active = 1
+        //        LEFT JOIN {Tbl.product_sub_category} E
+        //            ON E.ProductCode = F.ProductCode
+        //            AND E.is_active = 1
+        //        WHERE
+        //            d.is_active = 1
+
+        //        GROUP BY d.dosage_id, d.dosage_name
+        //        ORDER BY d.dosage_name
+        //        OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        //}
         #endregion
     }
 
@@ -314,16 +447,54 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long manufacturer_id { get; set; }
         public string manufacturer_name { get; set; }
+        //public long product_count { get; set; }
 
 
         #region Query
+
+        //internal static string SidebarByBrandQuery()
+        //{
+        //    return $@"
+        //        SELECT COUNT(1) AS totalRecord
+        //        FROM (
+        //            SELECT m.manufacturer_id
+        //            FROM {Tbl.manufacturer} m
+        //            LEFT JOIN {Tbl.product} F
+        //                ON F.manufacturer_id = m.manufacturer_id
+        //                AND F.is_active = 1
+        //            LEFT JOIN {Tbl.product_sub_category} E
+        //                ON E.ProductCode = F.ProductCode
+        //                AND E.is_active = 1
+        //            WHERE m.is_active = 1
+        //            GROUP BY m.manufacturer_id
+        //            HAVING COUNT(DISTINCT F.ProductCode) > 0
+        //        ) X;
+
+        //        SELECT
+        //            m.manufacturer_id,
+        //            m.manufacturer_name,
+        //            COUNT(DISTINCT F.ProductCode) AS product_count
+        //        FROM {Tbl.manufacturer} m
+        //        LEFT JOIN {Tbl.product} F
+        //            ON F.manufacturer_id = m.manufacturer_id
+        //            AND F.is_active = 1
+        //        LEFT JOIN {Tbl.product_sub_category} E
+        //            ON E.ProductCode = F.ProductCode
+        //            AND E.is_active = 1
+        //        WHERE m.is_active = 1
+        //        GROUP BY m.manufacturer_id, m.manufacturer_name
+        //        HAVING COUNT(DISTINCT F.ProductCode) > 0      -- ✅ hide 0
+        //        ORDER BY m.manufacturer_name
+        //        OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        //}
+
 
         internal static string SidebarByBrandQuery()
         {
             return $@" SELECT COUNT(1) AS totalRecord
                FROM {Tbl.manufacturer}
                  WHERE is_active = 1;
-    
+
 
                 SELECT 
                     manufacturer_id,
@@ -542,7 +713,8 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class FilterProductListReqDTO    
     {
         public long category_id { get; set; }
-        public List<long>? main_sub_category_id { get; set; } 
+        public List<long>? main_sub_category_id { get; set; }
+        public List<long>? sub_category_id { get; set; }
         public List<long>? dosage_id { get; set; }
         public List<long>? manufacturer_ids { get; set; }
 
@@ -569,7 +741,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             string condition = @"
             (@category_id = 0 OR A.category_id = @category_id)     
             AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)     
-
+            AND (@sub_category_id = 0 OR D.sub_category_id = @sub_category_id)
             AND E.is_active = 1
             AND A.is_active = 1
             AND B.is_active = 1
@@ -594,6 +766,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                              F.LastModifiedOn, F.PerUnitSalesPrice,
                               A.category_id,
                               A.label_name AS category_label_name,
+                              C.sub_category_id AS sub_category_id,
+                              C.label_name AS sub_category_label_name,
                               D.sub_category_id AS main_sub_category_id,
                               D.label_name AS main_sub_category_label_name,
                               DG.dosage_id,DG.dosage_name,
@@ -611,8 +785,10 @@ namespace chc_pharma_API.DTO.ReqDTO
                             PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage,
                           category_id,
                           category_label_name,
+                          sub_category_id,
+                          sub_category_label_name,
                           main_sub_category_id,
-                          main_sub_category_label_name,
+                          main_sub_category_label_name,                        
                           dosage_id,
                           dosage_name
                       FROM RankedProducts
@@ -639,7 +815,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         //public int sub_category_title_id { get; set; }
         //public string sub_category_title { get; set; }
         //public int sub_category_id { get; set; }
-        //public string sub_category_label_name { get; set; }
+        public string sub_category_label_name { get; set; }
         public int main_sub_category_id { get; set; }
         public string main_sub_category_label_name { get; set; }
     }

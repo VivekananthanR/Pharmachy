@@ -3701,7 +3701,7 @@
     "ContainingType": "chc_pharma_API.Controllers.Home_manager.HomeController",
     "Method": "GetSidebarFilter",
     "RelativePath": "api/Home/GetSidebarFilter",
-    "HttpMethod": "GET",
+    "HttpMethod": "POST",
     "IsController": true,
     "Order": 0,
     "Parameters": [
@@ -4281,6 +4281,11 @@
     "Order": 0,
     "Parameters": [
       {
+        "Name": "authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
         "Name": "order_id",
         "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
@@ -4313,6 +4318,11 @@
       {
         "Name": "purchase_verified",
         "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "created_by",
+        "Type": "System.Nullable\u00601[[System.Int64, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
         "IsRequired": false
       },
       {

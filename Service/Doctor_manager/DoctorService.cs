@@ -224,11 +224,11 @@ namespace chc_pharma_API.Service.Doctor_manager
                 // (Optional) temp shift to avoid unique index clash
                 await _dp.Execute(query, null, Ecom_db);
 
-                foreach (var item in obj.items)
+                foreach (var item in obj.items) 
                 {
                     await _dp.Execute(updateQuery, new
                     {
-                        physiotherapy_specialty_type_id = item.specialty_type_id,
+                        specialty_type_id = item.specialty_type_id,
                         priority = item.priority,
                         created_by = obj.created_by
                     }, Ecom_db);

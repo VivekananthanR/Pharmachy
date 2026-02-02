@@ -340,6 +340,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public bool? purchase_verified { get; set; }
 
+        public long? created_by { get; set; }
+
         public List<IFormFile> product_review_images { get; set; }
 
 
@@ -347,10 +349,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string review_exists()
         {
             return $@"SELECT 1
-                        FROM {Tbl.product_order_review}
-                        WHERE order_id = @order_id
-                          AND ProductCode = @ProductCode
-                          AND is_active = 1";
+              FROM {Tbl.product_order_review}
+              WHERE ProductCode = @ProductCode
+                AND created_by = @created_by
+                AND is_active = 1";
         }
 
 
@@ -365,7 +367,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         review_description,
         purchase_verified,
         review_datetime,
-        is_active
+        is_active,
+        created_by
     )
     VALUES
     (
@@ -376,7 +379,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         @review_description,
         1,
         GETDATE(),
-        1
+        1,
+        @created_by
     )";
         }
 

@@ -134,8 +134,10 @@ namespace chc_pharma_API.Controllers.Order_manager
         //product-order-review
         #region HttpPost=api/Order/AddUpdateProductReviews
         [HttpPost("AddUpdateProductReviews"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdateProductReviews([FromForm] AddUpdateProductReviewReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddUpdateProductReviews([FromHeader]string authorization, [FromForm] AddUpdateProductReviewReqDTO obj)
         {
+            TokenClaim claimResult = Validation.ClaimValues(authorization);
+                obj.created_by = claimResult.id;
             return await _orderService.AddUpdateProductReviews(obj);
         }
         #endregion
