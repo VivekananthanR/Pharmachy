@@ -3,20 +3,27 @@
   "WorkspaceRootPath": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\homereqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\dto\\reqdto\\doctorreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\doctorreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\home_manager\\homeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\dto\\reqdto\\physiotheraphyreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\physiotheraphyreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\iservice\\ihome_manager\\ihomeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:iservice\\ihome_manager\\ihomeservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\service\\doctor_manager\\doctorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\doctor_manager\\doctorservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\home_manager\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\Administrator\\AppData\\Local\\SourceServer\\51dae378f14a8056e2b3c1242c91b2f144cee5cab97551e1f293bd090008a8fe\\DTO\\ReqDTO\\HomeReqDTO.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\dto\\reqdto\\standardreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\standardreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -29,63 +36,79 @@
           "SelectedChildIndex": 4,
           "Children": [
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{74946827-37a0-11d2-a273-00c04f8ef4ff}"
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "StandardReqDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\StandardReqDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ReqDTO\\StandardReqDTO.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\StandardReqDTO.cs",
+              "RelativeToolTip": "DTO\\ReqDTO\\StandardReqDTO.cs",
+              "ViewState": "AgIAAAQAAAAAAAAAAAAiwBoAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-03T08:28:22.145Z",
+              "EditorCaption": ""
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "HomeReqDTO.cs",
+              "DocumentMoniker": "C:\\Users\\Administrator\\AppData\\Local\\SourceServer\\51dae378f14a8056e2b3c1242c91b2f144cee5cab97551e1f293bd090008a8fe\\DTO\\ReqDTO\\HomeReqDTO.cs",
+              "ToolTip": "C:\\Users\\Administrator\\AppData\\Local\\SourceServer\\51dae378f14a8056e2b3c1242c91b2f144cee5cab97551e1f293bd090008a8fe\\DTO\\ReqDTO\\HomeReqDTO.cs [Read Only]",
+              "ViewState": "AgIAAFMCAAAAAAAAAAAAAGoCAAAMAAAAAQAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-03T07:33:05.627Z",
+              "EditorCaption": " [Read Only]"
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "PhysiotheraphyReqDTO.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\PhysiotheraphyReqDTO.cs",
-              "RelativeDocumentMoniker": "DTO\\ReqDTO\\PhysiotheraphyReqDTO.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\PhysiotheraphyReqDTO.cs",
-              "RelativeToolTip": "DTO\\ReqDTO\\PhysiotheraphyReqDTO.cs",
-              "ViewState": "AgIAAK8AAAAAAAAAAAAAAMQAAAAAAAAAAAAAAA==",
+              "Title": "IHomeService.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\IService\\IHome_manager\\IHomeService.cs",
+              "RelativeDocumentMoniker": "IService\\IHome_manager\\IHomeService.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\IService\\IHome_manager\\IHomeService.cs",
+              "RelativeToolTip": "IService\\IHome_manager\\IHomeService.cs",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAowBYAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-02T05:16:05.403Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "DoctorReqDTO.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\DoctorReqDTO.cs",
-              "RelativeDocumentMoniker": "DTO\\ReqDTO\\DoctorReqDTO.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\DoctorReqDTO.cs",
-              "RelativeToolTip": "DTO\\ReqDTO\\DoctorReqDTO.cs",
-              "ViewState": "AgIAANIBAAAAAAAAAAAAAOwBAAAJAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-02T05:15:55.471Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "PhysiotheraphyService.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "RelativeDocumentMoniker": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "RelativeToolTip": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "ViewState": "AgIAAJUAAAAAAAAAAAAwwK4AAAA3AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-02T04:33:05.559Z",
+              "WhenOpened": "2026-02-02T10:51:37.78Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "DoctorService.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Doctor_manager\\DoctorService.cs",
-              "RelativeDocumentMoniker": "Service\\Doctor_manager\\DoctorService.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Doctor_manager\\DoctorService.cs",
-              "RelativeToolTip": "Service\\Doctor_manager\\DoctorService.cs",
-              "ViewState": "AgIAAMQAAAAAAAAAAAApwNkAAABPAAAAAAAAAA==",
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Home_manager\\HomeController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Home_manager\\HomeController.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Home_manager\\HomeController.cs",
+              "RelativeToolTip": "Controllers\\Home_manager\\HomeController.cs",
+              "ViewState": "AgIAAGgAAAAAAAAAAAAIwJQAAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-02T05:11:38.994Z",
+              "WhenOpened": "2026-02-02T10:45:31.676Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "HomeReqDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ReqDTO\\HomeReqDTO.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
+              "RelativeToolTip": "DTO\\ReqDTO\\HomeReqDTO.cs",
+              "ViewState": "AgIAAGUEAAAAAAAAAAAAAHkEAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-02T07:20:27.285Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "HomeService.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
+              "RelativeDocumentMoniker": "Service\\Home_manager\\HomeService.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
+              "RelativeToolTip": "Service\\Home_manager\\HomeService.cs",
+              "ViewState": "AgIAALkBAAAAAAAAAAASwNkBAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-02T07:20:06.798Z",
               "EditorCaption": ""
             }
           ]

@@ -754,25 +754,25 @@ namespace chc_pharma_API.Service.Home_manager
                 {                
                         ByCategory = new PagedListDTO<SidebarCategoryDTO>
                         {
-                            title = "ByCategory",
+                            title = "By Category",
                             totalCount = categoryCount,
                             items = byCategory?.ToList() ?? new()
                         },
                         ByHealthConcern = new PagedListDTO<SidebarHealthConcernDTO>
                         {
-                            title = "ByHealthConcern",
+                            title = "By HealthConcern",
                             totalCount = byHealthConcern?.Count ?? 0,
                             items = byHealthConcern ?? new()
                         },
                         ByProductForm = new PagedListDTO<SidebarProductFormDTO>
                         {
-                            title= "ByProductForm",
+                            title= "By ProductForm",
                             totalCount = dosageCount,
                             items = dosagedata?.ToList() ?? new()
                         },
                         ByBrands = new PagedListDTO<SidebarBrandDTO>
                         {
-                            title= "ByBrands",
+                            title= "By Brands",
                             totalCount = brandCount,
                             items = brandData?.ToList() ?? new()
                         }

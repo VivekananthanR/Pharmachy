@@ -14592,6 +14592,11 @@
             "type": "integer",
             "format": "int64"
           },
+          "sub_category_title_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "main_sub_category_id": {
             "type": "array",
             "items": {
@@ -14616,11 +14621,10 @@
             },
             "nullable": true
           },
-          "manufacturer_ids": {
+          "manufacturerName": {
             "type": "array",
             "items": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             },
             "nullable": true
           },
@@ -16281,6 +16285,14 @@
             "type": "string",
             "nullable": true
           },
+          "manufacturerCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
           "manufacturerCountryCode": {
             "type": "string",
             "nullable": true
@@ -16551,6 +16563,15 @@
           "combination": {
             "type": "string",
             "nullable": true
+          },
+          "product_review_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "product_ratings": {
+            "type": "integer",
+            "format": "int64"
           },
           "productImgReqDTOs": {
             "type": "array",
