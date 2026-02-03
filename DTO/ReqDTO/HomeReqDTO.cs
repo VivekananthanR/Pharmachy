@@ -713,10 +713,11 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class FilterProductListReqDTO    
     {
         public long category_id { get; set; }
+        public long? sub_category_title_id { get; set; }
         public List<long>? main_sub_category_id { get; set; }
         public List<long>? sub_category_id { get; set; }
         public List<long>? dosage_id { get; set; }
-        public List<long>? manufacturer_ids { get; set; }
+        public List<string>? ManufacturerName { get; set; }   
 
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
@@ -724,29 +725,43 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string sortColumn { get; set; }
         public string orderBy { get; set; }
 
+        //public long category_id { get; set; }
+        //public List<long>? main_sub_category_id { get; set; }
+        //public List<long>? sub_category_id { get; set; }
+        //public List<long>? dosage_id { get; set; }
+        //public List<long>? manufacturer_ids { get; set; }
+
+
         #region Query
         internal static string product_select(FilterProductListReqDTO obj)
         {
 
-            string tables = $@"
-            {Tbl.category_menu} AS A
-            INNER JOIN {Tbl.sub_category_title} AS B ON A.category_id = B.category_id
-            INNER JOIN {Tbl.sub_category} AS C ON B.sub_category_title_id = C.sub_category_title_id 
-                AND C.main_sub_category_id IS NULL
-            INNER JOIN {Tbl.sub_category} AS D ON C.sub_category_id = D.main_sub_category_id
-            INNER JOIN {Tbl.product_sub_category} AS E ON D.sub_category_id = E.sub_category_id
-            INNER JOIN {Tbl.product} AS F ON E.ProductCode = F.ProductCode
-            LEFT JOIN {Tbl.dosage} AS DG ON F.dosage_id = DG.dosage_id";
+            string tables = $@" {Tbl.category_menu} AS A
+                            INNER JOIN 
+                                {Tbl.sub_category_title} AS B ON A.category_id = B.category_id
+                            INNER JOIN 
+                                {Tbl.sub_category} AS C ON B.sub_category_title_id = C.sub_category_title_id 
+                                AND C.main_sub_category_id IS NULL
+                            INNER JOIN 
+                                {Tbl.sub_category} AS D ON C.sub_category_id = D.main_sub_category_id
+                            INNER JOIN 
+                                {Tbl.product_sub_category} AS E ON D.sub_category_id = E.sub_category_id
+                            INNER JOIN 
+                            {Tbl.product} AS F ON E.ProductCode = F.ProductCode
+            LEFT JOIN {Tbl.dosage} AS DG ON F.dosage_id = DG.dosage_id
+            LEFT JOIN {Tbl.uom} AS U ON F.uom_id = U.uom_id
+            LEFT JOIN {Tbl.sale_unit} AS SU ON F.sale_unit_id = SU.sale_unit_id
+            ";
 
-            string condition = @"
-            (@category_id = 0 OR A.category_id = @category_id)     
-            AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)     
-            AND (@sub_category_id = 0 OR D.sub_category_id = @sub_category_id)
-            AND E.is_active = 1
-            AND A.is_active = 1
-            AND B.is_active = 1
-            AND C.is_active = 1
-            AND D.is_active = 1";
+            string condition = $@" (@category_id = 0 OR A.category_id = @category_id)
+                          AND (@sub_category_title_id = 0 OR B.sub_category_title_id = @sub_category_title_id)
+                          AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)
+                          AND (@sub_category_id = 0 OR D.sub_category_id = @sub_category_id)
+                          AND E.is_active = 1 
+                          AND A.is_active = 1 
+                          AND B.is_active = 1 
+                          AND C.is_active = 1 
+                          AND D.is_active = 1";
 
             // Select count query
             string query = $@"SELECT COUNT(DISTINCT F.ProductCode) AS totalRecord 
@@ -766,12 +781,17 @@ namespace chc_pharma_API.DTO.ReqDTO
                              F.LastModifiedOn, F.PerUnitSalesPrice,
                               A.category_id,
                               A.label_name AS category_label_name,
+                              B.sub_category_title_id,
+                              B.title AS sub_category_title,
                               C.sub_category_id AS sub_category_id,
                               C.label_name AS sub_category_label_name,
                               D.sub_category_id AS main_sub_category_id,
                               D.label_name AS main_sub_category_label_name,
                               DG.dosage_id,DG.dosage_name,
-                              ROW_NUMBER() OVER (PARTITION BY F.ProductCode ORDER BY D.sub_category_id) AS rn
+                              U.uom_id,U.uom_name,
+                              SU.sale_unit_id,SU.sale_unit_name,SU.unit_short_name,
+
+                             ROW_NUMBER() OVER (PARTITION BY F.ProductCode ORDER BY D.sub_category_id) AS rn
                           FROM {tables}
                           WHERE {condition}
                       )
@@ -785,12 +805,17 @@ namespace chc_pharma_API.DTO.ReqDTO
                             PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage,
                           category_id,
                           category_label_name,
+                          sub_category_title_id,
+                          sub_category_title,
                           sub_category_id,
                           sub_category_label_name,
                           main_sub_category_id,
-                          main_sub_category_label_name,                        
+                          main_sub_category_label_name,                    
                           dosage_id,
-                          dosage_name
+                          dosage_name,
+                          uom_id,uom_name,
+                          sale_unit_id,sale_unit_name,unit_short_name
+                          
                       FROM RankedProducts
                       WHERE rn = 1
                       ORDER BY {obj.sortColumn} {obj.orderBy}";
@@ -809,11 +834,11 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class FilterProductListResDTO : ProductList2ResDTO
     {
         //public int ProductCode { get; set; }
-        //public string ProductFullName { get; set; }   
+        //public string ProductFullName { get; set; }
         //public int category_id { get; set; }
         public string category_label_name { get; set; }
-        //public int sub_category_title_id { get; set; }
-        //public string sub_category_title { get; set; }
+        public int sub_category_title_id { get; set; }
+        public string sub_category_title { get; set; }
         //public int sub_category_id { get; set; }
         public string sub_category_label_name { get; set; }
         public int main_sub_category_id { get; set; }
@@ -1102,45 +1127,46 @@ ORDER BY a.ProductCode ASC";
 
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
-                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
-                        left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName
+                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                      
+                        left join {Tbl.product_order_review} as r on a.product_review_id = r.product_review_id
                        
                       WHERE {condition};          
 
                         select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
-                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
                         a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
                         SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
                         a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name,
-                        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,
+                        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination,r.product_review_id,r.product_ratings
 
                       FROM {Tbl.product} AS a
 
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
-                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id 
-                        left join {Tbl.manufacturer} as m on m.manufacturer_name = a.ManufacturerName   
+                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                
                         left JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
                         left JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
+                        left join {Tbl.product_order_review} as r on a.product_review_id = r.product_review_id and r.is_active = 1
 
                       WHERE {condition}
 
 
                         GROUP BY
                         a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
-                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode, a.ManufacturerCountryName,
+                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
                         a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
                         SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
                         a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
                         a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
                         a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
                         a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name, m.manufacturer_id,m.manufacturer_name
-                        
+                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,
+                        r.product_review_id,r.product_ratings
+
                         ORDER BY {obj.sortColumn} {obj.orderBy}";
 
             return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";

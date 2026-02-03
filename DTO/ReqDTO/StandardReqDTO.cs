@@ -41,8 +41,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string SizeDescription { get; set; }
         public string ToonLabelCode { get; set; }
         public string ToonLabelDescription { get; set; }
-        //public string ManufacturerCode { get; set; }
-        //public string ManufacturerName { get; set; }
+        public string ManufacturerCode { get; set; }
+        public string ManufacturerName { get; set; }
         public string ManufacturerCountryCode { get; set; }
         public string ManufacturerCountryName { get; set; }
         public string DepartmentCode { get; set; }
@@ -109,7 +109,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string dosage_name { get; set; }
         public long? manufacturer_id { get; set; }
         public string manufacturer_name { get; set; }
-        public string combination { get; set; } 
+        public string combination { get; set; }
+        public long? product_review_id { get; set; }
+        public long product_ratings { get; set; } 
 
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
         //public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }
