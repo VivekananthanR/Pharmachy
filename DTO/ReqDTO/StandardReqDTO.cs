@@ -111,7 +111,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string manufacturer_name { get; set; }
         public string combination { get; set; }
         public long? product_review_id { get; set; }
-        public long product_ratings { get; set; } 
+        public long product_ratings { get; set; }
+
+        public double? avg_rating { get; set; }
+        public int review_count { get; set; }
 
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
         //public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }

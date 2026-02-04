@@ -3301,7 +3301,7 @@
     "Parameters": [
       {
         "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.FilterProductListReqDTO",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ProductFilterReqDTO",
         "IsRequired": true
       }
     ],

@@ -160,3 +160,42 @@ Error Number:102,State:1,Class:15
    at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(FilterProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 800
 ClientConnectionId:b301290f-2e29-4aaa-9023-49b37a8c4a1e
 Error Number:102,State:1,Class:15
+2026-02-03 15:20:35.981 +05:30 [ERR] (New Error) => Object = {"category_id":1,"sub_category_title_id":1,"main_sub_category_id":[1,2],"sub_category_id":[0],"dosage_id":[0],"ManufacturerName":["string"],"pageNumber":1,"pageSize":34,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"FilterProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): An expression of non-boolean type specified in a context where a condition is expected, near ','.
+An expression of non-boolean type specified in a context where a condition is expected, near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(FilterProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 800
+ClientConnectionId:75c9d638-5804-4c74-a4b2-030c462fd989
+Error Number:4145,State:1,Class:15
+2026-02-03 15:41:46.851 +05:30 [ERR] (New Error) => Object = {"order_id":36,"ProductCode":19,"product_review_id":0,"product_ratings":4,"review_title":"Test API 1","review_description":"Testing 1","purchase_verified":null,"created_by":10033,"product_review_images":null,"$type":"AddUpdateProductReviewReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_produ__revie__542C7691". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_review", column 'review_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteReaderInternal(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteScalarImplAsync[T](IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1241
+   at chc_pharma_API.Service.Dapper.DapperSql.ExecuteAndGetId(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 50
+   at chc_pharma_API.Service.Order_manager.OrderService.AddUpdateProductReviews(AddUpdateProductReviewReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 382
+ClientConnectionId:75c9d638-5804-4c74-a4b2-030c462fd989
+Error Number:547,State:0,Class:16
+2026-02-03 17:35:09.167 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"sub_category_id":[0],"main_sub_category_id":[0],"dosage_id":[0],"ManufacturerName":[""],"pageNumber":1,"pageSize":20,"offset":0,"$type":"SidebarFilterReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 92
+   at chc_pharma_API.Service.Home_manager.HomeService.GetSidebarFilter(SidebarFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 724

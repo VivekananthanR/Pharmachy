@@ -210,7 +210,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpPost=api/Home/FilterProductList 
         [HttpPost("FilterProductList")]
-        public async Task<ActionResult<ResponseDTO>> FilterProductList( FilterProductListReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> FilterProductList( ProductFilterReqDTO obj)
         {
             return await _homeService.FilterProductList(obj);
         }
