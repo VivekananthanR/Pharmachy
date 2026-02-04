@@ -16559,15 +16559,6 @@
             "type": "string",
             "nullable": true
           },
-          "product_review_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "product_ratings": {
-            "type": "integer",
-            "format": "int64"
-          },
           "avg_rating": {
             "type": "number",
             "format": "double",
