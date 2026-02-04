@@ -721,7 +721,7 @@ namespace chc_pharma_API.Service.Home_manager
                 obj.main_sub_category_id = Normalize(obj.main_sub_category_id);
                 obj.sub_category_id = Normalize(obj.sub_category_id);
                 obj.dosage_id = Normalize(obj.dosage_id);
-                obj.ManufacturerName = NormalizeStr(obj.ManufacturerName);
+                obj.manufacturerName = NormalizeStr(obj.manufacturerName);
 
                 var finalRes = new SidebarFilterResDTO();
 

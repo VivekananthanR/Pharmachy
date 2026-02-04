@@ -188,11 +188,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<long>? main_sub_category_id { get; set; }   
         public List<long>? sub_category_id { get; set; }
         public List<long>? dosage_id { get; set; }
-        public List<string>? ManufacturerName { get; set; }
+        public List<string>? manufacturerName { get; set; }
 
 
     }
-
+        
     public class SubCategoryNodeDTO
     {
         public long sub_category_id { get; set; }
@@ -266,6 +266,7 @@ WHERE main.is_active = 1
   AND main.sub_category_title_id = @sub_category_title_id
   AND main.main_sub_category_id IS NULL
 GROUP BY main.sub_category_id, main.label_name
+HAVING COUNT(DISTINCT p.ProductCode) > 0
 ORDER BY main.label_name;";
         }
 
@@ -285,6 +286,7 @@ LEFT JOIN {Tbl.product} p
 WHERE child.is_active = 1
   AND child.main_sub_category_id IN @main_sub_category_id
 GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
+HAVING COUNT(DISTINCT p.ProductCode) > 0
 ORDER BY child.label_name;";
         }
 
@@ -322,6 +324,7 @@ ORDER BY child.label_name;";
       AND (@dosage_id IS NULL OR p.dosage_id IN @dosage_id)
       AND (@manufacturerName IS NULL OR p.ManufacturerName IN @manufacturerName)
     GROUP BY d.dosage_id, d.dosage_name
+    HAVING COUNT(DISTINCT p.ProductCode) > 0
     ORDER BY d.dosage_name;";
         }
 
@@ -329,7 +332,7 @@ ORDER BY child.label_name;";
 
     public class SidebarBrandDTO
     {
-        public string ManufacturerName { get; set; }
+        public string manufacturerName { get; set; }
         public long product_count { get; set; }
 
 
@@ -357,6 +360,7 @@ ORDER BY child.label_name;";
       AND (@dosage_id IS NULL OR p.dosage_id IN @dosage_id)
       AND (@manufacturerName IS NULL OR p.ManufacturerName IN @manufacturerName)
     GROUP BY p.ManufacturerName
+    HAVING COUNT(DISTINCT p.ProductCode) > 0 
     ORDER BY p.ManufacturerName;";
         }
 
