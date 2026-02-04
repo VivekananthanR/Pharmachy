@@ -5809,17 +5809,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FilterProductListReqDTO"
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/FilterProductListReqDTO"
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/FilterProductListReqDTO"
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
               }
             }
           }
@@ -14585,73 +14585,6 @@
         },
         "additionalProperties": false
       },
-      "FilterProductListReqDTO": {
-        "type": "object",
-        "properties": {
-          "category_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "sub_category_title_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "main_sub_category_id": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "sub_category_id": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "dosage_id": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "manufacturerName": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "offset": {
-            "type": "integer",
-            "format": "int32",
-            "readOnly": true
-          },
-          "sortColumn": {
-            "type": "string",
-            "nullable": true
-          },
-          "orderBy": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "GetAgoraTokenReqDTO": {
         "type": "object",
         "properties": {
@@ -16180,6 +16113,68 @@
         },
         "additionalProperties": false
       },
+      "ProductFilterReqDTO": {
+        "type": "object",
+        "properties": {
+          "sub_category_title_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "manufacturer_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProductImgReqDTO": {
         "type": "object",
         "properties": {
@@ -16572,6 +16567,15 @@
           "product_ratings": {
             "type": "integer",
             "format": "int64"
+          },
+          "avg_rating": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "review_count": {
+            "type": "integer",
+            "format": "int32"
           },
           "productImgReqDTOs": {
             "type": "array",
@@ -17140,11 +17144,19 @@
       "SidebarFilterReqDTO": {
         "type": "object",
         "properties": {
-          "category_id": {
+          "sub_category_title_id": {
             "type": "integer",
             "format": "int64"
           },
           "main_sub_category_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "sub_category_id": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -17160,26 +17172,12 @@
             },
             "nullable": true
           },
-          "manufacturer_ids": {
+          "manufacturerName": {
             "type": "array",
             "items": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             },
             "nullable": true
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "offset": {
-            "type": "integer",
-            "format": "int32",
-            "readOnly": true
           }
         },
         "additionalProperties": false

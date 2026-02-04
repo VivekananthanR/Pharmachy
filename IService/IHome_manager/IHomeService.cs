@@ -29,7 +29,7 @@ namespace chc_pharma_API.IService.IHome_manager
 
         //Filter
         Task<ResponseDTO> GetSidebarFilter(SidebarFilterReqDTO obj);
-        Task<ResponseDTO> FilterProductList(FilterProductListReqDTO obj);
+        Task<ResponseDTO> FilterProductList(ProductFilterReqDTO obj);
             
         Task<ResponseDTO> GlobalSearch(string searchdata);      
         Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);   

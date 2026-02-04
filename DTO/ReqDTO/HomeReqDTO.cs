@@ -183,330 +183,184 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     // DTOs/SidebarFilterDTO.cs
     public class SidebarFilterReqDTO
-    {       
-        public long category_id { get; set; }
-        
-        public List<long>? main_sub_category_id { get; set; }
+    {
+        public long sub_category_title_id { get; set; }          
+        public List<long>? main_sub_category_id { get; set; }   
+        public List<long>? sub_category_id { get; set; }
         public List<long>? dosage_id { get; set; }
-        public List<long>? manufacturer_ids { get; set; }
+        public List<string>? ManufacturerName { get; set; }
 
-        public int pageNumber { get; set; }
-        public int pageSize { get; set; }
-        public int offset => (pageNumber - 1) * pageSize;
 
     }
 
-    public class PagedListDTO<T>
+    public class SubCategoryNodeDTO
     {
-        public string title { get; set; }
-        public long totalCount { get; set; }
-        public List<T> items { get; set; } 
+        public long sub_category_id { get; set; }
+        public long? main_sub_category_id { get; set; }
+        public string label_name { get; set; }
+        public long product_count { get; set; }
+    }
 
-
+    public class MainCategoryNodeDTO
+    {
+        public long sub_category_id { get; set; }
+        public string label_name { get; set; }
+        public long product_count { get; set; }
+        public List<SubCategoryNodeDTO> sub_categories { get; set; } = new();
     }
 
     public class SidebarFilterResDTO
     {
-        //public List<SidebarCategoryDTO> ByCategory { get; set; }
-        //public List<SidebarHealthConcernDTO> ByHealthConcern { get; set; }
-        public PagedListDTO<SidebarCategoryDTO> ByCategory { get; set; }
-        public PagedListDTO<SidebarHealthConcernDTO> ByHealthConcern { get; set; }
-        public PagedListDTO<SidebarProductFormDTO> ByProductForm { get; set; }
-        public PagedListDTO<SidebarBrandDTO> ByBrands { get; set; } 
-
+        public SidebarCategoryTreeDTO category { get; set; }
+        public List<SidebarDosageDTO> dosages { get; set; } = new();
+        public List<SidebarBrandDTO> brands { get; set; } = new();
     }
 
-
-    public class SidebarCategoryDTO
+    public class SidebarCategoryTreeDTO
     {
-        public long sub_category_id { get; set; }
-        public string label_name { get; set; }
-        public int priority { get; set; }
+        public long sub_category_title_id { get; set; }
+        public long product_count { get; set; }                 
+        public List<MainCategoryNodeDTO> main_categories { get; set; }
 
-        public long product_count { get; set; }
 
-        #region Query   
-        internal static string SidebarByCategoryQuery()
+
+        internal static string TitleTotalProducts()
         {
             return $@"
-                     SELECT COUNT(1) AS totalRecord
-                     FROM {Tbl.sub_category} sc
-                     INNER JOIN {Tbl.sub_category_title} sct
-                         ON sc.sub_category_title_id = sct.sub_category_title_id
-                     WHERE sct.category_id = @category_id
-                       AND sc.main_sub_category_id IS NULL
-                       AND sc.is_active = 1;
-
-                     SELECT
-                         sc.sub_category_id,
-                         sc.label_name,
-                         sc.priority,
-                         COUNT(DISTINCT F.ProductCode) AS product_count
-                     FROM {Tbl.sub_category} sc
-                     INNER JOIN {Tbl.sub_category_title} sct
-                         ON sc.sub_category_title_id = sct.sub_category_title_id
-                     LEFT JOIN {Tbl.sub_category} D
-                         ON sc.sub_category_id = D.main_sub_category_id AND D.is_active = 1
-                     LEFT JOIN {Tbl.product_sub_category} E
-                         ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
-                     LEFT JOIN {Tbl.product} F
-                         ON E.ProductCode = F.ProductCode AND F.is_active = 1
-                     WHERE
-                         sct.category_id = @category_id
-                         AND sc.main_sub_category_id IS NULL
-                         AND sc.is_active = 1
-                     GROUP BY sc.sub_category_id, sc.label_name, sc.priority
-                     HAVING COUNT(DISTINCT F.ProductCode) > 0          -- ✅ hide 0
-                     ORDER BY  sc.label_name";
+    SELECT COUNT(DISTINCT p.ProductCode) AS product_count
+    FROM {Tbl.sub_category} main
+    INNER JOIN {Tbl.sub_category} child
+        ON child.main_sub_category_id = main.sub_category_id
+       AND child.is_active = 1
+    INNER JOIN {Tbl.product_sub_category} psc
+        ON psc.sub_category_id = child.sub_category_id
+    INNER JOIN {Tbl.product} p
+        ON p.ProductCode = psc.ProductCode
+       AND p.is_active = 1
+    WHERE main.is_active = 1
+      AND main.sub_category_title_id = @sub_category_title_id
+      AND main.main_sub_category_id IS NULL
+      AND (@main_sub_category_id IS NULL OR main.sub_category_id IN @main_sub_category_id)
+      AND (@sub_category_id IS NULL OR child.sub_category_id IN @sub_category_id)
+      AND (@dosage_id IS NULL OR p.dosage_id IN @dosage_id)
+      AND (@manufacturerName IS NULL OR p.ManufacturerName IN @manufacturerName);";
         }
-        //internal static string SidebarByCategoryQuery()
-        //{
-        //    return $@"
-        //        SELECT COUNT(1) AS totalRecord
-        //        FROM {Tbl.category_menu}
-        //        WHERE is_active = 1;
 
-        //        SELECT
-        //            A.category_id AS sub_category_id,
-        //            A.label_name,
-        //            A.priority,
-        //            COUNT(DISTINCT F.ProductCode) AS product_count
-        //        FROM {Tbl.category_menu} A
-        //        LEFT JOIN {Tbl.sub_category_title} B ON A.category_id = B.category_id AND B.is_active = 1
-        //        LEFT JOIN {Tbl.sub_category} C ON B.sub_category_title_id = C.sub_category_title_id AND C.is_active = 1
-        //        LEFT JOIN {Tbl.sub_category} D ON C.sub_category_id = D.main_sub_category_id AND D.is_active = 1
-        //        LEFT JOIN {Tbl.product_sub_category} E ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
-        //        LEFT JOIN {Tbl.product} F ON E.ProductCode = F.ProductCode AND F.is_active = 1
-        //        WHERE A.is_active = 1
-        //        GROUP BY A.category_id, A.label_name, A.priority
-        //        ORDER BY A.priority, A.label_name;
-
-
-
-        //            SELECT
-        //                sc.sub_category_id,
-        //                sc.label_name,
-        //                sc.priority,
-        //                COUNT(DISTINCT F.ProductCode) AS product_count
-        //            FROM {Tbl.sub_category} sc
-        //            INNER JOIN {Tbl.sub_category_title} sct
-        //                ON sc.sub_category_title_id = sct.sub_category_title_id
-        //            LEFT JOIN {Tbl.sub_category} D
-        //                ON sc.sub_category_id = D.main_sub_category_id AND D.is_active = 1
-        //            LEFT JOIN {Tbl.product_sub_category} E
-        //                ON D.sub_category_id = E.sub_category_id AND E.is_active = 1
-        //            LEFT JOIN {Tbl.product} F
-        //                ON E.ProductCode = F.ProductCode AND F.is_active = 1
-        //            WHERE
-        //                sct.category_id = @category_id
-        //                AND sc.main_sub_category_id IS NULL
-        //                AND sc.is_active = 1
-        //            GROUP BY sc.sub_category_id, sc.label_name, sc.priority
-        //            ORDER BY sc.priority, sc.label_name;
-        //            ";
-        //}
-
-
-        #endregion
-    }
-
-    public class SidebarHealthConcernDTO
-    {
-        public long sub_category_id { get; set; }
-        public long main_sub_category_id { get; set; }
-        public string label_name { get; set; }
-        public int priority { get; set; }
-        public long product_count { get; set; }
-
-        #region Query
-        internal static string SidebarByHealthConcernQuery()
+        internal static string MainCategoriesWithCount()
         {
             return $@"
-                    SELECT
-                        sc.sub_category_id,
-                        sc.main_sub_category_id,
-                        sc.label_name,
-                        sc.priority,
-                        COUNT(DISTINCT F.ProductCode) AS product_count
-                    FROM {Tbl.sub_category} sc
-                    LEFT JOIN {Tbl.product_sub_category} E
-                        ON sc.sub_category_id = E.sub_category_id AND E.is_active = 1
-                    LEFT JOIN {Tbl.product} F
-                        ON E.ProductCode = F.ProductCode AND F.is_active = 1
-                    WHERE
-                        sc.is_active = 1
-                        AND sc.main_sub_category_id IN @main_sub_category_id
-                    GROUP BY
-                        sc.sub_category_id,
-                        sc.main_sub_category_id,
-                        sc.label_name,
-                        sc.priority
-                    HAVING COUNT(DISTINCT F.ProductCode) > 0     -- ✅ count=0 items hide
-                    ORDER BY sc.label_name;";
+   SELECT
+    main.sub_category_id,
+    main.label_name,
+    COUNT(DISTINCT p.ProductCode) AS product_count
+FROM {Tbl.sub_category} main
+LEFT JOIN {Tbl.sub_category} child
+  ON child.main_sub_category_id = main.sub_category_id
+ AND child.is_active = 1
+LEFT JOIN {Tbl.product_sub_category} psc
+  ON psc.sub_category_id = child.sub_category_id
+LEFT JOIN {Tbl.product} p
+  ON p.ProductCode = psc.ProductCode
+ AND p.is_active = 1
+WHERE main.is_active = 1
+  AND main.sub_category_title_id = @sub_category_title_id
+  AND main.main_sub_category_id IS NULL
+GROUP BY main.sub_category_id, main.label_name
+ORDER BY main.label_name;";
         }
 
-        //internal static string SidebarByHealthConcernQuery()
-        //{
-        //    return $@"
-        //        SELECT
-        //            sc.sub_category_id,
-        //            sc.main_sub_category_id,
-        //            sc.label_name,
-        //            sc.priority,
-        //            COUNT(DISTINCT F.ProductCode) AS product_count
-        //        FROM {Tbl.sub_category} sc
-        //        LEFT JOIN {Tbl.product_sub_category} E
-        //            ON sc.sub_category_id = E.sub_category_id AND E.is_active = 1
-        //        LEFT JOIN {Tbl.product} F
-        //            ON E.ProductCode = F.ProductCode AND F.is_active = 1
-        //        WHERE
-        //            sc.is_active = 1
-        //            AND sc.main_sub_category_id IN @main_sub_category_id
+        internal static string SubCategoriesWithCount()
+        {
+            return $@"SELECT
+    child.sub_category_id,
+    child.main_sub_category_id,
+    child.label_name,
+    COUNT(DISTINCT p.ProductCode) AS product_count
+FROM {Tbl.sub_category} child
+LEFT JOIN {Tbl.product_sub_category} psc
+  ON psc.sub_category_id = child.sub_category_id
+LEFT JOIN {Tbl.product} p
+  ON p.ProductCode = psc.ProductCode
+ AND p.is_active = 1
+WHERE child.is_active = 1
+  AND child.main_sub_category_id IN @main_sub_category_id
+GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
+ORDER BY child.label_name;";
+        }
 
-        //        GROUP BY
-        //            sc.sub_category_id,
-        //            sc.main_sub_category_id,
-        //            sc.label_name,
-        //            sc.priority
-        //        ORDER BY sc.priority, sc.label_name;";
-        //}
-
-
-        #endregion
     }
 
-    public class SidebarProductFormDTO
+
+    public class SidebarDosageDTO
     {
         public long dosage_id { get; set; }
         public string dosage_name { get; set; }
         public long product_count { get; set; }
 
-        #region Query
-
-        internal static string SidebarByProductFormQuery()
+        internal static string DosageWithCount()
         {
             return $@"
-                    SELECT COUNT(1) AS totalRecord
-                    FROM (
-                        SELECT d.dosage_id
-                        FROM {Tbl.dosage} d
-                        LEFT JOIN {Tbl.product} F
-                            ON F.dosage_id = d.dosage_id AND F.is_active = 1
-                        LEFT JOIN {Tbl.product_sub_category} E
-                            ON E.ProductCode = F.ProductCode AND E.is_active = 1
-                        WHERE d.is_active = 1
-                        GROUP BY d.dosage_id
-                        HAVING COUNT(DISTINCT F.ProductCode) > 0
-                    ) X;
-
-                    SELECT
-                        d.dosage_id,
-                        d.dosage_name,
-                        COUNT(DISTINCT F.ProductCode) AS product_count
-                    FROM {Tbl.dosage} d
-                    LEFT JOIN {Tbl.product} F
-                        ON F.dosage_id = d.dosage_id AND F.is_active = 1
-                    LEFT JOIN {Tbl.product_sub_category} E
-                        ON E.ProductCode = F.ProductCode AND E.is_active = 1
-                    WHERE d.is_active = 1
-                    GROUP BY d.dosage_id, d.dosage_name
-                    HAVING COUNT(DISTINCT F.ProductCode) > 0
-                    ORDER BY d.dosage_name
-                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+    SELECT
+        d.dosage_id,
+        d.dosage_name,
+        COUNT(DISTINCT p.ProductCode) AS product_count
+    FROM {Tbl.dosage} d
+    INNER JOIN {Tbl.product} p
+        ON p.dosage_id = d.dosage_id
+       AND p.is_active = 1
+    INNER JOIN {Tbl.product_sub_category} psc
+        ON psc.ProductCode = p.ProductCode
+    INNER JOIN {Tbl.sub_category} child
+        ON child.sub_category_id = psc.sub_category_id
+       AND child.is_active = 1
+    INNER JOIN {Tbl.sub_category} main
+        ON main.sub_category_id = child.main_sub_category_id
+       AND main.is_active = 1
+    WHERE main.sub_category_title_id = @sub_category_title_id
+      AND (@main_sub_category_id IS NULL OR main.sub_category_id IN @main_sub_category_id)
+      AND (@sub_category_id IS NULL OR child.sub_category_id IN @sub_category_id)
+      AND (@dosage_id IS NULL OR p.dosage_id IN @dosage_id)
+      AND (@manufacturerName IS NULL OR p.ManufacturerName IN @manufacturerName)
+    GROUP BY d.dosage_id, d.dosage_name
+    ORDER BY d.dosage_name;";
         }
 
-        //internal static string SidebarByProductFormQuery()
-        //{
-        //    return $@"
-        //        SELECT COUNT(1) AS totalRecord
-        //        FROM {Tbl.dosage}
-        //        WHERE is_active = 1;
-
-        //        SELECT
-        //            d.dosage_id,
-        //            d.dosage_name,
-        //            COUNT(DISTINCT F.ProductCode) AS product_count
-        //        FROM {Tbl.dosage} d
-        //        LEFT JOIN {Tbl.product} F
-        //            ON F.dosage_id = d.dosage_id
-        //            AND F.is_active = 1
-        //        LEFT JOIN {Tbl.product_sub_category} E
-        //            ON E.ProductCode = F.ProductCode
-        //            AND E.is_active = 1
-        //        WHERE
-        //            d.is_active = 1
-
-        //        GROUP BY d.dosage_id, d.dosage_name
-        //        ORDER BY d.dosage_name
-        //        OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
-        //}
-        #endregion
     }
 
     public class SidebarBrandDTO
     {
-        public long manufacturer_id { get; set; }
-        public string manufacturer_name { get; set; }
-        //public long product_count { get; set; }
+        public string ManufacturerName { get; set; }
+        public long product_count { get; set; }
 
 
-        #region Query
-
-        //internal static string SidebarByBrandQuery()
-        //{
-        //    return $@"
-        //        SELECT COUNT(1) AS totalRecord
-        //        FROM (
-        //            SELECT m.manufacturer_id
-        //            FROM {Tbl.manufacturer} m
-        //            LEFT JOIN {Tbl.product} F
-        //                ON F.manufacturer_id = m.manufacturer_id
-        //                AND F.is_active = 1
-        //            LEFT JOIN {Tbl.product_sub_category} E
-        //                ON E.ProductCode = F.ProductCode
-        //                AND E.is_active = 1
-        //            WHERE m.is_active = 1
-        //            GROUP BY m.manufacturer_id
-        //            HAVING COUNT(DISTINCT F.ProductCode) > 0
-        //        ) X;
-
-        //        SELECT
-        //            m.manufacturer_id,
-        //            m.manufacturer_name,
-        //            COUNT(DISTINCT F.ProductCode) AS product_count
-        //        FROM {Tbl.manufacturer} m
-        //        LEFT JOIN {Tbl.product} F
-        //            ON F.manufacturer_id = m.manufacturer_id
-        //            AND F.is_active = 1
-        //        LEFT JOIN {Tbl.product_sub_category} E
-        //            ON E.ProductCode = F.ProductCode
-        //            AND E.is_active = 1
-        //        WHERE m.is_active = 1
-        //        GROUP BY m.manufacturer_id, m.manufacturer_name
-        //        HAVING COUNT(DISTINCT F.ProductCode) > 0      -- ✅ hide 0
-        //        ORDER BY m.manufacturer_name
-        //        OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
-        //}
-
-
-        internal static string SidebarByBrandQuery()
+        internal static string BrandsWithCount()
         {
-            return $@" SELECT COUNT(1) AS totalRecord
-               FROM {Tbl.manufacturer}
-                 WHERE is_active = 1;
-
-
-                SELECT 
-                    manufacturer_id,
-                    manufacturer_name
-               FROM {Tbl.manufacturer}
-               WHERE is_active = 1
-                ORDER BY manufacturer_name
-                OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+            return $@"
+    SELECT
+        p.ManufacturerName,
+        COUNT(DISTINCT p.ProductCode) AS product_count
+    FROM {Tbl.product} p
+    INNER JOIN {Tbl.product_sub_category} psc
+        ON psc.ProductCode = p.ProductCode
+    INNER JOIN {Tbl.sub_category} child
+        ON child.sub_category_id = psc.sub_category_id
+       AND child.is_active = 1
+    INNER JOIN {Tbl.sub_category} main
+        ON main.sub_category_id = child.main_sub_category_id
+       AND main.is_active = 1
+    WHERE p.is_active = 1
+      AND p.ManufacturerName IS NOT NULL
+      AND LTRIM(RTRIM(p.ManufacturerName)) <> ''
+      AND main.sub_category_title_id = @sub_category_title_id
+      AND (@main_sub_category_id IS NULL OR main.sub_category_id IN @main_sub_category_id)
+      AND (@sub_category_id IS NULL OR child.sub_category_id IN @sub_category_id)
+      AND (@dosage_id IS NULL OR p.dosage_id IN @dosage_id)
+      AND (@manufacturerName IS NULL OR p.ManufacturerName IN @manufacturerName)
+    GROUP BY p.ManufacturerName
+    ORDER BY p.ManufacturerName;";
         }
-        #endregion
-    }
 
+    }
 
     public class SubCategoryReqDTO
     {
@@ -709,99 +563,104 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
 
     }
-        
-    public class FilterProductListReqDTO    
-    {
-        public long category_id { get; set; }
-        public long? sub_category_title_id { get; set; }
-        public List<long>? main_sub_category_id { get; set; }
-        public List<long>? sub_category_id { get; set; }
-        public List<long>? dosage_id { get; set; }
-        public List<string>? ManufacturerName { get; set; }   
 
-        public int pageNumber { get; set; }
-        public int pageSize { get; set; }
+    public class ProductFilterReqDTO
+    {
+        public long sub_category_title_id { get; set; }         
+        public List<long>? main_sub_category_id { get; set; }   
+        public List<long>? sub_category_id { get; set; }      
+        public List<long>? dosage_id { get; set; }              
+        public List<string>? manufacturer_names { get; set; }  
+
+        public int pageNumber { get; set; } = 1;
+        public int pageSize { get; set; } = 20;
         public int offset => (pageNumber - 1) * pageSize;
+
         public string sortColumn { get; set; }
         public string orderBy { get; set; }
 
-        //public long category_id { get; set; }
-        //public List<long>? main_sub_category_id { get; set; }
-        //public List<long>? sub_category_id { get; set; }
-        //public List<long>? dosage_id { get; set; }
-        //public List<long>? manufacturer_ids { get; set; }
 
 
-        #region Query
-        internal static string product_select(FilterProductListReqDTO obj)
+        internal static string ProductListWithCount(ProductFilterReqDTO obj)
         {
+            string tables = $@"
+                    {Tbl.category_menu} A
+                    JOIN {Tbl.sub_category_title} B ON A.category_id = B.category_id
+                    JOIN {Tbl.sub_category} C ON B.sub_category_title_id = C.sub_category_title_id AND C.main_sub_category_id IS NULL
+                    JOIN {Tbl.sub_category} D ON C.sub_category_id = D.main_sub_category_id
+                    JOIN {Tbl.product_sub_category} E ON D.sub_category_id = E.sub_category_id
+                    JOIN {Tbl.product} F ON E.ProductCode = F.ProductCode
+                    LEFT JOIN { Tbl.dosage} 
+                    AS DG ON F.dosage_id = DG.dosage_id
+                    LEFT JOIN {  Tbl.uom} 
+                    AS U ON F.uom_id = U.uom_id
+                    LEFT JOIN {  Tbl.sale_unit} 
+                    AS SU ON F.sale_unit_id = SU.sale_unit_id";
 
-            string tables = $@" {Tbl.category_menu} AS A
-                            INNER JOIN 
-                                {Tbl.sub_category_title} AS B ON A.category_id = B.category_id
-                            INNER JOIN 
-                                {Tbl.sub_category} AS C ON B.sub_category_title_id = C.sub_category_title_id 
-                                AND C.main_sub_category_id IS NULL
-                            INNER JOIN 
-                                {Tbl.sub_category} AS D ON C.sub_category_id = D.main_sub_category_id
-                            INNER JOIN 
-                                {Tbl.product_sub_category} AS E ON D.sub_category_id = E.sub_category_id
-                            INNER JOIN 
-                            {Tbl.product} AS F ON E.ProductCode = F.ProductCode
-            LEFT JOIN {Tbl.dosage} AS DG ON F.dosage_id = DG.dosage_id
-            LEFT JOIN {Tbl.uom} AS U ON F.uom_id = U.uom_id
-            LEFT JOIN {Tbl.sale_unit} AS SU ON F.sale_unit_id = SU.sale_unit_id
-            ";
 
-            string condition = $@" (@category_id = 0 OR A.category_id = @category_id)
-                          AND (@sub_category_title_id = 0 OR B.sub_category_title_id = @sub_category_title_id)
-                          AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)
-                          AND (@sub_category_id = 0 OR D.sub_category_id = @sub_category_id)
-                          AND E.is_active = 1 
-                          AND A.is_active = 1 
-                          AND B.is_active = 1 
-                          AND C.is_active = 1 
-                          AND D.is_active = 1";
+            string condition = $@"
+                                B.sub_category_title_id = @sub_category_title_id
+                                AND (@main_sub_category_id IS NULL OR C.sub_category_id IN @main_sub_category_id)
+                                AND (@sub_category_id IS NULL OR D.sub_category_id IN @sub_category_id)
+                                AND (@dosage_id IS NULL OR F.dosage_id IN @dosage_id)
+                                AND (@manufacturer_names IS NULL OR F.ManufacturerName IN @manufacturer_names)
+                                AND E.is_active = 1
+                                AND A.is_active = 1
+                                AND B.is_active = 1
+                                AND C.is_active = 1
+                                AND D.is_active = 1
+                                AND F.is_active = 1";
+
 
             // Select count query
-            string query = $@"SELECT COUNT(DISTINCT F.ProductCode) AS totalRecord 
-                      FROM {tables} 
-                      WHERE {condition};
+            string query = $@"SELECT COUNT(DISTINCT F.ProductCode)
+                            FROM {tables}
+                            WHERE {condition};
 
-                      -- Select product details with ROW_NUMBER() to remove duplicates
-                      WITH RankedProducts AS (
-                          SELECT 
-                             F.ProductId,  F.ProductCode,  F.ProductName,  F.ProductFullName,  F.AlternateProductCode,  F.UnitDescription,  F.EANCode,  F.SeasonCode,  F.SeasonDescription,  F.ColorCode,  F.ColorName, 
-                             F.SizeCode,  F.SizeDescription,  F.ToonLabelCode,  F.ToonLabelDescription,  F.ManufacturerCode,  F.ManufacturerName,  F.ManufacturerCountryCode,  F.ManufacturerCountryName,
-                             F.DepartmentCode,  F.DepartmentName,  F.DeptAltCode,  F.DeptShortName,  F.ClassCode,  F.ClassName,    F.ClassShortName,  F.SubClassCode,  F.SubClassName, 
-                             F.SubClassShortName,  F.BrandCode,  F.BrandName,  F.AlternateBrandCode,  F.BrandShortName,  F.ArticleCode,  F.ArticleDescription,  F.ArticleNumber,  F.HSNCode,  F.HSNDescription, 
-                             F.EffectiveTaxPercentage,  F.CentralSalesTax,  F.LocalSalesTax,  F.TaxDescription,  F.SalesPrice,  F.MRP,  F.ActiveStatus,  F.CreatedOn,  F.ModifiedOn,  F.TaxCategoryCode,  F.WebActiveStatus,
-                             F.SaleUnit,  F.PurchaseUnit,  F.ScheduleCode,  F.ScheduleTypeCode,  F.ScheduleTypeDescription,  F.CombinationCode,  F.CombinationName,  F.PackageInformation,  F.HasMultipleUnits, 
-                             F.PriceUOMCode,  F.PriceUOMDescription,  F.StockUOMCode,  F.UOMDescription,  F.WebSalesPrice,  F.WebMRP,  F.ProtectedProduct,  F.DefaultDiscountPercentage,
-                             F.LastModifiedOn, F.PerUnitSalesPrice,
-                              A.category_id,
-                              A.label_name AS category_label_name,
-                              B.sub_category_title_id,
-                              B.title AS sub_category_title,
-                              C.sub_category_id AS sub_category_id,
-                              C.label_name AS sub_category_label_name,
-                              D.sub_category_id AS main_sub_category_id,
-                              D.label_name AS main_sub_category_label_name,
-                              DG.dosage_id,DG.dosage_name,
-                              U.uom_id,U.uom_name,
-                              SU.sale_unit_id,SU.sale_unit_name,SU.unit_short_name,
+            --Select product details with ROW_NUMBER() to remove duplicates
+            WITH RankedProducts AS(
+                SELECT
+                   F.ProductId, F.ProductCode, F.ProductName, F.ProductFullName, F.AlternateProductCode, F.UnitDescription, F.EANCode, F.SeasonCode, F.SeasonDescription, F.ColorCode, F.ColorName,
+                   F.SizeCode, F.SizeDescription, F.ToonLabelCode, F.ToonLabelDescription, F.ManufacturerCode, F.ManufacturerName, F.ManufacturerCountryCode, F.ManufacturerCountryName,
+                   F.DepartmentCode, F.DepartmentName, F.DeptAltCode, F.DeptShortName, F.ClassCode, F.ClassName, F.ClassShortName, F.SubClassCode, F.SubClassName,
+                   F.SubClassShortName, F.BrandCode, F.BrandName, F.AlternateBrandCode, F.BrandShortName, F.ArticleCode, F.ArticleDescription, F.ArticleNumber, F.HSNCode, F.HSNDescription,
+                   F.EffectiveTaxPercentage, F.CentralSalesTax, F.LocalSalesTax, F.TaxDescription, F.SalesPrice, F.MRP, F.ActiveStatus, F.CreatedOn, F.ModifiedOn, F.TaxCategoryCode, F.WebActiveStatus,
+                   F.SaleUnit, F.PurchaseUnit, F.ScheduleCode, F.ScheduleTypeCode, F.ScheduleTypeDescription, F.CombinationCode, F.CombinationName, F.PackageInformation, F.HasMultipleUnits,
+                   F.PriceUOMCode, F.PriceUOMDescription, F.StockUOMCode, F.UOMDescription, F.WebSalesPrice, F.WebMRP, F.ProtectedProduct, F.DefaultDiscountPercentage,
+                   F.LastModifiedOn, F.PerUnitSalesPrice,
+                    A.category_id,
+                    A.label_name AS category_label_name,
+                    B.sub_category_title_id,
+                    B.title AS sub_category_title,
+                    C.sub_category_id AS sub_category_id,
+                    C.label_name AS sub_category_label_name,
+                    D.sub_category_id AS main_sub_category_id,
+                    D.label_name AS main_sub_category_label_name,
+                    DG.dosage_id, DG.dosage_name,
+                    U.uom_id, U.uom_name,
+                    SU.sale_unit_id, SU.sale_unit_name, SU.unit_short_name,
+                    rv.avg_rating,
+                    ISNULL(rv.review_count, 0) AS review_count,
 
-                             ROW_NUMBER() OVER (PARTITION BY F.ProductCode ORDER BY D.sub_category_id) AS rn
+                   ROW_NUMBER() OVER (PARTITION BY F.ProductCode ORDER BY D.sub_category_id) AS rn
                           FROM {tables}
-                          WHERE {condition}
+                            OUTER APPLY (
+                                SELECT 
+                                    AVG(CAST(r.product_ratings AS FLOAT)) AS avg_rating,
+                                    COUNT(1) AS review_count
+                                FROM {Tbl.product_order_review} r
+                                WHERE r.ProductCode = F.ProductCode 
+                                  AND r.is_active = 1
+                            ) rv
+            WHERE {condition} 
                       )
-                      SELECT 
-                          ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName, 
+                      SELECT
+                          ProductId, ProductCode, ProductName, ProductFullName, AlternateProductCode, UnitDescription, EANCode, SeasonCode, SeasonDescription, ColorCode, ColorName,
                             SizeCode, SizeDescription, ToonLabelCode, ToonLabelDescription, ManufacturerCode, ManufacturerName, ManufacturerCountryCode, ManufacturerCountryName,
-                            DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, ClassShortName, SubClassCode, SubClassName, 
-                            SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+                            DepartmentCode, DepartmentName, DeptAltCode, DeptShortName, ClassCode, ClassName, ClassShortName, SubClassCode, SubClassName,
+                            SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription,
                             EffectiveTaxPercentage, CentralSalesTax, LocalSalesTax, TaxDescription, SalesPrice, MRP, ActiveStatus, CreatedOn, ModifiedOn, TaxCategoryCode, WebActiveStatus,
-                            SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits, 
+                            SaleUnit, PurchaseUnit, ScheduleCode, ScheduleTypeCode, ScheduleTypeDescription, CombinationCode, CombinationName, PackageInformation, HasMultipleUnits,
                             PriceUOMCode, PriceUOMDescription, StockUOMCode, UOMDescription, WebSalesPrice, WebMRP, ProtectedProduct, DefaultDiscountPercentage,
                           category_id,
                           category_label_name,
@@ -810,32 +669,33 @@ namespace chc_pharma_API.DTO.ReqDTO
                           sub_category_id,
                           sub_category_label_name,
                           main_sub_category_id,
-                          main_sub_category_label_name,                    
+                          main_sub_category_label_name,
                           dosage_id,
                           dosage_name,
-                          uom_id,uom_name,
-                          sale_unit_id,sale_unit_name,unit_short_name
-                          
+                          uom_id, uom_name,
+                          sale_unit_id, sale_unit_name, unit_short_name,
+                          avg_rating,
+                          review_count
+
                       FROM RankedProducts
                       WHERE rn = 1
-                      ORDER BY {obj.sortColumn} {obj.orderBy}";
+                      ORDER BY {obj.sortColumn} 
+            {obj.orderBy} ";
+
 
             // Add pagination if needed
             if (obj.pageSize > 0)
             {
-                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY ;";
             }
+            return query;
 
-            return query + ";";
         }
-        #endregion
     }
 
-    public class FilterProductListResDTO : ProductList2ResDTO
-    {
-        //public int ProductCode { get; set; }
-        //public string ProductFullName { get; set; }
-        //public int category_id { get; set; }
+    public class ProductListItemDTO : ProductList2ResDTO
+    {   
+   
         public string category_label_name { get; set; }
         public int sub_category_title_id { get; set; }
         public string sub_category_title { get; set; }
@@ -843,6 +703,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string sub_category_label_name { get; set; }
         public int main_sub_category_id { get; set; }
         public string main_sub_category_label_name { get; set; }
+
+    }
+
+    public class PagedResultDTO<T>
+    {
+        public long totalCount { get; set; }
+        public List<T> items { get; set; } = new();
     }
 
 
@@ -1128,7 +995,7 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.uom} as u on a.uom_id = u.uom_id 
                         left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                      
-                        left join {Tbl.product_order_review} as r on a.product_review_id = r.product_review_id
+                        left join {Tbl.product_order_review} as r on a.ProductCode = r.ProductCode
                        
                       WHERE {condition};          
 
@@ -1150,7 +1017,7 @@ ORDER BY a.ProductCode ASC";
                         left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                
                         left JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
                         left JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
-                        left join {Tbl.product_order_review} as r on a.product_review_id = r.product_review_id and r.is_active = 1
+                        left join {Tbl.product_order_review} as r on a.ProductCode = r.ProductCode and r.is_active = 1
 
                       WHERE {condition}
 

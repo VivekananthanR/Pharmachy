@@ -711,73 +711,64 @@ namespace chc_pharma_API.Service.Home_manager
         //Sidebar Filter
         public async Task<ResponseDTO> GetSidebarFilter(SidebarFilterReqDTO obj)
         {
-
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = SidebarCategoryDTO.SidebarByCategoryQuery();
+                if (obj == null || obj.sub_category_title_id <= 0)
+                    return new ResponseDTO(false, "Invalid sub_category_title_id");
 
-                var (categoryCount, byCategory) = (await _dp.SelectQueryWithCount<long, SidebarCategoryDTO>(
-                    query,
-                    obj,
-                    Ecom_db
-                ));
+                obj.main_sub_category_id = Normalize(obj.main_sub_category_id);
+                obj.sub_category_id = Normalize(obj.sub_category_id);
+                obj.dosage_id = Normalize(obj.dosage_id);
+                obj.ManufacturerName = NormalizeStr(obj.ManufacturerName);
 
-                List<SidebarHealthConcernDTO> byHealthConcern = new();
+                var finalRes = new SidebarFilterResDTO();
 
-                if (obj.main_sub_category_id != null && obj.main_sub_category_id.Any())
+                var cat = new SidebarCategoryTreeDTO { sub_category_title_id = obj.sub_category_title_id };
+                query = SidebarCategoryTreeDTO.TitleTotalProducts();
+                cat.product_count = (await _dp.SelectQuery<long>(
+                    query, obj, Ecom_db
+                )).FirstOrDefault();
+
+                query = SidebarCategoryTreeDTO.MainCategoriesWithCount();
+                var mains = (await _dp.SelectQuery<MainCategoryNodeDTO>(
+                    query, obj, Ecom_db
+                )).ToList();
+
+                List<SubCategoryNodeDTO> subs = new();
+                if (obj.main_sub_category_id != null)
                 {
-                    query = SidebarHealthConcernDTO.SidebarByHealthConcernQuery();
-                    byHealthConcern = (await _dp.SelectQuery<SidebarHealthConcernDTO>(
-                        query,
-                        obj,
-                        Ecom_db
+                    query = SidebarCategoryTreeDTO.SubCategoriesWithCount();
+                    subs = (await _dp.SelectQuery<SubCategoryNodeDTO>(
+                        query, obj, Ecom_db
                     )).ToList();
                 }
 
-                query = SidebarProductFormDTO.SidebarByProductFormQuery();
-                var (dosageCount, dosagedata) = await _dp.SelectQueryWithCount<long, SidebarProductFormDTO>(
-                    query,
-                    obj,      
-                    Ecom_db
-                );
+                var subsByMain = subs
+                    .Where(x => x.main_sub_category_id.HasValue)
+                    .GroupBy(x => x.main_sub_category_id!.Value)
+                    .ToDictionary(g => g.Key, g => g.ToList());
 
-                query = SidebarBrandDTO.SidebarByBrandQuery();
-                var (brandCount, brandData) = await _dp.SelectQueryWithCount<long, SidebarBrandDTO>(
-                    query,
-                    obj,
-                    Ecom_db
-                );
+                foreach (var m in mains)
+                    m.sub_categories = subsByMain.TryGetValue(m.sub_category_id, out var list)
+                        ? list
+                        : new List<SubCategoryNodeDTO>();
 
-                return new ResponseDTO(new
-                {                
-                        ByCategory = new PagedListDTO<SidebarCategoryDTO>
-                        {
-                            title = "By Category",
-                            totalCount = categoryCount,
-                            items = byCategory?.ToList() ?? new()
-                        },
-                        ByHealthConcern = new PagedListDTO<SidebarHealthConcernDTO>
-                        {
-                            title = "By HealthConcern",
-                            totalCount = byHealthConcern?.Count ?? 0,
-                            items = byHealthConcern ?? new()
-                        },
-                        ByProductForm = new PagedListDTO<SidebarProductFormDTO>
-                        {
-                            title= "By ProductForm",
-                            totalCount = dosageCount,
-                            items = dosagedata?.ToList() ?? new()
-                        },
-                        ByBrands = new PagedListDTO<SidebarBrandDTO>
-                        {
-                            title= "By Brands",
-                            totalCount = brandCount,
-                            items = brandData?.ToList() ?? new()
-                        }
-                    
-                });
+                cat.main_categories = mains;
+                finalRes.category = cat;
+
+                query = SidebarDosageDTO.DosageWithCount();
+                finalRes.dosages = (await _dp.SelectQuery<SidebarDosageDTO>(
+                    query, obj, Ecom_db
+                )).ToList();
+
+                query = SidebarBrandDTO.BrandsWithCount();
+                finalRes.brands = (await _dp.SelectQuery<SidebarBrandDTO>(
+                    query, obj, Ecom_db
+                )).ToList();
+
+                return new ResponseDTO( finalRes);
             }
             catch (Exception ex)
             {
@@ -787,35 +778,58 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        private static List<long>? Normalize(List<long>? ids)
+        {
+            if (ids == null) return null;
+            var clean = ids.Where(x => x > 0).Distinct().ToList();
+            return clean.Count == 0 ? null : clean;
+        }
+
+        private static List<string>? NormalizeStr(List<string>? items)
+        {
+            if (items == null) return null;
+            var clean = items
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            return clean.Count == 0 ? null : clean;
+        }
+
+
+
         //Filter Product List
 
-        public async Task<ResponseDTO> FilterProductList(FilterProductListReqDTO obj)
+        public async Task<ResponseDTO> FilterProductList(ProductFilterReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = FilterProductListReqDTO.product_select(obj);
+                if (obj == null || obj.sub_category_title_id <= 0)
+                    return new ResponseDTO(false, "Invalid sub_category_title_id");
 
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, FilterProductListResDTO>(query, obj, Ecom_db);
-                if (data != null && data.Any())
-                {
-                    foreach (var item in data)
-                    {
-                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
-                        productimgObj.ProductCode = item.ProductCode;
-                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
-                    }
-                }
-                var response = new
+                obj.main_sub_category_id = Normalize(obj.main_sub_category_id);
+                obj.sub_category_id = Normalize(obj.sub_category_id);
+                obj.dosage_id = Normalize(obj.dosage_id);
+                obj.manufacturer_names = NormalizeStr(obj.manufacturer_names);
+
+               
+
+                 query = ProductFilterReqDTO.ProductListWithCount(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductListItemDTO>(
+                    query, obj, Ecom_db
+                );
+
+
+                var res = new PagedResultDTO<ProductListItemDTO>
                 {
                     totalCount = totalCount,
-                    items = data
+                    items = data.ToList()
                 };
 
-
-                return new ResponseDTO(response);
-
+                return new ResponseDTO(res);
             }
             catch (Exception ex)
             {
