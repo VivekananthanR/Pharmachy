@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.Service.Common_manager;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -298,27 +299,42 @@ namespace chc_pharma_API.Service.Doctor_manager
             {
 
                 query = DoctorReqDTO.doctors_check_Validation();
-                DoctorReqDTO validation = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).FirstOrDefault();
+                DoctorReqDTO validation = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).FirstOrDefault();           
                 if (validation != null)
                 {
-                    if (validation.phone_no == obj.phone_no)
-                    {
+                    if (!string.IsNullOrWhiteSpace(obj.phone_no) && validation.phone_no == obj.phone_no)
                         return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
-                    }
-                    else if (obj.email_id != null && validation.email_id == obj.email_id)
-                    {
-                        return new ResponseDTO(false, "Email Id is already exists");
-                    }
 
+                    if (!string.IsNullOrWhiteSpace(obj.email_id) && validation.email_id == obj.email_id)
+                        return new ResponseDTO(false, "Email Id is already exists");
                 }
+
+                //if (validation != null)
+                //{
+                //    if (validation.phone_no == obj.phone_no)
+                //    {
+                //        return new ResponseDTO(false, ResponseMessage.Phone_no_already_used);
+                //    }
+                //    else if (obj.email_id != null && validation.email_id == obj.email_id)
+                //    {
+                //        return new ResponseDTO(false, "Email Id is already exists");
+                //    }
+
+                //}
 
                 long doctor_id = obj.doctors_id;
                 var base64String = obj.img_name;
-                obj.img_name = obj.img_name.Contains("Resources") ? obj.img_name : null;
+                obj.img_name = (obj.img_name?.Contains("Resources") == true) ? obj.img_name : null;
+
                 //obj.img_name = null;
 
                 if (obj.doctors_id == 0)
                 {
+                    // Convert 0 to NULL for FK
+                    if (obj.specialty_type_id.HasValue && obj.specialty_type_id == 0)
+                        obj.specialty_type_id = null;
+
+
                     query = DoctorReqDTO.doctors_insert();
                     obj.doctors_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     if (obj.doctors_id != 0)
@@ -328,6 +344,9 @@ namespace chc_pharma_API.Service.Doctor_manager
                 }
                 else
                 {
+                    if (obj.specialty_type_id <= 0)
+                        obj.specialty_type_id = null;
+
                     query = DoctorReqDTO.doctors_update();
                     changed = await _dp.Execute(query, obj, Ecom_db);
                 }
@@ -419,28 +438,30 @@ namespace chc_pharma_API.Service.Doctor_manager
 
             if (obj.doctor_Physiotheraphy_Trans_ReqDTOs == null ||
                 !obj.doctor_Physiotheraphy_Trans_ReqDTOs.Any())
-                return; // optional → specialties not mandatory
+                return;
 
-          
+            var ids = obj.doctor_Physiotheraphy_Trans_ReqDTOs?
+                .Where(x => x.physiotherapy_specialty_type_id > 0) // ignore 0
+                .Select(x => x.physiotherapy_specialty_type_id)
+                .Distinct()
+                .ToList();
+
+            if (ids == null || !ids.Any())
+                return;  // no physio specialties
+
+            // delete old
             await _dp.Execute(
                 Doctor_physiotheraphy_trans_ReqDTO.Doctor_physiotheraphy_trans_delete(),
                 new { doctors_id = obj.doctors_id },
                 Ecom_db
             );
 
-           
-            foreach (var item in obj.doctor_Physiotheraphy_Trans_ReqDTOs)
-            {
-                await _dp.Execute(
-                    Doctor_physiotheraphy_trans_ReqDTO.Doctor_physiotheraphy_trans_insert(),
-                    new
-                    {
-                        doctors_id = obj.doctors_id,
-                        physiotherapy_specialty_type_id = item.physiotherapy_specialty_type_id
-                    },
-                    Ecom_db
-                );
-            }
+            // insert new (single call)
+            await _dp.Execute(
+                Doctor_physiotheraphy_trans_ReqDTO.Doctor_physiotheraphy_trans_insert(),
+                ids.Select(id => new { doctors_id = obj.doctors_id, physiotherapy_specialty_type_id = id }),
+                Ecom_db
+            );
         }
 
 
@@ -502,7 +523,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
-        }    
+        }
 
 
         public async Task<ResponseDTO> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)

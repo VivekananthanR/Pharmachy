@@ -3405,21 +3405,86 @@
         "tags": [
           "Doctor"
         ],
+        "parameters": [
+          {
+            "name": "specialty_type_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "gu_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "specialty_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "deleted_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
+                "type": "object",
+                "properties": {
+                  "img_name": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "img_name": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -8037,21 +8102,94 @@
         "tags": [
           "Physiotheraphy"
         ],
+        "parameters": [
+          {
+            "name": "physiotherapy_specialty_type_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "gu_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "specialty_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "deleted_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "deleted_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddUpdate_Physiotheraphy_specialty_typeReqDTO"
+                "type": "object",
+                "properties": {
+                  "img_name": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "img_name": {
+                  "style": "form"
+                }
               }
             }
           }
@@ -8186,6 +8324,54 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/GetPhysiotheraphySpecialityType_SPReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/GetAvailableDoctorPhysiotheraphyList": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
               }
             }
           }
@@ -10701,54 +10887,6 @@
         },
         "additionalProperties": false
       },
-      "AddSpecialityTypeReqDTO": {
-        "type": "object",
-        "properties": {
-          "specialty_type_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "specialty_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "priority": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "created_by": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "created_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "deleted_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "img_name": {
-            "type": "string",
-            "format": "binary",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "AddStateReqDTO": {
         "type": "object",
         "properties": {
@@ -11175,59 +11313,6 @@
           },
           "is_active": {
             "type": "boolean",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "AddUpdate_Physiotheraphy_specialty_typeReqDTO": {
-        "type": "object",
-        "properties": {
-          "physiotherapy_specialty_type_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "specialty_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "priority": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "created_by": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "created_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "deleted_by": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "deleted_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "img_name": {
-            "type": "string",
-            "format": "binary",
             "nullable": true
           }
         },
@@ -14057,11 +14142,13 @@
             "nullable": true
           },
           "gender": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "experience": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "nullable": true
           },
           "license_number": {
             "type": "string",
@@ -14217,10 +14304,6 @@
           "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64",
-            "nullable": true
-          },
-          "specialty_type": {
-            "type": "string",
             "nullable": true
           }
         },
@@ -14607,6 +14690,52 @@
             "format": "int64"
           },
           "specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_at_clinic": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_on_call": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetAvailableDoctorPhysiotheraphyReqDTO": {
+        "type": "object",
+        "properties": {
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64"
           },
@@ -16120,7 +16249,7 @@
             "type": "integer",
             "format": "int64"
           },
-          "main_sub_category_id": {
+          "main_sub_category_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -16128,7 +16257,7 @@
             },
             "nullable": true
           },
-          "sub_category_id": {
+          "sub_category_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -16136,7 +16265,7 @@
             },
             "nullable": true
           },
-          "dosage_id": {
+          "dosage_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -16144,11 +16273,27 @@
             },
             "nullable": true
           },
-          "manufacturer_names": {
+          "manufacturer_names_list": {
             "type": "array",
             "items": {
               "type": "string"
             },
+            "nullable": true
+          },
+          "main_sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturer_names": {
+            "type": "string",
             "nullable": true
           },
           "pageNumber": {
@@ -17139,7 +17284,7 @@
             "type": "integer",
             "format": "int64"
           },
-          "main_sub_category_id": {
+          "main_sub_category_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -17147,7 +17292,7 @@
             },
             "nullable": true
           },
-          "sub_category_id": {
+          "sub_category_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -17155,7 +17300,7 @@
             },
             "nullable": true
           },
-          "dosage_id": {
+          "dosage_id_list": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -17163,11 +17308,27 @@
             },
             "nullable": true
           },
-          "manufacturerName": {
+          "manufacturerName_list": {
             "type": "array",
             "items": {
               "type": "string"
             },
+            "nullable": true
+          },
+          "main_sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
             "nullable": true
           }
         },

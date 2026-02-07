@@ -718,31 +718,49 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
 
-                obj.main_sub_category_id = Normalize(obj.main_sub_category_id);
-                obj.sub_category_id = Normalize(obj.sub_category_id);
-                obj.dosage_id = Normalize(obj.dosage_id);
-                obj.manufacturerName = NormalizeStr(obj.manufacturerName);
+                obj.main_sub_category_id =
+                (obj.main_sub_category_id_list != null && obj.main_sub_category_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
+                        : null;
+
+                obj.sub_category_id =
+                    (obj.sub_category_id_list != null && obj.sub_category_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.sub_category_id_list.Where(x => x > 0).Distinct())
+                        : null;
+
+                obj.dosage_id =
+                    (obj.dosage_id_list != null && obj.dosage_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
+                        : null;
+
+                // manufacturerName strings - use '|' delimiter (safe)
+                obj.manufacturerName =
+                    (obj.manufacturerName_list != null && obj.manufacturerName_list.Any(x => !string.IsNullOrWhiteSpace(x)))
+                        ? string.Join("|", obj.manufacturerName_list
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Trim().ToUpper())
+                            .Distinct())
+                        : null;
+
+
 
                 var finalRes = new SidebarFilterResDTO();
 
+
                 var cat = new SidebarCategoryTreeDTO { sub_category_title_id = obj.sub_category_title_id };
+
                 query = SidebarCategoryTreeDTO.TitleTotalProducts();
-                cat.product_count = (await _dp.SelectQuery<long>(
-                    query, obj, Ecom_db
-                )).FirstOrDefault();
+                cat.product_count = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
                 query = SidebarCategoryTreeDTO.MainCategoriesWithCount();
-                var mains = (await _dp.SelectQuery<MainCategoryNodeDTO>(
-                    query, obj, Ecom_db
-                )).ToList();
+                var mains = (await _dp.SelectQuery<MainCategoryNodeDTO>(query, obj, Ecom_db)).ToList();
 
                 List<SubCategoryNodeDTO> subs = new();
-                if (obj.main_sub_category_id != null)
+
+                if (!string.IsNullOrWhiteSpace(obj.main_sub_category_id))
                 {
                     query = SidebarCategoryTreeDTO.SubCategoriesWithCount();
-                    subs = (await _dp.SelectQuery<SubCategoryNodeDTO>(
-                        query, obj, Ecom_db
-                    )).ToList();
+                    subs = (await _dp.SelectQuery<SubCategoryNodeDTO>(query, obj, Ecom_db)).ToList();
                 }
 
                 var subsByMain = subs
@@ -751,22 +769,20 @@ namespace chc_pharma_API.Service.Home_manager
                     .ToDictionary(g => g.Key, g => g.ToList());
 
                 foreach (var m in mains)
+                {
                     m.sub_categories = subsByMain.TryGetValue(m.sub_category_id, out var list)
                         ? list
                         : new List<SubCategoryNodeDTO>();
+                }
 
                 cat.main_categories = mains;
                 finalRes.category = cat;
 
                 query = SidebarDosageDTO.DosageWithCount();
-                finalRes.dosages = (await _dp.SelectQuery<SidebarDosageDTO>(
-                    query, obj, Ecom_db
-                )).ToList();
+                finalRes.dosages = (await _dp.SelectQuery<SidebarDosageDTO>(query, obj, Ecom_db)).ToList();
 
                 query = SidebarBrandDTO.BrandsWithCount();
-                finalRes.brands = (await _dp.SelectQuery<SidebarBrandDTO>(
-                    query, obj, Ecom_db
-                )).ToList();
+                finalRes.brands = (await _dp.SelectQuery<SidebarBrandDTO>(query, obj, Ecom_db)).ToList();
 
                 return new ResponseDTO( finalRes);
             }
@@ -778,25 +794,6 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        private static List<long>? Normalize(List<long>? ids)
-        {
-            if (ids == null) return null;
-            var clean = ids.Where(x => x > 0).Distinct().ToList();
-            return clean.Count == 0 ? null : clean;
-        }
-
-        private static List<string>? NormalizeStr(List<string>? items)
-        {
-            if (items == null) return null;
-            var clean = items
-                .Where(x => !string.IsNullOrWhiteSpace(x))
-                .Select(x => x.Trim())
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-            return clean.Count == 0 ? null : clean;
-        }
-
-
 
         //Filter Product List
 
@@ -806,27 +803,55 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
+        
+                obj.main_sub_category_id =
+                    (obj.main_sub_category_id_list != null && obj.main_sub_category_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
+                        : null;
 
-                obj.main_sub_category_id = Normalize(obj.main_sub_category_id);
-                obj.sub_category_id = Normalize(obj.sub_category_id);
-                obj.dosage_id = Normalize(obj.dosage_id);
-                obj.manufacturer_names = NormalizeStr(obj.manufacturer_names);
+                obj.sub_category_id =
+                    (obj.sub_category_id_list != null && obj.sub_category_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.sub_category_id_list.Where(x => x > 0).Distinct())
+                        : null;
 
-               
+                obj.dosage_id =
+                    (obj.dosage_id_list != null && obj.dosage_id_list.Any(x => x > 0))
+                        ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
+                        : null;
 
-                 query = ProductFilterReqDTO.ProductListWithCount(obj);
+                obj.manufacturer_names =
+                    (obj.manufacturer_names_list != null && obj.manufacturer_names_list.Any(x => !string.IsNullOrWhiteSpace(x)))
+                        ? string.Join("|", obj.manufacturer_names_list
+                            .Where(x => !string.IsNullOrWhiteSpace(x))
+                            .Select(x => x.Trim().ToUpper())
+                            .Distinct())
+                        : null;
+
+
+
+                query = ProductFilterReqDTO.ProductListWithCount(obj);
 
                 var (totalCount, data) = await _dp.SelectQueryWithCount<long, ProductListItemDTO>(
                     query, obj, Ecom_db
                 );
+                if (data != null && data.Any())
+                {
+                    foreach (var item in data)
+                    {
+                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+                        productimgObj.ProductCode = item.ProductCode;
+                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
+                    }
+                }
 
 
                 var res = new PagedResultDTO<ProductListItemDTO>
                 {
                     totalCount = totalCount,
-                    items = data.ToList()
+                    items = data?.ToList() ?? new List<ProductListItemDTO>()
                 };
 
                 return new ResponseDTO(res);

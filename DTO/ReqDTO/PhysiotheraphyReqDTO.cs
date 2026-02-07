@@ -222,4 +222,55 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
+    //Master physiotheraphy doctor lis DTO
+    public class GetAvailableDoctorPhysiotheraphyReqDTO
+    {
+        public long doctors_id { get; set; }
+        public long physiotherapy_specialty_type_id { get; set; }   
+        public string doctor_name { get; set; }
+        public string specialty_type { get; set; }
+        public bool? is_available_at_clinic { get; set; }
+        public string phone_no { get; set; }
+        public long main_city_id { get; set; }
+        public string main_city { get; set; }
+        public bool? is_available_on_call { get; set; } 
+        public bool? is_active { get; set; }
+
+
+        #region Query
+        internal static string physiotherapy_doctors_specialty_type_select()
+        {
+            return $@"
+    SELECT DISTINCT
+        d.doctors_id,
+        d.doctor_name,
+        pst.specialty_type,
+        d.is_available_at_clinic,
+        d.is_available_on_call,
+        d.phone_no,
+        d.city AS main_city,
+        d.is_active
+    FROM {Tbl.doctors} d
+    INNER JOIN {Tbl.doctor_physiotheraphy_trans} t
+        ON d.doctors_id = t.doctors_id
+    INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pst
+        ON t.physiotherapy_specialty_type_id = pst.physiotherapy_specialty_type_id";
+        }
+
+
+        #endregion
+    }
+
+    public class GetAvailableDoctorPhysiotheraphyResDTO
+    {
+        public long doctors_id { get; set; }    
+        public string doctor_name { get; set; }
+        public bool is_available_at_clinic { get; set; }
+        public bool is_available_on_call { get; set; }
+        public bool is_active { get; set; }
+    }
+
+
+
+
 }

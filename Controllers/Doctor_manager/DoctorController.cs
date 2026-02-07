@@ -23,7 +23,7 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         #region HttpPost=api/Doctor/AddSpecialityType
         [HttpPost("AddSpecialityType"),Authorize]
         
-        public async Task<ActionResult<ResponseDTO>> AddSpecialityType([FromHeader] string Authorization,[FromBody]  AddSpecialityTypeReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddSpecialityType([FromHeader] string Authorization,  AddSpecialityTypeReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.created_by = claimResult.id;
@@ -104,7 +104,7 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         
         #region HttpPost=api/Doctor/GetAvailableDoctorList
         [HttpPost("GetAvailableDoctorList"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> GetAvailableDoctorList(GetAvailableDoctorListReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> GetAvailableDoctorList([FromBody] GetAvailableDoctorListReqDTO obj)
         {
             return await _doctorService.GetAvailableDoctorList(obj);
         }

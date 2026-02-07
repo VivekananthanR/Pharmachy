@@ -25,7 +25,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #region HttpPost=api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type
         
         [HttpPost("AddUpdate_Physiotheraphy_specialty_type"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization,[FromBody]  AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization, AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
         {
 
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
@@ -59,9 +59,18 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         {
             return await _physiotheraphyService.GetPhysiotheraphySpecialityType_SP(obj);
         }
-        #endregion  
+        #endregion
+
+        //Master Physiotherapy Specialty Type APIs
 
 
+        #region HttpPost=api/Physiotheraphy/GetAvailableDoctorPhysiotheraphyList
+        [HttpPost("GetAvailableDoctorPhysiotheraphyList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetAvailableDoctorPhysiotheraphyList([FromBody]  GetAvailableDoctorPhysiotheraphyReqDTO obj)
+        {
+            return await _physiotheraphyService.GetAvailableDoctorPhysiotheraphyList(obj);
+        }
+        #endregion
 
     }
 }

@@ -221,5 +221,25 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
+        //Master GetAvailableDoctorPhysiotheraphyList
+        public async Task<ResponseDTO> GetAvailableDoctorPhysiotheraphyList(GetAvailableDoctorPhysiotheraphyReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = GetAvailableDoctorPhysiotheraphyReqDTO.physiotherapy_doctors_specialty_type_select();
+                var data = (await _dp.SelectQuery<GetAvailableDoctorPhysiotheraphyResDTO>(query, obj, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
     }
 }
