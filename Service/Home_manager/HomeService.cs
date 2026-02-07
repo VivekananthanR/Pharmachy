@@ -747,20 +747,20 @@ namespace chc_pharma_API.Service.Home_manager
                 var finalRes = new SidebarFilterResDTO();
 
 
-                var cat = new SidebarCategoryTreeDTO { sub_category_title_id = obj.sub_category_title_id };
+                var cat = new SidebarCategoryTitleDTO { sub_category_title_id = obj.sub_category_title_id };
 
-                query = SidebarCategoryTreeDTO.TitleTotalProducts();
+                query = SidebarCategoryTitleDTO.TitleTotalProducts();
                 cat.product_count = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
-                query = SidebarCategoryTreeDTO.MainCategoriesWithCount();
-                var mains = (await _dp.SelectQuery<MainCategoryNodeDTO>(query, obj, Ecom_db)).ToList();
+                query = SidebarCategoryTitleDTO.MainCategoriesWithCount();
+                var mains = (await _dp.SelectQuery<MainCategoryFilterDTO>(query, obj, Ecom_db)).ToList();
 
-                List<SubCategoryNodeDTO> subs = new();
+                List<SubCategoryFilterDTO> subs = new();
 
                 if (!string.IsNullOrWhiteSpace(obj.main_sub_category_id))
                 {
-                    query = SidebarCategoryTreeDTO.SubCategoriesWithCount();
-                    subs = (await _dp.SelectQuery<SubCategoryNodeDTO>(query, obj, Ecom_db)).ToList();
+                    query = SidebarCategoryTitleDTO.SubCategoriesWithCount();
+                    subs = (await _dp.SelectQuery<SubCategoryFilterDTO>(query, obj, Ecom_db)).ToList();
                 }
 
                 var subsByMain = subs
@@ -772,7 +772,7 @@ namespace chc_pharma_API.Service.Home_manager
                 {
                     m.sub_categories = subsByMain.TryGetValue(m.sub_category_id, out var list)
                         ? list
-                        : new List<SubCategoryNodeDTO>();
+                        : new List<SubCategoryFilterDTO>();
                 }
 
                 cat.main_categories = mains;
@@ -1069,6 +1069,20 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, ProductId = obj.ProductCode }, Ecom_db);
                     }
 
+                    // Insert Main_Sub_Category
+                    if (obj.main_sub_category.Count > 0)
+                    {
+                        List<main_sub_categoryReqDTO> pmsc_list = new List<main_sub_categoryReqDTO>();
+                        foreach (var category in obj.main_sub_category)
+                        {
+                            main_sub_categoryReqDTO pmsc_obj = new main_sub_categoryReqDTO();
+                            pmsc_obj.main_sub_category_id = category;
+                            pmsc_list.Add(pmsc_obj);
+                        }
+                        query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_insert();
+                        await _dp.Execute(query, pmsc_list, Ecom_db);
+                    }
+
                     if (obj.sub_category.Count > 0)
                     {
                         List<product_sub_category_ReqDTO> psc_list = new List<product_sub_category_ReqDTO>();
@@ -1119,8 +1133,31 @@ namespace chc_pharma_API.Service.Home_manager
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
-                    if (obj.sub_category.Count > 0)
+                    //Main_sub_category Add
+
+                    if (obj.main_sub_category.Count > 0)
                     {
+                        var mainSubCategoryIds = string.Join(",", obj.main_sub_category);
+                        query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_delete();
+                        await _dp.Execute(query, new { main_sub_category = mainSubCategoryIds }, Ecom_db);
+
+                        foreach (var main_sub_category_id in obj.main_sub_category)
+                        {
+                            query = $@"SELECT * FROM {Tbl.sub_category}
+                                        WHERE main_sub_category_id = @main_sub_category_id";
+                            var data = (await _dp.SelectQuery<dynamic>(query, new { main_sub_category_id = main_sub_category_id }, Ecom_db)).Any();
+                            if (!data)
+                            {
+                                main_sub_categoryReqDTO pmsc_obj = new main_sub_categoryReqDTO();
+                                pmsc_obj.main_sub_category_id = main_sub_category_id;
+                                query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_insert();
+                                await _dp.Execute(query, pmsc_obj, Ecom_db);
+                            }
+                        }
+                    }
+
+                        if (obj.sub_category.Count > 0)
+                        {
                         var subCategoryIds = string.Join(",", obj.sub_category);
                         query = Add_and_Update_Product_MasterReqDTO.product_sub_category_delete();
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, sub_category = subCategoryIds }, Ecom_db);

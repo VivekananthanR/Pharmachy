@@ -28,7 +28,7 @@
               "RelativeDocumentMoniker": "Service\\Home_manager\\HomeService.cs",
               "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Home_manager\\HomeService.cs",
               "RelativeToolTip": "Service\\Home_manager\\HomeService.cs",
-              "ViewState": "AgIAABgDAAAAAAAAAAAqwC4DAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAAFIEAAAAAAAAAAAUwG0EAAA7AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-04T09:15:59.592Z",
               "IsPinned": true,
@@ -42,11 +42,23 @@
               "RelativeDocumentMoniker": "DTO\\ReqDTO\\HomeReqDTO.cs",
               "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\HomeReqDTO.cs",
               "RelativeToolTip": "DTO\\ReqDTO\\HomeReqDTO.cs",
-              "ViewState": "AgIAAOQCAAAAAAAAAADwv+8CAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAJ4FAAAAAAAAAAAswLoFAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-04T09:15:59.578Z",
               "IsPinned": true,
               "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{74946827-37a0-11d2-a273-00c04f8ef4ff}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{5a4e9529-b6a0-46b5-be4f-0f0b239bc0eb}"
             }
           ]
         }

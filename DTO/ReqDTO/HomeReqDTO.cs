@@ -199,33 +199,33 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? manufacturerName { get; set; }
     }
 
-    public class SubCategoryNodeDTO
+    public class SubCategoryFilterDTO
     {
         public long sub_category_id { get; set; }
         public long? main_sub_category_id { get; set; }
         public string label_name { get; set; }
         public long product_count { get; set; }
     }
-    public class MainCategoryNodeDTO
-    {
+    public class MainCategoryFilterDTO
+    {   
         public long sub_category_id { get; set; }
         public string label_name { get; set; }
         public long product_count { get; set; }
-        public List<SubCategoryNodeDTO> sub_categories { get; set; } = new();
+        public List<SubCategoryFilterDTO> sub_categories { get; set; } = new();
     }
 
     public class SidebarFilterResDTO
     {
-        public SidebarCategoryTreeDTO category { get; set; }
+        public SidebarCategoryTitleDTO category { get; set; }
         public List<SidebarDosageDTO> dosages { get; set; } = new();
         public List<SidebarBrandDTO> brands { get; set; } = new();
     }
 
-    public class SidebarCategoryTreeDTO
+    public class SidebarCategoryTitleDTO
     {
         public long sub_category_title_id { get; set; }
         public long product_count { get; set; }
-        public List<MainCategoryNodeDTO> main_categories { get; set; }
+        public List<MainCategoryFilterDTO> main_categories { get; set; }
 
 
         internal static string TitleTotalProducts()
@@ -335,6 +335,7 @@ WHERE main.is_active = 1
       )
 
 GROUP BY main.sub_category_id, main.label_name
+HAVING COUNT(DISTINCT p.ProductCode) > 0 
 ORDER BY main.label_name;";
         }
 
@@ -410,6 +411,7 @@ WHERE child.is_active = 1
       )
 
 GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
+HAVING COUNT(DISTINCT bp.ProductCode) > 0
 ORDER BY child.label_name;";
         }
 
@@ -473,6 +475,7 @@ JOIN base_products bp
     ON bp.dosage_id = d.dosage_id
 WHERE d.is_active = 1
 GROUP BY d.dosage_id, d.dosage_name
+HAVING COUNT(DISTINCT bp.ProductCode) > 0
 ORDER BY d.dosage_name;";
         }
 
@@ -534,6 +537,7 @@ FROM base_products bp
 WHERE bp.ManufacturerName IS NOT NULL
   AND LTRIM(RTRIM(bp.ManufacturerName)) <> ''
 GROUP BY LTRIM(RTRIM(bp.ManufacturerName))
+HAVING COUNT(DISTINCT bp.ProductCode) > 0
 ORDER BY product_count DESC, manufacturerName ASC;";
         }
 
@@ -1415,6 +1419,8 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         public string class_name { get; set; }
         public long created_by { get; set; }
         public string sale_eligible { get; set; }
+        //Main_sub_category
+        public List<long> main_sub_category { get; set; }   
         public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<productimgReqDTO> productimgReqDTOs {  get; set; }
@@ -1452,6 +1458,19 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         //                        VALUES (@manufacturer_name, @created_by)";
         //}
 
+    
+        internal static string product_main_sub_category_insert()
+        {
+            return $@"INSERT INTO {Tbl.sub_category}
+                        ( main_sub_category_id)
+                        VALUES ( @main_sub_category_id)";
+        }   
+
+        internal static string product_main_sub_category_delete()
+        {
+            return $@"DELETE {Tbl.sub_category}
+                        WHERE  main_sub_category_id NOT IN (SELECT value FROM STRING_SPLIT(@main_sub_category, ','))";
+        }
 
         internal static string product_sub_category_insert()
         {
@@ -1571,6 +1590,14 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
 
         #endregion
 
+    }
+    //main_sub_category_id, main_sub_category_lable_name, sub_category_id, sub_category_lable_name
+
+    public class main_sub_categoryReqDTO
+    {
+        public long ProductCode { get; set; }
+        public long main_sub_category_id { get; set; }
+        public long created_by { get; set; }
     }
 
 
