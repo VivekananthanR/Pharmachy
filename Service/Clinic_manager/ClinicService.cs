@@ -3008,7 +3008,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your Bounce Request #{bounceObj.bounce_id} Has Been Submitted (UAT)";
+                            subject = $"Confirmation: Your Bounce Request #{bounceObj.bounce_id} Has Been Submitted";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -3029,7 +3029,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New Bounce Request #{bounceObj.bounce_id} Awaits Your Approval (UAT)";
+                            subject = $"Action Required: New Bounce Request #{bounceObj.bounce_id} Awaits Your Approval";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -3053,7 +3053,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Approved and Ready for Order (UAT)";
+                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Approved and Ready for Order";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -3078,7 +3078,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Order Confirmed - Proceed with GRN (UAT)";
+                            subject = $"Action Required: Bounce #{bounceObj.bounce_id} is Order Confirmed - Proceed with GRN";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -3103,7 +3103,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Bounce Requested ID - {bounceObj.bounce_id} as been Received by your side (UAT)";
+                            subject = $"Bounce Requested ID - {bounceObj.bounce_id} as been Received by your side";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = toEmpObj.emp_name;
@@ -3251,8 +3251,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                             // Assign store_id based on shortcut
                             if (storeText.Equals("WM", StringComparison.OrdinalIgnoreCase)) store_id = 1;
                             else if (storeText.Equals("VM", StringComparison.OrdinalIgnoreCase)) store_id = 2;
-                            else if (storeText.Equals("MW", StringComparison.OrdinalIgnoreCase)) store_id = 3;
-                            else if (storeText.Equals("VGM", StringComparison.OrdinalIgnoreCase)) store_id = 4;
+                            else if (storeText.Equals("MW", StringComparison.OrdinalIgnoreCase)) store_id = 4;
+                            else if (storeText.Equals("VGM", StringComparison.OrdinalIgnoreCase)) store_id = 5;
 
                             if (store_id == 0)
                                 return new ResponseDTO(false, $"Row {rowNo}: Store not valid");
@@ -3634,7 +3634,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your ROL Request #{rolObj.rol_id} Has Been Submitted (UAT)";
+                            subject = $"Confirmation: Your ROL Request #{rolObj.rol_id} Has Been Submitted";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -3655,7 +3655,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New ROL Request #{rolObj.rol_id} Awaits Your Approval (UAT)";
+                            subject = $"Action Required: New ROL Request #{rolObj.rol_id} Awaits Your Approval";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -3679,7 +3679,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: ROL #{rolObj.rol_id} is Approved and Ready for Order (UAT)";
+                            subject = $"Action Required: ROL #{rolObj.rol_id} is Approved and Ready for Order";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
