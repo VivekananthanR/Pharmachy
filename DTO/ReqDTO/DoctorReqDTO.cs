@@ -15,11 +15,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public List<Doctor_physiotheraphy_trans_ReqDTO>? doctor_Physiotheraphy_Trans_ReqDTOs { get; set; }
         public Guid gu_id { get; set; }
         public string? doctor_name { get; set; }
-        public string img_name { get; set; }
+        public string? img_name { get; set; }
         public DateTime? date_of_birth { get; set; }
-        public char gender { get; set; }
-        public double experience { get; set; }
-        public string license_number { get; set; }
+        public char? gender { get; set; }
+        public double? experience { get; set; }
+        public string? license_number { get; set; }
         public string qulification { get; set; }
         public bool? is_available_at_clinic { get; set; }
         public bool? is_available_on_call { get; set; }
@@ -54,23 +54,39 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #region Query
 
+        //internal static string doctors_check_Validation()
+        //{
+        //    return $@"SELECT a.doctors_id, a.phone_no, a.email_id 
+        //    FROM {Tbl.doctors} AS a
+        //    WHERE
+        //    (@doctors_id = 0 OR a.doctors_id <> @doctors_id) AND
+        //    (
+        //        (@phone_no IS NOT NULL AND @email_id IS NOT NULL AND 
+        //         a.phone_no = @phone_no AND a.email_id = @email_id) OR
+        //        (@phone_no IS NOT NULL AND @email_id IS NULL AND 
+        //         a.phone_no = @phone_no) OR
+        //        (@phone_no IS NULL AND @email_id IS NOT NULL AND 
+        //         a.email_id = @email_id)
+        //    )
+        //    AND a.is_active = 1";
+        //}
         internal static string doctors_check_Validation()
         {
-            return $@"SELECT a.doctors_id, a.phone_no, a.email_id 
-            FROM {Tbl.doctors} AS a
-            WHERE
-            (@doctors_id = 0 OR a.doctors_id <> @doctors_id) AND
-            (
-                (@phone_no IS NOT NULL AND @email_id IS NOT NULL AND 
-                 a.phone_no = @phone_no AND a.email_id = @email_id) OR
-                (@phone_no IS NOT NULL AND @email_id IS NULL AND 
-                 a.phone_no = @phone_no) OR
-                (@phone_no IS NULL AND @email_id IS NOT NULL AND 
-                 a.email_id = @email_id)
-            )
-            AND a.is_active = 1";
+            return $@"
+    SELECT TOP 1
+        d.doctors_id,
+        d.phone_no,
+        d.email_id
+    FROM {Tbl.doctors} d
+    WHERE d.is_active = 1
+      AND d.doctors_id <> @doctors_id
+      AND (
+            d.phone_no = @phone_no
+            OR (@email_id IS NOT NULL AND @email_id <> '' AND d.email_id = @email_id)
+          );";
         }
-        
+
+
         internal static string doctors_insert()
         {
             return $@"INSERT INTO {Tbl.doctors}
@@ -203,7 +219,7 @@ AND (
         public long? doctor_physiotheraphy_trans_id { get; set; }
         public long? doctors_id { get; set; }
         public long? physiotherapy_specialty_type_id { get; set; }
-        public string? specialty_type  { get; set; }
+
 
         internal static string Doctor_physiotheraphy_trans_insert()
         {
@@ -222,18 +238,17 @@ AND (
         internal static string select_all()
         {
             return $@"
-        SELECT 
-            a.doctors_id,
-            a.physiotherapy_specialty_type_id,
-            a.doctor_physiotheraphy_trans_id,
-            b.specialty_type
-            
-        FROM {Tbl.doctor_physiotheraphy_trans} as a 
-left join {Tbl.physiotherapy_specialty_type_mast} as b
-on a.physiotherapy_specialty_type_id = b.physiotherapy_specialty_type_id
-where is_active = 1;
-    ";
+    SELECT 
+        a.doctor_physiotheraphy_trans_id,
+        a.doctors_id,
+        a.physiotherapy_specialty_type_id,
+        b.specialty_type
+    FROM {Tbl.doctor_physiotheraphy_trans} a
+    INNER JOIN {Tbl.physiotherapy_specialty_type_mast} b
+        ON a.physiotherapy_specialty_type_id = b.physiotherapy_specialty_type_id
+    WHERE b.is_active = 1;";
         }
+
 
 
     }
@@ -523,10 +538,28 @@ where is_active = 1;
 
         #region Query
 
+        //internal static string doctors_specialty_type_select()
+        //{
+        //    return $@"SELECT a.doctors_id, a.doctor_name, a.is_available_at_clinic, a.is_available_on_call, a.is_active FROM {Tbl.doctors} AS a";
+        //}
         internal static string doctors_specialty_type_select()
         {
-            return $@"SELECT a.doctors_id, a.doctor_name, a.is_available_at_clinic, a.is_available_on_call, a.is_active FROM {Tbl.doctors} AS a";
+            return $@"
+    SELECT
+        d.doctors_id,
+        d.doctor_name,
+        st.specialty_type,
+        d.is_available_at_clinic,
+        d.is_available_on_call,
+        d.phone_no,
+        d.city AS main_city,
+        d.is_active
+    FROM {Tbl.doctors} d
+    INNER JOIN {Tbl.doctors_specialty_type} st
+        ON d.specialty_type_id = st.specialty_type_id
+    WHERE d.specialty_type_id IS NOT NULL;";
         }
+
 
 
         #endregion

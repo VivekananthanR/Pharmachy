@@ -105,3 +105,139 @@ Error Number:4145,State:1,Class:15
    at chc_pharma_API.Service.Order_manager.OrderService.GetOrderDetails(Int64 order_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 586
 ClientConnectionId:1762ab2b-c944-4685-a2f3-5f083552afc5
 Error Number:207,State:1,Class:16
+2026-02-04 15:42:40.235 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[1],"sub_category_id":[10,5],"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 821
+ClientConnectionId:5e40656e-aa52-4d1b-9ad3-1d2dd4406102
+Error Number:4145,State:1,Class:15
+2026-02-04 15:43:40.853 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[1,10],"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 821
+ClientConnectionId:5e40656e-aa52-4d1b-9ad3-1d2dd4406102
+Error Number:4145,State:1,Class:15
+2026-02-04 16:09:34.388 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[1,5],"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 821
+ClientConnectionId:4776ee6f-408a-45d6-a32c-d894fa707525
+Error Number:4145,State:1,Class:15
+2026-02-04 16:20:32.276 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[1,5],"sub_category_id":[0],"dosage_id":[0],"manufacturer_names":[],"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+An expression of non-boolean type specified in a context where a condition is expected, near ','.
+Incorrect syntax near the keyword 'IS'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 821
+ClientConnectionId:c48a9d0f-aa43-45ec-ba38-76f2796141c2
+Error Number:4145,State:1,Class:15
+2026-02-04 16:41:15.294 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[1],"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@sub_category_ids".
+Must declare the scalar variable "@dosage_ids".
+Must declare the scalar variable "@manufacturer_names_str".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@sub_category_ids".
+Must declare the scalar variable "@dosage_ids".
+Must declare the scalar variable "@manufacturer_names_str".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 821
+ClientConnectionId:542f0902-594a-4f86-b5fe-76ce05f99dfc
+Error Number:137,State:2,Class:15
+2026-02-04 16:50:23.911 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id":[0],"sub_category_id":[0],"dosage_id":[0],"manufacturer_names":[],"pageNumber":1,"pageSize":30,"offset":0,"sortColumn":"ProductCode","orderBy":"asc","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@sub_category_ids".
+Must declare the scalar variable "@dosage_ids".
+Must declare the scalar variable "@manufacturer_names_str".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@main_sub_category_ids".
+Must declare the scalar variable "@sub_category_ids".
+Must declare the scalar variable "@dosage_ids".
+Must declare the scalar variable "@manufacturer_names_str".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 814
+ClientConnectionId:050a0a5e-00af-451a-8230-17f2ed058c8a
+Error Number:137,State:2,Class:15
