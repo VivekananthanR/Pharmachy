@@ -7,3 +7,6 @@ obj/Release/net10.0/chc_pharma_API.csproj.AssemblyReference.cache
 obj/Release/net10.0/chc_pharma_API.GeneratedMSBuildEditorConfig.editorconfig
 obj/Release/net10.0/rpswa.dswa.cache.json
 *.vsidx
+bin/Debug/net10.0/chc_pharma_API.pdb
+bin/Debug/net10.0/chc_pharma_API.dll
+bin/Debug/net10.0/chc_pharma_API.exe
