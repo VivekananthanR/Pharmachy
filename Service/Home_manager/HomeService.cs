@@ -1188,32 +1188,59 @@ namespace chc_pharma_API.Service.Home_manager
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
-                    // 2. Validate Sub-categories
-                    if (obj.sub_category != null && obj.sub_category.Count > 0 &&
-                        obj.main_sub_category != null && obj.main_sub_category.Count > 0)
+                    if (obj.sub_category != null && obj.sub_category.Count > 0)
                     {
-                        var subCatIds = string.Join(",", obj.sub_category);
-                        var mainCatIds = string.Join(",", obj.main_sub_category);
+                        if (obj.main_sub_category != null && obj.main_sub_category.Count > 0)
+                        {
+                            var subCatIds = string.Join(",", obj.sub_category);
+                            var mainCatIds = string.Join(",", obj.main_sub_category);
 
-                        query = $@"SELECT DISTINCT sub_category_id 
-                           FROM {Tbl.sub_category}
-                           WHERE sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_cat_ids, ','))
-                           AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@main_cat_ids, ','))
-                           AND is_active = 1";
+                            // ✅ Check which sub_category_ids are valid
+                            query = $@"
+                                    SELECT DISTINCT sub_category_id 
+                                    FROM {Tbl.sub_category}
+                                    WHERE is_active = 1
+                                    AND (
+                                        -- Child of selected main
+                                        (
+                                            sub_category_id IN (
+                                                SELECT TRY_CAST(value AS BIGINT)
+                                                FROM STRING_SPLIT(@sub_cat_ids, ',')
+                                                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
+                                            )
+                                            AND main_sub_category_id IN (
+                                                SELECT TRY_CAST(value AS BIGINT)
+                                                FROM STRING_SPLIT(@main_cat_ids, ',')
+                                                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
+                                            )
+                                        )
+                                        OR
+                                        -- OR it's a main category itself
+                                        (
+                                            sub_category_id IN (
+                                                SELECT TRY_CAST(value AS BIGINT)
+                                                FROM STRING_SPLIT(@sub_cat_ids, ',')
+                                                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
+                                            )
+                                            AND sub_category_id IN (
+                                                SELECT TRY_CAST(value AS BIGINT)
+                                                FROM STRING_SPLIT(@main_cat_ids, ',')
+                                                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
+                                            )
+                                            AND main_sub_category_id IS NULL
+                                        )
+                                    )";
 
-                        var validSubCats = (await _dp.SelectQuery<long>(query,
-                            new
+                            var validSubCats = (await _dp.SelectQuery<long>(query,
+                                new { sub_cat_ids = subCatIds, main_cat_ids = mainCatIds },
+                                Ecom_db)).ToList();
+
+                            if (validSubCats.Count != obj.sub_category.Count)
                             {
-                                sub_cat_ids = subCatIds,
-                                main_cat_ids = mainCatIds
-                            },
-                            Ecom_db)).ToList();
-
-                        //if (validSubCats.Count != obj.sub_category.Count)
-                        //{
-                        //    var invalidIds = obj.sub_category.Except(validSubCats).ToList();
-                        //    return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
-                        //}
+                                var invalidIds = obj.sub_category.Except(validSubCats).ToList();
+                                return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
+                            }
+                        }
                     }
 
                     // 3. Update Sub-categories
