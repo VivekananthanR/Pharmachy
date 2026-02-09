@@ -1467,7 +1467,9 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         public long? dosage_id { get; set; }
         public string class_name { get; set; }
         public long created_by { get; set; }
-        public string sale_eligible { get; set; } 
+        public string sale_eligible { get; set; }
+        // ADD MAIN SUB CATEGORY FIELD
+        public long? main_sub_category_id { get; set; }
         public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
         public List<productimgReqDTO> productimgReqDTOs {  get; set; }
@@ -1505,11 +1507,14 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         //                        VALUES (@manufacturer_name, @created_by)";
         //}
 
+
         internal static string product_sub_category_insert()
         {
             return $@"INSERT INTO {Tbl.product_sub_category}
-                        (ProductCode, sub_category_id, created_by)
-                        VALUES (@ProductCode, @sub_category_id, @created_by)";
+                (ProductCode, sub_category_id, created_by)
+                SELECT @ProductCode, @sub_category_id, @created_by
+                -- main_sub_category_id will come from tbl_sub_category lookup if needed
+                -- No need to store it if it's already in tbl_sub_category";
         }
 
         internal static string product_sub_category_delete()
@@ -1638,6 +1643,7 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
     {
         public long ProductCode { get; set; }
         public long sub_category_id { get; set; }
+        public long? main_sub_category_id { get; set; }
         public long created_by { get; set; }
 
     }
