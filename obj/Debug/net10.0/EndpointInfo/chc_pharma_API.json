@@ -11417,9 +11417,12 @@
             "type": "string",
             "nullable": true
           },
-          "main_sub_category_id": {
-            "type": "integer",
-            "format": "int64",
+          "main_sub_category": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
             "nullable": true
           },
           "sub_category": {
