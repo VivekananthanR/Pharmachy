@@ -372,72 +372,66 @@ WHERE a.is_active = 1
     //Product Order Review 
     public class AddUpdateProductReviewReqDTO
     {
-        public long? order_id { get; set; } 
+        public long? order_id { get; set; }
         public long? ProductCode { get; set; }
-
-        public long? product_review_id { get; set; } 
+        public long? product_review_id { get; set; }
         public int? product_ratings { get; set; }
-
         public string review_title { get; set; }
         public string review_description { get; set; }
-
         public bool? purchase_verified { get; set; }
-
         public long? created_by { get; set; }
-
         public List<IFormFile> product_review_images { get; set; }
-
 
 
         internal static string review_exists()
         {
-            return $@"SELECT 1
-              FROM {Tbl.product_order_review}
-              WHERE ProductCode = @ProductCode
-                AND created_by = @created_by
-                AND is_active = 1";
+            return $@"SELECT product_review_id
+          FROM {Tbl.product_order_review}
+          WHERE ProductCode = @ProductCode
+            AND created_by = @created_by
+            AND is_active = 1";
         }
-
 
         internal static string review_insert()
         {
-            return $@" INSERT INTO {Tbl.product_order_review}
-    (
-        order_id,
-        ProductCode,
-        product_ratings,
-        review_title,
-        review_description,
-        purchase_verified,
-        review_datetime,
-        is_active,
-        created_by
-    )
-    VALUES
-    (
-        @order_id,
-        @ProductCode,
-        @product_ratings,
-        @review_title,
-        @review_description,
-        1,
-        GETDATE(),
-        1,
-        @created_by
-    )";
+            return $@"INSERT INTO {Tbl.product_order_review}
+                        (
+                            order_id,
+                            ProductCode,
+                            product_ratings,
+                            review_title,
+                            review_description,
+                            purchase_verified,
+                            review_datetime,
+                            is_active,
+                                created_by
+                            )
+                            VALUES
+                            (
+                                @order_id,
+                                @ProductCode,
+                                @product_ratings,
+                                @review_title,
+                                @review_description,
+                                1,
+                                GETDATE(),
+                                1,
+                                @created_by
+                            );
+                            SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
         }
 
 
         internal static string review_update()
         {
-            return $@"
-    UPDATE {Tbl.product_order_review}
-    SET
-        product_ratings    = @product_ratings,
-        review_title       = @review_title,
-        review_description = @review_description,
-        purchase_verified  = @purchase_verified
-    WHERE product_review_id = @product_review_id";
+            return $@"UPDATE {Tbl.product_order_review}
+                        SET
+                            product_ratings    = @product_ratings,
+                            review_title       = @review_title,
+                            review_description = @review_description,
+                            purchase_verified  = 1   
+                        WHERE product_review_id = @product_review_id
+                          AND is_active = 1";
         }
 
 

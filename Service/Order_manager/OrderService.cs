@@ -340,39 +340,37 @@ namespace chc_pharma_API.Service.Order_manager
             string query = string.Empty;
             try
             {
-
-                if (obj == null || obj.ProductCode == 0)
+                if (obj == null)
                     return new ResponseDTO(false, "Invalid request");
-
                 if (!obj.ProductCode.HasValue || obj.ProductCode <= 0)
                     return new ResponseDTO(false, "Invalid Product Code");
-
                 if (!obj.product_ratings.HasValue || obj.product_ratings < 1 || obj.product_ratings > 5)
                     return new ResponseDTO(false, "Rating must be between 1 and 5");
+                if (!obj.created_by.HasValue || obj.created_by <= 0)
+                    return new ResponseDTO(false, "User identification required");
+                if (string.IsNullOrWhiteSpace(obj.review_title))
+                    return new ResponseDTO(false, "Review title is required");
 
-                query = AddUpdateProductReviewReqDTO.review_exists();   
-                bool exists = (await _dp.SelectQuery<int>( query,obj, Ecom_db)).Any();
-         
+                // Check for existing review
+                query = AddUpdateProductReviewReqDTO.review_exists();
+                var existingReviewId = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
 
                 long productReviewId;
 
-                if (exists)
+                if (existingReviewId.HasValue && existingReviewId > 0)
                 {
-                    if (!obj.product_review_id.HasValue || obj.product_review_id <= 0)
-                        return new ResponseDTO(false, "Invalid Review Id");
-
+                    // Update existing review
+                    obj.product_review_id = existingReviewId.Value;
                     query = AddUpdateProductReviewReqDTO.review_update();
-
-                    await _dp.Execute(query, obj,  Ecom_db);
-
-                    productReviewId = (long)obj.product_review_id;
+                    await _dp.Execute(query, obj, Ecom_db);
+                    productReviewId = existingReviewId.Value;
                     ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
                 else
                 {
+                    // Insert new review
                     query = AddUpdateProductReviewReqDTO.review_insert();
-
-                    productReviewId = await _dp.ExecuteAndGetId( query,obj, Ecom_db);
+                    productReviewId = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     ErrorMessage = ResponseMessage.Saved_Successfully;
                 }
 
