@@ -116,6 +116,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? avg_rating { get; set; }
         public int review_count { get; set; }
 
+        public bool is_reviewed { get; set; }
+
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
         //public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }
         public List<VariantsResDTO> variantsResDTOs { get; set; }      

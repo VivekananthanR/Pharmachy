@@ -806,30 +806,26 @@ namespace chc_pharma_API.Service.Home_manager
 
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
-        
-                obj.main_sub_category_id =
-                    (obj.main_sub_category_id_list != null && obj.main_sub_category_id_list.Any(x => x > 0))
-                        ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
-                        : null;
 
-                obj.sub_category_id =
-                    (obj.sub_category_id_list != null && obj.sub_category_id_list.Any(x => x > 0))
-                        ? string.Join(",", obj.sub_category_id_list.Where(x => x > 0).Distinct())
-                        : null;
+                obj.main_sub_category_id = (obj.main_sub_category_id_list?.Any(x => x > 0) == true)
+                     ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
+                     : null;
 
-                obj.dosage_id =
-                    (obj.dosage_id_list != null && obj.dosage_id_list.Any(x => x > 0))
-                        ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
-                        : null;
+                obj.sub_category_id = (obj.sub_category_id_list?.Any(x => x > 0) == true)
+                    ? string.Join(",", obj.sub_category_id_list.Where(x => x > 0).Distinct())
+                    : null;
 
-                obj.manufacturer_names =
-                    (obj.manufacturer_names_list != null && obj.manufacturer_names_list.Any(x => !string.IsNullOrWhiteSpace(x)))
-                        ? string.Join("|", obj.manufacturer_names_list
-                            .Where(x => !string.IsNullOrWhiteSpace(x))
-                            .Select(x => x.Trim().ToUpper())
-                            .Distinct())
-                        : null;
+                obj.dosage_id = (obj.dosage_id_list?.Any(x => x > 0) == true)
+                    ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
+                    : null;
 
+                // manufacturer names => '|' delimiter
+                obj.manufacturer_names = (obj.manufacturer_names_list?.Any(x => !string.IsNullOrWhiteSpace(x)) == true)
+                    ? string.Join("|", obj.manufacturer_names_list
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim().ToUpper())
+                        .Distinct())
+                    : null;
 
 
                 query = ProductFilterReqDTO.ProductListWithCount(obj);
@@ -1069,19 +1065,6 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, ProductId = obj.ProductCode }, Ecom_db);
                     }
 
-                    // Insert Main_Sub_Category
-                    if (obj.main_sub_category.Count > 0)
-                    {
-                        List<main_sub_categoryReqDTO> pmsc_list = new List<main_sub_categoryReqDTO>();
-                        foreach (var category in obj.main_sub_category)
-                        {
-                            main_sub_categoryReqDTO pmsc_obj = new main_sub_categoryReqDTO();
-                            pmsc_obj.main_sub_category_id = category;
-                            pmsc_list.Add(pmsc_obj);
-                        }
-                        query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_insert();
-                        await _dp.Execute(query, pmsc_list, Ecom_db);
-                    }
 
                     if (obj.sub_category.Count > 0)
                     {
@@ -1132,29 +1115,6 @@ namespace chc_pharma_API.Service.Home_manager
                 {
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
-
-                    //Main_sub_category Add
-
-                    if (obj.main_sub_category.Count > 0)
-                    {
-                        var mainSubCategoryIds = string.Join(",", obj.main_sub_category);
-                        query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_delete();
-                        await _dp.Execute(query, new { main_sub_category = mainSubCategoryIds }, Ecom_db);
-
-                        foreach (var main_sub_category_id in obj.main_sub_category)
-                        {
-                            query = $@"SELECT * FROM {Tbl.sub_category}
-                                        WHERE main_sub_category_id = @main_sub_category_id";
-                            var data = (await _dp.SelectQuery<dynamic>(query, new { main_sub_category_id = main_sub_category_id }, Ecom_db)).Any();
-                            if (!data)
-                            {
-                                main_sub_categoryReqDTO pmsc_obj = new main_sub_categoryReqDTO();
-                                pmsc_obj.main_sub_category_id = main_sub_category_id;
-                                query = Add_and_Update_Product_MasterReqDTO.product_main_sub_category_insert();
-                                await _dp.Execute(query, pmsc_obj, Ecom_db);
-                            }
-                        }
-                    }
 
                         if (obj.sub_category.Count > 0)
                         {

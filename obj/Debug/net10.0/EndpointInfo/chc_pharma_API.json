@@ -11417,14 +11417,6 @@
             "type": "string",
             "nullable": true
           },
-          "main_sub_category": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
           "sub_category": {
             "type": "array",
             "items": {
@@ -16720,6 +16712,9 @@
           "review_count": {
             "type": "integer",
             "format": "int32"
+          },
+          "is_reviewed": {
+            "type": "boolean"
           },
           "productImgReqDTOs": {
             "type": "array",
