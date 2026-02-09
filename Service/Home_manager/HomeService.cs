@@ -1076,288 +1076,289 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-
                 if (obj.ProductCode == 0)
-                {
+                {          
+                    // 1. Insert Product
                     query = Add_and_Update_Product_MasterReqDTO.product_insert();
-                    obj.ProductCode = Convert.ToInt64(await _dp.ExecuteAndGetId(query, obj, Ecom_db));
+                    long newProductId = Convert.ToInt64(await _dp.ExecuteAndGetId(query, obj, Ecom_db));
 
-                    if (obj.ProductCode > 0)
+                    if (newProductId > 0)
                     {
+                        // Update ProductCode with the new ProductId
                         query = $@"UPDATE {Tbl.product}
-                                    SET ProductCode = @ProductCode
-                                    WHERE ProductId = @ProductId;";
+                            SET ProductCode = @ProductCode
+                            WHERE ProductId = @ProductId;";
 
-                        await _dp.Execute(query, new { ProductCode = obj.ProductCode, ProductId = obj.ProductCode }, Ecom_db);
-                    }
-
-
-                    //if (obj.sub_category.Count > 0)
-                    //{
-                    //    List<product_sub_category_ReqDTO> psc_list = new List<product_sub_category_ReqDTO>();
-                    //    foreach (var category in obj.sub_category)
-                    //    {
-                    //        product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO();
-                    //        psc_obj.ProductCode = obj.ProductCode;
-                    //        psc_obj.sub_category_id = category;
-                    //        //psc_obj.main_sub_category_id = obj.main_sub_category_id;
-                    //        psc_obj.created_by = obj.created_by;
-                    //        psc_list.Add(psc_obj);
-                    //    }
-                    //    query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
-                    //    await _dp.Execute(query, psc_list, Ecom_db);
-                    //}
-                    if (obj.sub_category.Count > 0)
-                    {
-                        if (obj.sub_category.Count > 0)
+                        await _dp.Execute(query, new
                         {
-                            // VALIDATION for multiple main categories
-                            if (obj.main_sub_category != null && obj.main_sub_category.Count > 0)
-                            {
-                                var subCatIds = string.Join(",", obj.sub_category);
-                                var mainCatIds = string.Join(",", obj.main_sub_category);
+                            ProductCode = newProductId,
+                            ProductId = newProductId
+                        }, Ecom_db);
 
-                                    query = $@"SELECT DISTINCT sub_category_id 
-                                           FROM {Tbl.sub_category}
-                                           WHERE sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_cat_ids, ','))
-                                           AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@main_cat_ids, ','))
-                                           AND is_active = 1";
-
-                                var validSubCats = (await _dp.SelectQuery<long>(query,
-                                    new
-                                    {
-                                        sub_cat_ids = subCatIds,
-                                        main_cat_ids = mainCatIds
-                                    },
-                                    Ecom_db)).ToList();
-
-                                if (validSubCats.Count != obj.sub_category.Count)
-                                {
-                                    var invalidIds = obj.sub_category.Except(validSubCats).ToList();
-                                    return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
-                                }
-                            }
-
-                            List<product_sub_category_ReqDTO> psc_list = new List<product_sub_category_ReqDTO>();
-                            foreach (var category in obj.sub_category)
-                            {
-                                product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO();
-                                psc_obj.ProductCode = obj.ProductCode;
-                                psc_obj.sub_category_id = category;
-                                psc_obj.created_by = obj.created_by;
-                                psc_list.Add(psc_obj);
-                            }
-                            query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
-                            await _dp.Execute(query, psc_list, Ecom_db);
-                        }
-
-                        if (obj.featuresResDTOs.Count > 0)
-                        {
-
-                            foreach (var feature in obj.featuresResDTOs)
-                            {
-                                feature.ProductCode = obj.ProductCode;
-                            }
-
-                            query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
-                            await _dp.Execute(query, obj.featuresResDTOs, Ecom_db);
-                        }
-                        if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
-                        {
-                            foreach (var combinations in obj.productCombinationResDTOs)
-                            {
-                                combinations.ProductCode = obj.ProductCode;
-                            }
-
-                            query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
-                            await _dp.Execute(query, obj.productCombinationResDTOs, Ecom_db);
-                        }
-
-                        if (obj.productimgReqDTOs.Count > 0)
-                        {
-                            await insertImages(obj.productimgReqDTOs, obj.ProductCode);
-
-                        }
-                        return new ResponseDTO(true, "Product Saved");
-
+                        obj.ProductCode = newProductId;
                     }
                     else
                     {
-                        //query = Add_and_Update_Product_MasterReqDTO.product_update();
-                        //await _dp.Execute(query, obj, Ecom_db);
+                        return new ResponseDTO(false, "Failed to insert product");
+                    }
 
-                        //    if (obj.sub_category.Count > 0)
-                        //    {
+                    // 2. Validate Sub-categories
+                    if (obj.sub_category != null && obj.sub_category.Count > 0 &&
+                        obj.main_sub_category != null && obj.main_sub_category.Count > 0)
+                    {
+                        var subCatIds = string.Join(",", obj.sub_category);
+                        var mainCatIds = string.Join(",", obj.main_sub_category);
 
-                        //    var subCategoryIds = string.Join(",", obj.sub_category);
-                        //    query = Add_and_Update_Product_MasterReqDTO.product_sub_category_delete();
-                        //    await _dp.Execute(query, new { ProductCode = obj.ProductCode, sub_category = subCategoryIds }, Ecom_db);
+                        query = $@"SELECT DISTINCT sub_category_id 
+                           FROM {Tbl.sub_category}
+                           WHERE sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_cat_ids, ','))
+                           AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@main_cat_ids, ','))
+                           AND is_active = 1";
 
+                        var validSubCats = (await _dp.SelectQuery<long>(query,
+                            new
+                            {
+                                sub_cat_ids = subCatIds,
+                                main_cat_ids = mainCatIds
+                            },
+                            Ecom_db)).ToList();
 
-                        //    foreach (var sub_category_id in obj.sub_category)
-                        //    {
-                        //        query = $@"SELECT * FROM {Tbl.product_sub_category}
-                        //                    WHERE ProductCode = @ProductCode
-                        //                    AND sub_category_id = @sub_category_id";
-                        //        var data = (await _dp.SelectQuery<dynamic>(query, new { ProductCode = obj.ProductCode, sub_category_id = sub_category_id }, Ecom_db)).Any();
-                        //        if (!data)
-                        //        {
-                        //            product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO();
-                        //            psc_obj.ProductCode = obj.ProductCode;
-                        //            psc_obj.sub_category_id = sub_category_id;
-                        //            //psc_obj.main_sub_category_id = obj.main_sub_category_id; 
-                        //            psc_obj.created_by = obj.created_by;
-
-                        //            query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
-                        //            await _dp.Execute(query, psc_obj, Ecom_db);
-                        //        }
-                        //    }
-                        query = Add_and_Update_Product_MasterReqDTO.product_update();
-                        await _dp.Execute(query, obj, Ecom_db);
-
-                        if (obj.sub_category.Count > 0)
+                        if (validSubCats.Count != obj.sub_category.Count)
                         {
-                            // VALIDATION for multiple main categories
-                            if (obj.main_sub_category != null && obj.main_sub_category.Count > 0)
-                            {
-                                var subCatIds = string.Join(",", obj.sub_category);
-                                var mainCatIds = string.Join(",", obj.main_sub_category);
-
-                                query = $@"SELECT DISTINCT sub_category_id 
-                                       FROM {Tbl.sub_category}
-                                       WHERE sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_cat_ids, ','))
-                                       AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@main_cat_ids, ','))
-                                       AND is_active = 1";
-
-                                var validSubCats = (await _dp.SelectQuery<long>(query,
-                                    new
-                                    {
-                                        sub_cat_ids = subCatIds,
-                                        main_cat_ids = mainCatIds
-                                    },
-                                    Ecom_db)).ToList();
-
-                                if (validSubCats.Count != obj.sub_category.Count)
-                                {
-                                    var invalidIds = obj.sub_category.Except(validSubCats).ToList();
-                                    return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
-                                }
-                            }
-
-                            var subCategoryIds = string.Join(",", obj.sub_category);
-                            query = Add_and_Update_Product_MasterReqDTO.product_sub_category_delete();
-                            await _dp.Execute(query, new { ProductCode = obj.ProductCode, sub_category = subCategoryIds }, Ecom_db);
-
-                            foreach (var sub_category_id in obj.sub_category)
-                            {
-                                query = $@"SELECT * FROM tbl_product_sub_category
-                                            WHERE ProductCode = @ProductCode
-                                            AND sub_category_id = @sub_category_id";
-                                var data = (await _dp.SelectQuery<dynamic>(query, new { ProductCode = obj.ProductCode, sub_category_id = sub_category_id }, Ecom_db)).Any();
-                                if (!data)
-                                {
-                                    product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO();
-                                    psc_obj.ProductCode = obj.ProductCode;
-                                    psc_obj.sub_category_id = sub_category_id;
-                                    psc_obj.created_by = obj.created_by;
-
-                                    query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
-                                    await _dp.Execute(query, psc_obj, Ecom_db);
-                                }
-                            }
-
-
+                            var invalidIds = obj.sub_category.Except(validSubCats).ToList();
+                            return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
                         }
-                        if (obj.featuresResDTOs.Count > 0)
-                        {
-                            List<long> feature_id = new List<long>();
+                    }
 
-                            foreach (var feature in obj.featuresResDTOs)
+                    // 3. Insert Sub-categories
+                    if (obj.sub_category != null && obj.sub_category.Count > 0)
+                    {
+                        List<product_sub_category_ReqDTO> psc_list = new List<product_sub_category_ReqDTO>();
+                        foreach (var category in obj.sub_category)
+                        {
+                            product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO
                             {
-                                feature.ProductCode = obj.ProductCode;
-                                if (feature.features_id != 0)
-                                {
-                                    query = Add_and_Update_Product_MasterReqDTO.product_features_update();
-                                    await _dp.Execute(query, feature, Ecom_db);
-                                    feature_id.Add(feature.features_id);
-                                }
-                                else
-                                {
-                                    query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
-                                    var feature_id_exe = await _dp.ExecuteAndGetId(query, feature, Ecom_db);
-                                    feature_id.Add(feature_id_exe);
-                                }
-                            }
-                            var feature_ids = string.Join(",", feature_id);
-                            query = Add_and_Update_Product_MasterReqDTO.product_features_delete();
-                            int changes = await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
+                                ProductCode = obj.ProductCode,
+                                sub_category_id = category,
+                                created_by = obj.created_by
+                            };
+                            psc_list.Add(psc_obj);
                         }
-                        if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
+                        query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
+                        await _dp.Execute(query, psc_list, Ecom_db);
+                    }
+
+                    // 4. Insert Features
+                    if (obj.featuresResDTOs != null && obj.featuresResDTOs.Count > 0)
+                    {
+                        foreach (var feature in obj.featuresResDTOs)
                         {
+                            feature.ProductCode = obj.ProductCode;
+                        }
 
-                            List<long> combination_id = new List<long>();
+                        query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
+                        await _dp.Execute(query, obj.featuresResDTOs, Ecom_db);
+                    }
 
-                            foreach (var combination in obj.productCombinationResDTOs)
+                    // 5. Insert Combinations
+                    if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
+                    {
+                        foreach (var combination in obj.productCombinationResDTOs)
+                        {
+                            combination.ProductCode = obj.ProductCode;
+                        }
+
+                        query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
+                        await _dp.Execute(query, obj.productCombinationResDTOs, Ecom_db);
+                    }
+
+                    // 6. Insert Images
+                    if (obj.productimgReqDTOs != null && obj.productimgReqDTOs.Count > 0)
+                    {
+                        await insertImages(obj.productimgReqDTOs, obj.ProductCode);
+                    }
+
+                    return new ResponseDTO(true, "Product Saved");
+                }
+                else
+                {
+                    // ========== UPDATE OPERATION ==========
+
+                    // 1. Update Product
+                    query = Add_and_Update_Product_MasterReqDTO.product_update();
+                    await _dp.Execute(query, obj, Ecom_db);
+
+                    // 2. Validate Sub-categories
+                    if (obj.sub_category != null && obj.sub_category.Count > 0 &&
+                        obj.main_sub_category != null && obj.main_sub_category.Count > 0)
+                    {
+                        var subCatIds = string.Join(",", obj.sub_category);
+                        var mainCatIds = string.Join(",", obj.main_sub_category);
+
+                        query = $@"SELECT DISTINCT sub_category_id 
+                           FROM {Tbl.sub_category}
+                           WHERE sub_category_id IN (SELECT value FROM STRING_SPLIT(@sub_cat_ids, ','))
+                           AND main_sub_category_id IN (SELECT value FROM STRING_SPLIT(@main_cat_ids, ','))
+                           AND is_active = 1";
+
+                        var validSubCats = (await _dp.SelectQuery<long>(query,
+                            new
                             {
-                                combination.ProductCode = obj.ProductCode;
+                                sub_cat_ids = subCatIds,
+                                main_cat_ids = mainCatIds
+                            },
+                            Ecom_db)).ToList();
 
-                                if (combination.combination_id != null && combination.combination_id != 0)
+                        //if (validSubCats.Count != obj.sub_category.Count)
+                        //{
+                        //    var invalidIds = obj.sub_category.Except(validSubCats).ToList();
+                        //    return new ResponseDTO(false, $"Sub-categories {string.Join(", ", invalidIds)} do not belong to the selected main categories");
+                        //}
+                    }
+
+                    // 3. Update Sub-categories
+                    if (obj.sub_category != null && obj.sub_category.Count > 0)
+                    {
+                        // Delete sub-categories that are not in the new list
+                        var subCategoryIds = string.Join(",", obj.sub_category);
+                        query = Add_and_Update_Product_MasterReqDTO.product_sub_category_delete();
+                        await _dp.Execute(query, new { ProductCode = obj.ProductCode, sub_category = subCategoryIds }, Ecom_db);
+
+                        // Insert new sub-categories
+                        foreach (var sub_category_id in obj.sub_category)
+                        {
+                            query = $@"SELECT * FROM {Tbl.product_sub_category}
+                                WHERE ProductCode = @ProductCode
+                                AND sub_category_id = @sub_category_id";
+
+                            var exists = (await _dp.SelectQuery<dynamic>(query,
+                                new { ProductCode = obj.ProductCode, sub_category_id = sub_category_id },
+                                Ecom_db)).Any();
+
+                            if (!exists)
+                            {
+                                product_sub_category_ReqDTO psc_obj = new product_sub_category_ReqDTO
                                 {
-                                    query = Add_and_Update_Product_MasterReqDTO.product_combination_update();
+                                    ProductCode = obj.ProductCode,
+                                    sub_category_id = sub_category_id,
+                                    created_by = obj.created_by
+                                };
 
-                                    int a = await _dp.Execute(query, combination, Ecom_db);
+                                query = Add_and_Update_Product_MasterReqDTO.product_sub_category_insert();
+                                await _dp.Execute(query, psc_obj, Ecom_db);
+                            }
+                        }
+                    }
+
+                    // 4. Update Features
+                    if (obj.featuresResDTOs != null && obj.featuresResDTOs.Count > 0)
+                    {
+                        List<long> feature_id = new List<long>();
+
+                        foreach (var feature in obj.featuresResDTOs)
+                        {
+                            feature.ProductCode = obj.ProductCode;
+
+                            if (feature.features_id != 0)
+                            {
+                                // Update existing feature
+                                query = Add_and_Update_Product_MasterReqDTO.product_features_update();
+                                await _dp.Execute(query, feature, Ecom_db);
+                                feature_id.Add(feature.features_id);
+                            }
+                            else
+                            {
+                                // Insert new feature
+                                query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
+                                var feature_id_exe = await _dp.ExecuteAndGetId(query, feature, Ecom_db);
+                                feature_id.Add(feature_id_exe);
+                            }
+                        }
+
+                        // Delete features that are not in the list
+                        var feature_ids = string.Join(",", feature_id);
+                        query = Add_and_Update_Product_MasterReqDTO.product_features_delete();
+                        await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
+                    }
+
+                    // 5. Update Combinations
+                    if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
+                    {
+                        List<long> combination_id = new List<long>();
+
+                        foreach (var combination in obj.productCombinationResDTOs)
+                        {
+                            combination.ProductCode = obj.ProductCode;
+
+                            if (combination.combination_id != null && combination.combination_id != 0)
+                            {
+                                // Try to update existing combination
+                                query = Add_and_Update_Product_MasterReqDTO.product_combination_update();
+                                int rowsAffected = await _dp.Execute(query, combination, Ecom_db);
+
+                                if (rowsAffected > 0)
+                                {
                                     combination_id.Add(combination.combination_id.Value);
-
-                                    if (a == 0)
-                                    {
-                                        query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
-                                        var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
-                                        combination_id.Add(combination_id_exe);
-                                    }
                                 }
                                 else
                                 {
+                                    // If update fails, insert new
                                     query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
-
                                     var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
                                     combination_id.Add(combination_id_exe);
                                 }
-
                             }
-                            var combination_ids = string.Join(",", combination_id);
-                            query = Add_and_Update_Product_MasterReqDTO.product_combinations_delete();
-
-                            int changes = await _dp.Execute(query, new { ProductCode = obj.ProductCode, combination_id = combination_ids }, Ecom_db);
-
+                            else
+                            {
+                                // Insert new combination
+                                query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
+                                var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
+                                combination_id.Add(combination_id_exe);
+                            }
                         }
 
-                        if (obj.productimgReqDTOs.Count > 0)
+                        // Delete combinations that are not in the list
+                        var combination_ids = string.Join(",", combination_id);
+                        query = Add_and_Update_Product_MasterReqDTO.product_combinations_delete();
+                        await _dp.Execute(query, new { ProductCode = obj.ProductCode, combination_id = combination_ids }, Ecom_db);
+                    }
+
+                    // 6. Update Images
+                    if (obj.productimgReqDTOs != null && obj.productimgReqDTOs.Count > 0)
+                    {
+                        List<long> product_img_ids = new List<long>();
+                        int valueIndex = 0;
+
+                        // Update priority for existing images
+                        foreach (var img in obj.productimgReqDTOs)
                         {
-
-                            List<long> product_img_ids = new List<long>();
-                            int valueIndex = 0;
-                            foreach (var img in obj.productimgReqDTOs)
+                            if (img.product_img_id != 0)
                             {
-                                if (img.product_img_id != 0)
-                                {
-                                    int value = ++valueIndex;
-                                    query = $@"UPDATE tbl_product_img
-                                        SET priority = @priority
-                                        WHERE product_img_id = @product_img_id";
+                                int value = ++valueIndex;
+                                query = $@"UPDATE {Tbl.product_img}
+                                    SET priority = @priority
+                                    WHERE product_img_id = @product_img_id";
 
-                                    await _dp.Execute(query, new { priority = value, product_img_id = img.product_img_id }, Ecom_db);
-
-                                    product_img_ids.Add(img.product_img_id);
-                                }
+                                await _dp.Execute(query, new { priority = value, product_img_id = img.product_img_id }, Ecom_db);
+                                product_img_ids.Add(img.product_img_id);
                             }
+                        }
 
+                        // Delete images that are not in the list
+                        if (product_img_ids.Count > 0)
+                        {
                             var product_img_id = string.Join(",", product_img_ids);
                             var product_params = new
                             {
                                 ProductCode = obj.ProductCode,
                                 product_img_id = product_img_id
                             };
-                            var data = (await _dp.SelectQuery<dynamic>(Add_and_Update_Product_MasterReqDTO.product_img_select(), product_params, Ecom_db)).ToList();
+
+                            var data = (await _dp.SelectQuery<dynamic>(
+                                Add_and_Update_Product_MasterReqDTO.product_img_select(),
+                                product_params,
+                                Ecom_db)).ToList();
+
                             if (data.Count > 0)
                             {
                                 foreach (var item in data)
@@ -1366,21 +1367,25 @@ namespace chc_pharma_API.Service.Home_manager
                                 }
                                 await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
                             }
-
-                            await insertImages(obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList(), obj.ProductCode);
-                            return new ResponseDTO(true, "Product Updated");
                         }
 
+                        // Insert new images
+                        var newImages = obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList();
+                        if (newImages.Count > 0)
+                        {
+                            await insertImages(newImages, obj.ProductCode);
+                        }
                     }
-                }
-                   
 
+                    return new ResponseDTO(true, "Product Updated");
+                }
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.Message.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+
             return new ResponseDTO(false, ErrorMessage);
         }
 
