@@ -150,3 +150,18 @@ Error Number:10060,State:0,Class:20
    at chc_pharma_API.Service.User_manager.UserService.PatientLogin(PatientLoginReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\User_manager\UserService.cs:line 354
 ClientConnectionId:00000000-0000-0000-0000-000000000000
 Error Number:10060,State:0,Class:20
+2026-02-10 18:23:33.626 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[],"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":10000,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid object name 'FilteredProducts'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at System.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at System.Data.SqlClient.SqlDataReader.<>c__DisplayClass190_0.<ReadAsync>b__1(Task t)
+   at System.Data.SqlClient.SqlDataReader.InvokeRetryable[T](Func`2 moreFunc, TaskCompletionSource`1 source, IDisposable objectToDispose)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 218
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 92
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 861
+ClientConnectionId:55f84da5-0586-4af8-85cd-6851b9f25b97
+Error Number:208,State:1,Class:16

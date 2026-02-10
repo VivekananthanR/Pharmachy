@@ -16291,6 +16291,10 @@
             },
             "nullable": true
           },
+          "search": {
+            "type": "string",
+            "nullable": true
+          },
           "main_sub_category_id": {
             "type": "string",
             "nullable": true
