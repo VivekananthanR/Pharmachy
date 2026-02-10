@@ -119,6 +119,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double total_price { get; set; }
         public DateTime deleted_datetime { get; set; }
         public bool is_active { get; set; }
+        public bool is_reviewed { get; set; }
         public ProductList2ResDTO ProductList2ResDTO { get; set; }
 
         #region Query
@@ -132,67 +133,67 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
 
-        //internal static string order_items_select()
-        //{
-        //    return $@"SELECT order_item_id,
-        //            order_id,
-        //            ProductCode,
-        //            quantity,
-        //            mrp,
-        //            centralSalesTax,
-        //            localSalesTax,
-        //            effectiveTaxPercentage,
-        //            tax_amount,
-        //            taxable_amount,
-        //            total_price,
-        //            deleted_datetime,
-        //            is_active
-        //            FROM {Tbl.order_items}
-        //            WHERE order_id=@order_id;";
-        //}
-
-
         internal static string order_items_select()
         {
+            return $@"SELECT order_item_id,
+                    order_id,
+                    ProductCode,
+                    quantity,
+                    mrp,
+                    centralSalesTax,
+                    localSalesTax,
+                    effectiveTaxPercentage,
+                    tax_amount,
+                    taxable_amount,
+                    total_price,
+                    deleted_datetime,
+                    is_active
+                    FROM {Tbl.order_items}
+                    WHERE order_id=@order_id;";
+        }
+
+
+        internal static string order_item_select()  
+        {
             return $@"
-SELECT 
-    a.order_item_id,
-    a.order_id,
-    a.ProductCode,
-    b.ProductName,
-    b.ProductFullName,
-    a.quantity,
-    a.mrp,
-    a.centralSalesTax,
-    a.localSalesTax,
-    a.effectiveTaxPercentage,
-    a.tax_amount,
-    a.taxable_amount,
-    a.total_price,
+        SELECT 
+            a.order_item_id,
+            a.order_id,
+            a.ProductCode,
+            b.ProductName,
+            b.ProductFullName,
+            a.quantity,
+            a.mrp,
+            a.centralSalesTax,
+            a.localSalesTax,
+            a.effectiveTaxPercentage,
+            a.tax_amount,
+            a.taxable_amount,
+            a.total_price,
 
-    CASE 
-        WHEN r.product_review_id IS NULL THEN CAST(0 AS BIT)
-        ELSE CAST(1 AS BIT)
-    END AS is_reviewed
+            CASE 
+                WHEN r.product_review_id IS NULL THEN CAST(0 AS BIT)
+                ELSE CAST(1 AS BIT)
+            END AS is_reviewed
 
-FROM {Tbl.order_items} AS a
+        FROM {Tbl.order_items} AS a
 
-LEFT JOIN {Tbl.product} AS b
-    ON a.ProductCode = b.ProductCode
+        LEFT JOIN {Tbl.product} AS b
+            ON a.ProductCode = b.ProductCode
 
-INNER JOIN {Tbl.orders} AS o
-    ON o.order_id = a.order_id
-    AND o.is_active = 1
+        INNER JOIN {Tbl.orders} AS o
+            ON o.order_id = a.order_id
+            AND o.is_active = 1
 
-LEFT JOIN {Tbl.product_order_review} AS r
-    ON r.order_id = a.order_id
-    AND r.ProductCode = a.ProductCode
-    AND r.created_by = o.patient_id     -- ✅ patient check
-    AND r.is_active = 1
+        LEFT JOIN {Tbl.product_order_review} AS r
+            ON r.order_id = a.order_id
+            AND r.ProductCode = a.ProductCode
+            AND r.created_by = o.patient_id     -- ✅ patient check
+            AND r.is_active = 1
 
-WHERE a.is_active = 1
-  AND a.order_id = @order_id
-";
+        WHERE a.is_active = 1
+          AND a.order_id = @order_id
+        ";
         }
         #endregion
     }
@@ -619,9 +620,9 @@ WHERE a.is_active = 1
                     AND a.order_id = @order_id;";
         }
 
-        //    internal static string order_items_select()
-        //    {
-        //        return $@"
+        //internal static string order_items_select()
+        //{
+        //    return $@"
         //SELECT 
         //    a.order_item_id,
         //    a.order_id,
@@ -660,7 +661,7 @@ WHERE a.is_active = 1
         //WHERE a.is_active = 1
         //  AND a.order_id = @order_id
         //";
-        //    }
+        //}
 
 
     }
