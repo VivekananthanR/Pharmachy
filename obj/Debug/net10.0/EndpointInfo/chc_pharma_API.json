@@ -15796,6 +15796,9 @@
           "is_active": {
             "type": "boolean"
           },
+          "is_reviewed": {
+            "type": "boolean"
+          },
           "productList2ResDTO": {
             "$ref": "#/components/schemas/ProductList2ResDTO"
           }
@@ -16720,9 +16723,6 @@
           "review_count": {
             "type": "integer",
             "format": "int32"
-          },
-          "is_reviewed": {
-            "type": "boolean"
           },
           "productImgReqDTOs": {
             "type": "array",

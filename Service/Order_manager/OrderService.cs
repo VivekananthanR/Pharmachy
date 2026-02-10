@@ -297,7 +297,7 @@ namespace chc_pharma_API.Service.Order_manager
             {
                 foreach (var item in data)
                 {
-                    query = OrderItemsReqDTO.order_items_select();
+                    query = OrderItemsReqDTO.order_item_select();
                     item.orderItemsReqDTOs = (await _dp.SelectQuery<OrderItemsReqDTO>(query, new { order_id = item.order_id }, Ecom_db)).ToList();
                     if (item.orderItemsReqDTOs.Count > 0)
                     {

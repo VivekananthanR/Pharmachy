@@ -571,6 +571,8 @@ namespace chc_pharma_API.Service.Home_manager
 
                         item.mainSubCategories = categoriesList.GroupBy(x => x.main_sub_category_id).Select(g => new SubCategoryResDTO
                         {
+                            category_id = g.Key,
+                            category_label_name = g.First().category_label_name,
                             main_sub_category_id = g.Key,
                             main_sub_category_lable_name = g.First().main_sub_category_lable_name
                         }).ToList();
