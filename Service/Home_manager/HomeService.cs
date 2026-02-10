@@ -1313,44 +1313,34 @@ namespace chc_pharma_API.Service.Home_manager
                     // 5. Update Combinations
                     if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
                     {
-                        List<long> combination_id = new List<long>();
+                        List<long> keepCombinationIds = new();
 
                         foreach (var combination in obj.productCombinationResDTOs)
                         {
                             combination.ProductCode = obj.ProductCode;
 
-                            if (combination.combination_id != null && combination.combination_id != 0)
+                            if (combination.combination_id.HasValue && combination.combination_id.Value > 0)
                             {
-                                // Try to update existing combination
                                 query = Add_and_Update_Product_MasterReqDTO.product_combination_update();
                                 int rowsAffected = await _dp.Execute(query, combination, Ecom_db);
 
-                                if (rowsAffected > 0)
+                                if (rowsAffected == 0)
                                 {
-                                    combination_id.Add(combination.combination_id.Value);
-                                }
-                                else
-                                {
-                                    // If update fails, insert new
                                     query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
-                                    var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
-                                    combination_id.Add(combination_id_exe);
+                                    await _dp.Execute(query, combination, Ecom_db);
                                 }
-                            }
-                            else
-                            {
-                                // Insert new combination
-                                query = Add_and_Update_Product_MasterReqDTO.product_combinations_insert();
-                                var combination_id_exe = await _dp.ExecuteAndGetId(query, combination, Ecom_db);
-                                combination_id.Add(combination_id_exe);
+
+                                // ✅ Always add FK combination_id (not identity)
+                                keepCombinationIds.Add(combination.combination_id.Value);
                             }
                         }
 
-                        // Delete combinations that are not in the list
-                        var combination_ids = string.Join(",", combination_id);
+                        var combination_ids = string.Join(",", keepCombinationIds);
+
                         query = Add_and_Update_Product_MasterReqDTO.product_combinations_delete();
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, combination_id = combination_ids }, Ecom_db);
                     }
+
 
                     // 6. Update Images
                     if (obj.productimgReqDTOs != null && obj.productimgReqDTOs.Count > 0)
