@@ -112,3 +112,19 @@ Error Number:319,State:1,Class:15
    at chc_pharma_API.Service.Order_manager.OrderService.GetProductReview(ProductReviewReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 437
 ClientConnectionId:871f0a2c-45ff-45e9-ae04-14385763673a
 Error Number:102,State:1,Class:15
+2026-02-11 15:45:14.665 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-02-2026","Booking Time":"04:00 PM"},"Notification":{"Title":"💻 Online Appointment Reminder","Body":"💻 Vanakkam! Reminder: Your online appointment is today at 04:00 PM with CHC Pharmacy Clinic 🏥. Please check your app for the consultation link and details. 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"💻 Online Appointment Reminder","Subtitle":null,"Body":"💻 Vanakkam! Reminder: Your online appointment is today at 04:00 PM with CHC Pharmacy Clinic 🏥. Please check your app for the consultation link and details. 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-11 15:45:14.840 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
