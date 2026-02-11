@@ -204,30 +204,36 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string variants_select()
         {
-            return $@"SELECT
-                        a.product_combination_id,
+            return $@"
+                    SELECT DISTINCT
+                        a.combination_id,
                         a.dose,
                         b.ProductCode,
                         b.ProductName,
                         b.ManufacturerName,
                         b.MRP,
                         b.SalesPrice,
-                        c.combination_id,
                         c.combination_name
                     FROM {Tbl.product_combinations} a
+
                     INNER JOIN {Tbl.product} b
                         ON a.ProductCode = b.ProductCode
+                       AND b.is_active = 1
+
                     LEFT JOIN {Tbl.combination} c
                         ON a.combination_id = c.combination_id
-                    WHERE
-                        a.ProductCode <> @ProductCode  
-                        AND EXISTS (
-                            SELECT 1
-                            FROM {Tbl.product_combinations} base
-                            WHERE base.ProductCode = @ProductCode
-                              AND base.combination_id = a.combination_id
-                              AND base.dose = a.dose )";
+
+                    WHERE a.ProductCode <> @ProductCode
+
+                      AND EXISTS (
+                          SELECT 1
+                          FROM {Tbl.product_combinations} base
+                          WHERE base.ProductCode = @ProductCode
+                            AND base.combination_id = a.combination_id
+                            AND base.dose = a.dose
+                      );";
         }
+
 
         #endregion 
     }
@@ -240,9 +246,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
         public double? MRP { get; set; }
-        public string img_name { get; set; }
+        public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
-                 
+
 
         #region Query
 
