@@ -16847,8 +16847,11 @@
             "format": "double",
             "nullable": true
           },
-          "img_name": {
-            "type": "string",
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
             "nullable": true
           }
         },

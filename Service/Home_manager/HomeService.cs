@@ -528,6 +528,13 @@ namespace chc_pharma_API.Service.Home_manager
                         query = VariantsResDTO.variants_select();
                         item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(query, new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
 
+                        foreach (var comb in item.RelatedProductListResDTOs)
+                        {
+                            ProductImgReqDTO productimgObj2 = new ProductImgReqDTO();
+                            productimgObj2.ProductCode = comb.ProductCode.Value;
+                            comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
+                        }
+
 
                     }
                 }

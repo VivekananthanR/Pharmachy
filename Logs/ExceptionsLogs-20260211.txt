@@ -1,0 +1,114 @@
+2026-02-11 12:15:26.207 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-02-2026","Booking Time":"12:30 PM","Mode":"Clinic","Clinic Location":"https://maps.app.goo.gl/iAXf1LkrU9beSu19A"},"Notification":{"Title":"⏰ Clinic Appointment Reminder","Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 12:30 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"⏰ Clinic Appointment Reminder","Subtitle":null,"Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 12:30 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-11 12:15:26.488 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-11 12:15:58.358 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":2,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'rv.avg_rating' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 476
+ClientConnectionId:5876558d-17e6-4e67-978d-28e1e4956b69
+Error Number:8120,State:1,Class:16
+2026-02-11 12:16:31.515 +05:30 [ERR] (New Error) => Object = {"ProductId":0,"ProductCode":2,"ProductName":null,"category_id":0,"sub_category_id":0,"SalesPriceMin":0,"SalesPriceMax":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"ProductCode","orderBy":"ASC","$type":"GetProductListReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'rv.avg_rating' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.GetProductList(GetProductListReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 476
+ClientConnectionId:61bbcdb5-1dac-4b3d-94e8-9bfccdd1a149
+Error Number:8120,State:1,Class:16
+2026-02-11 12:25:49.945 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-02-2026","Booking Time":"12:30 PM","Mode":"Clinic","Clinic Location":"https://maps.app.goo.gl/iAXf1LkrU9beSu19A"},"Notification":{"Title":"⏰ Clinic Appointment Reminder","Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 12:30 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"⏰ Clinic Appointment Reminder","Subtitle":null,"Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 12:30 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-11 12:25:50.095 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-11 12:52:20.131 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'FROM'.
+Incorrect syntax near the keyword 'ORDER'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:66ff61f1-22c6-4e32-b3b3-3528d62ce578
+Error Number:156,State:1,Class:15
+2026-02-11 13:03:53.947 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[1],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":"1","sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@min_rating".
+Must declare the scalar variable "@min_rating".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:0d123f3d-bad9-456d-ad61-f4e819d7e851
+Error Number:137,State:2,Class:15
+2026-02-11 13:05:34.674 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[1],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":"1","sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'with'. If this statement is a common table expression, an xmlnamespaces clause or a change tracking context clause, the previous statement must be terminated with a semicolon.
+Incorrect syntax near ','.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:b10633c9-a8d1-4a08-b9fd-ee0c5185b70d
+Error Number:319,State:1,Class:15
+2026-02-11 13:43:06.464 +05:30 [ERR] (New Error) => Object = {"order_id":0,"ProductCode":0,"pageNumber":1,"pageSize":50,"offset":0,"sortColumn":"review_datetime","orderBy":"desc","$type":"ProductReviewReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '@reviewIds'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetProductReview(ProductReviewReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 437
+ClientConnectionId:871f0a2c-45ff-45e9-ae04-14385763673a
+Error Number:102,State:1,Class:15
