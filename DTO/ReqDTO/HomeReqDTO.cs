@@ -1707,7 +1707,7 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
                         description = @description, created_by = @created_by ,is_active = 0, with_prescription = @with_prescription,
                         sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible,
-                        modified_by = @modified_by, modified_datetime = GETDATE(), approved_by = NULL,approved_datetime = NULL, remarks = NULL,product_approve_status = @product_approve_status                        
+                        modified_by = @created_by, modified_datetime = GETDATE(), approved_by = NULL,approved_datetime = NULL, remarks = NULL,product_approve_status = @product_approve_status                        
                         WHERE ProductCode = @ProductCode";
         }
         //internal static string manufacturer_insert()
