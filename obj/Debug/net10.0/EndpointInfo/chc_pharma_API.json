@@ -16311,6 +16311,16 @@
             "type": "string",
             "nullable": true
           },
+          "min_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "pageNumber": {
             "type": "integer",
             "format": "int32"
@@ -17348,6 +17358,16 @@
           "manufacturerName": {
             "type": "string",
             "nullable": true
+          },
+          "min_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -17812,11 +17832,6 @@
           "salesPrice": {
             "type": "number",
             "format": "double",
-            "nullable": true
-          },
-          "product_combination_id": {
-            "type": "integer",
-            "format": "int64",
             "nullable": true
           },
           "dose": {

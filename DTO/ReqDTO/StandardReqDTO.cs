@@ -192,7 +192,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? MRP { get; set; }
         public double? SalesPrice { get; set; }
 
-        public long? product_combination_id { get; set; }
+        //public long? product_combination_id { get; set; }
         public string dose { get; set; }
         public long? combination_id { get; set; }
         public string combination_name { get; set; }
@@ -205,34 +205,111 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string variants_select()
         {
             return $@"
-                    SELECT DISTINCT
-                        a.combination_id,
-                        a.dose,
+                    ;WITH base_set AS (
+                        SELECT pc.combination_id, pc.dose
+                        FROM {Tbl.product_combinations} pc
+                        WHERE pc.ProductCode = @ProductCode
+                          AND pc.is_active = 1
+                    ),
+                    base_cnt AS (
+                        SELECT COUNT(1) AS cnt FROM base_set
+                    ),
+                    candidate_products AS (
+                        SELECT pc.ProductCode
+                        FROM {Tbl.product_combinations} pc
+                        WHERE pc.is_active = 1
+                          AND pc.ProductCode <> @ProductCode
+                        GROUP BY pc.ProductCode
+                        HAVING COUNT(1) = (SELECT cnt FROM base_cnt)
+
+                           AND NOT EXISTS (
+                                (SELECT combination_id, dose FROM base_set)
+                                EXCEPT
+                                (SELECT combination_id, dose
+                                 FROM {Tbl.product_combinations}
+                                 WHERE ProductCode = pc.ProductCode AND is_active = 1)
+                           )
+
+                           AND NOT EXISTS (
+                                (SELECT combination_id, dose
+                                 FROM {Tbl.product_combinations}
+                                 WHERE ProductCode = pc.ProductCode AND is_active = 1)
+                                EXCEPT
+                                (SELECT combination_id, dose FROM base_set)
+                           )
+                    )
+
+                    SELECT
                         b.ProductCode,
                         b.ProductName,
                         b.ManufacturerName,
                         b.MRP,
                         b.SalesPrice,
-                        c.combination_name
-                    FROM {Tbl.product_combinations} a
 
+                        pc.dose,
+                        pc.combination_id,
+                        c.combination_name
+
+                        -- If you add property in DTO, you can also return full combination string:
+                        -- , comb.combination AS combination
+
+                    FROM candidate_products cp
                     INNER JOIN {Tbl.product} b
-                        ON a.ProductCode = b.ProductCode
+                        ON b.ProductCode = cp.ProductCode
                        AND b.is_active = 1
 
+                    INNER JOIN {Tbl.product_combinations} pc
+                        ON pc.ProductCode = b.ProductCode
+                       AND pc.is_active = 1
+
                     LEFT JOIN {Tbl.combination} c
-                        ON a.combination_id = c.combination_id
+                        ON c.combination_id = pc.combination_id
 
-                    WHERE a.ProductCode <> @ProductCode
+                    -- Optional: full string per product
+                    -- OUTER APPLY (
+                    --     SELECT STRING_AGG(CONCAT(c2.combination_name, ' (', pc2.dose, ')'), ' + ') AS combination
+                    --     FROM {Tbl.product_combinations} pc2
+                    --     LEFT JOIN {Tbl.combination} c2 ON c2.combination_id = pc2.combination_id
+                    --     WHERE pc2.ProductCode = b.ProductCode
+                    --       AND pc2.is_active = 1
+                    -- ) comb
 
-                      AND EXISTS (
-                          SELECT 1
-                          FROM {Tbl.product_combinations} base
-                          WHERE base.ProductCode = @ProductCode
-                            AND base.combination_id = a.combination_id
-                            AND base.dose = a.dose
-                      );";
+                    ORDER BY b.ProductName, pc.combination_id, pc.dose;";
         }
+
+
+
+        //internal static string variants_select()
+        //{
+        //    return $@"
+        //            SELECT DISTINCT
+        //                a.combination_id,
+        //                a.dose,
+        //                b.ProductCode,
+        //                b.ProductName,
+        //                b.ManufacturerName,
+        //                b.MRP,
+        //                b.SalesPrice,
+        //                c.combination_name
+        //            FROM {Tbl.product_combinations} a
+
+        //            INNER JOIN {Tbl.product} b
+        //                ON a.ProductCode = b.ProductCode
+        //               AND b.is_active = 1
+
+        //            LEFT JOIN {Tbl.combination} c
+        //                ON a.combination_id = c.combination_id
+
+        //            WHERE a.ProductCode <> @ProductCode
+
+        //              AND EXISTS (
+        //                  SELECT 1
+        //                  FROM {Tbl.product_combinations} base
+        //                  WHERE base.ProductCode = @ProductCode
+        //                    AND base.combination_id = a.combination_id
+        //                    AND base.dose = a.dose
+        //              );";
+        //}
 
 
         #endregion 
