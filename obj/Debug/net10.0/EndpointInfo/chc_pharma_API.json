@@ -16857,6 +16857,14 @@
             "format": "double",
             "nullable": true
           },
+          "combination_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
           "productImgReqDTOs": {
             "type": "array",
             "items": {

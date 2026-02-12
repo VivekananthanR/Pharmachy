@@ -323,6 +323,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
         public double? MRP { get; set; }
+        public string combination_id { get; set; }
+        public string combination_name { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
 
@@ -332,57 +334,47 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string related_products_select()
         {
             return $@"  WITH SelectedComb AS (
-                        SELECT DISTINCT combination_id
-                        FROM {Tbl.product_combinations}
-                        WHERE ProductCode = @ProductCode
-                    ),
-                    SelectedCount AS (
-                        SELECT COUNT(*) AS cnt FROM SelectedComb
-                    ),
-                    ProductMatchComb AS (
-                        SELECT pc.ProductCode, pc.combination_id
-                        FROM {Tbl.product_combinations} pc
-                        INNER JOIN SelectedComb sc
-                            ON pc.combination_id = sc.combination_id
-                    )
-                    SELECT TOP 15
-                        b.ProductCode,
-                        b.ProductName,
-                        b.ManufacturerName,
-                        b.SalesPrice,
-                        b.MRP,
-                        c.img_name
-                    FROM {Tbl.product} b
-                    INNER JOIN ProductMatchComb pmc
-                        ON b.ProductCode = pmc.ProductCode
-                    LEFT JOIN {Tbl.product_img} c
-                        ON b.ProductCode = c.ProductCode
-                        AND c.priority = 1
-                    CROSS JOIN SelectedCount sc
-                    WHERE b.is_active = 1
-                      AND b.ProductCode <> @ProductCode
-                    GROUP BY
-                        b.ProductCode,
-                        b.ProductName,
-                        b.ManufacturerName,
-                        b.SalesPrice,
-                        b.MRP,
-                        c.img_name,
-                        sc.cnt
-                    HAVING
-                       
-                        COUNT(DISTINCT pmc.combination_id) = sc.cnt
-                       
-                        AND (
-                            SELECT COUNT(DISTINCT pc2.combination_id)
-                            FROM {Tbl.product_combinations} pc2
-                            WHERE pc2.ProductCode = b.ProductCode
-                        ) = sc.cnt
-                    ORDER BY b.ProductCode DESC;
-                    ";
-
+                SELECT DISTINCT combination_id
+                FROM {Tbl.product_combinations}
+                WHERE ProductCode = @ProductCode
+            ),
+            ProductMatchComb AS (
+                SELECT DISTINCT pc.ProductCode
+                FROM {Tbl.product_combinations} pc
+                INNER JOIN SelectedComb sc
+                    ON pc.combination_id = sc.combination_id
+            )
+            SELECT TOP 15
+                b.ProductCode,
+                b.ProductName,
+                b.ManufacturerName,
+                b.SalesPrice,
+                b.MRP,
+                c.img_name,
+                STRING_AGG(CAST(pc2.combination_id AS VARCHAR), ',') AS combination_id,
+                STRING_AGG(cb.combination_name, ',') AS combination_name
+            FROM {Tbl.product} b
+            INNER JOIN ProductMatchComb pmc
+                ON b.ProductCode = pmc.ProductCode
+            LEFT JOIN {Tbl.product_img} c
+                ON b.ProductCode = c.ProductCode
+                AND c.priority = 1
+            LEFT JOIN {Tbl.product_combinations} pc2
+                ON b.ProductCode = pc2.ProductCode
+            LEFT JOIN {Tbl.combination} cb
+                ON pc2.combination_id = cb.combination_id
+            WHERE b.is_active = 1
+              AND b.ProductCode <> @ProductCode
+            GROUP BY
+                b.ProductCode,
+                b.ProductName,
+                b.ManufacturerName,
+                b.SalesPrice,
+                b.MRP,
+                c.img_name
+            ORDER BY b.ProductCode DESC;
+            ";
         }
-
         #endregion
     }
     //recently viewed product req and res
@@ -424,6 +416,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         WHERE rv.patient_id = @patient_id
                           AND rv.is_active = 1
                           AND p.is_active = 1
+                          AND (@ProductCode IS NULL OR rv.ProductCode <> @ProductCode)
                         ORDER BY rv.viewed_datetime DESC";
 
         }

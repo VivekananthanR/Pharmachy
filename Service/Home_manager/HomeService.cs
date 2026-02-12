@@ -525,7 +525,7 @@ namespace chc_pharma_API.Service.Home_manager
                             comb.productImgReqDTOs = await GetProductImgList(productimgObj2);
                         }
 
-                        query = VariantsResDTO.variants_select();
+                        query = RelatedProductListResDTO.related_products_select();
                         item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(query, new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
 
                         foreach (var comb in item.RelatedProductListResDTOs)
@@ -662,7 +662,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 query = RecentlyViewedProductResDTO.RecentlyViewedProducts();
 
-                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( query,  new { patient_id }, Ecom_db)).ToList();
+                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( query,  new { patient_id, ProductCode = obj.ProductCode }, Ecom_db)).ToList();
 
                var response = new
                {
@@ -675,7 +675,7 @@ namespace chc_pharma_API.Service.Home_manager
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("ViewProductAndGetRecent", ex.ToString());
+                CommonFunctions.ILoging("", ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
