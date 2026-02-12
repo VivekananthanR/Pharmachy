@@ -330,16 +330,18 @@ namespace chc_pharma_API.Service.Doctor_manager
 
                 if (obj.doctors_id == 0)
                 {
-                    // Convert 0 to NULL for FK
                     if (obj.specialty_type_id.HasValue && obj.specialty_type_id == 0)
                         obj.specialty_type_id = null;
 
-
                     query = DoctorReqDTO.doctors_insert();
                     obj.doctors_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
                     if (obj.doctors_id != 0)
                     {
                         changed = 1;
+
+                        // ✅ HERE: multiple specialty insert (ex: 3 ids)
+                        await SaveDoctorSpecialties(obj.doctors_id, obj.specialty_type_ids, Ecom_db);
                     }
                 }
                 else
@@ -349,7 +351,37 @@ namespace chc_pharma_API.Service.Doctor_manager
 
                     query = DoctorReqDTO.doctors_update();
                     changed = await _dp.Execute(query, obj, Ecom_db);
+
+                    if (changed > 0)
+                    {
+                        // ✅ HERE: multiple specialty update (replace style)
+                        await SaveDoctorSpecialties(obj.doctors_id, obj.specialty_type_ids, Ecom_db);
+                    }
                 }
+
+
+                //if (obj.doctors_id == 0)
+                //{
+                //    // Convert 0 to NULL for FK
+                //    if (obj.specialty_type_id.HasValue && obj.specialty_type_id == 0)
+                //        obj.specialty_type_id = null;
+
+
+                //    query = DoctorReqDTO.doctors_insert();
+                //    obj.doctors_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                //    if (obj.doctors_id != 0)
+                //    {
+                //        changed = 1;
+                //    }
+                //}
+                //else
+                //{
+                //    if (obj.specialty_type_id <= 0)
+                //        obj.specialty_type_id = null;
+
+                //    query = DoctorReqDTO.doctors_update();
+                //    changed = await _dp.Execute(query, obj, Ecom_db);
+                //}
                 //physiotherapy
 
                 if (changed <= 0)
@@ -429,6 +461,23 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        private async Task SaveDoctorSpecialties(long doctors_id, List<long>? specialtyIds, string Ecom_db)
+        {
+            // 1) deactivate old
+            await _dp.Execute(DoctorReqDTO.DoctorSpecialty_Deactivate(),
+                new { doctors_id }, Ecom_db);
+
+            // 2) insert new (only if list exists)
+            if (specialtyIds == null) return;
+
+            foreach (var sid in specialtyIds.Where(x => x > 0).Distinct())
+            {
+                await _dp.Execute(DoctorReqDTO.DoctorSpecialty_Insert(),
+                    new { doctors_id, specialty_type_id = sid }, Ecom_db);
+            }
+        }
+
 
         //-- Add or Update Physiotherapy Specialties for a Doctor--
         private async Task AddUpdate_Physiotheraphy(DoctorReqDTO obj)
