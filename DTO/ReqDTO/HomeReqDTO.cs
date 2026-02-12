@@ -1024,6 +1024,13 @@ AND (
         public long? uom_id { get; set; }
         public string uom_name { get; set; }
 
+        public long? modified_by { get; set; }
+        public DateTime? modified_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public string remarks { get; set; }
+        public string product_approve_status { get; set; }
+
         public long? dosage_id { get; set; }
         public string dosage_name {get; set;}
         public string class_name { get; set; }
@@ -1140,6 +1147,12 @@ SELECT
     f.dosage_name,
     a.class_name,
     a.sale_eligible,
+    a.modified_by,
+    a.modified_datetime,
+    a.approved_by,
+    a.approved_datetime,
+    a.remarks,
+    a.product_approve_status,
     a.is_active,
 a.with_prescription 
 FROM {Tbl.product} AS a
@@ -1656,6 +1669,13 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         public string class_name { get; set; }
         public long created_by { get; set; }
         public string sale_eligible { get; set; }
+        public long? modified_by { get; set; }
+        public DateTime? modified_datetime { get; set; }
+        public long? approved_by { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public string remarks { get; set; }
+        public string product_approve_status { get; set; }
+
         // ADD MAIN SUB CATEGORY FIELD
         public List<long> main_sub_category { get; set; }
         public List<long> sub_category { get; set; }
@@ -1685,8 +1705,9 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
                         EffectiveTaxPercentage = @EffectiveTaxPercentage, CentralSalesTax = @CentralSalesTax, LocalSalesTax = @LocalSalesTax,
                         SaleUnit = @SaleUnit, SalesPrice = @SalesPrice, MRP = @MRP, CombinationCode = @CombinationCode, CombinationName = @CombinationName, 
                         PurchaseUnit = @PurchaseUnit, PerUnitSalesPrice = @PerUnitSalesPrice, DefaultDiscountPercentage = @DefaultDiscountPercentage,
-                        description = @description, created_by = @created_by ,is_active = @is_active, with_prescription = @with_prescription,
-                        sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible
+                        description = @description, created_by = @created_by ,is_active = 0, with_prescription = @with_prescription,
+                        sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible,
+                        modified_by = @modified_by, modified_datetime = GETDATE(), approved_by = NULL,approved_datetime = NULL, remarks = NULL,product_approve_status = @product_approve_status                        
                         WHERE ProductCode = @ProductCode";
         }
         //internal static string manufacturer_insert()
