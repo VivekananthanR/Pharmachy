@@ -29,7 +29,6 @@ namespace chc_pharma_API.Common
         #endregion
 
 
-
         #region Connectionstring for commonfunction
         public static string GetConnectionString(string db)
         {

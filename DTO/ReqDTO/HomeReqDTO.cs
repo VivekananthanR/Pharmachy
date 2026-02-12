@@ -684,8 +684,8 @@ AND (
 
         #region Query
 
-            internal static string product_select(SearchProductListReqDTO obj)
-            {
+        internal static string product_select(SearchProductListReqDTO obj)
+        {
             string tables = $@" {Tbl.category_menu} AS A
                             INNER JOIN 
                                 {Tbl.sub_category_title} AS B ON A.category_id = B.category_id
@@ -698,7 +698,7 @@ AND (
                                 {Tbl.product_sub_category} AS E ON D.sub_category_id = E.sub_category_id
                             INNER JOIN 
                             {Tbl.product} AS F ON E.ProductCode = F.ProductCode";
-                           
+
             string condition = $@" (@category_id = 0 OR A.category_id = @category_id)
                           AND (@sub_category_title_id = 0 OR B.sub_category_title_id = @sub_category_title_id)
                           AND (@main_sub_category_id = 0 OR C.sub_category_id = @main_sub_category_id)
@@ -802,10 +802,10 @@ AND (
         public decimal? max_price { get; set; }
 
         public int pageNumber { get; set; }
-        public int pageSize { get; set; } 
+        public int pageSize { get; set; }
         public int offset => (pageNumber - 1) * pageSize;
 
-        public string? sortColumn { get; set; } 
+        public string? sortColumn { get; set; }
         public string? orderBy { get; set; }
 
 
@@ -878,7 +878,7 @@ AND (
     )
  ";
 
-                                    return $@"
+            return $@"
                         /* ✅ totalCount (unique products) */
                         SELECT COUNT(DISTINCT F.ProductCode) AS totalCount
                         FROM {tables}
@@ -984,7 +984,7 @@ AND (
 
 
     public class Get_Product_List_Master_ReqDTO
-        {
+    {
         public long ProductCode { get; set; }
         public string ProductName { get; set; }
         public string ManufacturerName { get; set; }
@@ -1020,8 +1020,12 @@ AND (
         public double DefaultDiscountPercentage { get; set; }
         public DateTime? created_datetime { get; set; }
         public long? sale_unit_id { get; set; }
+        public string sale_unit_name { get; set; }
         public long? uom_id { get; set; }
+        public string uom_name { get; set; }
+
         public long? dosage_id { get; set; }
+        public string dosage_name {get; set;}
         public string class_name { get; set; }
         public string description { get; set; }
         public long categories_id { get; set; }
@@ -1091,6 +1095,9 @@ AND (
 FROM {Tbl.product} AS a
 LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
 LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
+LEFT JOIN {Tbl.uom} AS d on a.uom_id = d.uom_id
+LEFT JOIN {Tbl.sale_unit} AS e ON a.sale_unit_id = e.sale_unit_id
+LEFT JOIN {Tbl.dosage} AS f ON a.dosage_id = f.dosage_id
 WHERE {condition}
   AND (
     (@subCategoryStatus = 'both' OR (
@@ -1126,8 +1133,11 @@ SELECT
     a.created_datetime,
     a.description,
     a.sale_unit_id, 
+    e.sale_unit_name,
     a.uom_id, 
+    d.uom_name,
     a.dosage_id, 
+    f.dosage_name,
     a.class_name,
     a.sale_eligible,
     a.is_active,
@@ -1135,6 +1145,9 @@ a.with_prescription
 FROM {Tbl.product} AS a
 LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
 LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
+LEFT JOIN {Tbl.uom} AS d on a.uom_id = d.uom_id
+LEFT JOIN {Tbl.sale_unit} AS e ON a.sale_unit_id = e.sale_unit_id
+LEFT JOIN {Tbl.dosage} AS f ON a.dosage_id = f.dosage_id
 WHERE {condition}
   AND (
     (@subCategoryStatus = 'both' OR (
@@ -1153,7 +1166,7 @@ GROUP BY
     a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.SaleUnit, 
     a.SalesPrice, a.MRP, a.CombinationCode, a.CombinationName, a.PurchaseUnit, 
     a.PerUnitSalesPrice, a.DefaultDiscountPercentage, a.created_datetime, 
-    a.description, a.is_active,a.sale_unit_id,a.uom_id, a.dosage_id,  a.class_name, a.with_prescription, a.sale_eligible
+    a.description, a.is_active,a.sale_unit_id,e.sale_unit_name,a.uom_id,d.uom_name, a.dosage_id,f.dosage_name,  a.class_name, a.with_prescription, a.sale_eligible
 ORDER BY a.ProductCode ASC";
 
             // Add pagination if needed
@@ -1165,9 +1178,9 @@ ORDER BY a.ProductCode ASC";
             return query;
 
         }
-            
 
-   
+
+
         #endregion
 
     }
@@ -1647,7 +1660,7 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         public List<long> main_sub_category { get; set; }
         public List<long> sub_category { get; set; }
         public List<featuresResDTO> featuresResDTOs { get; set; }
-        public List<productimgReqDTO> productimgReqDTOs {  get; set; }
+        public List<productimgReqDTO> productimgReqDTOs { get; set; }
         public List<ProductCombinationResDTO>? productCombinationResDTOs { get; set; }
         public bool is_active { get; set; }
 
@@ -1781,7 +1794,7 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
         public DateTime? created_datetime { get; set; }
         public long? deleted_by { get; set; }
         public DateTime? deleted_datetime { get; set; }
-       
+
         public bool? is_active { get; set; }
 
         #region Query
