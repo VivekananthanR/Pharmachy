@@ -11,10 +11,6 @@
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\reqdto\\doctorreqdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\common\\tbl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\tbl.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\back end\\chc-pharmacy-healthcare-api\\controllers\\doctor_manager\\doctorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\doctor_manager\\doctorcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
@@ -26,19 +22,19 @@
       "DocumentGroups": [
         {
           "DockedWidth": 235,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "Tbl.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Common\\Tbl.cs",
-              "RelativeDocumentMoniker": "Common\\Tbl.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Common\\Tbl.cs",
-              "RelativeToolTip": "Common\\Tbl.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAA8AAAAAAAAAA==",
+              "Title": "DoctorController.cs",
+              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Doctor_manager\\DoctorController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Doctor_manager\\DoctorController.cs",
+              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Doctor_manager\\DoctorController.cs",
+              "RelativeToolTip": "Controllers\\Doctor_manager\\DoctorController.cs",
+              "ViewState": "AgIAAE4AAAAAAAAAAAAewIMAAAA8AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-12T06:35:28.732Z",
+              "WhenOpened": "2026-02-12T09:34:01.731Z",
               "EditorCaption": ""
             },
             {
@@ -49,22 +45,10 @@
               "RelativeDocumentMoniker": "DTO\\ReqDTO\\DoctorReqDTO.cs",
               "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\DTO\\ReqDTO\\DoctorReqDTO.cs",
               "RelativeToolTip": "DTO\\ReqDTO\\DoctorReqDTO.cs",
-              "ViewState": "AgIAAFsAAAAAAAAAAAAkwJIAAAAYAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAYAAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-12T06:29:45.904Z",
+              "WhenOpened": "2026-02-12T07:35:36.85Z",
               "EditorCaption": ""
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{74946827-37a0-11d2-a273-00c04f8ef4ff}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{5a4e9529-b6a0-46b5-be4f-0f0b239bc0eb}"
             },
             {
               "$type": "Document",
@@ -74,22 +58,9 @@
               "RelativeDocumentMoniker": "Service\\Doctor_manager\\DoctorService.cs",
               "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Service\\Doctor_manager\\DoctorService.cs",
               "RelativeToolTip": "Service\\Doctor_manager\\DoctorService.cs",
-              "ViewState": "AgIAANoBAAAAAAAAAAAqwP8BAAAXAAAAAAAAAA==",
+              "ViewState": "AgIAAL8CAAAAAAAAAAAwwOQCAAA5AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-12T06:29:43.622Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "DoctorController.cs",
-              "DocumentMoniker": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Doctor_manager\\DoctorController.cs",
-              "RelativeDocumentMoniker": "Controllers\\Doctor_manager\\DoctorController.cs",
-              "ToolTip": "D:\\Projects\\Back End\\CHC-Pharmacy-Healthcare-API\\Controllers\\Doctor_manager\\DoctorController.cs",
-              "RelativeToolTip": "Controllers\\Doctor_manager\\DoctorController.cs",
-              "ViewState": "AgIAABMAAAAAAAAAAAAgwFEAAAAsAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-12T06:29:32.8Z",
+              "WhenOpened": "2026-02-12T07:21:14.501Z",
               "EditorCaption": ""
             }
           ]
