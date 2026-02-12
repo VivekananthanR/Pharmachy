@@ -11417,6 +11417,34 @@
             "type": "string",
             "nullable": true
           },
+          "modified_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "modified_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_approve_status": {
+            "type": "string",
+            "nullable": true
+          },
           "main_sub_category": {
             "type": "array",
             "items": {

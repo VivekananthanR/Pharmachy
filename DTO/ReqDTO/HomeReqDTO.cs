@@ -290,19 +290,6 @@ namespace chc_pharma_API.DTO.ReqDTO
                       AND main.sub_category_title_id = @sub_category_title_id
                       AND main.main_sub_category_id IS NULL
 
- -- changes here: if main category filter is applied, it decides which main categories to show; if not applied, show all main categories
-
-AND (
-    @main_sub_category_id IS NULL OR main.sub_category_id IN (
-        SELECT TRY_CAST(value AS BIGINT)
-        FROM STRING_SPLIT(@main_sub_category_id, ',')
-        WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-    )
-)
-
-
-
-
                     GROUP BY main.sub_category_id, main.label_name
                     HAVING COUNT(DISTINCT p.ProductCode) > 0
                     ORDER BY main.label_name;";
