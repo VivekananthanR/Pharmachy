@@ -192,7 +192,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? MRP { get; set; }
         public double? SalesPrice { get; set; }
 
-        public long? product_combination_id { get; set; }
+        //public long? product_combination_id { get; set; }
         public string dose { get; set; }
         public long? combination_id { get; set; }
         public string combination_name { get; set; }
@@ -205,34 +205,111 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string variants_select()
         {
             return $@"
-                    SELECT DISTINCT
-                        a.combination_id,
-                        a.dose,
+                    ;WITH base_set AS (
+                        SELECT pc.combination_id, pc.dose
+                        FROM {Tbl.product_combinations} pc
+                        WHERE pc.ProductCode = @ProductCode
+                          AND pc.is_active = 1
+                    ),
+                    base_cnt AS (
+                        SELECT COUNT(1) AS cnt FROM base_set
+                    ),
+                    candidate_products AS (
+                        SELECT pc.ProductCode
+                        FROM {Tbl.product_combinations} pc
+                        WHERE pc.is_active = 1
+                          AND pc.ProductCode <> @ProductCode
+                        GROUP BY pc.ProductCode
+                        HAVING COUNT(1) = (SELECT cnt FROM base_cnt)
+
+                           AND NOT EXISTS (
+                                (SELECT combination_id, dose FROM base_set)
+                                EXCEPT
+                                (SELECT combination_id, dose
+                                 FROM {Tbl.product_combinations}
+                                 WHERE ProductCode = pc.ProductCode AND is_active = 1)
+                           )
+
+                           AND NOT EXISTS (
+                                (SELECT combination_id, dose
+                                 FROM {Tbl.product_combinations}
+                                 WHERE ProductCode = pc.ProductCode AND is_active = 1)
+                                EXCEPT
+                                (SELECT combination_id, dose FROM base_set)
+                           )
+                    )
+
+                    SELECT
                         b.ProductCode,
                         b.ProductName,
                         b.ManufacturerName,
                         b.MRP,
                         b.SalesPrice,
-                        c.combination_name
-                    FROM {Tbl.product_combinations} a
 
+                        pc.dose,
+                        pc.combination_id,
+                        c.combination_name
+
+                        -- If you add property in DTO, you can also return full combination string:
+                        -- , comb.combination AS combination
+
+                    FROM candidate_products cp
                     INNER JOIN {Tbl.product} b
-                        ON a.ProductCode = b.ProductCode
+                        ON b.ProductCode = cp.ProductCode
                        AND b.is_active = 1
 
+                    INNER JOIN {Tbl.product_combinations} pc
+                        ON pc.ProductCode = b.ProductCode
+                       AND pc.is_active = 1
+
                     LEFT JOIN {Tbl.combination} c
-                        ON a.combination_id = c.combination_id
+                        ON c.combination_id = pc.combination_id
 
-                    WHERE a.ProductCode <> @ProductCode
+                    -- Optional: full string per product
+                    -- OUTER APPLY (
+                    --     SELECT STRING_AGG(CONCAT(c2.combination_name, ' (', pc2.dose, ')'), ' + ') AS combination
+                    --     FROM {Tbl.product_combinations} pc2
+                    --     LEFT JOIN {Tbl.combination} c2 ON c2.combination_id = pc2.combination_id
+                    --     WHERE pc2.ProductCode = b.ProductCode
+                    --       AND pc2.is_active = 1
+                    -- ) comb
 
-                      AND EXISTS (
-                          SELECT 1
-                          FROM {Tbl.product_combinations} base
-                          WHERE base.ProductCode = @ProductCode
-                            AND base.combination_id = a.combination_id
-                            AND base.dose = a.dose
-                      );";
+                    ORDER BY b.ProductName, pc.combination_id, pc.dose;";
         }
+
+
+
+        //internal static string variants_select()
+        //{
+        //    return $@"
+        //            SELECT DISTINCT
+        //                a.combination_id,
+        //                a.dose,
+        //                b.ProductCode,
+        //                b.ProductName,
+        //                b.ManufacturerName,
+        //                b.MRP,
+        //                b.SalesPrice,
+        //                c.combination_name
+        //            FROM {Tbl.product_combinations} a
+
+        //            INNER JOIN {Tbl.product} b
+        //                ON a.ProductCode = b.ProductCode
+        //               AND b.is_active = 1
+
+        //            LEFT JOIN {Tbl.combination} c
+        //                ON a.combination_id = c.combination_id
+
+        //            WHERE a.ProductCode <> @ProductCode
+
+        //              AND EXISTS (
+        //                  SELECT 1
+        //                  FROM {Tbl.product_combinations} base
+        //                  WHERE base.ProductCode = @ProductCode
+        //                    AND base.combination_id = a.combination_id
+        //                    AND base.dose = a.dose
+        //              );";
+        //}
 
 
         #endregion 
@@ -246,6 +323,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
         public double? MRP { get; set; }
+        public string combination_id { get; set; }
+        public string combination_name { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
 
@@ -255,57 +334,47 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string related_products_select()
         {
             return $@"  WITH SelectedComb AS (
-                        SELECT DISTINCT combination_id
-                        FROM {Tbl.product_combinations}
-                        WHERE ProductCode = @ProductCode
-                    ),
-                    SelectedCount AS (
-                        SELECT COUNT(*) AS cnt FROM SelectedComb
-                    ),
-                    ProductMatchComb AS (
-                        SELECT pc.ProductCode, pc.combination_id
-                        FROM {Tbl.product_combinations} pc
-                        INNER JOIN SelectedComb sc
-                            ON pc.combination_id = sc.combination_id
-                    )
-                    SELECT TOP 15
-                        b.ProductCode,
-                        b.ProductName,
-                        b.ManufacturerName,
-                        b.SalesPrice,
-                        b.MRP,
-                        c.img_name
-                    FROM {Tbl.product} b
-                    INNER JOIN ProductMatchComb pmc
-                        ON b.ProductCode = pmc.ProductCode
-                    LEFT JOIN {Tbl.product_img} c
-                        ON b.ProductCode = c.ProductCode
-                        AND c.priority = 1
-                    CROSS JOIN SelectedCount sc
-                    WHERE b.is_active = 1
-                      AND b.ProductCode <> @ProductCode
-                    GROUP BY
-                        b.ProductCode,
-                        b.ProductName,
-                        b.ManufacturerName,
-                        b.SalesPrice,
-                        b.MRP,
-                        c.img_name,
-                        sc.cnt
-                    HAVING
-                       
-                        COUNT(DISTINCT pmc.combination_id) = sc.cnt
-                       
-                        AND (
-                            SELECT COUNT(DISTINCT pc2.combination_id)
-                            FROM {Tbl.product_combinations} pc2
-                            WHERE pc2.ProductCode = b.ProductCode
-                        ) = sc.cnt
-                    ORDER BY b.ProductCode DESC;
-                    ";
-
+                SELECT DISTINCT combination_id
+                FROM {Tbl.product_combinations}
+                WHERE ProductCode = @ProductCode
+            ),
+            ProductMatchComb AS (
+                SELECT DISTINCT pc.ProductCode
+                FROM {Tbl.product_combinations} pc
+                INNER JOIN SelectedComb sc
+                    ON pc.combination_id = sc.combination_id
+            )
+            SELECT TOP 15
+                b.ProductCode,
+                b.ProductName,
+                b.ManufacturerName,
+                b.SalesPrice,
+                b.MRP,
+                c.img_name,
+                STRING_AGG(CAST(pc2.combination_id AS VARCHAR), ',') AS combination_id,
+                STRING_AGG(cb.combination_name, ',') AS combination_name
+            FROM {Tbl.product} b
+            INNER JOIN ProductMatchComb pmc
+                ON b.ProductCode = pmc.ProductCode
+            LEFT JOIN {Tbl.product_img} c
+                ON b.ProductCode = c.ProductCode
+                AND c.priority = 1
+            LEFT JOIN {Tbl.product_combinations} pc2
+                ON b.ProductCode = pc2.ProductCode
+            LEFT JOIN {Tbl.combination} cb
+                ON pc2.combination_id = cb.combination_id
+            WHERE b.is_active = 1
+              AND b.ProductCode <> @ProductCode
+            GROUP BY
+                b.ProductCode,
+                b.ProductName,
+                b.ManufacturerName,
+                b.SalesPrice,
+                b.MRP,
+                c.img_name
+            ORDER BY b.ProductCode DESC;
+            ";
         }
-
         #endregion
     }
     //recently viewed product req and res
@@ -347,6 +416,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         WHERE rv.patient_id = @patient_id
                           AND rv.is_active = 1
                           AND p.is_active = 1
+                          AND (@ProductCode IS NULL OR rv.ProductCode <> @ProductCode)
                         ORDER BY rv.viewed_datetime DESC";
 
         }

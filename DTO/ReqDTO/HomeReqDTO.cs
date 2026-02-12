@@ -197,6 +197,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? sub_category_id { get; set; }
         public string? dosage_id { get; set; }
         public string? manufacturerName { get; set; }
+
+        // Price Range
+        public decimal? min_price { get; set; }
+        public decimal? max_price { get; set; }
     }
 
     public class SubCategoryFilterDTO
@@ -286,8 +290,18 @@ namespace chc_pharma_API.DTO.ReqDTO
                       AND main.sub_category_title_id = @sub_category_title_id
                       AND main.main_sub_category_id IS NULL
 
-                      -- ✅ SKIP: dosage, manufacturer (so main counts won't jump)
-                      -- ✅ SKIP: main_sub_category_id as a filter (self-filter skip)
+ -- changes here: if main category filter is applied, it decides which main categories to show; if not applied, show all main categories
+
+AND (
+    @main_sub_category_id IS NULL OR main.sub_category_id IN (
+        SELECT TRY_CAST(value AS BIGINT)
+        FROM STRING_SPLIT(@main_sub_category_id, ',')
+        WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
+    )
+)
+
+
+
 
                     GROUP BY main.sub_category_id, main.label_name
                     HAVING COUNT(DISTINCT p.ProductCode) > 0
@@ -345,6 +359,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                                        FROM STRING_SPLIT(@manufacturerName, '|')
                                    )
                                  )
+
+
+AND (
+            (@min_price IS NULL OR p.SalesPrice >= @min_price)
+        AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+          )
+
+
                        )
 
                        SELECT
@@ -440,6 +462,12 @@ namespace chc_pharma_API.DTO.ReqDTO
                 )
               )
 
+
+AND (
+            (@min_price IS NULL OR p.SalesPrice >= @min_price)
+        AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+    )
+
           -- ❌ SKIP dosage filter here (so dosages list updates based on other selections)
     )
     SELECT
@@ -520,6 +548,10 @@ namespace chc_pharma_API.DTO.ReqDTO
                                     WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
                                 )
                               )
+AND (
+            (@min_price IS NULL OR p.SalesPrice >= @min_price)
+        AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+    )
                           -- ❌ SKIP manufacturer filter here
                     )
                     SELECT
@@ -765,6 +797,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? sub_category_id { get; set; }
         public string? dosage_id { get; set; }
         public string? manufacturer_names { get; set; }
+        // Price Range
+        public decimal? min_price { get; set; }
+        public decimal? max_price { get; set; }
 
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
@@ -835,7 +870,13 @@ namespace chc_pharma_API.DTO.ReqDTO
                                 FROM STRING_SPLIT(@manufacturer_names, '|')
                             )
                         )
-                        ";
+AND (
+      @min_price IS NULL OR F.SalesPrice >= @min_price
+    )
+AND (
+      @max_price IS NULL OR F.SalesPrice <= @max_price
+    )
+ ";
 
             return $@"
                         /* ✅ totalCount (unique products) */
@@ -1219,80 +1260,226 @@ ORDER BY a.ProductCode ASC";
         public string orderBy { get; set; }
 
         #region query
+
         internal static string product_select(GetProductListReqDTO obj)
         {
-            string condition = $@" (@ProductId = 0 OR a.ProductId = @ProductId)
-                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
-                                AND (@ProductName IS NULL OR a.ProductName LIKE '%'+@ProductName+'%')
-                                AND (@category_id = 0 OR a.category_id = @category_id)
-                                AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
-                                AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
+            string condition = $@"
+        (@ProductId = 0 OR a.ProductId = @ProductId)
+        AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+        AND (@ProductName IS NULL OR a.ProductName LIKE '%'+@ProductName+'%')
+        AND (@category_id = 0 OR a.category_id = @category_id)
+        AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
+        AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))
+        AND a.is_active = 1";
 
+            string query = $@"
+        -- ✅ Total Count
+        SELECT COUNT(1) AS totalRecord
+        FROM {Tbl.product} AS a
+        WHERE {condition};
 
+        -- ✅ Product List
+        SELECT
+            a.ProductId,
+            a.ProductCode,
+            a.ProductName,
+            a.ProductFullName,
+            a.AlternateProductCode,
+            a.UnitDescription,
+            a.EANCode,
+            a.SeasonCode,
+            a.SeasonDescription,
+            a.ColorCode,
+            a.ColorName,
+            a.SizeCode,
+            a.SizeDescription,
+            a.ToonLabelCode,
+            a.ToonLabelDescription,
+            a.ManufacturerCode,
+            a.ManufacturerCountryCode,
+            a.ManufacturerName,
+            a.ManufacturerCountryName,
+            a.DepartmentCode,
+            a.DepartmentName,
+            a.DeptAltCode,
+            a.DeptShortName,
+            a.ClassCode,
+            a.ClassName,
+            a.category_id,
+            a.ClassShortName,
+            a.SubClassCode,
+            a.SubClassName,
+            a.sub_category_id,
+            a.SubClassShortName,
+            a.BrandCode,
+            a.BrandName,
+            a.AlternateBrandCode,
+            a.BrandShortName,
+            a.ArticleCode,
+            a.ArticleDescription,
+            a.ArticleNumber,
+            a.HSNCode,
+            a.HSNDescription,
+            a.EffectiveTaxPercentage,
+            a.CentralSalesTax,
+            a.LocalSalesTax,
+            a.TaxDescription,
+            a.SalesPrice,
+            a.MRP,
+            a.ActiveStatus,
+            a.CreatedOn,
+            a.ModifiedOn,
+            a.TaxCategoryCode,
+            a.WebActiveStatus,
+            a.SaleUnit,
+            a.PurchaseUnit,
+            a.ScheduleCode,
+            a.ScheduleTypeCode,
+            a.ScheduleTypeDescription,
+            a.CombinationCode,
+            a.CombinationName,
+            a.PackageInformation,
+            a.HasMultipleUnits,
+            a.PriceUOMCode,
+            a.PriceUOMDescription,
+            a.StockUOMCode,
+            a.UOMDescription,
+            a.WebSalesPrice,
+            a.WebMRP,
+            a.ProtectedProduct,
+            a.DefaultDiscountPercentage,
+            a.LastModifiedOn,
+            a.PerUnitSalesPrice,
+            a.description,
+            a.is_active,
+            a.with_prescription,
 
-            string query = $@"SELECT COUNT(1) AS totalRecord 
+            u.uom_id,
+            u.uom_name,
 
-                      FROM {Tbl.product} AS a
+            s.sale_unit_id,
+            s.sale_unit_name,
+            s.unit_short_name,
 
-                        left join {Tbl.uom} as u on a.uom_id = u.uom_id 
-                        left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
-                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                      
-                       
-                       
-                      WHERE {condition};          
+            d.dosage_id,
+            d.dosage_name,
 
-                        select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
-                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
-                        a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
-                        SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
-                        a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
-                        a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
-                        a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
-                        a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,
-                        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination,
+            comb.combination AS combination,
 
-                        rv.avg_rating AS avg_rating,
-                        ISNULL(rv.review_count,0) AS review_count
+            rv.avg_rating AS avg_rating,
+            ISNULL(rv.review_count, 0) AS review_count
 
+        FROM {Tbl.product} AS a
+        LEFT JOIN {Tbl.uom} u
+            ON a.uom_id = u.uom_id
+        LEFT JOIN {Tbl.sale_unit} s
+            ON a.sale_unit_id = s.sale_unit_id
+        LEFT JOIN {Tbl.dosage} d
+            ON d.dosage_id = a.dosage_id
 
+        -- ✅ Combination string (fixes dose mismatch)
+        OUTER APPLY (
+            SELECT
+                STRING_AGG(CONCAT(c.combination_name, ' (', pc.dose, ')'), ' + ') AS combination
+            FROM {Tbl.product_combinations} pc
+            LEFT JOIN {Tbl.combination} c
+                ON c.combination_id = pc.combination_id
+            WHERE pc.ProductCode = a.ProductCode
+              AND pc.is_active = 1
+        ) comb
 
-                      FROM {Tbl.product} AS a
+        -- ✅ Rating + Review Count
+        OUTER APPLY (
+            SELECT
+                AVG(CAST(r.product_ratings AS FLOAT)) AS avg_rating,
+                COUNT(1) AS review_count
+            FROM {Tbl.product_order_review} r
+            WHERE r.ProductCode = a.ProductCode
+              AND r.is_active = 1
+        ) rv
 
-                        left join {Tbl.uom} as u on a.uom_id = u.uom_id 
-                        left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
-                        left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                
-                        left JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
-                        left JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
-                       
-                        OUTER APPLY (
-                            SELECT
-                                AVG(CAST(r.product_ratings AS FLOAT)) AS avg_rating,
-                                COUNT(1) AS review_count
-                            FROM {Tbl.product_order_review} r
-                            WHERE r.ProductCode = a.ProductCode
-                              AND r.is_active = 1
-                        ) rv
+        WHERE {condition}
+        ORDER BY {obj.sortColumn} {obj.orderBy}";
 
-                        WHERE {condition}
-
-
-                        GROUP BY
-                        a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
-                        a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
-                        a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
-                        SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
-                        a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
-                        a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
-                        a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
-                        a.description, a.is_active, a.with_prescription,
-                        u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,avg_rating,review_count
-
-                        ORDER BY {obj.sortColumn} {obj.orderBy}";
-
-            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
-
+            return query + ((obj.pageSize == 0) ? ";" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;");
         }
+
+
+
+        //internal static string product_select(GetProductListReqDTO obj)
+        //{
+        //    string condition = $@" (@ProductId = 0 OR a.ProductId = @ProductId)
+        //                        AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+        //                        AND (@ProductName IS NULL OR a.ProductName LIKE '%'+@ProductName+'%')
+        //                        AND (@category_id = 0 OR a.category_id = @category_id)
+        //                        AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
+        //                        AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))";
+
+
+
+        //    string query = $@"SELECT COUNT(1) AS totalRecord 
+
+        //              FROM {Tbl.product} AS a
+
+        //                left join {Tbl.uom} as u on a.uom_id = u.uom_id 
+        //                left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
+        //                left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                      
+
+
+        //              WHERE {condition};          
+
+        //                select  a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
+        //                a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
+        //                a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
+        //                SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+        //                a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+        //                a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
+        //                a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
+        //                a.description, a.is_active, a.with_prescription,
+        //                u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,
+        //                STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination,
+
+        //                rv.avg_rating AS avg_rating,
+        //                ISNULL(rv.review_count,0) AS review_count
+
+
+
+        //              FROM {Tbl.product} AS a
+
+        //                left join {Tbl.uom} as u on a.uom_id = u.uom_id 
+        //                left join {Tbl.sale_unit} as s on a.sale_unit_id = s.sale_unit_id
+        //                left join {Tbl.dosage} as d on d.dosage_id = a.dosage_id                
+        //                left JOIN {Tbl.product_combinations} pc ON pc.ProductCode = a.ProductCode AND pc.is_active = 1
+        //                left JOIN {Tbl.combination} c ON c.combination_id = pc.combination_id
+
+        //                OUTER APPLY (
+        //                    SELECT
+        //                        AVG(CAST(r.product_ratings AS FLOAT)) AS avg_rating,
+        //                        COUNT(1) AS review_count
+        //                    FROM {Tbl.product_order_review} r
+        //                    WHERE r.ProductCode = a.ProductCode
+        //                      AND r.is_active = 1
+        //                ) rv
+
+        //                WHERE {condition}
+
+
+        //                GROUP BY
+        //                a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName, a.AlternateProductCode, a.UnitDescription, a.EANCode, a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName, 
+        //                a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription, a.ManufacturerCode, a.ManufacturerCountryCode,a.ManufacturerName, a.ManufacturerCountryName,
+        //                a.DepartmentCode, a.DepartmentName, a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName, a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName, a.sub_category_id, 
+        //                SubClassShortName, BrandCode, BrandName, AlternateBrandCode, BrandShortName, ArticleCode, ArticleDescription, ArticleNumber, HSNCode, HSNDescription, 
+        //                a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus, a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+        //                a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode, a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName, a.PackageInformation, a.HasMultipleUnits, 
+        //                a.PriceUOMCode, a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription, a.WebSalesPrice, a.WebMRP, a.ProtectedProduct, a.DefaultDiscountPercentage, a.LastModifiedOn,a.PerUnitSalesPrice ,
+        //                a.description, a.is_active, a.with_prescription,
+        //                u.uom_id, u.uom_name, s.sale_unit_id, s.sale_unit_name, s.unit_short_name, d.dosage_id, d.dosage_name,avg_rating,review_count
+
+        //                ORDER BY {obj.sortColumn} {obj.orderBy}";
+
+        //    return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+
+        //}
 
 
         internal static string product_select()
