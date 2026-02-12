@@ -11417,6 +11417,34 @@
             "type": "string",
             "nullable": true
           },
+          "modified_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "modified_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_approve_status": {
+            "type": "string",
+            "nullable": true
+          },
           "main_sub_category": {
             "type": "array",
             "items": {
@@ -14107,6 +14135,22 @@
             "format": "int64",
             "nullable": true
           },
+          "specialty_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
           "specialty_type_id": {
             "type": "integer",
             "format": "int64",
@@ -14125,11 +14169,20 @@
             "type": "string",
             "nullable": true
           },
-          "doctor_Physiotheraphy_Trans_ReqDTOs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Doctor_physiotheraphy_trans_ReqDTO"
-            },
+          "specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_types": {
+            "type": "string",
             "nullable": true
           },
           "gu_id": {
@@ -14291,27 +14344,6 @@
             "items": {
               "$ref": "#/components/schemas/DoctorAvailableReqDTO"
             },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "Doctor_physiotheraphy_trans_ReqDTO": {
-        "type": "object",
-        "properties": {
-          "doctor_physiotheraphy_trans_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "doctors_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "physiotherapy_specialty_type_id": {
-            "type": "integer",
-            "format": "int64",
             "nullable": true
           }
         },
