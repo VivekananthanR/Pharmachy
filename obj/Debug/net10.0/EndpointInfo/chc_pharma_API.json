@@ -16717,6 +16717,10 @@
             "type": "boolean",
             "nullable": true
           },
+          "sale_eligible": {
+            "type": "string",
+            "nullable": true
+          },
           "uom_id": {
             "type": "integer",
             "format": "int64",

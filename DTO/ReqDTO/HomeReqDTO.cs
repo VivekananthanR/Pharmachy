@@ -1353,6 +1353,7 @@ ORDER BY a.ProductCode ASC";
             a.description,
             a.is_active,
             a.with_prescription,
+            a.sale_eligible,
 
             u.uom_id,
             u.uom_name,

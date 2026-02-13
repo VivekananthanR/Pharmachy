@@ -96,3 +96,86 @@ Error Number:208,State:1,Class:16
    at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 735
 ClientConnectionId:d16a055e-8dd6-44b4-a5c3-93f79e881ae9
 Error Number:208,State:1,Class:16
+2026-02-12 18:31:23.286 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 709
+ClientConnectionId:0b86742d-4f51-4aee-9aab-69495cad45a7
+Error Number:207,State:1,Class:16
+2026-02-12 18:33:00.623 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 709
+ClientConnectionId:d4d40e0a-45e0-4e6e-91a5-f82a70f02884
+Error Number:207,State:1,Class:16
+2026-02-12 18:33:03.061 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+Invalid column name 'is_active'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 709
+ClientConnectionId:d4d40e0a-45e0-4e6e-91a5-f82a70f02884
+Error Number:207,State:1,Class:16
+2026-02-12 18:33:27.330 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near ','.
+Incorrect syntax near 'spec'.
+Incorrect syntax near 'physio_spec'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 709
+ClientConnectionId:ffdfd4cf-6aaf-4a02-a5e5-a227bf6e73eb
+Error Number:102,State:1,Class:15
+2026-02-12 18:44:19.677 +05:30 [ERR] (New Error) => Object = {"doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"consult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@specialty_type_id".
+Must declare the scalar variable "@specialty_type_id".
+Must declare the scalar variable "@specialty_type".
+Must declare the scalar variable "@physiotherapy_specialty_type_id".
+Must declare the scalar variable "@physiotherapy_specialty_type".
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 709
+ClientConnectionId:49172fd4-f6bc-4075-8f35-a8d3193843bb
+Error Number:137,State:2,Class:15

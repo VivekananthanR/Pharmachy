@@ -1,0 +1,52 @@
+2026-02-13 10:19:31.324 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '@main_sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near '@main_sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:31649906-776d-466f-967f-a3545e24d45c
+Error Number:102,State:1,Class:15
+2026-02-13 10:20:38.473 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '@sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near '@sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:da3ba942-1d34-43c6-9ac2-2abcdbe97898
+Error Number:102,State:1,Class:15

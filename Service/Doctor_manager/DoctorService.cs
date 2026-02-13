@@ -339,8 +339,8 @@ namespace chc_pharma_API.Service.Doctor_manager
 
                 if (obj.doctors_id == 0)
                 {
-                    if (obj.specialty_type_id.HasValue && obj.specialty_type_id == 0)
-                        obj.specialty_type_id = null;
+                    //if (obj.specialty_type_ids && obj.specialty_type_ids == 0)
+                    //    obj.specialty_type_ids = null;
 
                     query = DoctorReqDTO.doctors_insert();
 
@@ -362,8 +362,8 @@ namespace chc_pharma_API.Service.Doctor_manager
                 }
                 else
                 {
-                    if (obj.specialty_type_id <= 0)
-                        obj.specialty_type_id = null;
+                    //if (obj.specialty_type_id <= 0)
+                    //    obj.specialty_type_id = null;
 
                     query = DoctorReqDTO.doctors_update();
 
@@ -704,35 +704,13 @@ namespace chc_pharma_API.Service.Doctor_manager
         {
             try
             {
+                // Make sure filter parameters are null if not provided
+                if (obj.specialty_type_id == 0) obj.specialty_type_id = null;
+                if (obj.physiotherapy_specialty_type_id == 0) obj.physiotherapy_specialty_type_id = null;
+
                 string query = DoctorReqDTO.doctors_select();
-
-
-                //var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
-
-                //string transQuery = Doctor_physiotheraphy_trans_ReqDTO.select_all();
-                //var transList = (await _dp .SelectQuery<Doctor_physiotheraphy_trans_ReqDTO>(transQuery, null, Ecom_db)) .ToList();
-
-                //if (data != null && data.Any())
-                //{
-                //    DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
-
-                //    foreach (var d in data)
-                //    {
-                //        d.doctor_Physiotheraphy_Trans_ReqDTOs = transList.Where(t => t.doctors_id == d.doctors_id).ToList();
-
-                //        reqObj.doctors_id = d.doctors_id;
-                //        d.doctorAvailableList =
-                //            await GetDoctorAvailableDayArray(reqObj);
-
-                //        d.consult_type =
-                //            (await _consultationService.GetConsultTypeArray())
-                //                .Where(a => a.consult_type_id == d.consult_type_id)
-                //                .Select(a => a.constult_type)
-                //                .FirstOrDefault();
-                //    }
-                //}
-
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
+
                 if (data != null && data.Count() > 0)
                 {
                     DoctorAvailableReqDTO reqObj = new DoctorAvailableReqDTO();
@@ -740,10 +718,26 @@ namespace chc_pharma_API.Service.Doctor_manager
                     {
                         reqObj.doctors_id = d.doctors_id;
                         d.doctorAvailableList = await GetDoctorAvailableDayArray(reqObj);
-
                         d.consult_type = (await _consultationService.GetConsultTypeArray())
                                             .Where(a => a.consult_type_id == d.consult_type_id)
                                             .Select(a => a.constult_type).FirstOrDefault();
+
+                        //  Convert string to List if needed for frontend
+                        if (!string.IsNullOrWhiteSpace(d.specialty_type_ids_str))
+                        {
+                            d.specialty_type_ids = d.specialty_type_ids_str
+                                .Split(',')
+                                .Select(x => long.Parse(x.Trim()))
+                                .ToList();
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(d.physiotherapy_specialty_type_ids_str))
+                        {
+                            d.physiotherapy_specialty_type_ids = d.physiotherapy_specialty_type_ids_str
+                                .Split(',')
+                                .Select(x => long.Parse(x.Trim()))
+                                .ToList();
+                        }
                     }
                 }
                 return data;
