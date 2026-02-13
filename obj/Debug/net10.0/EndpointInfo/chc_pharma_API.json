@@ -6143,6 +6143,54 @@
         }
       }
     },
+    "/api/Home/Add_and_Update_Product_Approve_Master": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/Add_and_Update_suppliers_mast": {
       "post": {
         "tags": [
@@ -11309,6 +11357,38 @@
           "deleted_datetime": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Add_and_Update_Product_Approve_MasterReqDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_approve_status": {
+            "type": "string",
             "nullable": true
           },
           "is_active": {

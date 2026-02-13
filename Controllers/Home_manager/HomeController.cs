@@ -263,6 +263,18 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
+
+        #region HttpPost=api/Home/Add_and_Update_Product_Approve_Master
+        [HttpPost("Add_and_Update_Product_Approve_Master"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Approve_Master([FromHeader] string Authorization, Add_and_Update_Product_Approve_MasterReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.approved_by = claimResult.id;
+            return await _homeService.Add_and_Update_Product_Approve_Master(obj);
+        }
+        #endregion
+
+
         #region HttpPost=api/Home/Add_and_Update_suppliers_mast
         [HttpPost("Add_and_Update_suppliers_mast"), Authorize]
         public async Task<ActionResult<ResponseDTO>> Add_and_Update_suppliers_mast([FromHeader] string Authorization, Add_and_Update_suppliers_mastReqDTO obj)
