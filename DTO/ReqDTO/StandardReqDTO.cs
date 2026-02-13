@@ -100,6 +100,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool? is_active { get; set; }
         public bool? with_prescription { get; set; }
 
+        public string sale_eligible { get; set; }
+
         public long? uom_id { get; set;}
         public string uom_name { get; set; }
         public long? sale_unit_id { get; set; }

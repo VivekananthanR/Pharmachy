@@ -1,34 +1,52 @@
-2026-02-13 11:03:49.462 +05:30 [ERR] (New Error) => Object = {"ProductCode":1,"approved_by":3,"approved_datetime":null,"remarks":"dsdfdfgg","product_approve_status":"Rejected to live","is_active":false,"$type":"Add_and_Update_Product_Approve_MasterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): String or binary data would be truncated.
-The statement has been terminated.
-   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
-   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
-   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
-   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
-   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
-   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
-   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
-   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
-   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+2026-02-13 10:19:31.324 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '@main_sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near '@main_sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
 --- End of stack trace from previous location ---
-   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
-   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
-   at chc_pharma_API.Service.Home_manager.HomeService.Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 1517
-ClientConnectionId:04ebba4a-be53-43d2-b5b9-3f844dc84cf8
-Error Number:8152,State:30,Class:16
-2026-02-13 11:12:02.647 +05:30 [ERR] (New Error) => Object = {"ProductCode":1,"approved_by":3,"approved_datetime":null,"remarks":"dsdfdfgg","product_approve_status":"Rejected to live","is_active":false,"$type":"Add_and_Update_Product_Approve_MasterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): String or binary data would be truncated.
-The statement has been terminated.
-   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
-   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
-   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
-   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
-   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
-   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
-   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
-   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
-   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
 --- End of stack trace from previous location ---
-   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
-   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
-   at chc_pharma_API.Service.Home_manager.HomeService.Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 1517
-ClientConnectionId:04ebba4a-be53-43d2-b5b9-3f844dc84cf8
-Error Number:8152,State:30,Class:16
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:31649906-776d-466f-967f-a3545e24d45c
+Error Number:102,State:1,Class:15
+2026-02-13 10:20:38.473 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[0],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":null,"sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '@sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near '@sub_category_id'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
+ClientConnectionId:da3ba942-1d34-43c6-9ac2-2abcdbe97898
+Error Number:102,State:1,Class:15
