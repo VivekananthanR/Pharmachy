@@ -562,6 +562,7 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
+
                 query = Get_Product_List_Master_ResDTO.product_select(obj);
                 var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query, obj, connectionString: Ecom_db);
                 if (data != null && data.Any())
@@ -1194,6 +1195,7 @@ namespace chc_pharma_API.Service.Home_manager
                     // ========== UPDATE OPERATION ==========
 
                     // 1. Update Product
+
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1494,6 +1496,37 @@ namespace chc_pharma_API.Service.Home_manager
             await AddUpdateProductImg(pir_list);
 
             return true;
+        }
+
+        public async Task<ResponseDTO> Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj.product_approve_status == "Product live")
+                {
+                    obj.is_active = true;
+                    ErrorMessage = "Product Approved";
+                }
+                else
+                {
+                    obj.is_active = false ;
+                    ErrorMessage = "Product Rejected";
+                }
+
+                query = Add_and_Update_Product_Approve_MasterReqDTO.update();
+                await _dp.Execute(query, obj, Ecom_db);
+
+                return new ResponseDTO(true, ErrorMessage);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
         public async Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj)

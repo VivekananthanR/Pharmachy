@@ -40,6 +40,7 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetSettings();
         Task<ResponseDTO> RemoveSettings(AddandUpdateSettingsReqDTO obj);
         Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj);
+        Task<ResponseDTO> Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj);
         Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj);
         Task<ResponseDTO> Get_Suppliers_mast();
         Task<ResponseDTO> Add_and_Update_customer_communication(Add_and_Update_customer_communicationReqDTO obj);

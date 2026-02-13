@@ -1166,7 +1166,12 @@ GROUP BY
     a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.SaleUnit, 
     a.SalesPrice, a.MRP, a.CombinationCode, a.CombinationName, a.PurchaseUnit, 
     a.PerUnitSalesPrice, a.DefaultDiscountPercentage, a.created_datetime, 
-    a.description, a.is_active,a.sale_unit_id,e.sale_unit_name,a.uom_id,d.uom_name, a.dosage_id,f.dosage_name,  a.class_name, a.with_prescription, a.sale_eligible
+    a.description, a.is_active,a.sale_unit_id,e.sale_unit_name,a.uom_id,d.uom_name, a.dosage_id,f.dosage_name,  a.class_name, a.with_prescription,a.modified_by,
+    a.modified_datetime,
+    a.approved_by,
+    a.approved_datetime,
+    a.remarks,
+    a.product_approve_status, a.sale_eligible
 ORDER BY a.ProductCode ASC";
 
             // Add pagination if needed
@@ -1629,6 +1634,34 @@ LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
 
         #endregion
     }
+
+
+    public class Add_and_Update_Product_Approve_MasterReqDTO
+    {
+        public long ProductCode { get; set; }
+        public long? approved_by { get; set; } 
+        public DateTime? approved_datetime { get; set; } 
+        public string remarks { get; set; } 
+        public string product_approve_status { get; set; }
+        public bool? is_active { get; set; }
+
+        #region Query
+
+        internal static string update()
+        {
+            return $@"UPDATE {Tbl.product} 
+                    SET approved_by = @approved_by, approved_datetime = GETDATE(),  remarks = @remarks, product_approve_status = @product_approve_status, is_active = @is_active
+                    WHERE ProductCode = @ProductCode;"; 
+        }
+
+        #endregion
+
+
+
+
+    }
+
+
 
     public class Add_and_Update_Product_MasterReqDTO
     {

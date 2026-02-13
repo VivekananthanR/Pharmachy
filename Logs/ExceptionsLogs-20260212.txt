@@ -96,3 +96,16 @@ Error Number:208,State:1,Class:16
    at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 735
 ClientConnectionId:d16a055e-8dd6-44b4-a5c3-93f79e881ae9
 Error Number:208,State:1,Class:16
+2026-02-12 16:33:31.478 +05:30 [ERR] (New Error) => Object = {"ProductCode":0,"ProductName":null,"ManufacturerName":null,"imageStatus":"both","subCategoryStatus":"both","pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"productCode","orderBy":"asc","$type":"Get_Product_List_Master_ReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_product.modified_by' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj) in D:\Projects\API\Git Hub\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 566
+ClientConnectionId:ac2ac12b-a286-434e-8e37-74888b13bdb5
+Error Number:8120,State:1,Class:16
