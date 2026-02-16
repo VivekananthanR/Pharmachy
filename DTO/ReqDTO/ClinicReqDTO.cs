@@ -752,6 +752,7 @@ WHERE a.is_active = 1
         public string crm_remarks { get; set; }
         public string recived_remarks { get; set; }
         public long? main_commitment_id { get; set; }
+        public DateTime? patient_recived_datetime { get; set; }
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
 
@@ -764,7 +765,7 @@ WHERE a.is_active = 1
                     a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
-                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type ,
+                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type , a.patient_recived_datetime,
                      a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime, a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.received_clinic_id,
                     b.patient_name, b.gu_id as patient_gu_id,
                     c.delivery_id,
@@ -1023,7 +1024,7 @@ WHERE a.is_active = 1
                     a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.commitment_type, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
                     a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
-                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks,
+                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.patient_recived_datetime,
                     a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
                     b.patient_name,                    
                     d.clinic_name, d.area_name

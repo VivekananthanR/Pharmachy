@@ -1518,7 +1518,7 @@ namespace chc_pharma_API.Service.Home_manager
                 query = Add_and_Update_Product_Approve_MasterReqDTO.update();
                 await _dp.Execute(query, obj, Ecom_db);
 
-                return new ResponseDTO(true, ErrorMessage);
+                return new ResponseDTO(true, ErrorMessage); 
 
             }
             catch (Exception ex)
