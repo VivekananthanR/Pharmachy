@@ -728,7 +728,7 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
 
-                // Convert lists to CSV strings for SQL queries
+                
                 obj.main_sub_category_id =
                     (obj.main_sub_category_id_list != null && obj.main_sub_category_id_list.Any(x => x > 0))
                         ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
@@ -755,31 +755,31 @@ namespace chc_pharma_API.Service.Home_manager
                 var finalRes = new SidebarFilterResDTO();
                 var cat = new SidebarCategoryTitleDTO { sub_category_title_id = obj.sub_category_title_id };
 
-                // Get total product count
+               
                 query = SidebarCategoryTitleDTO.TitleTotalProducts();
                 cat.product_count = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
-                // Get main categories with product counts
+                
                 query = SidebarCategoryTitleDTO.MainCategoriesWithCount();
                 var mains = (await _dp.SelectQuery<MainCategoryFilterDTO>(query, obj, Ecom_db)).ToList();
 
-                // Mark selected main categories
+               
                 var selectedMainIds = obj.main_sub_category_id_list?.Where(x => x > 0).ToHashSet() ?? new HashSet<long>();
                 foreach (var main in mains)
                 {
                     main.is_selected = selectedMainIds.Contains(main.sub_category_id);
                 }
 
-                // Get ALL subcategories for selected main categories
+                
                 List<SubCategoryFilterDTO> allSubs = new();
                 if (selectedMainIds.Any())
                 {
-                    // Create a temporary object WITHOUT sub_category_id filter to get ALL subcategories
+                   
                     var objForAllSubs = new SidebarFilterReqDTO
                     {
                         sub_category_title_id = obj.sub_category_title_id,
                         main_sub_category_id = obj.main_sub_category_id,
-                        sub_category_id = null, // ✅ Remove sub filter to get all subcategories
+                        sub_category_id = null, 
                         dosage_id = obj.dosage_id,
                         manufacturerName = obj.manufacturerName
                     };
@@ -787,7 +787,7 @@ namespace chc_pharma_API.Service.Home_manager
                     query = SidebarCategoryTitleDTO.SubCategoriesWithCount();
                     allSubs = (await _dp.SelectQuery<SubCategoryFilterDTO>(query, objForAllSubs, Ecom_db)).ToList();
 
-                    // Mark selected subcategories
+                   
                     var selectedSubIds = obj.sub_category_id_list?.Where(x => x > 0).ToHashSet() ?? new HashSet<long>();
                     foreach (var sub in allSubs)
                     {
@@ -795,13 +795,13 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
 
-                // Group subcategories by their main category
+               
                 var subsByMain = allSubs
                     .Where(x => x.main_sub_category_id.HasValue)
                     .GroupBy(x => x.main_sub_category_id!.Value)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-                // Attach ALL subcategories to their main categories
+               
                 foreach (var m in mains)
                 {
                     m.sub_categories = subsByMain.TryGetValue(m.sub_category_id, out var list)
@@ -812,11 +812,11 @@ namespace chc_pharma_API.Service.Home_manager
                 cat.main_categories = mains;
                 finalRes.category = cat;
 
-                // Get dosages with product counts
+               
                 query = SidebarDosageDTO.DosageWithCount();
                 finalRes.dosages = (await _dp.SelectQuery<SidebarDosageDTO>(query, obj, Ecom_db)).ToList();
 
-                // Get brands with product counts
+               
                 query = SidebarBrandDTO.BrandsWithCount();
                 finalRes.brands = (await _dp.SelectQuery<SidebarBrandDTO>(query, obj, Ecom_db)).ToList();
 
@@ -855,7 +855,7 @@ namespace chc_pharma_API.Service.Home_manager
                     ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
                     : null;
 
-                // manufacturer names => '|' delimiter
+                
                 obj.manufacturer_names = (obj.manufacturer_names_list?.Any(x => !string.IsNullOrWhiteSpace(x)) == true)
                     ? string.Join("|", obj.manufacturer_names_list
                         .Where(x => !string.IsNullOrWhiteSpace(x))

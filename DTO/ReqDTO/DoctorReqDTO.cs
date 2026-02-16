@@ -26,6 +26,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? physiotherapy_specialty_types { get; set; }
 
 
+        public List<PhysiotherapySpecialtyFeesDTO>? physiotherapy_specialties_fees { get; set; }
+            
         public Guid gu_id { get; set; }
         public string? doctor_name { get; set; }
         public string? img_name { get; set; }
@@ -63,6 +65,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool? is_active { get; set; }
+
         public List<DoctorAvailableReqDTO> doctorAvailableList { get; set; }
 
         #region Query
@@ -143,29 +146,53 @@ namespace chc_pharma_API.DTO.ReqDTO
         END";
         }
 
-        internal static string PhysiotherapySpecialty_Deactivate()
+        internal static string PhysiotherapyTrans_DeactivateByDoctor()
         {
             return $@"
-        DELETE FROM {Tbl.doctor_physiotheraphy_trans}
-        WHERE doctors_id = @doctors_id;";
+                    UPDATE {Tbl.doctor_physiotheraphy_trans}
+                    SET is_active = 0
+                    WHERE doctors_id = @doctors_id;";
+        }
+
+        internal static string PhysiotherapyTrans_Insert()
+        {
+            return $@"
+                    INSERT INTO {Tbl.doctor_physiotheraphy_trans}
+                    (doctors_id, physiotherapy_specialty_type_id, is_active)
+                    VALUES (@doctors_id, @physiotherapy_specialty_type_id, 1);";
         }
 
         internal static string PhysiotherapySpecialty_Insert()
         {
             return $@"
-        IF NOT EXISTS (
-            SELECT 1
-            FROM {Tbl.doctor_physiotheraphy_trans}
-            WHERE doctors_id = @doctors_id
-              AND physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
-        )
-        BEGIN
-            INSERT INTO {Tbl.doctor_physiotheraphy_trans}
-                (doctors_id, physiotherapy_specialty_type_id)
-            VALUES
-                (@doctors_id, @physiotherapy_specialty_type_id)
-        END";
+                    IF EXISTS (
+                        SELECT 1
+                        FROM {Tbl.doctor_physiotheraphy_trans}
+                        WHERE doctors_id = @doctors_id
+                          AND physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
+                    )
+                    BEGIN
+                        UPDATE {Tbl.doctor_physiotheraphy_trans}
+                        SET is_active = 1
+                        WHERE doctors_id = @doctors_id
+                          AND physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id;
+
+                        SELECT doctor_physiotheraphy_trans_id
+                        FROM {Tbl.doctor_physiotheraphy_trans}
+                        WHERE doctors_id = @doctors_id
+                          AND physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id;
+                    END
+                    ELSE
+                    BEGIN
+                        INSERT INTO {Tbl.doctor_physiotheraphy_trans}
+                            (doctors_id, physiotherapy_specialty_type_id, is_active)
+                        VALUES
+                            (@doctors_id, @physiotherapy_specialty_type_id, 1);
+
+                        SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
+                    END";
         }
+
 
 
 
@@ -483,6 +510,56 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
         #endregion
 
+    }
+    public enum PhysiotherapyConsultType
+    {
+        Home = 1,
+        Online = 2  
+    }
+
+    public class PhysiotherapySpecialtyFeesDTO
+    {
+        public long physiotherapy_specialty_type_id { get; set; }
+        public string? physiotherapy_specialty_type { get; set; }  
+        public decimal? home_fees { get; set; }
+        public decimal? online_fees { get; set; }
+
+
+        internal static string DeactivatePhyAvailQuery()
+        {
+            return $@"
+                    UPDATE pa
+                    SET pa.is_active = 0
+                    FROM {Tbl.physiotheraphy_available} pa
+                    INNER JOIN {Tbl.doctor_physiotheraphy_trans} dpt
+                        ON pa.doctor_physiotheraphy_trans_id = dpt.doctor_physiotheraphy_trans_id
+                    WHERE dpt.doctors_id = @doctors_id;";
+        }
+
+        // Soft deactivate TRANS rows (tbl_doctor_physiotheraphy_trans)
+        internal static string DeactivatePhyTransQuery()
+        {
+            return $@"
+                    UPDATE {Tbl.doctor_physiotheraphy_trans}
+                    SET is_active = 0
+                    WHERE doctors_id = @doctors_id;";
+        }
+
+        internal static string InsertHomeFees()
+        {
+            return $@"
+                    INSERT INTO {Tbl.physiotheraphy_available}
+                    (doctor_physiotheraphy_trans_id, physiotheraphy_consult_type_id, fees, is_active)
+                    VALUES (@trans_id, @consult_type_id, @fees, 1);";
+        }
+
+        internal static string InsertOnlineFees()
+        {
+            return $@"
+                    INSERT INTO {Tbl.physiotheraphy_available}
+                    (doctor_physiotheraphy_trans_id, physiotheraphy_consult_type_id, fees, is_active)
+                    VALUES (@trans_id, @consult_type_id, @fees, 1);";
+        }
     }
 
 

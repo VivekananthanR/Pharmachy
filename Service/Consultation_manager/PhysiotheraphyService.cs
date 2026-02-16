@@ -5,6 +5,7 @@ using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using DocumentFormat.OpenXml.Spreadsheet;
 using FirebaseAdmin.Messaging;
 using System.Runtime.Intrinsics.Arm;
 using System.Text.RegularExpressions;
@@ -241,5 +242,77 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj.physiotheraphy_consult_type_id == 0)
+                    query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotherapy_consult_type_insert();
+                else query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotherapy_cosult_type_update();
+                var parameter = new
+                {
+                    physiotheraphy_consult_type_id = obj.physiotheraphy_consult_type_id,
+                    physiotheraphy_consult_type = obj.physiotheraphy_consult_type
+                };
+                int c = await _dp.Execute(query, parameter,  Ecom_db);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch(Exception ex) 
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;    
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetPhysiotherapyCounsultType()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+
+            try
+            {
+                return new ResponseDTO(await GetPhysiotherapyCounsultTypeArray());
+
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<List<AddandUpdatePhysiotheraphyConsultTypeReqDTO>> GetPhysiotherapyCounsultTypeArray()
+        {
+            string query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotheraphy_consult_type_select();
+            var data = (await _dp.SelectQuery<AddandUpdatePhysiotheraphyConsultTypeReqDTO>(query, connectionString: Ecom_db)).ToList();
+            return data;
+        }
+
+        public async Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;    
+            try
+            {
+                 query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotheraphy_consult_type_delete();
+                var parameter = new
+                {
+                    physiotheraphy_consult_type_id = obj.physiotheraphy_consult_type_id,
+                    is_active =( obj.is_active ? 1 : 0)
+                };
+                int c = await _dp.Execute(query, parameter, Ecom_db);
+                return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
     }
 }
