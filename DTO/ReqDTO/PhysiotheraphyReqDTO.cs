@@ -271,6 +271,40 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
+    public class AddandUpdatePhysiotheraphyConsultTypeReqDTO
+    {   
+        public int physiotheraphy_consult_type_id { get; set; }
+        public string physiotheraphy_consult_type { get; set; }
+        public bool is_active { get; set; }
 
+        #region Query
+
+        internal static string physiotherapy_consult_type_insert()
+        {
+            return $@"insert into {Tbl.physiotheraphy_consult_type_mast}(physiotheraphy_consult_type)
+                        values (@physiotheraphy_consult_type)";
+        }
+        internal static string physiotherapy_cosult_type_update()
+        {
+            return $@"update {Tbl.physiotheraphy_consult_type_mast}
+                      set physiotheraphy_consult_type = @physiotheraphy_consult_type
+                       where physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id";
+        }
+
+        internal static string physiotheraphy_consult_type_select()
+        {
+            return $@"select physiotheraphy_consult_type_id,physiotheraphy_consult_type,is_active
+                        from {Tbl.physiotheraphy_consult_type_mast}";
+        }
+
+        internal static string physiotheraphy_consult_type_delete()
+        {
+            return $@"update {Tbl.physiotheraphy_consult_type_mast}
+                        set is_active = @is_active
+                        where physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id";
+        }
+        #endregion
+
+    }
 
 }

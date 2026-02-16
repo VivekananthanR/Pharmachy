@@ -1,0 +1,241 @@
+2026-02-14 09:49:47.885 +05:30 [ERR] (New Error) => Object = {"doctors_id":34,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":600.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dharun","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234999999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The DELETE statement conflicted with the REFERENCE constraint "FK__tbl_physi__is_ac__72B0FDB1". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_physiotheraphy_available", column 'doctor_physiotheraphy_trans_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialties(Int64 doctors_id, List`1 physiotherapySpecialtyIds, String Ecom_db) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 506
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 404
+ClientConnectionId:b847711b-76f4-43f1-aef2-c562cbca6f8a
+Error Number:547,State:0,Class:16
+2026-02-14 11:06:20.999 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":31,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '('.
+Incorrect syntax near ','.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:4442b585-a845-4180-89b1-5e3c133ed498
+Error Number:102,State:1,Class:15
+2026-02-14 11:27:53.753 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":33,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'rating'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:27f4e597-202b-4b6b-ac7b-bd4877804db2
+Error Number:207,State:1,Class:16
+2026-02-14 11:28:59.011 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":33,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'rating'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:27f4e597-202b-4b6b-ac7b-bd4877804db2
+Error Number:207,State:1,Class:16
+2026-02-14 12:02:39.515 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":33,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'COALESCE'.
+Incorrect syntax near 'rv'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:e4e220dd-a541-4219-8383-edbc5f142ec4
+Error Number:156,State:1,Class:15
+2026-02-14 12:13:02.918 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":33,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'COALESCE'.
+Incorrect syntax near 'rv'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:0cfe695a-0c4e-4162-9331-551eed3eab67
+Error Number:156,State:1,Class:15
+2026-02-14 12:14:21.924 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_id":33,"doctor_id":0,"address_id":null,"billing_address_id":null,"clinic_id":null,"phone_no":null,"alt_phone_no":null,"order_datetime":null,"amount":0,"total_Tax_Percentage":0,"total_Tax_Amount":0,"delivery_charges":0,"used_hw_coins":0,"sub_total_amount":0,"discount_price":0,"net_payable":0,"order_by":null,"order_status":null,"payment_status":null,"verify_otp":0,"distance_km":null,"expected_arrival":null,"placed_datetime":null,"confirmed_datetime":null,"shipped_datetime":null,"delivered_datetime":null,"canceled_datetime":null,"deleted_datetime":null,"is_active":false,"payment_method":null,"payment_datetime":null,"transaction_id":null,"orderItemsReqDTOs":null,"$type":"OrderReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'COALESCE'.
+Incorrect syntax near 'rv'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderArray(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 301
+   at chc_pharma_API.Service.Order_manager.OrderService.GetOrderList(OrderReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 237
+ClientConnectionId:c920f6be-97c7-4201-a16b-0ac201f226eb
+Error Number:156,State:1,Class:15
+2026-02-14 12:50:34.643 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[1],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":"1","sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Windowed functions, aggregates and NEXT VALUE FOR functions do not support constants as ORDER BY clause expressions.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 869
+ClientConnectionId:0f25601b-8f80-4894-8386-4c202d76cf63
+Error Number:5309,State:1,Class:16
+2026-02-14 13:04:32.144 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"08-01-2025","Booking Time":"07:00 AM","Specility Type":"ENT Specialist"},"Notification":{"Title":"📅 Appointment Booked - See You Soon!","Body":"📅 Vanakkam! Your CHC Pharmacy Online appointment is confirmed for 08-01-2025 at 07:00 AM 🏥. All details are available in your CHC Pharmacy App! 📱✨","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"📅 Appointment Booked - See You Soon!","Subtitle":null,"Body":"📅 Vanakkam! Your CHC Pharmacy Online appointment is confirmed for 08-01-2025 at 07:00 AM 🏥. All details are available in your CHC Pharmacy App! 📱✨","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-14 13:04:32.262 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-14 13:04:32.539 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"08-01-2025","Booking Time":"07:00 AM","Specility Type":"ENT Specialist","Mode":"Online","Patient Name":"anand"},"Notification":{"Title":"🩺 New Appointment","Body":"🩺 Vanakkam, Doctor! New Online patient appointment: 08-01-2025 at 07:00 AM 📅. Details available in your CHC Doctors App 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"🩺 New Appointment","Subtitle":null,"Body":"🩺 Vanakkam, Doctor! New Online patient appointment: 08-01-2025 at 07:00 AM 📅. Details available in your CHC Doctors App 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-14 13:04:32.616 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-14 15:51:10.164 +05:30 [ERR] (New Error) => Object =  and Error = System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at System.Data.SqlClient.SqlConnection.PermissionDemand()
+   at System.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at System.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry)
+   at System.Data.SqlClient.SqlConnection.OpenAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.GetPhysiotherapyCounsultTypeArray() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 290
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.GetPhysiotherapyCounsultType() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 276
+2026-02-14 15:51:25.193 +05:30 [ERR] (New Error) => Object =  and Error = System.InvalidOperationException: The ConnectionString property has not been initialized.
+   at System.Data.SqlClient.SqlConnection.PermissionDemand()
+   at System.Data.SqlClient.SqlConnectionFactory.PermissionDemand(DbConnection outerConnection)
+   at System.Data.ProviderBase.DbConnectionInternal.TryOpenConnectionInternal(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.ProviderBase.DbConnectionClosed.TryOpenConnection(DbConnection outerConnection, DbConnectionFactory connectionFactory, TaskCompletionSource`1 retry, DbConnectionOptions userOptions)
+   at System.Data.SqlClient.SqlConnection.TryOpen(TaskCompletionSource`1 retry)
+   at System.Data.SqlClient.SqlConnection.OpenAsync(CancellationToken cancellationToken)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 433
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.GetPhysiotherapyCounsultTypeArray() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 290
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.GetPhysiotherapyCounsultType() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 276
+2026-02-14 16:13:19.059 +05:30 [ERR] (New Error) => Object = {"physiotheraphy_consult_type_id":4,"physiotheraphy_consult_type":"Test & Test","is_active":false,"$type":"AddandUpdatePhysiotheraphyConsultTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '='.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 258
+ClientConnectionId:a5261405-5c07-4651-8535-a3a797a86c6e
+Error Number:102,State:1,Class:15
+2026-02-14 16:18:01.189 +05:30 [ERR] (New Error) => Object = {"physiotheraphy_consult_type_id":4,"physiotheraphy_consult_type":"Test & Test","is_active":false,"$type":"AddandUpdatePhysiotheraphyConsultTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '='.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 258
+ClientConnectionId:8b09f6b9-0089-4eb0-bcec-5a6d15d50118
+Error Number:102,State:1,Class:15
+2026-02-14 16:20:36.018 +05:30 [ERR] (New Error) => Object = {"physiotheraphy_consult_type_id":4,"physiotheraphy_consult_type":"Test & Test","is_active":false,"$type":"AddandUpdatePhysiotheraphyConsultTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): String or binary data would be truncated.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 258
+ClientConnectionId:d22cdfc3-330f-42af-8fcc-dd30b7df47e7
+Error Number:8152,State:30,Class:16
+2026-02-14 16:24:52.832 +05:30 [ERR] (New Error) => Object = {"physiotheraphy_consult_type_id":4,"physiotheraphy_consult_type":"Test & Test","is_active":false,"$type":"AddandUpdatePhysiotheraphyConsultTypeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): String or binary data would be truncated.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 258
+ClientConnectionId:2253c402-9729-44eb-b048-c788f4090d36
+Error Number:8152,State:30,Class:16

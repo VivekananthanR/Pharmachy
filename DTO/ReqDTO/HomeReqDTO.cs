@@ -889,15 +889,32 @@ AND (
                         Ranked AS (
                             SELECT 
                                 F.*,
-                                ROW_NUMBER() OVER (ORDER BY F.{obj.sortColumn} {obj.orderBy}) AS rn
+                            u.uom_name,
+                            s.sale_unit_name,
+                            s.unit_short_name,
+                            d.dosage_name,
+                               
+ROW_NUMBER() OVER (
+    ORDER BY 
+        CASE WHEN @sortColumn = 'Price' AND @orderBy = 'ASC' THEN F.SalesPrice END ASC,
+        CASE WHEN @sortColumn = 'Price' AND @orderBy = 'DESC' THEN F.SalesPrice END DESC,
+        CASE WHEN @sortColumn = 'ProductName' AND @orderBy = 'ASC' THEN F.ProductName END ASC,
+        CASE WHEN @sortColumn = 'ProductName' AND @orderBy = 'DESC' THEN F.ProductName END DESC
+) AS rn
                             FROM BaseProducts bp
                             JOIN {Tbl.product} F
                                 ON F.ProductCode = bp.ProductCode
                                AND F.is_active = 1
+                         LEFT JOIN {Tbl.uom} u
+                             ON F.uom_id = u.uom_id
+                         LEFT JOIN {Tbl.sale_unit} s
+                             ON F.sale_unit_id = s.sale_unit_id
+                         LEFT JOIN {Tbl.dosage} d
+                             ON d.dosage_id = F.dosage_id
                         )
                         SELECT
                             R.*,
-    
+
                             map.category_id,
                             map.category_label_name,
                             map.sub_category_title_id,

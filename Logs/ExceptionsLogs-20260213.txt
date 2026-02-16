@@ -50,3 +50,126 @@ Incorrect syntax near ','.
    at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 868
 ClientConnectionId:da3ba942-1d34-43c6-9ac2-2abcdbe97898
 Error Number:102,State:1,Class:15
+2026-02-13 12:53:19.462 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[1],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":"1","sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'uom_id'.
+Invalid column name 'sale_unit_id'.
+Invalid column name 'dosage_id'.
+Invalid column name 'uom_id'.
+Invalid column name 'sale_unit_id'.
+Invalid column name 'dosage_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 869
+ClientConnectionId:ac779182-9226-403a-8012-210824bfa587
+Error Number:207,State:1,Class:16
+2026-02-13 12:56:05.882 +05:30 [ERR] (New Error) => Object = {"sub_category_title_id":1,"main_sub_category_id_list":[1],"sub_category_id_list":[0],"dosage_id_list":[0],"manufacturer_names_list":[""],"search":null,"main_sub_category_id":"1","sub_category_id":null,"dosage_id":null,"manufacturer_names":null,"min_price":0,"max_price":50000,"pageNumber":1,"pageSize":25,"offset":0,"sortColumn":"ProductName","orderBy":"ASC","$type":"ProductFilterReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The multi-part identifier "a.uom_id" could not be bound.
+The multi-part identifier "a.sale_unit_id" could not be bound.
+The multi-part identifier "a.dosage_id" could not be bound.
+The column 'uom_id' was specified multiple times for 'Ranked'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Home_manager.HomeService.FilterProductList(ProductFilterReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Home_manager\HomeService.cs:line 869
+ClientConnectionId:a9e96be3-e948-4f35-85f2-9564eb46ff11
+Error Number:4104,State:1,Class:16
+2026-02-13 17:20:50.228 +05:30 [ERR] (New Error) => Object = {"doctors_id":33,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1,2],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":400.00,"online_fees":200.00,"$type":"PhysiotherapySpecialtyFeesDTO"},{"physiotherapy_specialty_type_id":2,"physiotherapy_specialty_type":null,"home_fees":500.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Gowtham","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234599999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Unclosed quotation mark after the character string ';'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialtiesWithFees(Int64 doctors_id, List`1 physiotherapySpecialtyIds, List`1 feesList, String Ecom_db)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj)
+ClientConnectionId:bec223dd-5c4e-486b-bda1-fa9d51d29450
+Error Number:105,State:1,Class:15
+2026-02-13 17:34:07.522 +05:30 [ERR] (New Error) => Object = {"doctors_id":34,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":600.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dharun","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234999999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The DELETE statement conflicted with the REFERENCE constraint "FK__tbl_physi__is_ac__72B0FDB1". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_physiotheraphy_available", column 'doctor_physiotheraphy_trans_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialties(Int64 doctors_id, List`1 physiotherapySpecialtyIds, String Ecom_db)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj)
+ClientConnectionId:bec223dd-5c4e-486b-bda1-fa9d51d29450
+Error Number:547,State:0,Class:16
+2026-02-13 17:34:23.942 +05:30 [ERR] (New Error) => Object = {"doctors_id":34,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":600.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dharun","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234999999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The DELETE statement conflicted with the REFERENCE constraint "FK__tbl_physi__is_ac__72B0FDB1". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_physiotheraphy_available", column 'doctor_physiotheraphy_trans_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialties(Int64 doctors_id, List`1 physiotherapySpecialtyIds, String Ecom_db)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj)
+ClientConnectionId:bec223dd-5c4e-486b-bda1-fa9d51d29450
+Error Number:547,State:0,Class:16
+2026-02-13 17:34:41.842 +05:30 [ERR] (New Error) => Object = {"doctors_id":34,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":600.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dharun","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234999999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The DELETE statement conflicted with the REFERENCE constraint "FK__tbl_physi__is_ac__72B0FDB1". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_physiotheraphy_available", column 'doctor_physiotheraphy_trans_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialties(Int64 doctors_id, List`1 physiotherapySpecialtyIds, String Ecom_db)
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj)
+ClientConnectionId:bec223dd-5c4e-486b-bda1-fa9d51d29450
+Error Number:547,State:0,Class:16
+2026-02-13 18:50:58.662 +05:30 [ERR] (New Error) => Object = {"doctors_id":34,"clinic_id":null,"specialty_type_ids":[],"physiotherapy_specialty_type_ids":[1],"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"physiotherapy_specialties_fees":[{"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"home_fees":600.00,"online_fees":400.00,"$type":"PhysiotherapySpecialtyFeesDTO"}],"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":"Dharun","img_name":null,"date_of_birth":"2001-01-01T00:00:00.0000000","gender":"M","experience":3,"license_number":"54321","qulification":"MBBS","is_available_at_clinic":true,"is_available_on_call":false,"email_id":null,"phone_no":"1234999999","emerceny_avail":true,"consult_type_id":3,"consult_type":null,"house_no_and_name":"10,","street_name":"Saidept Metro Street","area_name":"Saidept","city":"Chennai","state_id":1,"country_id":1,"postal_code":"600015","location_latitude":null,"location_longitude":null,"fees":500,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":null,"main_city":null,"created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The DELETE statement conflicted with the REFERENCE constraint "FK__tbl_physi__is_ac__72B0FDB1". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_physiotheraphy_available", column 'doctor_physiotheraphy_trans_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.SavePhysiotherapySpecialties(Int64 doctors_id, List`1 physiotherapySpecialtyIds, String Ecom_db) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 506
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.AddUpdateDoctor(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 404
+ClientConnectionId:2c41c9b8-5f0d-49e4-9da8-c57d0f339139
+Error Number:547,State:0,Class:16
