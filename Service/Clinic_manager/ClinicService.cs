@@ -673,7 +673,15 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         obj.sub_shipped_datetime = data.sub_shipped_datetime;
                         obj.shipped_datetime = DateTime.Now;
-                        data.product_provided_type = "Home Delivery";
+
+                        if(data.product_provided_type == "Home Delivery" || data.product_provided_type == "Counter to Home delivery")
+                        {
+                            data.product_provided_type = "Home Delivery";
+                        }
+                        else
+                        {
+                            data.product_provided_type = "Counter Pickup";
+                        }
                     }
                     else
                     {
@@ -1523,6 +1531,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "assigned")
                     {
+                        
+
                         if (pastCommitment.product_provided_type == "Counter to Home delivery")
                         {
                             if (pastCommitment.sub_delivery_datetime != null)
@@ -1547,6 +1557,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 }
                                 else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                                 {
+                                    if (pastCommitment.shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
+
                                     obj.assigned_by = pastCommitment.assigned_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
                                     obj.approved_datetime = pastCommitment.approved_datetime;
@@ -1596,6 +1608,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 }
                                 else if (pastCommitment.sub_assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                                 {
+                                    if (pastCommitment.sub_shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
+
                                     obj.sub_assigned_by = pastCommitment.sub_assigned_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
                                     obj.approved_datetime = pastCommitment.approved_datetime;
@@ -1650,6 +1664,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
                             else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                             {
+                                if (pastCommitment.shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
                                 if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                                 obj.assigned_by = pastCommitment.assigned_by;
                                 obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1708,14 +1723,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "delivered")
                     {
-                        if (pastCommitment.delivery_datetime != null)
-                        {
 
-                        }
-                        else
-                        {
 
-                        }
                     }
                     else if (obj.commitment_status == "hold")
                     {
@@ -1795,6 +1804,19 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
                             return new ResponseDTO(true, "Request Cancelled");
                         }
+                    }
+                    else if (obj.commitment_status == "customer received")
+                    {
+                        if(pastCommitment.patient_recived_datetime == null)
+                        {
+                             query = $@"UPDATE {Tbl.commitment_mast}
+                                    SET patient_recived_datetime = GETDATE(), remarks = @remarks
+                                    WHERE commitment_id = @commitment_id;";
+                               await _dp.Execute(query, obj, Ecom_db);
+                        }
+
+                        return new ResponseDTO(true, "Request Updated");
+
                     }
                 }
             }
