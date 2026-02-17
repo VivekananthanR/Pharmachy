@@ -13,7 +13,9 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj);
         Task<ResponseDTO> GetPhysiotherapyCounsultType();
         Task<List<AddandUpdatePhysiotheraphyConsultTypeReqDTO>> GetPhysiotherapyCounsultTypeArray();
-        Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj);       
+        Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj);
+
+        Task<ResponseDTO> PhysiotheraphyBookConsultation(PhysiotheraphyBookingReqDTO obj);
     }
 }   
-    
+        

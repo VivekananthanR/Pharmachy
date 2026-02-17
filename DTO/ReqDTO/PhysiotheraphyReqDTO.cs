@@ -316,7 +316,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string img_name { get; set; }
         public long patient_id { get; set; }
         public int physiotheraphy_consult_type_id { get; set; }
-        public long consultation_timings_id { get; set; }
+        public long physiotherapy_day_time_id { get; set; } 
         public TimeSpan? consultation_time { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
@@ -353,9 +353,114 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
         }
 
+        internal static string physiotheraphy_bookings_select()
+        {
+            return $@"SELECT a.physiotheraphy_bookings_id,
+                        a.gu_id,
+                        a.doctors_id,   
+						c.doctor_name,
+                        c.img_name,
+                        a.patient_id,
+                        a.physiotheraphy_consult_type_id,
+                        a.consultation_timings_id,
+						d.consultation_time,
+                        a.booking_datetime,
+                        a.completed_datetime,
+                        a.cancel_datetime,
+                        a.booking_status,
+                        a.payment_status,
+                        a.amount,
+						b.payment_method,
+						b.payment_datetime,
+						b.payment_status,
+						b.transaction_id,
+                        a.created_datetime,
+                        a.clinic_id,
+                        a.is_active 
+                        FROM {Tbl.physiotheraphy_booking_mast} AS a
+						LEFT JOIN {Tbl.payment_details}  AS b						
+						ON a.physiotheraphy_bookings_id = b.physiotheraphy_bookings_id
+						LEFT JOIN {Tbl.doctors} AS c
+						ON a.doctors_id = c.doctors_id
+						LEFT JOIN {Tbl.physiotherapy_day_time} as d
+						ON a.consultation_timings_id = d.consultation_timings_id
+                        WHERE (@physiotheraphy_bookings_id = 0 OR a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id)
+                        AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+                        AND (@patient_id = 0 OR a.patient_id = @patient_id)
+                        AND (@booking_status IS NULL OR a.booking_status = @booking_status)
+                        ORDER BY a.physiotheraphy_bookings_id DESC;";
+        }
 
+
+        internal static string Reschedule_consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.physiotheraphy_booking_mast}
+                    SET booking_datetime = @booking_datetime, consultation_timings_id = @consultation_timings_id
+                    WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
+        }
 
         #endregion
     }
+
+    public class PhysiotheraphyAppointmentBookingResDTO
+    {
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public long? doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public string doctor_phone_no { get; set; }
+        public long? physiotherapy_specialty_type_id { get; set; }
+        public string specialty_type { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan consultation_time { get; set; }
+        public long physiotheraphy_day_time_id { get; set; }
+        public string direction_link { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public Guid? doc_gu_id { get; set; }
+
+        internal static string Physiotheraphy_appointmentBooking_trigger_message()
+        {
+            return $@"
+                    SELECT a.patient_id,
+                    b.patient_name,
+                    b.phone_no,
+                    a.doctors_id,
+                    c.doctor_name,
+                    c.phone_no as doctor_phone_no,
+                    d.physiotherapy_specialty_type_id,
+                    d.specialty_type,
+                    a.booking_datetime,
+                    a.consultation_timings_id,
+                    g.physiotherapy_day_time_id,
+                    g.day_id,
+                    f.direction_link,
+                    b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
+
+                    FROM {Tbl.physiotheraphy_booking_mast} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+
+                    LEFT JOIN {Tbl.doctors} AS c
+                    ON a.doctors_id = c.doctors_id
+
+                    LEFT JOIN {Tbl.doctor_physiotheraphy_trans} AS d
+                    ON c.doctors_id = d.doctors_id
+
+                    LEFT JOIN {Tbl.clinic_doctor} AS e
+                    ON c.doctors_id = e.doctors_id
+
+                    LEFT JOIN {Tbl.clinic_master} AS f
+                    ON e.clinic_id = f.clinic_id
+
+                    LEFT JOIN {Tbl.physiotherapy_day_time} AS g
+                    ON a.consultation_timings_id = g.consultation_timings_id
+
+                    WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+        }
+
+    }
+
 
 }

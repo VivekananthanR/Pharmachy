@@ -913,29 +913,28 @@ AND (
 
         #region Query
 
+        //internal static string doctors_specialty_type_select()
+        //{
+        //    return $@"SELECT a.doctors_id, a.doctor_name, a.is_available_at_clinic, a.is_available_on_call, a.is_active FROM {Tbl.doctors} AS a";
+        //}
         internal static string doctors_specialty_type_select()
         {
-            return $@"SELECT a.doctors_id, a.doctor_name, a.is_available_at_clinic, a.is_available_on_call, a.is_active FROM {Tbl.doctors} AS a";
+            return $@"
+        SELECT
+            d.doctors_id,
+            d.doctor_name,
+            st.specialty_type,
+            d.is_available_at_clinic,
+            d.is_available_on_call,
+            d.phone_no,
+            d.city AS main_city,
+            d.is_active
+        FROM {Tbl.doctors} d
+        INNER JOIN {Tbl.doctor_specialty_trans} st
+            ON d.doctors_id = st.doctors_id
+        INNER JOIN {Tbl.doctors_specialty_type} pst
+            ON st.specialty_type_id = pst.specialty_type_id";
         }
-        //    internal static string doctors_specialty_type_select()
-        //    {
-        //        return $@"
-        //SELECT
-        //    d.doctors_id,
-        //    d.doctor_name,
-        //    st.specialty_type,
-        //    d.is_available_at_clinic,
-        //    d.is_available_on_call,
-        //    d.phone_no,
-        //    d.city AS main_city,
-        //    d.is_active
-        //FROM {Tbl.doctors} d
-        //INNER JOIN {Tbl.doctors_specialty_type} st
-        //    ON d.specialty_type_id = st.specialty_type_id
-        //WHERE d.specialty_type_id IS NOT NULL;";
-        //    }
-
-
 
         #endregion
     }
@@ -958,6 +957,9 @@ AND (
         public string gender { get; set; }
         public int? consult_type_id { get; set; }
         public long? specialty_type_id { get; set; }
+        
+        public int? physiotherapy_specialty_type_id { get; set; }
+        public long? physiotheraphy_consult_type_id { get; set; }
         public double? fees { get; set; }
         public string license_number { get; set; }
         public string qulification { get; set; }
@@ -984,8 +986,8 @@ AND (
                     a.doctor_name,
                     a.date_of_birth,
                     a.gender,
-                    a.consult_type_id,
-                    a.specialty_type_id,
+                  --a.consult_type_id,--
+                  --a.specialty_type_id,--
                     a.fees,
                     a.license_number,
                     a.qulification,
@@ -1003,8 +1005,18 @@ AND (
                     a.is_available_at_clinic,
                     a.is_available_on_call,
                     a.emerceny_avail,
-                    a.is_active
+                    a.is_active,
+
+                    dst.specialty_type_id,
+                    dpt.physiotherapy_specialty_type_id,
+
                     FROM {Tbl.doctors} AS a
+
+                    inner join {Tbl.doctor_specialty_trans} dst
+                    on a.doctors_id = dst.doctors_id
+                    inner join {Tbl.doctor_physiotheraphy_trans} dpt
+                    on a.doctors_id = dpt.doctors_id
+
                     WHERE a.doctors_id = @doctor_id;";
         }
 
