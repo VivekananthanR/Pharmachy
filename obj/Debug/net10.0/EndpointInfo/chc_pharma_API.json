@@ -14407,10 +14407,17 @@
             "type": "string",
             "nullable": true
           },
+          "doctor_specialties_fees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialtyFeeDTO"
+            },
+            "nullable": true
+          },
           "physiotherapy_specialties_fees": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/PhysiotherapySpecialtyFeesDTO"
+              "$ref": "#/components/schemas/PhysiotherapySpecialtyFeeDTO"
             },
             "nullable": true
           },
@@ -14573,6 +14580,35 @@
             "items": {
               "$ref": "#/components/schemas/DoctorAvailableReqDTO"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DoctorSpecialtyFeeDTO": {
+        "type": "object",
+        "properties": {
+          "doctor_specialty_trans_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_fee": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "online_fee": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -16381,23 +16417,27 @@
         },
         "additionalProperties": false
       },
-      "PhysiotherapySpecialtyFeesDTO": {
+      "PhysiotherapySpecialtyFeeDTO": {
         "type": "object",
         "properties": {
           "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64"
           },
-          "physiotherapy_specialty_type": {
+          "specialty_type": {
             "type": "string",
             "nullable": true
           },
-          "home_fees": {
-            "type": "number",
-            "format": "double",
+          "physiotheraphy_consult_type": {
+            "type": "string",
             "nullable": true
           },
-          "online_fees": {
+          "physiotheraphy_consult_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "fees": {
             "type": "number",
             "format": "double",
             "nullable": true

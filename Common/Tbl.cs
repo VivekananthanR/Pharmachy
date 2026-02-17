@@ -24,6 +24,7 @@
         public static readonly string doctor_physiotheraphy_trans = "tbl_doctor_physiotheraphy_trans";
         public static readonly string physiotheraphy_available = "tbl_physiotheraphy_available";
         public static readonly string physiotheraphy_consult_type_mast = "tbl_physiotheraphy_consult_type_mast";
+        public static readonly string physiotheraphy_booking_mast = "tbl_physiotheraphy_booking_mast";
 
         public static readonly string consultation_timings = "tbl_consultation_timings";
         public static readonly string consult_type = "tbl_consult_type";
