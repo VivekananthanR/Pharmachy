@@ -463,4 +463,107 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
+
+    public class DoctorPhysiotheraphyAvailableReqDTO
+    {
+        public long physiotheraphy_available_id { get; set; }
+        public long doctor_physiotheraphy_trans_id { get; set; }
+        public long physiotheraphy_consult_type_id {  get; set; }
+        public decimal fees { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+        internal static string doctor_available_select()
+        {
+            return $@"SELECT physiotheraphy_available_id,
+                    doctor_physiotheraphy_trans_id,
+                     physiotheraphy_consult_type_id,
+					fees,
+                    is_active
+                    FROM {Tbl.physiotheraphy_available} AS a
+					LEFT JOIN {Tbl.doctor_physiotheraphy_trans} AS b
+					ON a.doctor_physiotheraphy_trans_id = b.doctor_physiotheraphy_trans_id
+                    left join {Tbl.physiotheraphy_consult_type_mast} AS c
+                    ON a.physiotheraphy_consult_type_id = c.physiotheraphy_consult_type_id
+                    WHERE (@physiotheraphy_available_id = 0 OR physiotheraphy_available_id = @physiotheraphy_available_id)
+                    AND (@doctor_physiotheraphy_trans_id = 0 OR doctor_physiotheraphy_trans_id = @doctor_physiotheraphy_trans_id)
+                    AND (@physiotheraphy_consult_type_id = 0 OR physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id);";
+        }
+
+        #endregion
+    }
+
+    public class UpdatePhysiotheraphyDoctorAvailableTimeReqDTO
+    {
+        public long? physiotheraphy_day_time_id { get; set; }
+        public long? doctors_id { get; set; }
+        public long? clinic_id { get; set; }
+        public int? day_id { get; set; }
+        public long? consultation_timings_id { get; set; }
+        public bool is_active { get; set; }
+        public DateTime? booking_datetime { get; set; }
+
+
+        #region Query
+
+        internal static string doctor_available_select()
+        {
+            return $@"select available_id from {Tbl.physiotheraphy_available}
+                    where doctors_id = @doctors_id AND day_id = @day_id AND consult_type_id = @consult_type_id";
+        }
+        internal static string doctor_day_time_update()
+        {
+            return $@"UPDATE {Tbl.doctor_day_time}
+                    SET available_id = @available_id, consultation_timings_id = @consultation_timings_id,
+                    clinic_id = @clinic_id, is_active = @is_active
+                    WHERE (day_time_id = @day_time_id)  
+                    OR (available_id = @available_id AND consultation_timings_id = @consultation_timings_id)";
+        }
+
+
+        internal static string doctor_day_time_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctor_day_time}
+                    (available_id, consultation_timings_id,  clinic_id)
+                    VALUES(@available_id, @consultation_timings_id, @clinic_id)";
+        }
+
+        internal static string doctor_available_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctor_available}
+                    (doctors_id, day_id, consult_type_id)
+                    VALUES(@doctors_id, @day_id, @consult_type_id)";
+        }
+
+        internal static string doctor_available_update()
+        {
+            return $@"UPDATE {Tbl.doctor_available}
+                    SET is_active = 1
+                    WHERE available_id = @available_id";
+        }
+
+        internal static string days_select()
+        {
+            return $@"SELECT day_type 
+                    FROM {Tbl.days}
+                    WHERE day_id = @day_id";
+        }
+
+        internal static string consultation_bookings_select()
+        {
+            return $@"SELECT consult_type_id
+                    FROM {Tbl.consultation_bookings}
+                    WHERE CAST(booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    AND consultation_timings_id = @consultation_timings_id
+                    AND consult_type_id = @consult_type_id
+                    AND booking_status = 'booking' 
+                    AND is_active = 1";
+        }
+
+        #endregion
+
+    }
+
+
+
 }

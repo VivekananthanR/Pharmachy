@@ -13941,6 +13941,11 @@
             "format": "int64",
             "nullable": true
           },
+          "patient_recived_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "commitment_items": {
             "type": "array",
             "items": {
@@ -16487,7 +16492,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "consultation_timings_id": {
+          "physiotherapy_day_time_id": {
             "type": "integer",
             "format": "int64"
           },
