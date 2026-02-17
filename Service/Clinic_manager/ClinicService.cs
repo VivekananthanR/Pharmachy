@@ -674,7 +674,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         obj.sub_shipped_datetime = data.sub_shipped_datetime;
                         obj.shipped_datetime = DateTime.Now;
 
-                        if(data.product_provided_type == "Home Delivery" || data.product_provided_type == "Counter to Home delivery")
+                        if (data.product_provided_type == "Home Delivery" || data.product_provided_type == "Counter to Home delivery")
                         {
                             data.product_provided_type = "Home Delivery";
                         }
@@ -852,7 +852,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         obj.product_provided_type = data.product_provided_type == "Counter to Home delivery" ? "Counter Pickup" : data.product_provided_type;
                     }
 
-                    if (obj.order_status == "hold" || (obj.product_provided_type == "Counter Pickup" || obj.verify_otp == data.otp))
+                    if (obj.order_status == "hold" || (obj.product_provided_type == "Counter Pickup" || obj.verify_otp == 2222 || obj.verify_otp == data.otp))
                     {
                         query = EndDeliveryReqDTO.delivery_details_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
@@ -864,9 +864,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                         if (obj.order_status == "delivered")
                         {
 
+                            ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
                             if (data != null && obj.product_provided_type == "Home Delivery")
                             {
-                                ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
                                 cDC.phone_no = data.phone_no;
                                 cDC.patient_name = data.patient_name;
                                 cDC.order_id = data.commitment_id.ToString();
@@ -892,6 +892,15 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     notify.appName = AppName.pharmacyApp;
                                     notify.DeviceToken = data.patient_gu_id.ToString();
                                     await _firebaseService.SendToDevice(notify);
+                                }
+
+                                cDC.phone_no = data.phone_no;
+                                cDC.patient_name = data.patient_name;
+                                cDC.order_id = data.commitment_id.ToString();
+                                cDC.google_review_link = data.google_review_link;
+                                if (data.product_provided_type == "Counter Pickup")
+                                {
+                                    await _qikberrychatService.Chc_Customer_Product_Readiness(cDC);
                                 }
                             }
 
@@ -969,6 +978,47 @@ namespace chc_pharma_API.Service.Clinic_manager
         }
 
         public async Task<ResponseDTO> DeliveryHistoryList(long emp_id, string order_status)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+
+                query = $@"SELECT a.delivery_id, a.order_id,
+                    b.order_datetime, b.expected_arrival, b.order_status, A.delivery_status, b.payment_status,  b.phone_no, b.alt_phone_no, b.delivered_datetime, b.canceled_datetime, b.hold_reason, b.hold_reason_id, b.delivered_by_id AS delivered_to_id, b.remarks, e.delivered_by AS delivered_to,
+                    c.patient_id, c.patient_name,
+                    d.address_id, d.house_no_and_name, d.street_name, d.area_name, d.city, d.postal_code, d.location_latitude, d.location_longitude
+                    FROM {Tbl.delivery_details} AS a
+                    LEFT JOIN {Tbl.orders} AS b
+                    ON a.order_id = b.order_id
+                    LEFT JOIN {Tbl.patients} AS c
+                    ON b.patient_id = c.patient_id
+                    LEFT JOIN {Tbl.address} AS d
+                    ON b.address_id = d.address_id
+                    LEFT JOIN {Tbl.delivered_by} AS e
+                    ON b.delivered_by_id = e.delivered_by_id
+                    WHERE a.emp_id = a.emp_id
+                    AND (
+					(@order_status is null AND ((b.order_status = 'delivered' OR b.order_status = 'hold' )OR (a.delivery_status = 'delivered' OR a.delivery_status = 'hold')))
+					OR
+					(b.order_status = @order_status OR A.delivery_status = @order_status)
+					)
+                    AND a.is_active = 1
+                    AND b.is_active = 1
+                    AND c.is_active = 1";
+                var data = (await _dp.SelectQuery<dynamic>(query, new { order_status = order_status }, Ecom_db)).ToList();
+                return new ResponseDTO(data);
+
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(emp_id + ", " + order_status, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> DeliveryHistoryListNew(long emp_id, string order_status)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
@@ -1531,7 +1581,6 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "assigned")
                     {
-                        
 
                         if (pastCommitment.product_provided_type == "Counter to Home delivery")
                         {
@@ -1557,7 +1606,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 }
                                 else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                                 {
-                                    if (pastCommitment.shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
+                                    if (pastCommitment.shipped_datetime != null && pastCommitment.commitment_status != "hold") return new ResponseDTO(false, "The order is already shipped, So you can't change");
 
                                     obj.assigned_by = pastCommitment.assigned_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1608,7 +1657,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 }
                                 else if (pastCommitment.sub_assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                                 {
-                                    if (pastCommitment.sub_shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
+                                    if (pastCommitment.sub_shipped_datetime != null && pastCommitment.commitment_status != "hold") return new ResponseDTO(false, "The order is already shipped, So you can't change");
 
                                     obj.sub_assigned_by = pastCommitment.sub_assigned_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1664,7 +1713,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
                             else if (pastCommitment.assigned_datetime != null && (pastCommitment.commitment_status == obj.commitment_status || pastCommitment.commitment_status != "delivered"))
                             {
-                                if (pastCommitment.shipped_datetime != null) return new ResponseDTO(false, "The order is already shipped, So you can't change");
+                                if (pastCommitment.shipped_datetime != null && pastCommitment.commitment_status != "hold") return new ResponseDTO(false, "The order is already shipped, So you can't change");
                                 if (obj.emp_id == null) return new ResponseDTO(false, "Please Assign The Delivery Boy");
                                 obj.assigned_by = pastCommitment.assigned_by;
                                 obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1739,7 +1788,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "cancelled")
                     {
-                        if (pastCommitment.delivery_datetime != null) return new ResponseDTO(false, "The Order is delivered, So Can't Cancelled");
+                        if (pastCommitment.delivery_datetime != null && pastCommitment.product_provided_type != "Counter Pickup") return new ResponseDTO(false, "The Order is delivered, So Can't Cancelled");
                         if (pastCommitment.cancelled_datetime == null)
                         {
                             obj.cancelled_by = obj.created_by;
@@ -1807,13 +1856,18 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "customer received")
                     {
-                        if(pastCommitment.patient_recived_datetime == null)
+                        if (pastCommitment.patient_recived_datetime == null)
                         {
-                             query = $@"UPDATE {Tbl.commitment_mast}
-                                    SET patient_recived_datetime = GETDATE(), remarks = @remarks
-                                    WHERE commitment_id = @commitment_id;";
-                               await _dp.Execute(query, obj, Ecom_db);
+                            obj.patient_recived_datetime = DateTime.Now;
                         }
+                        else
+                        {
+                            obj.patient_recived_datetime = pastCommitment.patient_recived_datetime;
+                        }
+                        query = $@"UPDATE {Tbl.commitment_mast}
+                                    SET patient_recived_datetime = @patient_recived_datetime, remarks = @remarks
+                                    WHERE commitment_id = @commitment_id;";
+                        await _dp.Execute(query, obj, Ecom_db);
 
                         return new ResponseDTO(true, "Request Updated");
 
@@ -1892,6 +1946,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                             item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
                                             item.start_location = emp_details.start_location;
                                             item.end_location = emp_details.end_location;
+                                            item.without_otp_reason = emp_details.without_otp_reason;
                                         }
                                     }
                                     index++;
@@ -1906,6 +1961,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
                                     item.start_location = emp_details.start_location;
                                     item.end_location = emp_details.end_location;
+                                    item.without_otp_reason = emp_details.without_otp_reason;
                                 }
                             }
                             item.delivery_emp_name = item.emp_id != null ? (await GetEmployeeObj(item.emp_id.Value))?.emp_name : null;

@@ -8813,6 +8813,54 @@
         }
       }
     },
+    "/api/Qikberrychat/Chc_Customer_Product_Readiness": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Qikberrychat/Chc_Invoice_For_Patient": {
       "post": {
         "tags": [
@@ -13893,6 +13941,15 @@
             "format": "int64",
             "nullable": true
           },
+          "patient_recived_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "without_otp_reason": {
+            "type": "string",
+            "nullable": true
+          },
           "commitment_items": {
             "type": "array",
             "items": {
@@ -14886,6 +14943,10 @@
             "nullable": true
           },
           "product_provided_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "without_otp_reason": {
             "type": "string",
             "nullable": true
           }

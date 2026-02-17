@@ -250,6 +250,54 @@ namespace chc_pharma_API.Service.Common_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
+        }       
+       
+        public async Task<ResponseDTO> Chc_Customer_Product_Readiness(ChcDeliveryConfirmationReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = ""+obj.order_id });
+                parameters.Add(new Parameter { type = "text", text = obj.google_review_link });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "customer_notification_product_readiness";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+
+                #region SMS API Calling
+
+                //if(obj.delivery_address.Length > 29)
+                //{
+                //    obj.delivery_address = obj.delivery_address.Substring(0, 25)+"...";
+                //}
+
+                //SMSReqDTO sMSReqDTO = new SMSReqDTO();
+                //sMSReqDTO.to = "+91" + obj.phone_no;
+                //sMSReqDTO.template_id = "1107174670440119201"; //CHC Welcome msg
+                //sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy is delivered (to {obj.delivery_address}). Please rate and review us: {obj.google_review_link}";
+                //sMSReqDTO.shorten_url = "1";
+
+                //await SMSMessageCallAPI(sMSReqDTO);
+
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
         }
        
         public async Task<ResponseDTO> Chc_Invoice_For_Patient(ChcInvoiceForPatientReqDTO obj)

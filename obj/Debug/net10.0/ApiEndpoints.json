@@ -5239,6 +5239,32 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
+    "Method": "Chc_Customer_Product_Readiness",
+    "RelativePath": "api/Qikberrychat/Chc_Customer_Product_Readiness",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.ChcDeliveryConfirmationReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Common_manager.QikberrychatController",
     "Method": "Chc_Delivery_Confirmation",
     "RelativePath": "api/Qikberrychat/Chc_Delivery_Confirmation",
     "HttpMethod": "POST",
