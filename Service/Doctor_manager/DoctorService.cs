@@ -641,14 +641,42 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        //public async Task<ResponseDTO> EditGetDoctorDetails(long doctor_id)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    string query = string.Empty;
+        //    try
+        //    {
+        //        query = GetEditDoctorDetails.Edit_doctors_select();
+        //        var data = (await _dp.SelectQuery<GetEditDoctorDetails>(query, new { doctor_id = doctor_id }, Ecom_db)).FirstOrDefault();
+        //        return new ResponseDTO(data);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(doctor_id, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
+
         public async Task<ResponseDTO> EditGetDoctorDetails(long doctor_id)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                query = GetEditDoctorDetails.Edit_doctors_select();
-                var data = (await _dp.SelectQuery<GetEditDoctorDetails>(query, new { doctor_id = doctor_id }, Ecom_db)).FirstOrDefault();
+                 query = GetEditDoctorDetails.Edit_doctors_select();
+
+                var result = await _dp.SelectQuery<GetEditDoctorDetails, DoctorSpecialtyFeeDTO, PhysiotherapySpecialtyFeeDTO>(
+                    query, new { doctor_id }, Ecom_db);
+
+                var data = result.Item1.FirstOrDefault();
+                if (data != null)
+                {
+                    data.doctor_specialties_fees = result.Item2.ToList();
+                    data.physiotherapy_specialties_fees = result.Item3.ToList();
+                }
+
                 return new ResponseDTO(data);
             }
             catch (Exception ex)

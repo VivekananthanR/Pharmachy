@@ -176,7 +176,6 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         FROM {Tbl.doctors} AS a
 
-        -- ✅ Doctor Specialties (Multiple)
         OUTER APPLY (
             SELECT
                 STUFF((
@@ -196,7 +195,6 @@ namespace chc_pharma_API.DTO.ReqDTO
                 ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS specialty_types
         ) spec
 
-        -- ✅ Physiotherapy Specialties (Multiple)
         OUTER APPLY (
             SELECT
                 STUFF((
@@ -222,18 +220,14 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         WHERE a.is_active = 1
 
-        -- ✅ Filter by doctors_id
         AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
 
-        -- ✅ Filter by doctor name
         AND (@doctor_name IS NULL OR @doctor_name = ''
              OR a.doctor_name LIKE '%' + @doctor_name + '%')
 
-        -- ✅ Filter by availability at clinic
         AND (@is_available_at_clinic IS NULL
              OR a.is_available_at_clinic = @is_available_at_clinic)
 
-        -- ✅ Filter by doctor specialty_type_id
         AND (
             @specialty_type_id IS NULL OR @specialty_type_id = 0
             OR EXISTS (
@@ -243,7 +237,6 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
         )
 
-        -- ✅ Filter by doctor specialty_type name
         AND (
             @specialty_type IS NULL OR @specialty_type = ''
             OR EXISTS (
@@ -256,7 +249,6 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
         )
 
-        -- ✅ Filter by physiotherapy specialty_type_id
         AND (
             @physiotherapy_specialty_type_id IS NULL OR @physiotherapy_specialty_type_id = 0
             OR EXISTS (
@@ -266,7 +258,6 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
         )
 
-        -- ✅ Filter by physiotherapy specialty_type name
         AND (
             @physiotherapy_specialty_type IS NULL OR @physiotherapy_specialty_type = ''
             OR EXISTS (
@@ -279,11 +270,9 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
         )
 
-        -- ✅ Filter by clinic phone number
         AND (@phone_no IS NULL OR @phone_no = ''
              OR d.phone_no LIKE '%' + @phone_no + '%')
 
-       -- ✅ Filter by main_city_id (clinic city match)
 AND (
     @main_city_id = 0
     OR EXISTS (
@@ -296,12 +285,10 @@ AND (
     )
 )
 
--- ✅ Filter by main_city NAME
---    👉 clinic_master → tbl_city.city  (OR)
---    👉 doctors.city column directly
+
 AND (
     @main_city IS NULL OR @main_city = ''
-    OR a.city LIKE '%' + @main_city + '%'           -- doctors table city column
+    OR a.city LIKE '%' + @main_city + '%'          
     OR EXISTS (
         SELECT 1
         FROM {Tbl.clinic_doctor} c2
@@ -314,13 +301,13 @@ AND (
 
 AND (
     @area_name IS NULL OR @area_name = ''
-    OR a.area_name LIKE '%' + @area_name + '%'        -- ✅ doctors table direct
+    OR a.area_name LIKE '%' + @area_name + '%'       
     OR EXISTS (
         SELECT 1
         FROM {Tbl.clinic_doctor} c2
         INNER JOIN {Tbl.clinic_master} d2 ON d2.clinic_id = c2.clinic_id
         WHERE c2.doctors_id = a.doctors_id
-          AND d2.area_name LIKE '%' + @area_name + '%' -- ✅ clinic_master table
+          AND d2.area_name LIKE '%' + @area_name + '%' 
     )
 )";
         }
@@ -1034,99 +1021,83 @@ AND (
         public string gender { get; set; }
         public int? consult_type_id { get; set; }
 
-        public string specialty_type_ids { get; set; }              
-        public string physiotherapy_specialty_type_ids { get; set; } 
-        public string physiotheraphy_consult_type_ids { get; set; } 
-        public List<long> specialty_type_id_list =>
-            specialty_type_ids?
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(long.Parse).ToList() ?? new List<long>();
+        internal string specialty_type_ids { get; set; }
+        internal string physiotherapy_specialty_type_ids { get; set; }
 
-        public List<int> physiotherapy_specialty_type_id_list =>
-            physiotherapy_specialty_type_ids?
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(int.Parse).ToList() ?? new List<int>();
-
-        public List<long> physiotheraphy_consult_type_id_list =>
-            physiotheraphy_consult_type_ids?
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(long.Parse).ToList() ?? new List<long>();
         public double? fees { get; set; }
         public string license_number { get; set; }
         public string qulification { get; set; }
         public double? experience { get; set; }
         public string phone_no { get; set; }
-        public string email_id {  get; set; }
+        public string? email_id { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
-        public string area_name { get; set; }
-        public string city { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
         public long? state_id { get; set; }
-        public long country_id { get; set; }
+        public long? country_id { get; set; }
         public string postal_code { get; set; }
         public string img_name { get; set; }
         public bool is_available_at_clinic { get; set; }
         public bool is_available_on_call { get; set; }
-        public bool emerceny_avail{  get; set; }
+        public bool emerceny_avail { get; set; }
         public bool is_active { get; set; }
+
+        public List<DoctorSpecialtyFeeDTO>? doctor_specialties_fees { get; set; }
+        public List<PhysiotherapySpecialtyFeeDTO>? physiotherapy_specialties_fees { get; set; }
 
         #region Query
         internal static string Edit_doctors_select()
         {
             return $@"
-        SELECT 
-            a.doctors_id,
-            a.doctor_name,
-            a.date_of_birth,
-            a.gender,
-            a.fees,
-            a.license_number,
-            a.qulification,
-            a.experience,
-            a.phone_no,
-            a.email_id,
-            a.house_no_and_name,
-            a.street_name,
-            a.area_name,
-            a.city,
-            a.state_id,
-            a.country_id,
-            a.postal_code,
-            a.img_name,
-            a.is_available_at_clinic,
-            a.is_available_on_call,
-            a.emerceny_avail,
-            a.is_active,
-            a.consult_type_id,
+                    SELECT 
+                        a.doctors_id,
+                        a.doctor_name,
+                        a.date_of_birth,
+                        a.gender,
+                        a.fees,
+                        a.license_number,
+                        a.qulification,
+                        a.experience,
+                        a.phone_no,
+                        a.email_id,
+                        a.house_no_and_name,
+                        a.street_name,
+                        a.area_name,
+                        a.city,
+                        a.state_id,
+                        a.country_id,
+                        a.postal_code,
+                        a.img_name,
+                        a.is_available_at_clinic,
+                        a.is_available_on_call,
+                        a.emerceny_avail,
+                        a.is_active,
+                        a.consult_type_id
+                    FROM {Tbl.doctors} AS a
+                    WHERE a.doctors_id = @doctor_id;
 
-            
-            STUFF((
-                SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
-                FROM {Tbl.doctor_specialty_trans} dst
-                WHERE dst.doctors_id = a.doctors_id
-                FOR XML PATH(''), TYPE
-            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
+                    -- Doctor specialty fees
+                   SELECT 
+                        dst.specialty_type_id,
+                        st.specialty_type,       
+                        ISNULL(dst.clinic_fee, 0) AS clinic_fee,
+                        ISNULL(dst.online_fee, 0) AS online_fee
+                    FROM {Tbl.doctor_specialty_trans} dst
+                    INNER JOIN {Tbl.doctors_specialty_type} st 
+                    ON st.specialty_type_id = dst.specialty_type_id  
+                    WHERE dst.doctors_id = @doctor_id;
 
-            
-            STUFF((
-                SELECT ',' + CAST(dpt.physiotherapy_specialty_type_id AS VARCHAR(20))
-                FROM {Tbl.doctor_physiotheraphy_trans} dpt
-                WHERE dpt.doctors_id = a.doctors_id
-                FOR XML PATH(''), TYPE
-            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
-
-            
-            STUFF((
-                SELECT ',' + CAST(pa.physiotheraphy_consult_type_id AS VARCHAR(20))
-                FROM {Tbl.doctor_physiotheraphy_trans} dpt
-                INNER JOIN {Tbl.physiotheraphy_available} pa 
-                    ON pa.doctor_physiotheraphy_trans_id = dpt.doctor_physiotheraphy_trans_id
-                WHERE dpt.doctors_id = a.doctors_id
-                FOR XML PATH(''), TYPE
-            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotheraphy_consult_type_ids
-
-        FROM {Tbl.doctors} AS a
-        WHERE a.doctors_id = @doctor_id;";
+                    -- Physiotherapy specialty fees
+                    SELECT 
+                        dpt.physiotherapy_specialty_type_id,
+                        pst.specialty_type,          
+                        ISNULL(dpt.clinic_fee, 0) AS clinic_fee,
+                        ISNULL(dpt.home_fee, 0) AS home_fee
+                    FROM {Tbl.doctor_physiotheraphy_trans} dpt
+                    INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pst
+                    ON pst.physiotherapy_specialty_type_id = dpt.physiotherapy_specialty_type_id
+                    WHERE dpt.doctors_id = @doctor_id;";
         }
 
         #endregion

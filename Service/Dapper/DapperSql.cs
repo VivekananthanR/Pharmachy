@@ -82,6 +82,20 @@ namespace chc_pharma_API.Service.Dapper
                 }
             }
         }
+        //SelectQuery<T1, T2, T3>
+        public async Task<Tuple<IEnumerable<T1>, IEnumerable<T2>, IEnumerable<T3>>> SelectQuery<T1, T2, T3>(string sql, object parameters = null, string connectionString = null)
+        {
+            using (IDbConnection dbConnection = new SqlConnection(connectionString))
+            {
+                using (var result = await dbConnection.QueryMultipleAsync(sql, parameters))
+                {
+                    var result1 = await result.ReadAsync<T1>();
+                    var result2 = await result.ReadAsync<T2>();
+                    var result3 = await result.ReadAsync<T3>();
+                    return Tuple.Create(result1, result2, result3);
+                }
+            }
+        }
 
         public async Task<( T1 TotalCount, IEnumerable<T2> Data)> SelectQueryWithCount<T1, T2>(string sql, object parameters, string connectionString)
         {
