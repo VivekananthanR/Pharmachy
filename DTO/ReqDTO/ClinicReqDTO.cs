@@ -591,13 +591,14 @@ WHERE a.is_active = 1
         public DateTime? delivery_datetime { get; set; }
         public DateTime? sub_delivery_datetime { get; set; }
         public string product_provided_type { get; set; }
+        public string without_otp_reason { get; set; }
 
         #region Query
 
         internal static string delivery_details_update(EndDeliveryReqDTO obj)
         {
             string query = $@"UPDATE {Tbl.delivery_details}
-                    SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = @order_status";
+                    SET location_latitude = @location_latitude, location_longitude = @location_longitude, delivery_status = @order_status, without_otp_reason = @without_otp_reason";
             if (obj.order_status == "delivered")
             {
                 query += ", completed_datetime = GETDATE()";
@@ -753,11 +754,11 @@ WHERE a.is_active = 1
         public string recived_remarks { get; set; }
         public long? main_commitment_id { get; set; }
         public DateTime? patient_recived_datetime { get; set; }
+        public string without_otp_reason { get; set; }
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
 
         #region Query
-
         internal static string commitment_mast_select()
         {
 
@@ -1036,7 +1037,7 @@ WHERE a.is_active = 1
 
         internal static string delivery_details_select()
         {
-            return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location
+            return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location, without_otp_reason
                         from {Tbl.delivery_details}
                         where commitment_id  = @commitment_id;";
         }
