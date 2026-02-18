@@ -55,3 +55,46 @@ Incorrect syntax near ')'.
    at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 776
 ClientConnectionId:28bc7498-e675-49b9-9e6c-875ad237bbce
 Error Number:137,State:2,Class:15
+2026-02-18 16:28:07.954 +05:30 [ERR] (New Error) => Object = 47 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'FROM'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.EditGetDoctorDetails(Int64 doctor_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 651
+ClientConnectionId:de4f7592-7fc2-4e7c-9feb-cd3d6d44ad3f
+Error Number:156,State:1,Class:15
+2026-02-18 17:02:32.225 +05:30 [ERR] (New Error) => Object = 46 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near '.'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T1,T2,T3](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 90
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.EditGetDoctorDetails(Int64 doctor_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 670
+ClientConnectionId:6d6077fe-0f5a-4c5e-ad61-480b0e79a189
+Error Number:102,State:1,Class:15
+2026-02-18 18:00:07.031 +05:30 [ERR] (New Error) => Object = {"available_id":10042,"consult_type_id":2,"doctors_id":3,"clinic_id":4,"day_time_id":10588,"day_id":5,"consultation_timings_id":26,"is_active":false,"booking_datetime":"2026-02-19T00:00:00.0000000+05:30","day_type":"Thu","$type":"UpdateDoctorAvailableTimeReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_docto__avail__17C286CF". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_doctor_available", column 'available_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.UpdateDoctorAvailableTime(UpdateDoctorAvailableTimeReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 1038
+ClientConnectionId:83644d1b-7553-405b-9693-ef27fd516c4d
+Error Number:547,State:0,Class:16
