@@ -286,16 +286,16 @@ namespace chc_pharma_API.Service.Consultation_manager
                     paymentReqDTO.amount = obj.amount;
 
                     await _paymentService.UpdatePayment(paymentReqDTO);
-                }
+                }   
 
 
                 var t = Task.Run(async delegate
                 {
-                    query = AppointmentBookingResDTO.appointmentBooking_trigger_message();
+                    query = PhysiotheraphyAppointmentBookingResDTO.Physiotheraphy_appointmentBooking_trigger_message();
                     var res = (await _dp.SelectQuery<AppointmentBookingResDTO>(query, new { consultation_bookings_id = obj.consultation_bookings_id }, Ecom_db)).FirstOrDefault();
                     if (res != null)
-                    {
-                        await Task.Delay(1000);
+                    {   
+                        await Task.Delay(1000); 
 
                         if (obj.consult_type_id == 1) //Online
                         {

@@ -1,0 +1,14 @@
+2026-02-18 09:52:56.012 +05:30 [ERR] (New Error) => Object = {"physiotherapy_specialty_type_id":0,"gu_id":null,"specialty_type":null,"physiotheraphy_consult_type_id":0,"pageNumber":1,"pageSize":20,"offset":0,"$type":"GetPhysiotheraphySpecialityType_SPReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'and'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 89
+   at chc_pharma_API.Service.Consultation_manager.PhysiotheraphyService.GetPhysiotheraphySpecialityType_SP(GetPhysiotheraphySpecialityType_SPReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\PhysiotheraphyService.cs:line 213
+ClientConnectionId:cd240289-e110-4bad-9f88-288943ee9865
+Error Number:156,State:1,Class:15

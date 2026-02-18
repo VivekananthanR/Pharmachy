@@ -92,5 +92,28 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _physiotheraphyService.RemovePhysiotherapyCounsultType(obj);
         }
         #endregion
+
+
+        //#region HttpPost=api/Physiotheraphy/UpdatePhysiotheraphyDoctorAvailableTime
+        //[HttpPost("UpdatePhysiotheraphyDoctorAvailableTime")]
+        //public async Task<ActionResult<ResponseDTO>> UpdatePhysiotheraphyDoctorAvailableTime(UpdatePhysiotheraphyDoctorAvailableTimeReqDTO obj)
+        //{
+        //    return await _physiotheraphyService.UpdatePhysiotheraphyDoctorAvailableTime(obj);
+        //}
+        //#endregion
+
+        //#region HttpPost=api/Physiotheraphy/PhysiotheraphyBookConsultation
+        //[HttpPost("PhysiotheraphyBookConsultation"), Authorize]
+        //public async Task<ActionResult<ResponseDTO>> PhysiotheraphyBookConsultation([FromHeader] string Authorization, PhysiotheraphyBookingReqDTO obj)
+        //{
+        //    TokenClaim claimResult = Validation.ClaimValues(Authorization);
+        //    obj.patient_id = claimResult.id;
+        //    return await _physiotheraphyService.PhysiotheraphyBookConsultation(obj);
+        //}
+        //#endregion
+
+
+        
+
     }
 }
