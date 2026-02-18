@@ -8448,131 +8448,6 @@
         }
       }
     },
-    "/api/Physiotheraphy/AddandUpdatePhysiotheraphyConsultType": {
-      "post": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Physiotheraphy/GetPhysiotherapyCounsultType": {
-      "get": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Physiotheraphy/RemovePhysiotherapyCounsultType": {
-      "post": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddandUpdatePhysiotheraphyConsultTypeReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/Qikberrychat/Chc_Welcom_Message": {
       "post": {
         "tags": [
@@ -11910,23 +11785,6 @@
         },
         "additionalProperties": false
       },
-      "AddandUpdatePhysiotheraphyConsultTypeReqDTO": {
-        "type": "object",
-        "properties": {
-          "physiotheraphy_consult_type_id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "physiotheraphy_consult_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
       "AddandUpdateSettingsReqDTO": {
         "type": "object",
         "properties": {
@@ -14353,6 +14211,10 @@
       "DoctorReqDTO": {
         "type": "object",
         "properties": {
+          "user_Type": {
+            "type": "string",
+            "nullable": true
+          },
           "doctors_id": {
             "type": "integer",
             "format": "int64"
@@ -14995,19 +14857,49 @@
       "GetAvailableDoctorListReqDTO": {
         "type": "object",
         "properties": {
+          "doctor_type": {
+            "type": "string",
+            "nullable": true
+          },
           "doctors_id": {
             "type": "integer",
             "format": "int64"
           },
           "specialty_type_id": {
             "type": "integer",
-            "format": "int64"
-          },
-          "doctor_name": {
-            "type": "string",
+            "format": "int64",
             "nullable": true
           },
           "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_name": {
             "type": "string",
             "nullable": true
           },
@@ -15034,6 +14926,19 @@
           "is_active": {
             "type": "boolean",
             "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -16438,6 +16343,10 @@
       "PhysiotherapySpecialtyFeeDTO": {
         "type": "object",
         "properties": {
+          "doctor_physiotheraphy_trans_id": {
+            "type": "integer",
+            "format": "int64"
+          },
           "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64"
@@ -16446,16 +16355,12 @@
             "type": "string",
             "nullable": true
           },
-          "physiotheraphy_consult_type": {
-            "type": "string",
+          "clinic_fee": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           },
-          "physiotheraphy_consult_type_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
-          },
-          "fees": {
+          "online_fee": {
             "type": "number",
             "format": "double",
             "nullable": true

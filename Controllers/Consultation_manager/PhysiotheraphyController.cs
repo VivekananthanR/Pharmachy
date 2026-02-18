@@ -69,37 +69,21 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-        #region HttpPost=api/Physiotheraphy/AddandUpdatePhysiotheraphyConsultType
-        [HttpPost("AddandUpdatePhysiotheraphyConsultType")]
-        public async Task<ActionResult<ResponseDTO>> AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
-        {
-            return await _physiotheraphyService.AddandUpdatePhysiotheraphyConsultType(obj);
-        }
-        #endregion
 
-        #region HttpGet=api/Physiotheraphy/GetPhysiotherapyCounsultType
-        [HttpGet("GetPhysiotherapyCounsultType")]
-        public async Task<ActionResult<ResponseDTO>> GetPhysiotherapyCounsultType()
-        {
-            return await _physiotheraphyService.GetPhysiotherapyCounsultType();
-        }
-        #endregion
-
-        #region HttpPost = api/Physiotheraphy/RemovePhysiotherapyCounsultType 
-        [HttpPost("RemovePhysiotherapyCounsultType")]
-        public async Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
-        {
-            return await _physiotheraphyService.RemovePhysiotherapyCounsultType(obj);
-        }
-        #endregion
-
-
-        //#region HttpPost=api/Physiotheraphy/UpdatePhysiotheraphyDoctorAvailableTime
-        //[HttpPost("UpdatePhysiotheraphyDoctorAvailableTime")]
-        //public async Task<ActionResult<ResponseDTO>> UpdatePhysiotheraphyDoctorAvailableTime(UpdatePhysiotheraphyDoctorAvailableTimeReqDTO obj)
+        //#region HttpPost=api/Physiotheraphy/GetPhysiotheraphyCurrentAvailableList
+        //[HttpPost("GetPhysiotheraphyCurrentAvailableList")]
+        //public async Task<ActionResult<ResponseDTO>> GetPhysiotheraphyCurrentAvailableList(GetPhysiotheraphyCurrentAvailableListReqDTO obj)
         //{
-        //    return await _physiotheraphyService.UpdatePhysiotheraphyDoctorAvailableTime(obj);
+        //    return await _physiotheraphyService.GetPhysiotheraphyCurrentAvailableList(obj);
         //}
+        //#endregion  
+
+        //#region HttpPost=api/Physiotheraphy/UpdatePhysiotheraphyAvailableTime
+        //[HttpPost("UpdatePhysiotheraphyAvailableTime")]
+        //public async Task<ActionResult<ResponseDTO>> UpdatePhysiotheraphyAvailableTime(UpdatePhysiotheraphyAvailableTimeReqDTO obj)
+        //{
+        //    return await _physiotheraphyService.UpdatePhysiotheraphyAvailableTime(obj);
+        //}   
         //#endregion
 
         //#region HttpPost=api/Physiotheraphy/PhysiotheraphyBookConsultation
@@ -113,7 +97,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         //#endregion
 
 
-        
+
 
     }
 }

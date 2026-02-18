@@ -294,42 +294,6 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
-    public class AddandUpdatePhysiotheraphyConsultTypeReqDTO
-    {   
-        public int physiotheraphy_consult_type_id { get; set; }
-        public string physiotheraphy_consult_type { get; set; }
-        public bool is_active { get; set; }
-
-        #region Query
-
-        internal static string physiotherapy_consult_type_insert()
-        {
-            return $@"insert into {Tbl.physiotheraphy_consult_type_mast}(physiotheraphy_consult_type)
-                        values (@physiotheraphy_consult_type)";
-        }
-        internal static string physiotherapy_cosult_type_update()
-        {
-            return $@"update {Tbl.physiotheraphy_consult_type_mast}
-                      set physiotheraphy_consult_type = @physiotheraphy_consult_type
-                       where physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id";
-        }
-
-        internal static string physiotheraphy_consult_type_select()
-        {
-            return $@"select physiotheraphy_consult_type_id,physiotheraphy_consult_type,is_active
-                        from {Tbl.physiotheraphy_consult_type_mast}";
-        }
-
-        internal static string physiotheraphy_consult_type_delete()
-        {
-            return $@"update {Tbl.physiotheraphy_consult_type_mast}
-                        set is_active = @is_active
-                        where physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id";
-        }
-        #endregion
-
-    }
-
 
     public class PhysiotheraphyBookingReqDTO
     {
@@ -487,9 +451,47 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
-    public class UpdatePhysiotheraphyDoctorAvailableTimeReqDTO
+    public class GetPhysiotheraphyCurrentAvailableListReqDTO    
     {
-        public long? physiotheraphy_day_time_id { get; set; }
+        public int consult_type_id { get; set; }
+        public long doctors_id { get; set; }
+        public int? day_id { get; set; }    
+        public long? available_id { get; set; }
+        public long? clinic_id { get; set; }
+
+        #region Query
+        internal static string days_select()
+        {
+            return $@"SELECT a.day_id,
+                        a.day_type, 
+                        b.available_id,
+                        b.consult_type_id
+                        FROM {Tbl.days} AS a
+                        LEFT JOIN {Tbl.doctor_available} AS b
+                        ON a.day_id = b.day_id AND (b.consult_type_id = @consult_type_id AND b.doctors_id = @doctors_id AND b.is_active = 1)
+                        WHERE (@day_id is null OR a.day_id = @day_id);";
+        }
+
+        internal static string consultation_timings_select()
+        {
+            return $@"select b.available_id,
+                    b.day_time_id,
+                    a.consultation_timings_id,
+                    a.consultation_time,
+                    b.clinic_id 
+                    from {Tbl.consultation_timings} as a
+                    left join {Tbl.doctor_day_time} as b
+                    on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and( @clinic_id IS NULL OR  b.clinic_id = @clinic_id) and b.available_id = @available_id)  
+                    where a.is_active = 1 and a.priority_for_doctor_consulting is not null
+                    order by priority_for_doctor_consulting ;";
+        }
+
+        #endregion
+    }
+        
+    public class UpdatePhysiotheraphyAvailableTimeReqDTO
+    {
+        public long? physiotheraphy_day_time_id {  get; set; }
         public long? doctors_id { get; set; }
         public long? clinic_id { get; set; }
         public int? day_id { get; set; }
@@ -497,31 +499,30 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
         public DateTime? booking_datetime { get; set; }
 
-
         #region Query
 
-        internal static string doctor_available_select()
-        {
-            return $@"select available_id from {Tbl.physiotheraphy_available}
-                    where doctors_id = @doctors_id AND day_id = @day_id AND consult_type_id = @consult_type_id";
-        }
-        internal static string doctor_day_time_update()
-        {
-            return $@"UPDATE {Tbl.doctor_day_time}
-                    SET available_id = @available_id, consultation_timings_id = @consultation_timings_id,
-                    clinic_id = @clinic_id, is_active = @is_active
-                    WHERE (day_time_id = @day_time_id)  
-                    OR (available_id = @available_id AND consultation_timings_id = @consultation_timings_id)";
-        }
+        //internal static string doctor_available_select()
+        //{
+        //    return $@"select available_id from {Tbl.doctor_available}
+        //            where doctors_id = @doctors_id AND day_id = @day_id AND consult_type_id = @consult_type_id";
+        //}
+        //internal static string doctor_day_time_update()
+        //{
+        //    return $@"UPDATE {Tbl.doctor_day_time}
+        //            SET available_id = @available_id, consultation_timings_id = @consultation_timings_id,
+        //            clinic_id = @clinic_id, is_active = @is_active
+        //            WHERE (day_time_id = @day_time_id)  
+        //            OR (available_id = @available_id AND consultation_timings_id = @consultation_timings_id)";
+        //}
 
 
-        internal static string doctor_day_time_insert()
+        internal static string physiotherapy_day_time_insert()
         {
-            return $@"INSERT INTO {Tbl.doctor_day_time}
-                    (available_id, consultation_timings_id,  clinic_id)
+            return $@"INSERT INTO {Tbl.physiotherapy_day_time}
+                    (doctors_id, consultation_timings_id,  clinic_id)
                     VALUES(@available_id, @consultation_timings_id, @clinic_id)";
         }
-
+            
         internal static string doctor_available_insert()
         {
             return $@"INSERT INTO {Tbl.doctor_available}
