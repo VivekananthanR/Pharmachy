@@ -325,10 +325,5 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         #endregion
 
 
-
-
-
-
-
     }
 }

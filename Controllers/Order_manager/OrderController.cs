@@ -62,8 +62,6 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
-
-
         #region HttpPost=api/Order/PlaceOrder
         [HttpPost("PlaceOrder"), Authorize]
         public async Task<ActionResult<ResponseDTO>> PlaceOrder([FromHeader] string Authorization, OrderReqDTO Obj)
@@ -93,9 +91,6 @@ namespace chc_pharma_API.Controllers.Order_manager
             return await _orderService.CheckOrderInProgress(claimResult.id);
         }
         #endregion
-
-
-
 
         #region HttpPost=api/Order/AddUpdateDeliveryDetails
         [HttpPost("AddUpdateDeliveryDetails")]
@@ -150,8 +145,6 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
-
-
         #region HttpPost=api/Order/OrderDetails
         [HttpPost("OrderDetails"),Authorize]
         public async Task<ActionResult<ResponseDTO>> OrderDetails(OrderDetailsReqDTO obj)
@@ -159,8 +152,6 @@ namespace chc_pharma_API.Controllers.Order_manager
             return await _orderService.OrderDetails(obj);
         }
         #endregion
-
-
 
         #region HttpGet=api/Order/GetOrderDetails?order_id=
         [HttpGet("GetOrderDetails"), Authorize]
@@ -170,7 +161,6 @@ namespace chc_pharma_API.Controllers.Order_manager
         }
         #endregion
 
-
         #region HttpPost=api/Order/UpdateOrderDetails
         [HttpPost("UpdateOrderDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UpdateOrderDetails(UpdateOrderDetailsReqDTO obj)
@@ -178,7 +168,6 @@ namespace chc_pharma_API.Controllers.Order_manager
             return await _orderService.UpdateOrderDetails(obj);
         }
         #endregion
-
 
         #region HttpPost=api/Order/GetCheckOutSummary
         [HttpPost("GetCheckOutSummary"), Authorize]
@@ -190,9 +179,6 @@ namespace chc_pharma_API.Controllers.Order_manager
             return await _orderService.GetCheckOutSummary(obj);
         }
         #endregion
-
-
-
 
 
     }
