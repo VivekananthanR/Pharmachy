@@ -10,11 +10,15 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> UpdatePhysiotherapySpecialtyTypePriority(UpdatePhysiotherapySpecialtyTypePriorityReqDTO obj);
         Task<ResponseDTO> GetPhysiotheraphySpecialityType_SP(GetPhysiotheraphySpecialityType_SPReqDTO obj );
         Task<ResponseDTO> GetAvailableDoctorPhysiotheraphyList(GetAvailableDoctorPhysiotheraphyReqDTO obj);
+
+        //Task<ResponseDTO> GetPhysiotheraphyCurrentAvailableList(GetPhysiotheraphyCurrentAvailableListReqDTO obj);
+        //Task<ResponseDTO> UpdatePhysiotheraphyAvailableTime(UpdatePhysiotheraphyAvailableTimeReqDTO obj);
+
+        //Task<ResponseDTO> PhysiotheraphyBookConsultation(PhysiotheraphyBookingReqDTO obj);
         Task<ResponseDTO> AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj);
         Task<ResponseDTO> GetPhysiotherapyCounsultType();
         Task<List<AddandUpdatePhysiotheraphyConsultTypeReqDTO>> GetPhysiotherapyCounsultTypeArray();
         Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj);
-        //Task<ResponseDTO> SavePhysiotherapySpecialtiesWithFees
     }
 }   
     

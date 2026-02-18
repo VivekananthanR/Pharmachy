@@ -4826,32 +4826,6 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "AddandUpdatePhysiotheraphyConsultType",
-    "RelativePath": "api/Physiotheraphy/AddandUpdatePhysiotheraphyConsultType",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.AddandUpdatePhysiotheraphyConsultTypeReqDTO",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
     "Method": "AddUpdate_Physiotheraphy_specialty_type",
     "RelativePath": "api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type",
     "HttpMethod": "POST",
@@ -4989,52 +4963,6 @@
       {
         "Name": "obj",
         "Type": "chc_pharma_API.DTO.ReqDTO.GetPhysiotheraphySpecialityType_SPReqDTO",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "GetPhysiotherapyCounsultType",
-    "RelativePath": "api/Physiotheraphy/GetPhysiotherapyCounsultType",
-    "HttpMethod": "GET",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "RemovePhysiotherapyCounsultType",
-    "RelativePath": "api/Physiotheraphy/RemovePhysiotherapyCounsultType",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.AddandUpdatePhysiotheraphyConsultTypeReqDTO",
         "IsRequired": true
       }
     ],

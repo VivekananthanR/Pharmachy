@@ -249,80 +249,163 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> AddandUpdatePhysiotheraphyConsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;
-            try
-            {
-                if (obj.physiotheraphy_consult_type_id == 0)
-                    query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotherapy_consult_type_insert();
-                else query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotherapy_cosult_type_update();
-                var parameter = new
-                {
-                    physiotheraphy_consult_type_id = obj.physiotheraphy_consult_type_id,
-                    physiotheraphy_consult_type = obj.physiotheraphy_consult_type
-                };
-                int c = await _dp.Execute(query, parameter,  Ecom_db);
-                return c > 0 ? new ResponseDTO(true, ResponseMessage.Saved_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
-            }
-            catch(Exception ex) 
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;    
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
+        //public async Task<ResponseDTO> GetDoctorPhysiotheraphyCurrentAvailableList(GetDoctorPhysiotheraphyCurrentAvailableListReqDTO obj)
+        //{
 
-        public async Task<ResponseDTO> GetPhysiotherapyCounsultType()
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;
 
-            try
-            {
-                return new ResponseDTO(await GetPhysiotherapyCounsultTypeArray());
+        //}
 
-            }
-            catch(Exception ex)
-            {
-                CommonFunctions.ILoging("", ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
+        //public async Task<ResponseDTO> UpdatePhysiotheraphyAvailableTime(UpdatePhysiotheraphyAvailableTimeReqDTO obj)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    string query = string.Empty;
+        //    try
+        //    {
+        //        if (obj.available_id == null)
+        //        {
+        //            query = UpdateDoctorAvailableTimeReqDTO.doctor_available_select();
+        //            obj.available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
-        public async Task<List<AddandUpdatePhysiotheraphyConsultTypeReqDTO>> GetPhysiotherapyCounsultTypeArray()
-        {
-            string query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotheraphy_consult_type_select();
-            var data = (await _dp.SelectQuery<AddandUpdatePhysiotheraphyConsultTypeReqDTO>(query, connectionString: Ecom_db)).ToList();
-            return data;
-        }
 
-        public async Task<ResponseDTO> RemovePhysiotherapyCounsultType(AddandUpdatePhysiotheraphyConsultTypeReqDTO obj)
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;    
-            try
-            {
-                 query = AddandUpdatePhysiotheraphyConsultTypeReqDTO.physiotheraphy_consult_type_delete();
-                var parameter = new
-                {
-                    physiotheraphy_consult_type_id = obj.physiotheraphy_consult_type_id,
-                    is_active =( obj.is_active ? 1 : 0)
-                };
-                int c = await _dp.Execute(query, parameter, Ecom_db);
-                return c > 0 ? new ResponseDTO(true, ResponseMessage.Remove_Successfully) : new ResponseDTO(false, ResponseMessage.Failed);
-            }
-            catch(Exception ex)
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);
-        }
+        //            if (obj.available_id == 0)
+        //            {
+        //                query = UpdateDoctorAvailableTimeReqDTO.doctor_available_insert();
+        //                obj.available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+        //            }
+        //            else
+        //            {
+        //                await _dp.Execute(UpdateDoctorAvailableTimeReqDTO.doctor_available_update(), obj, Ecom_db);
+        //            }
 
-      
+        //            if (obj.available_id != null)
+        //            {
+        //                query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
+        //                int changed = await _dp.Execute(query, obj, Ecom_db);
+        //                if (changed == 0)
+        //                {
+        //                    query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
+        //                    await _dp.Execute(query, obj, Ecom_db);
+        //                }
+        //            }
+        //        }
+        //        else
+        //        {
+        //            //try to revoke the slot today and tommarrow
+        //            if (obj.is_active == false)
+        //            {
+        //                query = UpdateDoctorAvailableTimeReqDTO.days_select();
+
+        //                obj.day_type = (await _dp.SelectQuery<string>(query, obj, Ecom_db)).FirstOrDefault();
+        //                if (obj.day_type != null)
+        //                {
+        //                    if (DateTime.Now.ToString("ddd") == obj.day_type)
+        //                    {
+        //                        obj.booking_datetime = DateTime.Now;
+        //                    }
+        //                    else if (DateTime.Today.AddDays(1).ToString("ddd") == obj.day_type)
+        //                    {
+        //                        obj.booking_datetime = DateTime.Today.AddDays(1);
+        //                    }
+
+        //                    if (obj.booking_datetime != null)
+        //                    {
+        //                        query = UpdateDoctorAvailableTimeReqDTO.consultation_bookings_select();
+        //                        int consult_type_id = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
+        //                        if (consult_type_id != 0)
+        //                        {
+        //                            if (consult_type_id == 1)
+        //                            {
+        //                                return new ResponseDTO(false, "You have an online appointment, so this slot cannot be revoked.");
+        //                            }
+        //                            else if (consult_type_id == 2)
+        //                            {
+        //                                return new ResponseDTO(false, "You have a clinic appointment, so this slot cannot be revoked.");
+        //                            }
+        //                            else
+        //                            {
+        //                                return new ResponseDTO(false, "You have an appointment, so this slot cannot be revoked.");
+        //                            }
+        //                        }
+        //                    }
+        //                }
+        //            }
+
+        //            query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_update();
+        //            int changed = await _dp.Execute(query, obj, Ecom_db);
+        //            if (changed == 0)
+        //            {
+        //                query = UpdateDoctorAvailableTimeReqDTO.doctor_day_time_insert();
+        //                await _dp.Execute(query, obj, Ecom_db);
+        //            }
+        //        }
+
+
+
+        //        // Update and assign the clinic
+
+        //        query = $@"SELECT clinic_id 
+        //                    FROM {Tbl.doctor_available} as a
+        //                    LEFT JOIN {Tbl.doctor_day_time} as b
+        //                    ON a.available_id = b.available_id AND b.is_active = 1
+        //                    WHERE a.doctors_id = @doctors_id
+        //                    and a.consult_type_id = 2
+        //                    and a.is_active = 1
+        //                    GROUP BY clinic_id;";
+
+        //        var data = (await _dp.SelectQuery<long?>(query, new { doctors_id = obj.doctors_id }, Ecom_db)).ToList();
+
+        //        if (data != null && data.Count > 0)
+        //        {
+        //            query = $@"DELETE {Tbl.clinic_doctor}
+        //                        WHERE doctors_id = @doctors_id 
+        //                        AND clinic_id NOT IN (SELECT value FROM STRING_SPLIT(@clinic_id, ','));";
+
+        //            var clinic_id = string.Join(",", data);
+        //            await _dp.Execute(query, new { doctors_id = obj.doctors_id, clinic_id = clinic_id }, Ecom_db);
+
+        //            foreach (var item_clinic_id in data)
+        //            {
+        //                if (item_clinic_id == null) continue;
+
+        //                obj.clinic_id = item_clinic_id;
+        //                query = $@"UPDATE {Tbl.clinic_doctor}
+        //                            SET is_active = 1
+        //                            WHERE doctors_id = @doctors_id
+        //                            AND clinic_id = @clinic_id;";
+        //                int updated = await _dp.Execute(query, obj, Ecom_db);
+        //                if (updated == 0)
+        //                {
+        //                    query = $@"INSERT INTO {Tbl.clinic_doctor}
+        //                            (clinic_id, doctors_id)
+        //                            VALUES(@clinic_id, @doctors_id)";
+        //                    await _dp.Execute(query, obj, Ecom_db);
+        //                }
+        //            }
+        //        }
+        //        else
+        //        {
+        //            query = $@"DELETE tbl_clinic_doctor
+        //                        WHERE doctors_id = @doctors_id;";
+
+        //            await _dp.Execute(query, new { doctors_id = obj.doctors_id }, Ecom_db);
+        //        }
+
+
+
+
+
+        //        return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
+
+
+
         public async Task<ResponseDTO> PhysiotheraphyBookConsultation(PhysiotheraphyBookingReqDTO obj)
         {
             ErrorMessage = string.Empty;
