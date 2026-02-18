@@ -5026,37 +5026,6 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
-    "Method": "PhysiotheraphyBookConsultation",
-    "RelativePath": "api/Physiotheraphy/PhysiotheraphyBookConsultation",
-    "HttpMethod": "POST",
-    "IsController": true,
-    "Order": 0,
-    "Parameters": [
-      {
-        "Name": "Authorization",
-        "Type": "System.String",
-        "IsRequired": false
-      },
-      {
-        "Name": "obj",
-        "Type": "chc_pharma_API.DTO.ReqDTO.PhysiotheraphyBookingReqDTO",
-        "IsRequired": true
-      }
-    ],
-    "ReturnTypes": [
-      {
-        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
-        "MediaTypes": [
-          "text/plain",
-          "application/json",
-          "text/json"
-        ],
-        "StatusCode": 200
-      }
-    ]
-  },
-  {
-    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.PhysiotheraphyController",
     "Method": "RemovePhysiotherapyCounsultType",
     "RelativePath": "api/Physiotheraphy/RemovePhysiotherapyCounsultType",
     "HttpMethod": "POST",

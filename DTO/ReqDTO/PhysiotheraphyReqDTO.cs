@@ -154,6 +154,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long physiotherapy_specialty_type_id { get; set; }
         public Guid? gu_id { get; set; }
         public string specialty_type { get; set; }
+        public int physiotheraphy_consult_type_id { get;set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
 
@@ -166,19 +167,42 @@ namespace chc_pharma_API.DTO.ReqDTO
         // SQL Query to fetch physiotherapy specialty type data
         internal static string physiotherapy_specialty_type_select(GetPhysiotheraphySpecialityType_SPReqDTO obj)
         {
-            string condition = "(@physiotherapy_specialty_type_id = 0 OR physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id)\r\n   AND (@gu_id IS NULL OR gu_id = @gu_id)\r\n   AND (@specialty_type IS NULL OR specialty_type LIKE '%' + @specialty_type + '%')";
+            string condition = $@"
+        (@physiotherapy_specialty_type_id = 0 
+             OR pst.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id)
+        AND pst.is_active = 1
+        AND (@gu_id IS NULL OR pst.gu_id = @gu_id)
+        AND (@specialty_type IS NULL OR @specialty_type = '' 
+             OR pst.specialty_type LIKE '%' + @specialty_type + '%')
+        AND (
+            @physiotheraphy_consult_type_id = 0
+            OR pst.physiotherapy_specialty_type_id IN (
+                SELECT DISTINCT dpt.physiotherapy_specialty_type_id
+                FROM {Tbl.doctor_physiotheraphy_trans} dpt
+                INNER JOIN {Tbl.physiotheraphy_available} pa
+                    ON pa.doctor_physiotheraphy_trans_id = dpt.doctor_physiotheraphy_trans_id
+                WHERE pa.physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id
+            )
+        )";
 
-            string query = $@"SELECT COUNT(1)  as totalRecord 
-                                FROM {Tbl.physiotherapy_specialty_type_mast} 
-                                WHERE {condition};
+            string query = $@"
+        SELECT COUNT(1) AS totalRecord
+        FROM {Tbl.physiotherapy_specialty_type_mast} pst
+        WHERE {condition};
 
-                                SELECT physiotherapy_specialty_type_id, gu_id, specialty_type, img_name, priority
-                                    FROM {Tbl.physiotherapy_specialty_type_mast}
-                                    WHERE {condition}
-                                ORDER BY physiotherapy_specialty_type_id";
+        SELECT 
+            pst.physiotherapy_specialty_type_id,
+            pst.gu_id,
+            pst.specialty_type,
+            pst.img_name,
+            pst.priority
+        FROM {Tbl.physiotherapy_specialty_type_mast} pst
+        WHERE {condition}
+        ORDER BY pst.priority, pst.physiotherapy_specialty_type_id";
 
-
-            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+            return query += (obj.pageSize == 0)
+                ? ";"
+                : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
         #endregion
@@ -462,36 +486,6 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
-
-
-    public class DoctorPhysiotheraphyAvailableReqDTO
-    {
-        public long physiotheraphy_available_id { get; set; }
-        public long doctor_physiotheraphy_trans_id { get; set; }
-        public long physiotheraphy_consult_type_id {  get; set; }
-        public decimal fees { get; set; }
-        public bool is_active { get; set; }
-
-        #region Query
-        internal static string doctor_available_select()
-        {
-            return $@"SELECT physiotheraphy_available_id,
-                    doctor_physiotheraphy_trans_id,
-                     physiotheraphy_consult_type_id,
-					fees,
-                    is_active
-                    FROM {Tbl.physiotheraphy_available} AS a
-					LEFT JOIN {Tbl.doctor_physiotheraphy_trans} AS b
-					ON a.doctor_physiotheraphy_trans_id = b.doctor_physiotheraphy_trans_id
-                    left join {Tbl.physiotheraphy_consult_type_mast} AS c
-                    ON a.physiotheraphy_consult_type_id = c.physiotheraphy_consult_type_id
-                    WHERE (@physiotheraphy_available_id = 0 OR physiotheraphy_available_id = @physiotheraphy_available_id)
-                    AND (@doctor_physiotheraphy_trans_id = 0 OR doctor_physiotheraphy_trans_id = @doctor_physiotheraphy_trans_id)
-                    AND (@physiotheraphy_consult_type_id = 0 OR physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id);";
-        }
-
-        #endregion
-    }
 
     public class UpdatePhysiotheraphyDoctorAvailableTimeReqDTO
     {

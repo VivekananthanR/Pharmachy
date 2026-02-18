@@ -528,6 +528,7 @@ AND (
     {
         public long specialty_type_id { get; set; }
         public Guid? gu_id { get; set; }
+        public int consult_type_id { get; set; }
         public string specialty_type { get; set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
@@ -540,17 +541,42 @@ AND (
         // SQL Query to fetch specialty type data
         internal static string doctors_specialty_type_select(GetSpecialityType_SPReqDTO obj)
         {
-            string condition = "(@specialty_type_id = 0 OR specialty_type_id = @specialty_type_id)\r\n            AND (@gu_id IS NULL OR gu_id = @gu_id)\r\n            AND (@specialty_type IS NULL OR specialty_type LIKE '%' + @specialty_type + '%')";
-            string query = $@"SELECT COUNT(1)  as totalRecord 
-                FROM {Tbl.doctors_specialty_type} 
-                WHERE {condition};
-            SELECT specialty_type_id, gu_id, specialty_type, img_name, priority
-            FROM {Tbl.doctors_specialty_type}
-            WHERE {condition}
-            ORDER BY specialty_type_id";
+            string condition = $@"
+        (@specialty_type_id = 0 OR dst.specialty_type_id = @specialty_type_id)
+        AND (@gu_id IS NULL OR dst.gu_id = @gu_id)
+        AND (@specialty_type IS NULL OR @specialty_type = '' 
+             OR dst.specialty_type LIKE '%' + @specialty_type + '%')
+        AND (
+            @consult_type_id = 0
+            OR EXISTS (
+                SELECT 1 
+                FROM {Tbl.doctors} d
+                INNER JOIN {Tbl.doctor_specialty_trans} dt 
+                    ON dt.doctors_id = d.doctors_id
+                WHERE dt.specialty_type_id = dst.specialty_type_id
+                  AND d.consult_type_id = @consult_type_id
+                  AND d.is_active = 1
+            )
+        )";
 
+            string query = $@"
+        SELECT COUNT(1) AS totalRecord 
+        FROM {Tbl.doctors_specialty_type} dst
+        WHERE {condition};
 
-            return query += (obj.pageSize == 0) ? "" : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY" + ";";
+        SELECT 
+            dst.specialty_type_id, 
+            dst.gu_id, 
+            dst.specialty_type, 
+            dst.img_name, 
+            dst.priority
+        FROM {Tbl.doctors_specialty_type} dst
+        WHERE {condition}
+        ORDER BY dst.priority, dst.specialty_type_id";
+
+            return query += (obj.pageSize == 0)
+                ? ";"
+                : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
         #endregion
@@ -774,7 +800,8 @@ AND (
         SELECT
             d.doctors_id,
             d.doctor_name,
-            st.specialty_type,
+            st.specialty_type_id,
+pst.specialty_type,
             d.is_available_at_clinic,
             d.is_available_on_call,
             d.phone_no,
@@ -807,10 +834,24 @@ AND (
         public DateTime? date_of_birth { get; set; }
         public string gender { get; set; }
         public int? consult_type_id { get; set; }
-        public long? specialty_type_id { get; set; }
-        
-        public int? physiotherapy_specialty_type_id { get; set; }
-        public long? physiotheraphy_consult_type_id { get; set; }
+
+        public string specialty_type_ids { get; set; }              
+        public string physiotherapy_specialty_type_ids { get; set; } 
+        public string physiotheraphy_consult_type_ids { get; set; } 
+        public List<long> specialty_type_id_list =>
+            specialty_type_ids?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(long.Parse).ToList() ?? new List<long>();
+
+        public List<int> physiotherapy_specialty_type_id_list =>
+            physiotherapy_specialty_type_ids?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(int.Parse).ToList() ?? new List<int>();
+
+        public List<long> physiotheraphy_consult_type_id_list =>
+            physiotheraphy_consult_type_ids?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(long.Parse).ToList() ?? new List<long>();
         public double? fees { get; set; }
         public string license_number { get; set; }
         public string qulification { get; set; }
@@ -833,42 +874,60 @@ AND (
         #region Query
         internal static string Edit_doctors_select()
         {
-            return $@"SELECT a.doctors_id,
-                    a.doctor_name,
-                    a.date_of_birth,
-                    a.gender,
-                  --a.consult_type_id,--
-                  --a.specialty_type_id,--
-                    a.fees,
-                    a.license_number,
-                    a.qulification,
-                    a.experience,
-                    a.phone_no,
-                    a.email_id,
-                    a.house_no_and_name,
-                    a.street_name,
-                    a.area_name,
-                    a.city,
-                    a.state_id,
-                    a.country_id,
-                    a.postal_code,
-                    a.img_name,
-                    a.is_available_at_clinic,
-                    a.is_available_on_call,
-                    a.emerceny_avail,
-                    a.is_active,
+            return $@"
+        SELECT 
+            a.doctors_id,
+            a.doctor_name,
+            a.date_of_birth,
+            a.gender,
+            a.fees,
+            a.license_number,
+            a.qulification,
+            a.experience,
+            a.phone_no,
+            a.email_id,
+            a.house_no_and_name,
+            a.street_name,
+            a.area_name,
+            a.city,
+            a.state_id,
+            a.country_id,
+            a.postal_code,
+            a.img_name,
+            a.is_available_at_clinic,
+            a.is_available_on_call,
+            a.emerceny_avail,
+            a.is_active,
+            a.consult_type_id,
 
-                    dst.specialty_type_id,
-                    dpt.physiotherapy_specialty_type_id,
+            
+            STUFF((
+                SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
+                FROM {Tbl.doctor_specialty_trans} dst
+                WHERE dst.doctors_id = a.doctors_id
+                FOR XML PATH(''), TYPE
+            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
 
-                    FROM {Tbl.doctors} AS a
+            
+            STUFF((
+                SELECT ',' + CAST(dpt.physiotherapy_specialty_type_id AS VARCHAR(20))
+                FROM {Tbl.doctor_physiotheraphy_trans} dpt
+                WHERE dpt.doctors_id = a.doctors_id
+                FOR XML PATH(''), TYPE
+            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
 
-                    inner join {Tbl.doctor_specialty_trans} dst
-                    on a.doctors_id = dst.doctors_id
-                    inner join {Tbl.doctor_physiotheraphy_trans} dpt
-                    on a.doctors_id = dpt.doctors_id
+            
+            STUFF((
+                SELECT ',' + CAST(pa.physiotheraphy_consult_type_id AS VARCHAR(20))
+                FROM {Tbl.doctor_physiotheraphy_trans} dpt
+                INNER JOIN {Tbl.physiotheraphy_available} pa 
+                    ON pa.doctor_physiotheraphy_trans_id = dpt.doctor_physiotheraphy_trans_id
+                WHERE dpt.doctors_id = a.doctors_id
+                FOR XML PATH(''), TYPE
+            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotheraphy_consult_type_ids
 
-                    WHERE a.doctors_id = @doctor_id;";
+        FROM {Tbl.doctors} AS a
+        WHERE a.doctors_id = @doctor_id;";
         }
 
         #endregion

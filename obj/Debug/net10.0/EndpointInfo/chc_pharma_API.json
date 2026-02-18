@@ -8573,54 +8573,6 @@
         }
       }
     },
-    "/api/Physiotheraphy/PhysiotheraphyBookConsultation": {
-      "post": {
-        "tags": [
-          "Physiotheraphy"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PhysiotheraphyBookingReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PhysiotheraphyBookingReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/PhysiotheraphyBookingReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/Qikberrychat/Chc_Welcom_Message": {
       "post": {
         "tags": [
@@ -15343,6 +15295,10 @@
             "type": "string",
             "nullable": true
           },
+          "physiotheraphy_consult_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
           "pageNumber": {
             "type": "integer",
             "format": "int32"
@@ -15429,6 +15385,10 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32"
           },
           "specialty_type": {
             "type": "string",
@@ -16457,102 +16417,6 @@
           },
           "is_active": {
             "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "PhysiotheraphyBookingReqDTO": {
-        "type": "object",
-        "properties": {
-          "physiotheraphy_bookings_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "doctors_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "doctor_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "img_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "patient_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "physiotheraphy_consult_type_id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "physiotherapy_day_time_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "consultation_time": {
-            "type": "string",
-            "format": "date-span",
-            "nullable": true
-          },
-          "booking_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "completed_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "cancel_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "booking_status": {
-            "type": "string",
-            "nullable": true
-          },
-          "payment_status": {
-            "type": "string",
-            "nullable": true
-          },
-          "amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "created_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "is_active": {
-            "type": "boolean"
-          },
-          "payment_method": {
-            "type": "string",
-            "nullable": true
-          },
-          "payment_datetime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "transaction_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "clinic_id": {
-            "type": "integer",
-            "format": "int64",
-            "nullable": true
           }
         },
         "additionalProperties": false
