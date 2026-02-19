@@ -479,7 +479,7 @@ namespace chc_pharma_API.Service.Doctor_manager
         private async Task HardDeletePhysiotherapySpecialties(long doctorId, string connectionString)
         {
             await _dp.Execute(
-                PhysiotherapySpecialtyFeeDTO.HardDeletePhyTransQuery(),
+                PhysiotherapySpecialtyTransDTO.HardDeletePhysiotherapySpecialtiesQuery(),
                 new { doctors_id = doctorId },
                 connectionString);
         }
@@ -541,11 +541,11 @@ namespace chc_pharma_API.Service.Doctor_manager
                             doctors_id = doctorId,
                             physiotherapy_specialty_type_id = fee.physiotherapy_specialty_type_id,
                             clinic_fee = fee.clinic_fee.HasValue && fee.clinic_fee.Value > 0 ? fee.clinic_fee.Value : 0,
-                            online_fee = fee.home_fee.HasValue && fee.home_fee.Value > 0 ? fee.home_fee.Value : 0
+                            home_fee = fee.home_fee.HasValue && fee.home_fee.Value > 0 ? fee.home_fee.Value : 0
                         },
                         connectionString);
                 }
-            }
+            }   
             catch (Exception ex)
             {
                 CommonFunctions.ILoging("", ex.ToString());

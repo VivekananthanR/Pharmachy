@@ -78,11 +78,8 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
-        #region HttpGet=api/Consultation/GetConsultType
         [HttpGet("GetConsultType")]
-        public async Task<ActionResult<ResponseDTO>> GetConsultType()
         {
-            return await _consultationService.GetConsultType();
         }
         #endregion
 

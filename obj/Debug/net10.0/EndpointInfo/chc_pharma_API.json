@@ -1820,6 +1820,15 @@
         "tags": [
           "Consultation"
         ],
+        "parameters": [
+          {
+            "name": "doctorType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -14397,7 +14406,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "consult_type": {
+          "constult_type": {
             "type": "string",
             "nullable": true
           },
@@ -14926,17 +14935,9 @@
             "format": "int64",
             "nullable": true
           },
-          "specialty_type": {
-            "type": "string",
-            "nullable": true
-          },
           "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64",
-            "nullable": true
-          },
-          "physiotherapy_specialty_type": {
-            "type": "string",
             "nullable": true
           },
           "specialty_type_ids_str": {

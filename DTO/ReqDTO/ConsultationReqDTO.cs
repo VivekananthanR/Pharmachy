@@ -100,10 +100,20 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
 
-        internal static string consult_type_select()
+        //internal static string consult_type_select()
+        //{
+        //    string query = $@"SELECT consult_type_id,constult_type,is_active 
+        //                    FROM {Tbl.consult_type};";
+        //    return query;
+        //}
+
+        internal static string consult_type_select(string doctorType)
         {
-            string query = $@"SELECT consult_type_id,constult_type,is_active 
-                            FROM {Tbl.consult_type};";
+            string ids = doctorType.ToLower() == "doctor" ? "1,2" : "3,4";
+
+            string query = $@"SELECT consult_type_id, constult_type, is_active 
+                    FROM {Tbl.consult_type}
+                    WHERE consult_type_id IN ({ids});";
             return query;
         }
 
@@ -115,6 +125,11 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
 
+    }
+
+    public class ConsultTypeReqDTO
+    {
+        public string DoctorType { get; set; } // "doctor" or "physiotherapy"
     }
 
 

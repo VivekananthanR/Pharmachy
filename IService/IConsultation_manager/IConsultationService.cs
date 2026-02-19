@@ -14,8 +14,8 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<List<AddandUpdateTimeReqDTO>> GetTimes();
         Task<ResponseDTO> RemoveTime(AddandUpdateTimeReqDTO obj);
         Task<ResponseDTO> AddandUpdateConsultType(AddandUpdateConsultTypeReqDTO obj);
-        Task<ResponseDTO> GetConsultType();
-        Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray();
+        Task<ResponseDTO> GetConsultType(string doctorType);
+        Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray(string doctorType);
         Task<ResponseDTO> RemoveConsultType(AddandUpdateConsultTypeReqDTO obj);
         Task<ResponseDTO> BookConsultation(ConsultationBookingReqDTO obj);
         Task<ResponseDTO> GetAgoraToken(string channelName, string callerType);
