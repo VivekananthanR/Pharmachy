@@ -197,13 +197,13 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> GetConsultType()
+        public async Task<ResponseDTO> GetConsultType(string doctorType)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                return new ResponseDTO(await GetConsultTypeArray());
+                return new ResponseDTO(await GetConsultTypeArray( doctorType));
             }
             catch (Exception ex)
             {
@@ -214,9 +214,15 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray()
+        //public async Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray()
+        //{
+        //    string query = AddandUpdateConsultTypeReqDTO.consult_type_select();
+        //    var data = (await _dp.SelectQuery<AddandUpdateConsultTypeReqDTO>(query, connectionString: _config[App.Conn])).ToList();
+        //    return data;
+        //}
+        public async Task<List<AddandUpdateConsultTypeReqDTO>> GetConsultTypeArray(string doctorType)
         {
-            string query = AddandUpdateConsultTypeReqDTO.consult_type_select();
+            string query = AddandUpdateConsultTypeReqDTO.consult_type_select(doctorType);
             var data = (await _dp.SelectQuery<AddandUpdateConsultTypeReqDTO>(query, connectionString: _config[App.Conn])).ToList();
             return data;
         }
