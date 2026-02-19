@@ -78,8 +78,11 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpGet=api/Consultation/GetConsultType?doctorType=doctor/physiotherapy
         [HttpGet("GetConsultType")]
+        public async Task<ActionResult<ResponseDTO>> GetConsultType([FromQuery] string doctorType)
         {
+            return await _consultationService.GetConsultType(doctorType);
         }
         #endregion
 
