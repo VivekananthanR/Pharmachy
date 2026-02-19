@@ -3,32 +3,28 @@
   "WorkspaceRootPath": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\iservice\\iconsultation_manager\\iphysiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:iservice\\iconsultation_manager\\iphysiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\order_manager\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\order_manager\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:common\\commonfunctions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\order_manager\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\order_manager\\orderservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\common_manager\\qikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\common_manager\\qikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\controllers\\order_manager\\ordercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:controllers\\order_manager\\ordercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\iservice\\icommon_manager\\iqikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:iservice\\icommon_manager\\iqikberrychatservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:service\\consultation_manager\\physiotheraphyservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\dto\\resdto\\responsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:dto\\resdto\\responsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|d:\\projects\\api\\git hub\\chc-pharmacy-healthcare-api\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{F0305E90-3CB1-46AC-A42A-BAC376B74241}|chc_pharma_API.csproj|solutionrelative:appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     }
   ],
   "DocumentGroupContainers": [
@@ -38,61 +34,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 235,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 8,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "OrderController.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Order_manager\\OrderController.cs",
-              "RelativeDocumentMoniker": "Controllers\\Order_manager\\OrderController.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Order_manager\\OrderController.cs",
-              "RelativeToolTip": "Controllers\\Order_manager\\OrderController.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAAHcAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-16T12:17:42.582Z",
-              "IsPinned": true,
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "IPhysiotheraphyService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\IConsultation_manager\\IPhysiotheraphyService.cs",
-              "RelativeDocumentMoniker": "IService\\IConsultation_manager\\IPhysiotheraphyService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\IConsultation_manager\\IPhysiotheraphyService.cs",
-              "RelativeToolTip": "IService\\IConsultation_manager\\IPhysiotheraphyService.cs",
-              "ViewState": "AgIAAAUAAAAAAAAAAAAxwBcAAAAEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-18T10:49:49.681Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "PhysiotheraphyService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "RelativeDocumentMoniker": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "RelativeToolTip": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-18T10:49:43.595Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "CommonFunctions.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
-              "RelativeToolTip": "Common\\CommonFunctions.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAdAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-18T10:49:16.87Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{74946827-37a0-11d2-a273-00c04f8ef4ff}"
@@ -107,39 +50,79 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "IQikberrychatService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\ICommon_manager\\IQikberrychatService.cs",
-              "RelativeDocumentMoniker": "IService\\ICommon_manager\\IQikberrychatService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\IService\\ICommon_manager\\IQikberrychatService.cs",
-              "RelativeToolTip": "IService\\ICommon_manager\\IQikberrychatService.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAAA4wAsAAABXAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "OrderController.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Order_manager\\OrderController.cs",
+              "RelativeDocumentMoniker": "Controllers\\Order_manager\\OrderController.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Controllers\\Order_manager\\OrderController.cs",
+              "RelativeToolTip": "Controllers\\Order_manager\\OrderController.cs",
+              "ViewState": "AgIAABMAAAAAAAAAAAAgwHcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-17T09:34:23.94Z",
+              "WhenOpened": "2026-02-16T12:17:42.582Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\appsettings.json",
+              "RelativeDocumentMoniker": "appsettings.json",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\appsettings.json",
+              "RelativeToolTip": "appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-02-18T11:05:32.431Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
-              "Title": "QikberrychatService.cs",
-              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Common_manager\\QikberrychatService.cs",
-              "RelativeDocumentMoniker": "Service\\Common_manager\\QikberrychatService.cs",
-              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Common_manager\\QikberrychatService.cs",
-              "RelativeToolTip": "Service\\Common_manager\\QikberrychatService.cs",
-              "ViewState": "AgIAAAsAAAAAAAAAAAAxwAwAAAAFAAAAAAAAAA==",
+              "Title": "ResponseDTO.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
+              "RelativeDocumentMoniker": "DTO\\ResDTO\\ResponseDTO.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\DTO\\ResDTO\\ResponseDTO.cs",
+              "RelativeToolTip": "DTO\\ResDTO\\ResponseDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-17T09:34:48.116Z",
+              "WhenOpened": "2026-02-18T11:05:29.757Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
+              "Title": "PhysiotheraphyService.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
+              "RelativeDocumentMoniker": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Consultation_manager\\PhysiotheraphyService.cs",
+              "RelativeToolTip": "Service\\Consultation_manager\\PhysiotheraphyService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAA1AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-18T10:49:43.595Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "CommonFunctions.cs",
+              "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
+              "RelativeDocumentMoniker": "Common\\CommonFunctions.cs",
+              "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Common\\CommonFunctions.cs",
+              "RelativeToolTip": "Common\\CommonFunctions.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAARAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-18T10:49:16.87Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
               "Title": "OrderService.cs",
               "DocumentMoniker": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Order_manager\\OrderService.cs",
               "RelativeDocumentMoniker": "Service\\Order_manager\\OrderService.cs",
               "ToolTip": "D:\\Projects\\API\\Git Hub\\CHC-Pharmacy-Healthcare-API\\Service\\Order_manager\\OrderService.cs",
               "RelativeToolTip": "Service\\Order_manager\\OrderService.cs",
-              "ViewState": "AgIAAO4BAAAAAAAAAAAqwBQCAAAjAAAAAAAAAA==",
+              "ViewState": "AgIAAGsAAAAAAAAAAAAwwIEAAAAgAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-02-16T12:17:35.628Z",
               "EditorCaption": ""

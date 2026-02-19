@@ -7,8 +7,6 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.Service.Common_manager;
-using DocumentFormat.OpenXml.Spreadsheet;
-using FirebaseAdmin.Messaging;
 using System.Globalization;
 using System.Runtime.Intrinsics.Arm;
 using System.Text.RegularExpressions;
