@@ -1099,7 +1099,7 @@ AND (
         public string day_type { get; set; }
         public long? available_id { get; set; }
         public int? consult_type_id { get; set; }
-        public long? physiotheraphy_available_id { get; set; }
+        public long? physiotherapy_available_id { get; set; }
         public List<GetDoctorCurrentAvailableTimingListResDTO> getDoctorTimingListResDTOs { get; set; }
         public List<GetPhysiotherapyTimingListResDTO> getPhysiotherapyTimingListResDTOs { get; set; }
     }
@@ -1165,10 +1165,10 @@ AND (
         public long doctors_id { get; set; }
         public int? day_id { get; set; }
         public long? available_id { get; set; }
-        public long? physiotheraphy_available_id { get; set; }
+        public long? physiotherapy_available_id { get; set; }
         public long? clinic_id { get; set; }
 
-        #region Query
+        #region Query   
 
         internal static string days_select()
         {
@@ -1177,7 +1177,7 @@ AND (
                     a.day_type, 
                     b.available_id,
                     b.consult_type_id,
-                    c.physiotheraphy_available_id
+                    c.physiotherapy_available_id
                 FROM {Tbl.days} AS a
                 LEFT JOIN {Tbl.doctor_available} AS b
                     ON a.day_id = b.day_id 
@@ -1189,7 +1189,8 @@ AND (
                     AND c.consult_type_id = @consult_type_id 
                     AND c.doctors_id = @doctors_id 
                     AND c.is_active = 1
-                WHERE (@day_id IS NULL OR a.day_id = @day_id);";
+                WHERE a.is_active = 1
+                    AND (@day_id IS NULL OR a.day_id = @day_id);";
         }
 
         internal static string consultation_timings_select()
@@ -1224,7 +1225,7 @@ AND (
                     ON a.consultation_timings_id = b.consultation_timings_id 
                     AND b.is_active = 1 
                     AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
-                    AND b.physiotherapy_available_id = @physiotheraphy_available_id
+                    AND b.physiotherapy_available_id = @physiotherapy_available_id
                 WHERE a.is_active = 1 
                     AND a.priority_for_doctor_consulting IS NOT NULL
                 ORDER BY a.priority_for_doctor_consulting;";
@@ -1235,7 +1236,7 @@ AND (
     public class UpdateDoctorAvailableTimeReqDTO
     {
         public long? available_id { get; set; }
-        public long? physiotheraphy_available_id { get; set; }
+        public long? physiotherapy_available_id { get; set; }
         [Required]
         public int consult_type_id { get; set; }
         public long? doctors_id { get; set; }
@@ -1302,22 +1303,22 @@ AND (
         internal static string physio_available_update() =>
             $@"UPDATE {Tbl.physiotheraphy_available} 
            SET is_active = 1
-           WHERE physiotherapy_available_id = @physiotheraphy_available_id";
+           WHERE physiotherapy_available_id = @physiotherapy_available_id";
 
         internal static string physio_day_time_update() =>
             $@"UPDATE {Tbl.physiotherapy_day_time}
-           SET physiotherapy_available_id = @physiotheraphy_available_id, 
+           SET physiotherapy_available_id = @physiotherapy_available_id, 
                consultation_timings_id = @consultation_timings_id,
                clinic_id = @clinic_id, 
                is_active = @is_active
            WHERE (physiotherapy_day_time_id = @physiotherapy_day_time_id)
-              OR (physiotherapy_available_id = @physiotheraphy_available_id 
+              OR (physiotherapy_available_id = @physiotherapy_available_id 
                   AND consultation_timings_id = @consultation_timings_id)";
 
         internal static string physio_day_time_insert() =>
             $@"INSERT INTO {Tbl.physiotherapy_day_time} 
                (physiotherapy_available_id, consultation_timings_id, clinic_id, is_active)
-           VALUES(@physiotheraphy_available_id, @consultation_timings_id, @clinic_id, 1)";
+           VALUES(@physiotherapy_available_id, @consultation_timings_id, @clinic_id, 1)";
 
         internal static string physio_booking_select() =>
             $@"SELECT consult_type_id 
