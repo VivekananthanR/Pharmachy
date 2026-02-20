@@ -1019,9 +1019,9 @@ namespace chc_pharma_API.Service.Doctor_manager
                         {
                             d.getDoctorTimingListResDTOs = new List<GetDoctorCurrentAvailableTimingListResDTO>();
                         }
-                        if (d.physiotheraphy_available_id.HasValue)
+                        if (d.physiotherapy_available_id.HasValue)
                         {
-                            obj.physiotheraphy_available_id = d.physiotheraphy_available_id;
+                            obj.physiotherapy_available_id = d.physiotherapy_available_id;
                             query = GetDoctorCurrentAvailableListReqDTO.physiotherapy_timings_select();
                             d.getPhysiotherapyTimingListResDTOs = (await _dp.SelectQuery<GetPhysiotherapyTimingListResDTO>(query, obj, Ecom_db)).ToList();
                         }
@@ -1051,7 +1051,7 @@ namespace chc_pharma_API.Service.Doctor_manager
             {
      
                 bool isNew = isPhysio
-                    ? (obj.physiotheraphy_available_id == null || obj.physiotheraphy_available_id == 0)
+                    ? (obj.physiotherapy_available_id == null || obj.physiotherapy_available_id == 0)
                     : (obj.available_id == null || obj.available_id == 0);
 
                 if (isNew)
@@ -1060,13 +1060,13 @@ namespace chc_pharma_API.Service.Doctor_manager
                     {
                         // SELECT existing physio available
                         query = UpdateDoctorAvailableTimeReqDTO.physio_available_select();
-                        obj.physiotheraphy_available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
+                        obj.physiotherapy_available_id = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
-                        if (obj.physiotheraphy_available_id == 0)
+                        if (obj.physiotherapy_available_id == 0)
                         {
                             // INSERT new physio available
                             query = UpdateDoctorAvailableTimeReqDTO.physio_available_insert();
-                            obj.physiotheraphy_available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                            obj.physiotherapy_available_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                         }
                         else
                         {
@@ -1074,7 +1074,7 @@ namespace chc_pharma_API.Service.Doctor_manager
                             await _dp.Execute(UpdateDoctorAvailableTimeReqDTO.physio_available_update(), obj, Ecom_db);
                         }
 
-                        if (obj.physiotheraphy_available_id != null && obj.physiotheraphy_available_id != 0)
+                        if (obj.physiotherapy_available_id != null && obj.physiotherapy_available_id != 0)
                         {
                             query = UpdateDoctorAvailableTimeReqDTO.physio_day_time_update();
                             int changed = await _dp.Execute(query, obj, Ecom_db);
