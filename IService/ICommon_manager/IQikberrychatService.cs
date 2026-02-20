@@ -26,7 +26,5 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<ResponseDTO> Chc_Payment_Confirm(Chc_Payment_ConfirmReqDTO obj);
         Task<ResponseDTO> Chc_Coins_Redemption(Chc_Coins_RedemptionReqDTO obj);
 
-
-
     }
 }
