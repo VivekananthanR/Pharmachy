@@ -969,6 +969,33 @@ namespace chc_pharma_API.Service.Doctor_manager
             return data;
         }
 
+        //public async Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    string query = string.Empty;
+        //    try
+        //    {
+        //        query = GetDoctorCurrentAvailableListReqDTO.days_select();
+        //        var data = (await _dp.SelectQuery<GetDoctorCurrentAvailableListResDTO>(query, obj, Ecom_db)).ToList();
+        //        if (data.Count > 0)
+        //        {
+
+        //            foreach (var d in data)
+        //            {
+        //                obj.available_id = d.available_id;
+        //                query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
+        //                d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query, obj, Ecom_db)).ToList();
+        //            }
+        //        }
+        //        return new ResponseDTO(data);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
         public async Task<ResponseDTO> GetDoctorCurrentAvailableList(GetDoctorCurrentAvailableListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -977,16 +1004,34 @@ namespace chc_pharma_API.Service.Doctor_manager
             {
                 query = GetDoctorCurrentAvailableListReqDTO.days_select();
                 var data = (await _dp.SelectQuery<GetDoctorCurrentAvailableListResDTO>(query, obj, Ecom_db)).ToList();
+
                 if (data.Count > 0)
                 {
-
                     foreach (var d in data)
                     {
-                        obj.available_id = d.available_id;
-                        query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
-                        d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query, obj, Ecom_db)).ToList();
+                        if (d.available_id.HasValue)
+                        {
+                            obj.available_id = d.available_id;
+                            query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
+                            d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(query, obj, Ecom_db)).ToList();
+                        }
+                        else
+                        {
+                            d.getDoctorTimingListResDTOs = new List<GetDoctorCurrentAvailableTimingListResDTO>();
+                        }
+                        if (d.physiotheraphy_available_id.HasValue)
+                        {
+                            obj.physiotheraphy_available_id = d.physiotheraphy_available_id;
+                            query = GetDoctorCurrentAvailableListReqDTO.physiotherapy_timings_select();
+                            d.getPhysiotherapyTimingListResDTOs = (await _dp.SelectQuery<GetPhysiotherapyTimingListResDTO>(query, obj, Ecom_db)).ToList();
+                        }
+                        else
+                        {
+                            d.getPhysiotherapyTimingListResDTOs = new List<GetPhysiotherapyTimingListResDTO>();
+                        }
                     }
                 }
+
                 return new ResponseDTO(data);
             }
             catch (Exception ex)

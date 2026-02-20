@@ -800,6 +800,7 @@ AND (
         public string? main_city { get; set; }
         public bool? is_available_on_call { get; set; }
         public bool? is_active { get; set; }
+        public string consult_type { get; set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
         public int offset => (pageNumber - 1) * pageSize;
@@ -930,15 +931,18 @@ AND (
             a.is_available_at_clinic,
             a.is_available_on_call,
             a.is_active,
-
+            ct.constult_type AS consult_type,
             spec.specialty_type_ids        AS specialty_type_ids_str,
             spec.specialty_types,
-
+            
             physio_spec.physiotherapy_specialty_type_ids AS physiotherapy_specialty_type_ids_str,
             physio_spec.physiotherapy_specialty_types
 
         FROM {Tbl.doctors} AS a
         INNER JOIN #FilteredDoctors fd ON fd.doctors_id = a.doctors_id
+        LEFT JOIN {Tbl.consult_type} ct         
+            ON ct.consult_type_id = a.consult_type_id
+           AND ct.is_active = 1  
 
         OUTER APPLY (
             SELECT
@@ -1095,7 +1099,9 @@ AND (
         public string day_type { get; set; }
         public long? available_id { get; set; }
         public int? consult_type_id { get; set; }
+        public long? physiotheraphy_available_id { get; set; }
         public List<GetDoctorCurrentAvailableTimingListResDTO> getDoctorTimingListResDTOs { get; set; }
+        public List<GetPhysiotherapyTimingListResDTO> getPhysiotherapyTimingListResDTOs { get; set; }
     }
 
     public class GetDoctorCurrentAvailableTimingListResDTO
@@ -1106,39 +1112,122 @@ AND (
         public TimeSpan? consultation_time { get; set; }
         public long? clinic_id { get; set; }
     }
+
+    public class GetPhysiotherapyTimingListResDTO
+    {
+        public long? physiotherapy_available_id { get; set; }
+        public long? physiotherapy_day_time_id { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? clinic_id { get; set; }
+    }
+    //public class GetDoctorCurrentAvailableListReqDTO
+    //{
+    //    public int consult_type_id { get; set;}
+    //    public long doctors_id { get; set; }
+    //    public int? day_id {  get; set; }
+    //    public long? available_id { get; set;}
+
+    //    public long? clinic_id { get; set;}
+
+    //    #region Query
+    //    internal static string days_select()
+    //    {
+    //        return $@"SELECT a.day_id,
+    //                    a.day_type, 
+    //                    b.available_id,
+    //                    b.consult_type_id
+    //                    FROM {Tbl.days} AS a
+    //                    LEFT JOIN {Tbl.doctor_available} AS b
+    //                    ON a.day_id = b.day_id AND (b.consult_type_id = @consult_type_id AND b.doctors_id = @doctors_id AND b.is_active = 1)
+    //                    WHERE (@day_id is null OR a.day_id = @day_id);";
+    //    }
+
+    //    internal static string consultation_timings_select()    
+    //    {
+    //        return $@"select b.available_id,
+    //                b.day_time_id,
+    //                a.consultation_timings_id,
+    //                a.consultation_time,
+    //                b.clinic_id 
+    //                from {Tbl.consultation_timings} as a
+    //                left join {Tbl.doctor_day_time} as b
+    //                on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and( @clinic_id IS NULL OR  b.clinic_id = @clinic_id) and b.available_id = @available_id)  
+    //                where a.is_active = 1 and a.priority_for_doctor_consulting is not null
+    //                order by priority_for_doctor_consulting ;";
+    //    }
+
+    //    #endregion
+    //}
     public class GetDoctorCurrentAvailableListReqDTO
     {
-        public int consult_type_id { get; set;}
+        public int consult_type_id { get; set; }
         public long doctors_id { get; set; }
-        public int? day_id {  get; set; }
-        public long? available_id { get; set;}
-        public long? clinic_id { get; set;}
+        public int? day_id { get; set; }
+        public long? available_id { get; set; }
+        public long? physiotheraphy_available_id { get; set; }
+        public long? clinic_id { get; set; }
 
         #region Query
+
         internal static string days_select()
         {
-            return $@"SELECT a.day_id,
-                        a.day_type, 
-                        b.available_id,
-                        b.consult_type_id
-                        FROM {Tbl.days} AS a
-                        LEFT JOIN {Tbl.doctor_available} AS b
-                        ON a.day_id = b.day_id AND (b.consult_type_id = @consult_type_id AND b.doctors_id = @doctors_id AND b.is_active = 1)
-                        WHERE (@day_id is null OR a.day_id = @day_id);";
+            return $@"SELECT 
+                    a.day_id,
+                    a.day_type, 
+                    b.available_id,
+                    b.consult_type_id,
+                    c.physiotheraphy_available_id
+                FROM {Tbl.days} AS a
+                LEFT JOIN {Tbl.doctor_available} AS b
+                    ON a.day_id = b.day_id 
+                    AND b.consult_type_id = @consult_type_id 
+                    AND b.doctors_id = @doctors_id 
+                    AND b.is_active = 1
+                LEFT JOIN {Tbl.physiotheraphy_available} AS c
+                    ON a.day_id = c.day_id 
+                    AND c.consult_type_id = @consult_type_id 
+                    AND c.doctors_id = @doctors_id 
+                    AND c.is_active = 1
+                WHERE (@day_id IS NULL OR a.day_id = @day_id);";
         }
 
-        internal static string consultation_timings_select()    
+        internal static string consultation_timings_select()
         {
-            return $@"select b.available_id,
+            return $@"SELECT 
+                    b.available_id,
                     b.day_time_id,
                     a.consultation_timings_id,
                     a.consultation_time,
                     b.clinic_id 
-                    from {Tbl.consultation_timings} as a
-                    left join {Tbl.doctor_day_time} as b
-                    on a.consultation_timings_id = b.consultation_timings_id and (b.is_active = 1 and( @clinic_id IS NULL OR  b.clinic_id = @clinic_id) and b.available_id = @available_id)  
-                    where a.is_active = 1 and a.priority_for_doctor_consulting is not null
-                    order by priority_for_doctor_consulting ;";
+                FROM {Tbl.consultation_timings} AS a
+                LEFT JOIN {Tbl.doctor_day_time} AS b
+                    ON a.consultation_timings_id = b.consultation_timings_id 
+                    AND b.is_active = 1 
+                    AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
+                    AND b.available_id = @available_id  
+                WHERE a.is_active = 1 
+                    AND a.priority_for_doctor_consulting IS NOT NULL
+                ORDER BY a.priority_for_doctor_consulting;";
+        }
+
+        internal static string physiotherapy_timings_select()
+        {
+            return $@"SELECT 
+                    b.physiotherapy_available_id,
+                    b.physiotherapy_day_time_id,
+                    a.consultation_timings_id,
+                    a.consultation_time,
+                    b.clinic_id
+                FROM {Tbl.consultation_timings} AS a
+                LEFT JOIN {Tbl.physiotherapy_day_time} AS b
+                    ON a.consultation_timings_id = b.consultation_timings_id 
+                    AND b.is_active = 1 
+                    AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
+                    AND b.physiotherapy_available_id = @physiotheraphy_available_id
+                WHERE a.is_active = 1 
+                    AND a.priority_for_doctor_consulting IS NOT NULL
+                ORDER BY a.priority_for_doctor_consulting;";
         }
 
         #endregion
@@ -1150,8 +1239,7 @@ AND (
         [Required]
         public int consult_type_id { get; set; }
         public long? doctors_id { get; set; }
-        [Required]
-        public long clinic_id { get; set; }
+        public long? clinic_id { get; set; }
         public long? day_time_id { get; set; }
         public long? physiotherapy_day_time_id { get; set; }
         [Required]

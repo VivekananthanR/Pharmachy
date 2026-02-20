@@ -15007,6 +15007,10 @@
             "type": "boolean",
             "nullable": true
           },
+          "consult_type": {
+            "type": "string",
+            "nullable": true
+          },
           "pageNumber": {
             "type": "integer",
             "format": "int32"
@@ -15175,6 +15179,11 @@
             "nullable": true
           },
           "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_available_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -17976,7 +17985,6 @@
       },
       "UpdateDoctorAvailableTimeReqDTO": {
         "required": [
-          "clinic_id",
           "consult_type_id",
           "consultation_timings_id",
           "day_id"
@@ -18004,7 +18012,8 @@
           },
           "clinic_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "day_time_id": {
             "type": "integer",
