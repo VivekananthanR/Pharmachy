@@ -1511,51 +1511,51 @@ ORDER BY a.ProductCode ASC";
                                 AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)";
 
             return $@"WITH ProductCombination AS (
-    SELECT 
-        pc.ProductCode,
-        STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination
-    FROM tbl_product_combinations pc
-    INNER JOIN tbl_combination c 
-        ON c.combination_id = pc.combination_id
-    WHERE pc.is_active = 1
-    GROUP BY pc.ProductCode
-)
-SELECT  
-    a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName,
-    a.AlternateProductCode, a.UnitDescription, a.EANCode,
-    a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName,
-    a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription,
-    a.ManufacturerCode, a.ManufacturerName, a.ManufacturerCountryCode,
-    a.ManufacturerCountryName, a.DepartmentCode, a.DepartmentName,
-    a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName,
-    a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName,
-    a.sub_category_id, a.SubClassShortName, a.BrandCode, a.BrandName,
-    a.AlternateBrandCode, a.BrandShortName, a.ArticleCode,
-    a.ArticleDescription, a.ArticleNumber, a.HSNCode, a.HSNDescription,
-    a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax,
-    a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus,
-    a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
-    a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode,
-    a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName,
-    a.PackageInformation, a.HasMultipleUnits, a.PriceUOMCode,
-    a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription,
-    a.WebSalesPrice, a.WebMRP, a.ProtectedProduct,
-    a.DefaultDiscountPercentage, a.LastModifiedOn,
-    a.PerUnitSalesPrice, a.description, a.is_active, a.with_prescription,
+                            SELECT 
+                                pc.ProductCode,
+                                STRING_AGG(c.combination_name + ' (' + pc.dose + ')', ' + ') AS combination
+                            FROM tbl_product_combinations pc
+                            INNER JOIN tbl_combination c 
+                                ON c.combination_id = pc.combination_id
+                            WHERE pc.is_active = 1
+                            GROUP BY pc.ProductCode
+                        )
+                        SELECT  
+                            a.ProductId, a.ProductCode, a.ProductName, a.ProductFullName,
+                            a.AlternateProductCode, a.UnitDescription, a.EANCode,
+                            a.SeasonCode, a.SeasonDescription, a.ColorCode, a.ColorName,
+                            a.SizeCode, a.SizeDescription, a.ToonLabelCode, a.ToonLabelDescription,
+                            a.ManufacturerCode, a.ManufacturerName, a.ManufacturerCountryCode,
+                            a.ManufacturerCountryName, a.DepartmentCode, a.DepartmentName,
+                            a.DeptAltCode, a.DeptShortName, a.ClassCode, a.ClassName,
+                            a.category_id, a.ClassShortName, a.SubClassCode, a.SubClassName,
+                            a.sub_category_id, a.SubClassShortName, a.BrandCode, a.BrandName,
+                            a.AlternateBrandCode, a.BrandShortName, a.ArticleCode,
+                            a.ArticleDescription, a.ArticleNumber, a.HSNCode, a.HSNDescription,
+                            a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax,
+                            a.TaxDescription, a.SalesPrice, a.MRP, a.ActiveStatus,
+                            a.CreatedOn, a.ModifiedOn, a.TaxCategoryCode, a.WebActiveStatus,
+                            a.SaleUnit, a.PurchaseUnit, a.ScheduleCode, a.ScheduleTypeCode,
+                            a.ScheduleTypeDescription, a.CombinationCode, a.CombinationName,
+                            a.PackageInformation, a.HasMultipleUnits, a.PriceUOMCode,
+                            a.PriceUOMDescription, a.StockUOMCode, a.UOMDescription,
+                            a.WebSalesPrice, a.WebMRP, a.ProtectedProduct,
+                            a.DefaultDiscountPercentage, a.LastModifiedOn,
+                            a.PerUnitSalesPrice, a.description, a.is_active, a.with_prescription,a.sale_eligible,
 
-    u.uom_id, u.uom_name,
-    s.sale_unit_id, s.sale_unit_name, s.unit_short_name,
-    d.dosage_id, d.dosage_name,
-    m.manufacturer_id, m.manufacturer_name,
+                            u.uom_id, u.uom_name,
+                            s.sale_unit_id, s.sale_unit_name, s.unit_short_name,
+                            d.dosage_id, d.dosage_name,
+                            m.manufacturer_id, m.manufacturer_name,
 
-    pc.combination
+                            pc.combination
 
-                       FROM {Tbl.product} a
-LEFT JOIN {Tbl.uom} u ON a.uom_id = u.uom_id
-LEFT JOIN {Tbl.sale_unit} s ON a.sale_unit_id = s.sale_unit_id
-LEFT JOIN {Tbl.dosage} d ON d.dosage_id = a.dosage_id
-LEFT JOIN {Tbl.manufacturer} m ON m.manufacturer_name = a.ManufacturerName
-LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
+                                               FROM {Tbl.product} a
+                        LEFT JOIN {Tbl.uom} u ON a.uom_id = u.uom_id
+                        LEFT JOIN {Tbl.sale_unit} s ON a.sale_unit_id = s.sale_unit_id
+                        LEFT JOIN {Tbl.dosage} d ON d.dosage_id = a.dosage_id
+                        LEFT JOIN {Tbl.manufacturer} m ON m.manufacturer_name = a.ManufacturerName
+                        LEFT JOIN ProductCombination pc ON pc.ProductCode = a.ProductCode
 
                         WHERE {condition};";
         }

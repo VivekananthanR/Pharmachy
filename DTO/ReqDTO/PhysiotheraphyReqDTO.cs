@@ -154,60 +154,42 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long physiotherapy_specialty_type_id { get; set; }
         public Guid? gu_id { get; set; }
         public string specialty_type { get; set; }
-        public int physiotheraphy_consult_type_id { get;set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
-
-        // Calculate the offset based on page number and size
         public int offset => (pageNumber - 1) * pageSize;
-
 
         #region Query
 
-        // SQL Query to fetch physiotherapy specialty type data
         internal static string physiotherapy_specialty_type_select(GetPhysiotheraphySpecialityType_SPReqDTO obj)
         {
             string condition = $@"
-        (@physiotherapy_specialty_type_id = 0 
-             OR pst.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id)
-        AND pst.is_active = 1
-        AND (@gu_id IS NULL OR pst.gu_id = @gu_id)
-        AND (@specialty_type IS NULL OR @specialty_type = '' 
-             OR pst.specialty_type LIKE '%' + @specialty_type + '%')
-        AND (
-            @physiotheraphy_consult_type_id = 0
-            OR pst.physiotherapy_specialty_type_id IN (
-                SELECT DISTINCT dpt.physiotherapy_specialty_type_id
-                FROM {Tbl.doctor_physiotheraphy_trans} dpt
-                INNER JOIN {Tbl.physiotheraphy_available} pa
-                    ON pa.doctor_physiotheraphy_trans_id = dpt.doctor_physiotheraphy_trans_id
-                WHERE pa.physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id
-            )
-        )";
+                            (@physiotherapy_specialty_type_id = 0 OR dst.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id)
+                            AND dst.is_active = 1
+                            AND (@gu_id IS NULL OR dst.gu_id = @gu_id)
+                            AND (@specialty_type IS NULL OR @specialty_type = '' 
+                                 OR dst.specialty_type LIKE '%' + @specialty_type + '%')";
 
-            string query = $@"
-        SELECT COUNT(1) AS totalRecord
-        FROM {Tbl.physiotherapy_specialty_type_mast} pst
-        WHERE {condition};
+                                        string query = $@"
+                            SELECT COUNT(1) AS totalRecord 
+                            FROM {Tbl.physiotherapy_specialty_type_mast} dst
+                            WHERE {condition};
+                            SELECT 
+                                dst.physiotherapy_specialty_type_id, 
+                                dst.gu_id, 
+                                dst.specialty_type, 
+                                dst.img_name, 
+                                dst.priority
+                            FROM {Tbl.physiotherapy_specialty_type_mast} dst
+                            WHERE {condition}
+                            ORDER BY dst.priority, dst.physiotherapy_specialty_type_id";
 
-        SELECT 
-            pst.physiotherapy_specialty_type_id,
-            pst.gu_id,
-            pst.specialty_type,
-            pst.img_name,
-            pst.priority
-        FROM {Tbl.physiotherapy_specialty_type_mast} pst
-        WHERE {condition}
-        ORDER BY pst.priority, pst.physiotherapy_specialty_type_id";
-
-            return query += (obj.pageSize == 0)
-                ? ";"
-                : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+                    return query += (obj.pageSize == 0)
+                        ? ";"
+                        : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
         #endregion
     }
-
 
     public class UpdatePhysiotherapySpecialtyTypePriorityReqDTO
     {
@@ -324,7 +306,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string physiotheraphy_bookings_insert()
         {
-            return $@"INSERT INTO {Tbl.physiotheraphy_booking_mast}
+            return $@"INSERT INTO {Tbl.physiotheraphy_booking}
                     (doctors_id, patient_id, physiotheraphy_consult_type_id, consultation_timings_id,
                     booking_datetime,booking_status, payment_status, amount, clinic_id)
                     VALUES(@doctors_id, @patient_id, @physiotheraphy_consult_type_id, @consultation_timings_id, 
@@ -333,7 +315,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string physiotheraphy_bookings_update()
         {
-            return $@"UPDATE {Tbl.physiotheraphy_booking_mast}
+            return $@"UPDATE {Tbl.physiotheraphy_booking}
                     SET doctors_id = @doctors_id, patient_id = @patient_id, physiotheraphy_consult_type_id = @physiotheraphy_consult_type_id,
                     consultation_timings_id = @consultation_timings_id,	booking_datetime = @booking_datetime,
                     completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime, booking_status = @booking_status,	
@@ -365,7 +347,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.created_datetime,
                         a.clinic_id,
                         a.is_active 
-                        FROM {Tbl.physiotheraphy_booking_mast} AS a
+                        FROM {Tbl.physiotheraphy_booking} AS a
 						LEFT JOIN {Tbl.payment_details}  AS b						
 						ON a.physiotheraphy_bookings_id = b.physiotheraphy_bookings_id
 						LEFT JOIN {Tbl.doctors} AS c
@@ -382,7 +364,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string Reschedule_consultation_bookings_update()
         {
-            return $@"UPDATE {Tbl.physiotheraphy_booking_mast}
+            return $@"UPDATE {Tbl.physiotheraphy_booking}
                     SET booking_datetime = @booking_datetime, consultation_timings_id = @consultation_timings_id
                     WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
         }
@@ -426,7 +408,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     f.direction_link,
                     b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
 
-                    FROM {Tbl.physiotheraphy_booking_mast} AS a
+                    FROM {Tbl.physiotheraphy_booking} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
 

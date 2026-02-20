@@ -14203,6 +14203,10 @@
             "type": "integer",
             "format": "int64"
           },
+          "physiotherapy_available_id": {
+            "type": "integer",
+            "format": "int64"
+          },
           "doctors_id": {
             "type": "integer",
             "format": "int64"
@@ -14233,11 +14237,23 @@
         "properties": {
           "day_time_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_day_time_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "available_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "consultation_timings_id": {
             "type": "integer",
@@ -14504,6 +14520,13 @@
             "nullable": true
           },
           "doctorAvailableList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorAvailableReqDTO"
+            },
+            "nullable": true
+          },
+          "physiotherapyAvailableList": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DoctorAvailableReqDTO"
@@ -15257,10 +15280,6 @@
             "type": "string",
             "nullable": true
           },
-          "physiotheraphy_consult_type_id": {
-            "type": "integer",
-            "format": "int32"
-          },
           "pageNumber": {
             "type": "integer",
             "format": "int32"
@@ -15347,10 +15366,6 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
-          },
-          "consult_type_id": {
-            "type": "integer",
-            "format": "int32"
           },
           "specialty_type": {
             "type": "string",
@@ -17960,9 +17975,20 @@
         "additionalProperties": false
       },
       "UpdateDoctorAvailableTimeReqDTO": {
+        "required": [
+          "clinic_id",
+          "consult_type_id",
+          "consultation_timings_id",
+          "day_id"
+        ],
         "type": "object",
         "properties": {
           "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_available_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -17978,22 +18004,25 @@
           },
           "clinic_id": {
             "type": "integer",
-            "format": "int64",
-            "nullable": true
+            "format": "int64"
           },
           "day_time_id": {
             "type": "integer",
-            "format": "int64"
-          },
-          "day_id": {
-            "type": "integer",
-            "format": "int32",
+            "format": "int64",
             "nullable": true
           },
-          "consultation_timings_id": {
+          "physiotherapy_day_time_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
+          },
+          "day_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64"
           },
           "is_active": {
             "type": "boolean"
@@ -18006,6 +18035,10 @@
           "day_type": {
             "type": "string",
             "nullable": true
+          },
+          "isPhysio": {
+            "type": "boolean",
+            "readOnly": true
           }
         },
         "additionalProperties": false
