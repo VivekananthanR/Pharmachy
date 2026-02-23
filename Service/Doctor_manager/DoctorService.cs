@@ -731,7 +731,6 @@ namespace chc_pharma_API.Service.Doctor_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
         public async Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj)
         {
             try
@@ -742,24 +741,26 @@ namespace chc_pharma_API.Service.Doctor_manager
                 string query = DoctorReqDTO.doctors_select();
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
 
-                if (data != null && data.Count() > 0)
+                if (data != null && data.Count > 0)
                 {
-                   
                     foreach (var d in data)
                     {
                         var reqObj = new DoctorAvailableReqDTO { doctors_id = d.doctors_id };
 
-                        // Fetch both in parallel
-                        var doctorAvailTask = GetDoctorAvailableDayArray(reqObj);
-                        var physioAvailTask = GetPhysiotherapyAvailableDayArray(reqObj);
+                        bool isDoctor = string.IsNullOrWhiteSpace(obj.User_Type) || obj.User_Type == "doctor";
+                        bool isPhysio = string.IsNullOrWhiteSpace(obj.User_Type) || obj.User_Type == "physiotherapy";
+
+                        // Fetch availability in parallel based on User_Type
+                        var doctorAvailTask = isDoctor ? GetDoctorAvailableDayArray(reqObj) : Task.FromResult(new List<DoctorAvailableReqDTO>());
+                        var physioAvailTask = isPhysio ? GetPhysiotherapyAvailableDayArray(reqObj) : Task.FromResult(new List<DoctorAvailableReqDTO>());
 
                         await Task.WhenAll(doctorAvailTask, physioAvailTask);
 
                         d.doctorAvailableList = doctorAvailTask.Result;
                         d.physiotherapyAvailableList = physioAvailTask.Result;
 
-                        // Specialty fees
-                        if (!string.IsNullOrWhiteSpace(d.specialty_type_ids_str))
+                        // Doctor specialty fees — only if doctor or no filter
+                        if (isDoctor && !string.IsNullOrWhiteSpace(d.specialty_type_ids_str))
                         {
                             d.specialty_type_ids = d.specialty_type_ids_str
                                 .Split(',')
@@ -770,7 +771,8 @@ namespace chc_pharma_API.Service.Doctor_manager
                             d.doctor_specialties_fees = await GetDoctorSpecialtiesWithFees(d.doctors_id, Ecom_db);
                         }
 
-                        if (!string.IsNullOrWhiteSpace(d.physiotherapy_specialty_type_ids_str))
+                        // Physiotherapy specialty fees — only if physio or no filter
+                        if (isPhysio && !string.IsNullOrWhiteSpace(d.physiotherapy_specialty_type_ids_str))
                         {
                             d.physiotherapy_specialty_type_ids = d.physiotherapy_specialty_type_ids_str
                                 .Split(',')
@@ -781,8 +783,6 @@ namespace chc_pharma_API.Service.Doctor_manager
                             d.physiotherapy_specialties_fees = await GetPhysiotherapySpecialtiesWithFees(d.doctors_id, Ecom_db);
                         }
                     }
-
-
                 }
 
                 return data;
@@ -793,6 +793,67 @@ namespace chc_pharma_API.Service.Doctor_manager
                 return new List<DoctorReqDTO>();
             }
         }
+        //public async Task<List<DoctorReqDTO>> GetDoctorArray(DoctorReqDTO obj)
+        //{
+        //    try
+        //    {
+        //        if (obj.specialty_type_id == 0) obj.specialty_type_id = null;
+        //        if (obj.physiotherapy_specialty_type_id == 0) obj.physiotherapy_specialty_type_id = null;
+
+        //        string query = DoctorReqDTO.doctors_select();
+        //        var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
+
+        //        if (data != null && data.Count() > 0)
+        //        {
+
+        //            foreach (var d in data)
+        //            {
+        //                var reqObj = new DoctorAvailableReqDTO { doctors_id = d.doctors_id };
+
+        //                // Fetch both in parallel
+        //                var doctorAvailTask = GetDoctorAvailableDayArray(reqObj);
+        //                var physioAvailTask = GetPhysiotherapyAvailableDayArray(reqObj);
+
+        //                await Task.WhenAll(doctorAvailTask, physioAvailTask);
+
+        //                d.doctorAvailableList = doctorAvailTask.Result;
+        //                d.physiotherapyAvailableList = physioAvailTask.Result;
+
+        //                // Specialty fees
+        //                if (!string.IsNullOrWhiteSpace(d.specialty_type_ids_str))
+        //                {
+        //                    d.specialty_type_ids = d.specialty_type_ids_str
+        //                        .Split(',')
+        //                        .Select(x => long.TryParse(x.Trim(), out var val) ? val : (long?)null)
+        //                        .Where(x => x.HasValue)
+        //                        .Select(x => x.Value)
+        //                        .ToList();
+        //                    d.doctor_specialties_fees = await GetDoctorSpecialtiesWithFees(d.doctors_id, Ecom_db);
+        //                }
+
+        //                if (!string.IsNullOrWhiteSpace(d.physiotherapy_specialty_type_ids_str))
+        //                {
+        //                    d.physiotherapy_specialty_type_ids = d.physiotherapy_specialty_type_ids_str
+        //                        .Split(',')
+        //                        .Select(x => long.TryParse(x.Trim(), out var val) ? val : (long?)null)
+        //                        .Where(x => x.HasValue)
+        //                        .Select(x => x.Value)
+        //                        .ToList();
+        //                    d.physiotherapy_specialties_fees = await GetPhysiotherapySpecialtiesWithFees(d.doctors_id, Ecom_db);
+        //                }
+        //            }
+
+
+        //        }
+
+        //        return data;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        return new List<DoctorReqDTO>();
+        //    }
+        //}
         private async Task<List<DoctorSpecialtyFeeDTO>> GetDoctorSpecialtiesWithFees(long doctorId, string connectionString)
         {
             ErrorMessage = string.Empty;
@@ -1012,17 +1073,18 @@ namespace chc_pharma_API.Service.Doctor_manager
                 {
                     foreach (var d in data)
                     {
-                        // Consultation Timings - always fetch all slots
-                        query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
-                        obj.available_id = d.available_id.HasValue ? d.available_id : null;
-                        d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(
-                            query, obj, Ecom_db)).ToList();
+              
+                            query = GetDoctorCurrentAvailableListReqDTO.consultation_timings_select();
+                            obj.available_id = d.available_id;
+                            d.getDoctorTimingListResDTOs = (await _dp.SelectQuery<GetDoctorCurrentAvailableTimingListResDTO>(
+                                query, obj, Ecom_db)).ToList();
+                        
 
-                        // Physiotherapy Timings - always fetch all slots
-                        query = GetDoctorCurrentAvailableListReqDTO.physiotherapy_timings_select();
-                        obj.physiotherapy_available_id = d.physiotherapy_available_id.HasValue ? d.physiotherapy_available_id : null;
-                        d.getPhysiotherapyTimingListResDTOs = (await _dp.SelectQuery<GetPhysiotherapyTimingListResDTO>(
-                            query, obj, Ecom_db)).ToList();
+                            query = GetDoctorCurrentAvailableListReqDTO.physiotherapy_timings_select();
+                            obj.physiotherapy_available_id = d.physiotherapy_available_id;
+                            d.getPhysiotherapyTimingListResDTOs = (await _dp.SelectQuery<GetPhysiotherapyTimingListResDTO>(
+                                query, obj, Ecom_db)).ToList();
+                        
                     }
                 }
 
