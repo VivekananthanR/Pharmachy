@@ -371,6 +371,8 @@ namespace chc_pharma_API.Service.Common_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+       
+
         public async Task<ResponseDTO> Chc_Clinic_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj)
         {
             try
@@ -503,7 +505,70 @@ namespace chc_pharma_API.Service.Common_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+        public async Task<ResponseDTO> Chc_HomeVisit_Appointments_Patient(ChcHomeVisitAppointmentsPatientReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+                List<Parameter> bodyparameters = new List<Parameter>();
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.address_line1 });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.city });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.pincode });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.landmark });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "homevisit_appointments_patient";
+                whatsappBasicReqDTO.bodyParameters = bodyparameters;
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> Chc_HomeVisit_Appointments_Doctor(ChcHomeVisitAppointmentsDoctorReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+                List<Parameter> bodyparameters = new List<Parameter>();
+                bodyparameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_first_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.address_line1 });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.city });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.pincode });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.landmark });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.app_link });
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.phone_no;
+                whatsappBasicReqDTO.template_name = "homevisit_appointments_doctor"; 
+                whatsappBasicReqDTO.bodyParameters = bodyparameters;
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
         public async Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj)
         {
             try

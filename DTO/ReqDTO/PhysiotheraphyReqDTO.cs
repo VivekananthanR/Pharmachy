@@ -261,12 +261,13 @@ namespace chc_pharma_API.DTO.ReqDTO
                     INNER JOIN {Tbl.doctor_physiotheraphy_trans} t
                         ON d.doctors_id = t.doctors_id
                     INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pst
-                        ON t.physiotherapy_specialty_type_id = pst.physiotherapy_specialty_type_id";
+                        ON t.physiotherapy_specialty_type_id = pst.physiotherapy_specialty_type_id
+                    where pst.is_active= 1";
         }
         #endregion
     }
 
-    public class GetAvailableDoctorPhysiotheraphyResDTO
+    public class GetAvailableDoctorPhysiotheraphyResDTO 
     {
         public long doctors_id { get; set; }    
         public string doctor_name { get; set; }
