@@ -131,7 +131,25 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_select()
         {
             return $@"      
-        SELECT
+SELECT
+    CASE 
+        WHEN EXISTS (
+            SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+            WHERE dst_ut.doctors_id = a.doctors_id
+        ) AND EXISTS (
+            SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+            WHERE dt_ut.doctors_id = a.doctors_id
+        ) THEN 'both'
+        WHEN EXISTS (
+            SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+            WHERE dst_ut.doctors_id = a.doctors_id
+        ) THEN 'doctor'
+        WHEN EXISTS (
+            SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+            WHERE dt_ut.doctors_id = a.doctors_id
+        ) THEN 'physiotherapy'
+        ELSE NULL
+    END AS user_type,
             a.doctors_id,
 
             spec.specialty_type_ids AS specialty_type_ids_str,
@@ -224,6 +242,24 @@ namespace chc_pharma_API.DTO.ReqDTO
         LEFT JOIN {Tbl.city}           AS e ON d.main_city_id = e.city_id
 
         WHERE a.is_active = 1
+
+AND (
+    @User_Type IS NULL OR @User_Type = ''
+    OR (
+        @User_Type = 'doctor'
+        AND EXISTS (
+            SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+            WHERE dst_ut.doctors_id = a.doctors_id
+        )
+    )
+    OR (
+        @User_Type = 'physiotherapy'
+        AND EXISTS (
+            SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+            WHERE dt_ut.doctors_id = a.doctors_id
+        )
+    )
+)
 
         AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
 
@@ -1173,62 +1209,63 @@ AND (
         internal static string days_select()
         {
             return $@"SELECT 
-                    a.day_id,
-                    a.day_type, 
-                    b.available_id,
-                    b.consult_type_id,
-                    c.physiotherapy_available_id
-                FROM {Tbl.days} AS a
-                LEFT JOIN {Tbl.doctor_available} AS b
-                    ON a.day_id = b.day_id 
-                    AND b.consult_type_id = @consult_type_id 
-                    AND b.doctors_id = @doctors_id 
-                    AND b.is_active = 1
-                LEFT JOIN {Tbl.physiotheraphy_available} AS c
-                    ON a.day_id = c.day_id 
-                    AND c.consult_type_id = @consult_type_id 
-                    AND c.doctors_id = @doctors_id 
-                    AND c.is_active = 1
-                WHERE a.is_active = 1
-                    AND (@day_id IS NULL OR a.day_id = @day_id);";
+            a.day_id,
+            a.day_type, 
+            b.available_id,
+            b.consult_type_id,
+            c.physiotherapy_available_id,
+            c.consult_type_id 
+        FROM {Tbl.days} AS a
+        LEFT JOIN {Tbl.doctor_available} AS b
+            ON a.day_id = b.day_id 
+            AND b.consult_type_id = @consult_type_id 
+            AND b.doctors_id = @doctors_id 
+            AND b.is_active = 1
+        LEFT JOIN {Tbl.physiotheraphy_available} AS c
+            ON a.day_id = c.day_id 
+            AND c.consult_type_id = @consult_type_id 
+            AND c.doctors_id = @doctors_id 
+            AND c.is_active = 1
+        WHERE a.is_active = 1
+            AND (@day_id IS NULL OR a.day_id = @day_id);";
         }
 
         internal static string consultation_timings_select()
         {
             return $@"SELECT 
-                    b.available_id,
-                    b.day_time_id,
-                    a.consultation_timings_id,
-                    a.consultation_time,
-                    b.clinic_id 
-                FROM {Tbl.consultation_timings} AS a
-                LEFT JOIN {Tbl.doctor_day_time} AS b
-                    ON a.consultation_timings_id = b.consultation_timings_id 
-                    AND b.is_active = 1 
-                    AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
+            b.available_id,
+            b.day_time_id,
+            a.consultation_timings_id,
+            a.consultation_time,
+            b.clinic_id 
+        FROM {Tbl.consultation_timings} AS a
+        LEFT JOIN {Tbl.doctor_day_time} AS b
+            ON a.consultation_timings_id = b.consultation_timings_id 
+            AND b.is_active = 1 
+            AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
                     AND b.available_id = @available_id  
-                WHERE a.is_active = 1 
-                    AND a.priority_for_doctor_consulting IS NOT NULL
-                ORDER BY a.priority_for_doctor_consulting;";
+        WHERE a.is_active = 1 
+            AND a.priority_for_doctor_consulting IS NOT NULL
+        ORDER BY a.priority_for_doctor_consulting;";
         }
 
         internal static string physiotherapy_timings_select()
         {
             return $@"SELECT 
-                    b.physiotherapy_available_id,
-                    b.physiotherapy_day_time_id,
-                    a.consultation_timings_id,
-                    a.consultation_time,
-                    b.clinic_id
-                FROM {Tbl.consultation_timings} AS a
-                LEFT JOIN {Tbl.physiotherapy_day_time} AS b
-                    ON a.consultation_timings_id = b.consultation_timings_id 
-                    AND b.is_active = 1 
-                    AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
+            b.physiotherapy_available_id,
+            b.physiotherapy_day_time_id,
+            a.consultation_timings_id,
+            a.consultation_time,
+            b.clinic_id
+        FROM {Tbl.consultation_timings} AS a
+        LEFT JOIN {Tbl.physiotherapy_day_time} AS b
+            ON a.consultation_timings_id = b.consultation_timings_id 
+            AND b.is_active = 1 
+            AND (@clinic_id IS NULL OR b.clinic_id = @clinic_id) 
                     AND b.physiotherapy_available_id = @physiotherapy_available_id
-                WHERE a.is_active = 1 
-                    AND a.priority_for_doctor_consulting IS NOT NULL
-                ORDER BY a.priority_for_doctor_consulting;";
+        WHERE a.is_active = 1 
+            AND a.priority_for_doctor_consulting IS NOT NULL
+        ORDER BY a.priority_for_doctor_consulting;";
         }
 
         #endregion
