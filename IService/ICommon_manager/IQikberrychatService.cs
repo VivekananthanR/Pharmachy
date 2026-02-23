@@ -16,6 +16,9 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<ResponseDTO> Chc_Clinic_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj);
         Task<ResponseDTO> Chc_Online_Appointments_Doctor(ChcOnlineAppointmentsDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Clinic_Appointments_Doctor(ChcClinicAppointmentsDoctorReqDTO obj);
+        //Home visit
+        Task<ResponseDTO> Chc_HomeVisit_Appointments_Patient(ChcHomeVisitAppointmentsPatientReqDTO obj);
+        Task<ResponseDTO> Chc_HomeVisit_Appointments_Doctor(ChcHomeVisitAppointmentsDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Online_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Online_Appointment_Doctor(ChcReminderOnlineAppointmentDoctorReqDTO obj);

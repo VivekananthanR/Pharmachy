@@ -13022,7 +13022,13 @@
         "properties": {
           "consultation_bookings_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "gu_id": {
             "type": "string",
@@ -13106,6 +13112,11 @@
             "nullable": true
           },
           "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "address_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -15130,6 +15141,9 @@
         "additionalProperties": false
       },
       "GetDoctorAvailableTimeingListReqDTO": {
+        "required": [
+          "consult_type_id"
+        ],
         "type": "object",
         "properties": {
           "booking_datetime": {
@@ -15155,6 +15169,11 @@
             "format": "int32"
           },
           "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_available_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
