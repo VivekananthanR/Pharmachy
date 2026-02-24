@@ -10,3 +10,8 @@ obj/Release/net10.0/rpswa.dswa.cache.json
 bin/Debug/net10.0/chc_pharma_API.pdb
 bin/Debug/net10.0/chc_pharma_API.dll
 bin/Debug/net10.0/chc_pharma_API.exe
+/bin
+/obj
+/Properties
+/.vs
+/.vs/chc_pharma_API
