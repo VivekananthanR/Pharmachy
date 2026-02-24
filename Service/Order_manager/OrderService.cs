@@ -10,6 +10,7 @@ using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
 using System.IO;
+using System.Text.RegularExpressions;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
@@ -466,18 +467,38 @@ namespace chc_pharma_API.Service.Order_manager
             string query = string.Empty;
             try
             {
-                query = OrderReqDTO.orders_insert();
+                string base64Prescription = Obj.prescription_img;
+                Obj.prescription_img = null;
+
                 Obj.verify_otp = CommonFunctions.GenerateOtp(4);
+
+                query = OrderReqDTO.orders_insert();
                 Obj.order_id = Convert.ToInt64(await _dp.ExecuteAndGetId(query, Obj, Ecom_db));
 
                 if (Obj.order_id > 0)
                 {
+
+                    if (!string.IsNullOrWhiteSpace(base64Prescription))
+                    {
+                        string savedPath = await SavePrescriptionImg(base64Prescription, Obj.order_id.Value);
+
+                        if (!string.IsNullOrEmpty(savedPath))
+                        {
+                            query = $@"UPDATE {Tbl.orders} 
+                               SET prescription_img = @prescription_img 
+                               WHERE order_id = @order_id";
+
+                            await _dp.Execute(query, new {prescription_img = savedPath, order_id = Obj.order_id  }, Ecom_db);
+                        }
+                    }
+
                     foreach (var item in Obj.orderItemsReqDTOs)
                     {
                         item.order_id = Obj.order_id;
                     }
 
                     query = OrderItemsReqDTO.order_items_insert();
+
                     await _dp.Execute(query, Obj.orderItemsReqDTOs, Ecom_db);
 
                     if (Obj.transaction_id != null && Obj.transaction_id != "")
@@ -539,6 +560,66 @@ namespace chc_pharma_API.Service.Order_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+        private async Task<string> SavePrescriptionImg(string base64String, long orderId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(base64String))
+                    return null;
+
+                string mimeType = "image/jpeg";
+                string fileExtension = ".jpg";
+
+                var match = Regex.Match(base64String, @"^data:([\w\/\+]+);base64,");
+                if (match.Success)
+                {
+                    mimeType = match.Groups[1].Value;
+                    base64String = base64String.Substring(match.Value.Length); 
+                }
+
+                var mimeToExtensionMap = new Dictionary<string, string>
+                {
+                    { "image/png",      ".png"  },
+                    { "image/jpeg",     ".jpg"  },
+                    { "image/jpg",      ".jpg"  },
+                    { "image/gif",      ".gif"  },
+                    { "image/webp",     ".webp" },
+                    { "image/svg+xml",  ".svg"  },
+                    { "application/pdf",".pdf"  }
+                };
+
+                if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                    fileExtension = ext;
+
+                byte[] fileBytes;
+                try
+                {
+                    fileBytes = Convert.FromBase64String(base64String);
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"❌ Invalid Base64 for Order {orderId}: {ex.Message}");
+                    return null;
+                }
+
+                string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Prescriptions");
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                string fileName = $"prescription_{orderId}_{DateTime.Now:yyyyMMddHHmmss}{fileExtension}";
+                string filePath = Path.Combine(folderPath, fileName);
+
+                await File.WriteAllBytesAsync(filePath, fileBytes);
+
+                return $"Uploads/Prescriptions/{fileName}";
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(null, ex.ToString());
+                return null;
+            }
         }
 
 

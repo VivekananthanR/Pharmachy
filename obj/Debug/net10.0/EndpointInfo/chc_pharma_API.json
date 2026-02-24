@@ -15164,6 +15164,14 @@
             "format": "int64",
             "nullable": true
           },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
           "consult_type_id": {
             "type": "integer",
             "format": "int32"
@@ -16274,6 +16282,10 @@
             "nullable": true
           },
           "transaction_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "prescription_img": {
             "type": "string",
             "nullable": true
           },

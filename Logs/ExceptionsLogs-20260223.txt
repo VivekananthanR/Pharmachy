@@ -826,3 +826,164 @@ Error Number:207,State:1,Class:16
    at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
 ClientConnectionId:d04827ca-bce9-4052-a283-52833a1d8b55
 Error Number:207,State:1,Class:16
+2026-02-23 16:45:43.582 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"23-02-2026","Booking Time":"05:00 PM","Mode":"Clinic","Clinic Location":"https://maps.app.goo.gl/TxgudyvWG2BDpwhj9"},"Notification":{"Title":"⏰ Clinic Appointment Reminder","Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 05:00 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"⏰ Clinic Appointment Reminder","Subtitle":null,"Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 05:00 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-23 16:45:43.871 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-23 16:55:40.836 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"23-02-2026","Booking Time":"05:00 PM","Mode":"Clinic","Clinic Location":"https://maps.app.goo.gl/TxgudyvWG2BDpwhj9"},"Notification":{"Title":"⏰ Clinic Appointment Reminder","Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 05:00 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"⏰ Clinic Appointment Reminder","Subtitle":null,"Body":"⏰ Vanakkam! Reminder: Your Clinic appointment is today at 05:00 PM with CHC Pharmacy Clinic 🏥. Please check your app. 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+2026-02-23 16:55:40.963 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 124
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 107
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\FirebaseNotificationService.cs:line 169
+2026-02-23 17:22:14.068 +05:30 [ERR] (New Error) => Object = {"User_Type":null,"doctors_id":48,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:978bf3f8-08fd-4bfa-b75b-cde563b62efb
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:16.635 +05:30 [ERR] (New Error) => Object = {"User_Type":null,"doctors_id":1,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:693e98be-0cd7-4845-9e8f-d41653efe3f8
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:19.097 +05:30 [ERR] (New Error) => Object = {"User_Type":"physiotherapy","doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":1,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:e8b5b819-b053-4f02-a976-644dbd846bf9
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:19.508 +05:30 [ERR] (New Error) => Object = {"User_Type":null,"doctors_id":45,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:e8b5b819-b053-4f02-a976-644dbd846bf9
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:19.723 +05:30 [ERR] (New Error) => Object = {"User_Type":"physiotherapy","doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":44,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:e8b5b819-b053-4f02-a976-644dbd846bf9
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:29.797 +05:30 [ERR] (New Error) => Object = {"User_Type":null,"doctors_id":48,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"Chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:ceafc9dd-1043-421c-8811-12c1514c415a
+Error Number:156,State:1,Class:15
+2026-02-23 17:22:56.010 +05:30 [ERR] (New Error) => Object = {"User_Type":"doctor","doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'd'.
+Incorrect syntax near 'e'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:ceafc9dd-1043-421c-8811-12c1514c415a
+Error Number:156,State:1,Class:15
+2026-02-23 18:37:12.831 +05:30 [ERR] (New Error) => Object = {"User_Type":"doctor","doctors_id":0,"clinic_id":null,"specialty_type_ids":null,"physiotherapy_specialty_type_ids":null,"specialty_type_id":null,"specialty_type":null,"physiotherapy_specialty_type_id":null,"physiotherapy_specialty_type":null,"specialty_type_ids_str":null,"specialty_types":null,"physiotherapy_specialty_type_ids_str":null,"physiotherapy_specialty_types":null,"doctor_specialties_fees":null,"physiotherapy_specialties_fees":null,"gu_id":"00000000-0000-0000-0000-000000000000","doctor_name":null,"img_name":null,"date_of_birth":null,"gender":null,"experience":null,"license_number":null,"qulification":null,"is_available_at_clinic":null,"is_available_on_call":null,"email_id":null,"phone_no":null,"emerceny_avail":false,"consult_type_id":0,"constult_type":null,"house_no_and_name":null,"street_name":null,"area_name":null,"city":null,"state_id":null,"country_id":null,"postal_code":null,"location_latitude":null,"location_longitude":null,"fees":0,"clinic_location_latitude":null,"clinic_location_longitude":null,"clinic_phone_no":null,"clinic_house_no_and_name":null,"clinic_street_name":null,"clinic_area_name":null,"clinic_city":null,"main_city_id":0,"main_city":"chennai","created_datetime":null,"deleted_datetime":null,"is_active":null,"doctorAvailableList":null,"physiotherapyAvailableList":null,"$type":"DoctorReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'OUTER'.
+Incorrect syntax near 'spec'.
+Incorrect syntax near 'physio_spec'.
+Incorrect syntax near 'clinic'.
+Incorrect syntax near 'city_info'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near the keyword 'AND'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+Incorrect syntax near ')'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Doctor_manager.DoctorService.GetDoctorArray(DoctorReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Doctor_manager\DoctorService.cs:line 742
+ClientConnectionId:15a3afe0-b2b4-4ec9-b57f-ec2cfcea9b66
+Error Number:156,State:1,Class:15

@@ -43,6 +43,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string payment_method { get; set; }
         public DateTime? payment_datetime { get; set; }
         public string transaction_id { get; set; }
+        public string prescription_img { get; set; }
         public List<OrderItemsReqDTO> orderItemsReqDTOs { get; set; }
 
 
@@ -53,9 +54,9 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"INSERT INTO {Tbl.orders}
                     ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
                     delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km, discount_price,
-                    verify_otp, expected_arrival )
+                    verify_otp, expected_arrival,prescription_img )
                     VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
-                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km, @discount_price,
+                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km, @discount_price,@prescription_img,
                     @verify_otp, DATEADD(MINUTE, 30, GETDATE()));";
         }
 
@@ -94,6 +95,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     delivered_datetime,
                     canceled_datetime,
                     deleted_datetime,
+                    prescription_img,
                     is_active
                     FROM {Tbl.orders + condition}
                      ORDER BY order_id DESC;";

@@ -1192,7 +1192,7 @@ namespace chc_pharma_API.Service.Home_manager
                 }
                 else
                 {
-                    // ========== UPDATE OPERATION ==========
+               
 
                     // 1. Update Product
 
@@ -1206,7 +1206,7 @@ namespace chc_pharma_API.Service.Home_manager
                             var subCatIds = string.Join(",", obj.sub_category);
                             var mainCatIds = string.Join(",", obj.main_sub_category);
 
-                            // ✅ Check which sub_category_ids are valid
+                            // Check which sub_category_ids are valid
                             query = $@"
                                     SELECT DISTINCT sub_category_id 
                                     FROM {Tbl.sub_category}
@@ -1339,7 +1339,7 @@ namespace chc_pharma_API.Service.Home_manager
                                     await _dp.Execute(query, combination, Ecom_db);
                                 }
 
-                                // ✅ Always add FK combination_id (not identity)
+                                // Always add FK combination_id (not identity)
                                 keepCombinationIds.Add(combination.combination_id.Value);
                             }
                         }

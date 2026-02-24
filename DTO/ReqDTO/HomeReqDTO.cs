@@ -69,7 +69,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string category_menu_select()
         {
             string query = $@"SELECT category_id,gu_id,label_name,img_name,description,routerLink,priority,created_datetime,deleted_datetime,is_active 
-                            FROM {Tbl.category_menu};";
+                            FROM {Tbl.category_menu} where is_active = 1;";
             return query;
         }
 
@@ -162,7 +162,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             string query = $@"SELECT sub_category_title_id,category_id,img_name,title,description,routerLink,gu_id,priority,created_datetime,deleted_datetime,is_active 
                             FROM {Tbl.sub_category_title} 
-                            WHERE category_id={category_id};";
+                            WHERE category_id={category_id} and is_active =1;";
             return query;
         }
 

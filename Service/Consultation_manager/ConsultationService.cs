@@ -1484,37 +1484,28 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 bool isPhysiotherapy = obj.consult_type_id == 3 || obj.consult_type_id == 4;
 
-                if (obj.consult_type_id == 1 || obj.consult_type_id == 2)
-                    obj.clinic_id = null;
-
-                if (obj.consult_type_id == 3 || obj.consult_type_id == 4)
-                    obj.clinic_id = null;
+                if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
+                    obj.clinic_id = null; 
 
                 List<dynamic> data;
-
                 if (isPhysiotherapy)
                 {
-                    // Step 1: Get physiotherapy_available_id
                     query = GetDoctorAvailableTimeingListReqDTO.physiotherapy_days_select();
                     obj.physiotherapy_available_id = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
                     obj.physiotherapy_available_id = obj.physiotherapy_available_id > 0 ? obj.physiotherapy_available_id : null;
 
-                    // Step 2: Get time slots from physiotherapy tables
                     query = GetDoctorAvailableTimeingListReqDTO.physiotherapy_timings_select();
                     data = (await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).ToList();
                 }
                 else
                 {
-                    // Step 1: Get available_id
                     query = GetDoctorAvailableTimeingListReqDTO.days_select();
                     obj.available_id = (await _dp.SelectQuery<long?>(query, obj, Ecom_db)).FirstOrDefault();
                     obj.available_id = obj.available_id > 0 ? obj.available_id : null;
 
-                    // Step 2: Get time slots from regular consultation tables
                     query = GetDoctorAvailableTimeingListReqDTO.consultation_timings_select();
                     data = (await _dp.SelectQuery<dynamic>(query, obj, Ecom_db)).ToList();
                 }
-
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
