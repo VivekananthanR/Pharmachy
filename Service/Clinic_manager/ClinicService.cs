@@ -6,8 +6,6 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
-using Nancy.Diagnostics;
-using ZstdSharp.Unsafe;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -698,7 +696,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
                         cDC.phone_no = data.phone_no;
                         cDC.patient_name = data.patient_name;
-                        cDC.deliveryed_by = data.emp_name + " from " + data.clinic_location;
+                        cDC.deliveryed_by = data.emp_name;
                         cDC.otp = obj.verify_otp.ToString();
                         cDC.order_id = data.commitment_id.ToString();
                         await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
