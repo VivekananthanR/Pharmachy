@@ -465,6 +465,10 @@ namespace chc_pharma_API.Service.Order_manager
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
+
+            if (Obj.orderItemsReqDTOs == null || !Obj.orderItemsReqDTOs.Any())
+                return new ResponseDTO(false, "Order must contain at least one item.");
+
             try
             {
                 string base64Prescription = Obj.prescription_img;
@@ -475,90 +479,121 @@ namespace chc_pharma_API.Service.Order_manager
                 query = OrderReqDTO.orders_insert();
                 Obj.order_id = Convert.ToInt64(await _dp.ExecuteAndGetId(query, Obj, Ecom_db));
 
-                if (Obj.order_id > 0)
+                if (Obj.order_id <= 0)
+                    return new ResponseDTO(false, "Failed to create order.");
+
+                foreach (var item in Obj.orderItemsReqDTOs)
+                    item.order_id = Obj.order_id;
+
+                query = OrderItemsReqDTO.order_items_insert();
+                int itemsInserted = await _dp.Execute(query, Obj.orderItemsReqDTOs, Ecom_db);
+
+                if (itemsInserted <= 0)
                 {
+                    await _dp.Execute(
+                        $"DELETE FROM {Tbl.orders} WHERE order_id = @order_id",
+                        new { order_id = Obj.order_id }, Ecom_db);
 
-                    if (!string.IsNullOrWhiteSpace(base64Prescription))
+                    return new ResponseDTO(false, "Failed to insert order items.");
+                }
+
+                if (!string.IsNullOrWhiteSpace(base64Prescription))
+                {
+                    string savedPath = await SavePrescriptionImg(base64Prescription, Obj.order_id.Value);
+
+                    if (!string.IsNullOrEmpty(savedPath))
                     {
-                        string savedPath = await SavePrescriptionImg(base64Prescription, Obj.order_id.Value);
+                        query = $@"UPDATE {Tbl.orders} 
+                    SET prescription_img = @prescription_img 
+                    WHERE order_id = @order_id";
 
-                        if (!string.IsNullOrEmpty(savedPath))
-                        {
-                            query = $@"UPDATE {Tbl.orders} 
-                               SET prescription_img = @prescription_img 
-                               WHERE order_id = @order_id";
-
-                            await _dp.Execute(query, new {prescription_img = savedPath, order_id = Obj.order_id  }, Ecom_db);
-                        }
+                        await _dp.Execute(query,
+                            new { prescription_img = savedPath, order_id = Obj.order_id }, Ecom_db);
                     }
+                }
 
-                    foreach (var item in Obj.orderItemsReqDTOs)
-                    {
-                        item.order_id = Obj.order_id;
-                    }
-
-                    query = OrderItemsReqDTO.order_items_insert();
-
-                    await _dp.Execute(query, Obj.orderItemsReqDTOs, Ecom_db);
-
-                    if (Obj.transaction_id != null && Obj.transaction_id != "")
+                if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                {
+                    try
                     {
                         var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
 
-                        PaymentReqDTO paymentReqDTO = new PaymentReqDTO();
-                        paymentReqDTO.order_id = Obj.order_id;
-                        paymentReqDTO.patient_id = Obj.patient_id;
-
-                        paymentReqDTO.payment_method = data?.Method;
-                        paymentReqDTO.payment_datetime = DateTime.Now;
-
-                        paymentReqDTO.payment_status = "completed";
-                        paymentReqDTO.transaction_id = Obj.transaction_id;
-                        paymentReqDTO.amount = Obj.net_payable;
+                        var paymentReqDTO = new PaymentReqDTO
+                        {
+                            order_id = Obj.order_id,
+                            patient_id = Obj.patient_id,
+                            payment_method = data?.Method,
+                            payment_datetime = DateTime.Now,
+                            payment_status = "completed",
+                            transaction_id = Obj.transaction_id,
+                            amount = Obj.net_payable
+                        };
 
                         await _paymentService.UpdatePayment(paymentReqDTO);
                     }
-
-                    await ClearCartList(Obj.patient_id);
-
-                    if (Obj.used_hw_coins > 0)
+                    catch (Exception ex)
                     {
-                        Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
-                        ccdObj.patient_id = Obj.patient_id;
-
-                        ccdObj.debited_coins = Obj.used_hw_coins;
+                        CommonFunctions.ILoging(Obj, $"[Payment Failed] order_id={Obj.order_id} | {ex}");
+                    }
+                }
+                if (Obj.used_hw_coins > 0)
+                {
+                    try
+                    {
+                        var ccdObj = new Coins_Credit_DebitReqDTO
+                        {
+                            patient_id = Obj.patient_id,
+                            debited_coins = Obj.used_hw_coins
+                        };
 
                         await _helperService.Coins_Credit_Debit(ccdObj);
                     }
-
-                    DeviceNotificationRequest notify = new DeviceNotificationRequest();
-                    var OrderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), Obj, Ecom_db)).FirstOrDefault();
-
-                    #region Push Notification                   
-
-                    if (OrderDetails.patient_gu_id != null)
+                    catch (Exception ex)
                     {
-                        notify.Title = "✅ Order Placed - We've Got You!";
-                        notify.Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥. Sit back and relax – confirmation coming your way soon! 📱";
-                        notify.appName = AppName.pharmacyApp;
-                        notify.DeviceToken = OrderDetails.patient_gu_id.ToString();
+                        CommonFunctions.ILoging(Obj, $"[Coins Debit Failed] order_id={Obj.order_id} | {ex}");
+                    }
+                }
+
+                try
+                {
+                    await ClearCartList(Obj.patient_id);
+                }
+                catch (Exception ex)
+                {
+                    CommonFunctions.ILoging(Obj, $"[ClearCart Failed] order_id={Obj.order_id} | {ex}");
+                }
+
+                try
+                {
+                    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(
+                        OrderDetailsMessage.orders_select(), Obj, Ecom_db)).FirstOrDefault();
+
+                    if (orderDetails?.patient_gu_id != null)
+                    {
+                        var notify = new DeviceNotificationRequest
+                        {
+                            Title = "✅ Order Placed - We've Got You!",
+                            Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥. Sit back and relax – confirmation coming your way soon! 📱",
+                            appName = AppName.pharmacyApp,
+                            DeviceToken = orderDetails.patient_gu_id.ToString()
+                        };
+
                         await _firebaseService.SendToDevice(notify);
                     }
-
-                    #endregion
-
-                    return new ResponseDTO(true, "Order Placed Successfully");
                 }
-                else
+                catch (Exception ex)
                 {
-                    return new ResponseDTO(false, "Failed");
+                    CommonFunctions.ILoging(Obj, $"[PushNotification Failed] order_id={Obj.order_id} | {ex}");
                 }
+
+                return new ResponseDTO(true, "Order Placed Successfully");
             }
             catch (Exception ex)
             {
                 CommonFunctions.ILoging(Obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
+
             return new ResponseDTO(false, ErrorMessage);
         }
 
@@ -576,19 +611,19 @@ namespace chc_pharma_API.Service.Order_manager
                 if (match.Success)
                 {
                     mimeType = match.Groups[1].Value;
-                    base64String = base64String.Substring(match.Value.Length); 
+                    base64String = base64String.Substring(match.Value.Length);
                 }
 
                 var mimeToExtensionMap = new Dictionary<string, string>
-                {
-                    { "image/png",      ".png"  },
-                    { "image/jpeg",     ".jpg"  },
-                    { "image/jpg",      ".jpg"  },
-                    { "image/gif",      ".gif"  },
-                    { "image/webp",     ".webp" },
-                    { "image/svg+xml",  ".svg"  },
-                    { "application/pdf",".pdf"  }
-                };
+                 {
+                     { "image/png",       ".png"  },
+                     { "image/jpeg",      ".jpg"  },
+                     { "image/jpg",       ".jpg"  },
+                     { "image/gif",       ".gif"  },
+                     { "image/webp",      ".webp" },
+                     { "image/svg+xml",   ".svg"  },
+                     { "application/pdf", ".pdf"  }
+                 };
 
                 if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
                     fileExtension = ext;
@@ -604,16 +639,20 @@ namespace chc_pharma_API.Service.Order_manager
                     return null;
                 }
 
-                string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "Uploads", "Prescriptions");
+
+                string folderPath = CommonFunctions.FolderPath("file\\Order_Prescription");
+
                 if (!Directory.Exists(folderPath))
                     Directory.CreateDirectory(folderPath);
 
                 string fileName = $"prescription_{orderId}_{DateTime.Now:yyyyMMddHHmmss}{fileExtension}";
                 string filePath = Path.Combine(folderPath, fileName);
 
-                await File.WriteAllBytesAsync(filePath, fileBytes);
+                CommonFunctions.DeleteImage(filePath);
 
-                return $"Uploads/Prescriptions/{fileName}";
+                await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
+
+                return $"file/Order_Prescription/{fileName}";
             }
             catch (Exception ex)
             {
@@ -621,8 +660,6 @@ namespace chc_pharma_API.Service.Order_manager
                 return null;
             }
         }
-
-
         public async Task<ResponseDTO> OrderDetails(OrderDetailsReqDTO obj)
         {
             ErrorMessage = string.Empty;

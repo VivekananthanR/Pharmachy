@@ -12242,7 +12242,13 @@
         "properties": {
           "consultation_bookings_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "cancelled_by": {
             "type": "string",
@@ -12251,6 +12257,14 @@
           "reason": {
             "type": "string",
             "nullable": true
+          },
+          "is_consulation": {
+            "type": "boolean"
+          },
+          "bookingId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -13030,6 +13044,9 @@
             "format": "int64",
             "nullable": true
           },
+          "is_consulation": {
+            "type": "boolean"
+          },
           "gu_id": {
             "type": "string",
             "format": "uuid"
@@ -13082,10 +13099,6 @@
             "type": "string",
             "nullable": true
           },
-          "payment_status": {
-            "type": "string",
-            "nullable": true
-          },
           "amount": {
             "type": "number",
             "format": "double"
@@ -13098,6 +13111,20 @@
           "is_active": {
             "type": "boolean"
           },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "address_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "booking_payment_status": {
+            "type": "string",
+            "nullable": true
+          },
           "payment_method": {
             "type": "string",
             "nullable": true
@@ -13107,18 +13134,42 @@
             "format": "date-time",
             "nullable": true
           },
+          "payment_detail_status": {
+            "type": "string",
+            "nullable": true
+          },
           "transaction_id": {
             "type": "string",
             "nullable": true
           },
-          "clinic_id": {
-            "type": "integer",
-            "format": "int64",
+          "address_line1": {
+            "type": "string",
             "nullable": true
           },
-          "address_id": {
-            "type": "integer",
-            "format": "int64",
+          "address_line2": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "pincode": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },

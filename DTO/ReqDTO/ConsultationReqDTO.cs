@@ -365,6 +365,9 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long? consultation_bookings_id { get; set; }
         public long? physiotheraphy_bookings_id { get; set; }
+
+        public bool is_consulation { get; set; }
+
         public Guid gu_id { get; set; }
         public long doctors_id { get; set; }
         public string? doctor_name { get; set; }
@@ -377,115 +380,54 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set; }
         public string booking_status { get; set; }
-        public string? payment_status { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
-        public string? payment_method { get; set; }
-        public DateTime? payment_datetime { get; set; }
-        public string? transaction_id { get; set; }
+
         public long? clinic_id { get; set; }
         public long? address_id { get; set; }
 
+        public string? booking_payment_status { get; set; }
+        public string? payment_method { get; set; }
+        public DateTime? payment_datetime { get; set; }
+        public string? payment_detail_status { get; set; }
+        public string? transaction_id { get; set; }
+
+        public string? address_line1 { get; set; }
+        public string? address_line2 { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? pincode { get; set; }
+        public double? latitude { get; set; }
+        public double? longitude { get; set; }
 
         #region Consultation Queries
 
         internal static string consultation_bookings_insert()
         {
             return $@"INSERT INTO {Tbl.consultation_bookings}
-                (doctors_id, patient_id, consult_type_id, consultation_timings_id,
-                booking_datetime, booking_status, payment_status, amount, clinic_id)
-                VALUES(@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
-                @booking_datetime, @booking_status, @payment_status, @amount, @clinic_id);";
+            (doctors_id, patient_id, consult_type_id, consultation_timings_id,
+            booking_datetime, booking_status, payment_status, amount, clinic_id)
+            VALUES(@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
+            @booking_datetime, @booking_status, @booking_payment_status, @amount, @clinic_id);";
         }
 
         internal static string consultation_bookings_update()
         {
             return $@"UPDATE {Tbl.consultation_bookings}
-                SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
-                consultation_timings_id = @consultation_timings_id, booking_datetime = @booking_datetime,
-                completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime,
-                booking_status = @booking_status, payment_status = @payment_status,
-                amount = @amount, clinic_id = @clinic_id
-                WHERE consultation_bookings_id = @consultation_bookings_id;";
+            SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
+            consultation_timings_id = @consultation_timings_id, booking_datetime = @booking_datetime,
+            completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime,
+            booking_status = @booking_status, payment_status = @booking_payment_status,
+            amount = @amount, clinic_id = @clinic_id
+            WHERE consultation_bookings_id = @consultation_bookings_id;";
         }
 
         internal static string consultation_bookings_select()
         {
-            return $@"SELECT a.consultation_bookings_id,
-                    a.gu_id,
-                    a.doctors_id,
-                    c.doctor_name,
-                    c.img_name,
-                    a.patient_id,
-                    a.consult_type_id,
-                    a.consultation_timings_id,
-                    d.consultation_time,
-                    a.booking_datetime,
-                    a.completed_datetime,
-                    a.cancel_datetime,
-                    a.booking_status,
-                    a.payment_status,
-                    a.amount,
-                    b.payment_method,
-                    b.payment_datetime,
-                    b.payment_status,
-                    b.transaction_id,
-                    a.created_datetime,
-                    a.clinic_id,
-                    a.is_active
-                    FROM {Tbl.consultation_bookings} AS a
-                    LEFT JOIN {Tbl.payment_details} AS b
-                    ON a.consultation_bookings_id = b.consultation_bookings_id
-                    LEFT JOIN {Tbl.doctors} AS c
-                    ON a.doctors_id = c.doctors_id
-                    LEFT JOIN {Tbl.consultation_timings} AS d
-                    ON a.consultation_timings_id = d.consultation_timings_id
-                    WHERE (@consultation_bookings_id = 0 OR a.consultation_bookings_id = @consultation_bookings_id)
-                    AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
-                    AND (@patient_id = 0 OR a.patient_id = @patient_id)
-                    AND (@booking_status IS NULL OR a.booking_status = @booking_status)
-                    ORDER BY a.consultation_bookings_id DESC;";
-        }
-
-        internal static string Reschedule_consultation_bookings_update()
-        {
-            return $@"UPDATE {Tbl.consultation_bookings}
-                SET booking_datetime = @booking_datetime,
-                consultation_timings_id = @consultation_timings_id
-                WHERE consultation_bookings_id = @consultation_bookings_id";
-        }
-
-        #endregion
-
-        #region Physiotherapy Queries
-
-        internal static string physiotheraphy_bookings_insert()
-        {
-            return $@"INSERT INTO {Tbl.physiotheraphy_booking}
-            (doctors_id, patient_id, consult_type_id, consultation_timings_id,
-            booking_datetime, booking_status, payment_status, amount, clinic_id,
-            address_id)                      
-            VALUES
-            (@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
-            @booking_datetime, @booking_status, @payment_status, @amount, @clinic_id,
-            @address_id);";
-        }
-
-        internal static string physiotheraphy_bookings_update()
-        {
-            return $@"UPDATE {Tbl.physiotheraphy_booking}
-                SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
-                consultation_timings_id = @consultation_timings_id, booking_datetime = @booking_datetime,
-                completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime,
-                booking_status = @booking_status, payment_status = @payment_status,
-                amount = @amount, clinic_id = @clinic_id, address_id =@address_id
-                WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
-        }
-
-        internal static string physiotheraphy_bookings_select()
-        {
-            return $@"SELECT a.physiotheraphy_bookings_id,
+            return $@"
+            SELECT
+                a.consultation_bookings_id,
                 a.gu_id,
                 a.doctors_id,
                 c.doctor_name,
@@ -498,15 +440,97 @@ namespace chc_pharma_API.DTO.ReqDTO
                 a.completed_datetime,
                 a.cancel_datetime,
                 a.booking_status,
-                a.payment_status,
-                a.amount,
+
+                a.payment_status AS booking_payment_status,
                 b.payment_method,
                 b.payment_datetime,
-                b.payment_status,
+                b.payment_status AS payment_detail_status,
                 b.transaction_id,
+
+                a.amount,
+                a.created_datetime,
+                a.clinic_id,
+                a.is_active
+            FROM {Tbl.consultation_bookings} a
+            LEFT JOIN {Tbl.payment_details} b
+                ON a.consultation_bookings_id = b.consultation_bookings_id
+            LEFT JOIN {Tbl.doctors} c
+                ON a.doctors_id = c.doctors_id
+            LEFT JOIN {Tbl.consultation_timings} d
+                ON a.consultation_timings_id = d.consultation_timings_id
+            WHERE (@consultation_bookings_id = 0 OR a.consultation_bookings_id = @consultation_bookings_id)
+              AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+              AND (@patient_id = 0 OR a.patient_id = @patient_id)
+            AND (@booking_status IS NULL OR @booking_status = '' OR a.booking_status = @booking_status)
+            ORDER BY a.consultation_bookings_id DESC;";
+        }
+
+        internal static string Reschedule_consultation_bookings_update()
+        {
+            return $@"UPDATE {Tbl.consultation_bookings}
+            SET booking_datetime = @booking_datetime,
+            consultation_timings_id = @consultation_timings_id
+            WHERE consultation_bookings_id = @consultation_bookings_id";
+        }
+
+        #endregion
+
+        #region Physiotherapy Queries
+
+        internal static string physiotheraphy_bookings_insert()
+        {
+            // FIX #6: changed @payment_status → @booking_payment_status to match DTO property
+            return $@"INSERT INTO {Tbl.physiotheraphy_booking}
+        (doctors_id, patient_id, consult_type_id, consultation_timings_id,
+        booking_datetime, booking_status, payment_status, amount, clinic_id,
+        address_id)
+        VALUES
+        (@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
+        @booking_datetime, @booking_status, @booking_payment_status, @amount, @clinic_id,
+        @address_id);";
+        }
+
+        internal static string physiotheraphy_bookings_update()
+        {
+            // FIX #6: changed @payment_status → @booking_payment_status to match DTO property
+            return $@"UPDATE {Tbl.physiotheraphy_booking}
+            SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
+            consultation_timings_id = @consultation_timings_id, booking_datetime = @booking_datetime,
+            completed_datetime = @completed_datetime, cancel_datetime = @cancel_datetime,
+            booking_status = @booking_status, payment_status = @booking_payment_status,
+            amount = @amount, clinic_id = @clinic_id, address_id = @address_id
+            WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+        }
+
+        internal static string physiotheraphy_bookings_select()
+        {
+            return $@"
+            SELECT
+                a.physiotheraphy_bookings_id,
+                a.gu_id,
+                a.doctors_id,
+                c.doctor_name,
+                c.img_name,
+                a.patient_id,
+                a.consult_type_id,
+                a.consultation_timings_id,
+                d.consultation_time,
+                a.booking_datetime,
+                a.completed_datetime,
+                a.cancel_datetime,
+                a.booking_status,
+
+                a.payment_status AS booking_payment_status,
+                b.payment_method,
+                b.payment_datetime,
+                b.payment_status AS payment_detail_status,
+                b.transaction_id,
+
+                a.amount,
                 a.created_datetime,
                 a.clinic_id,
                 a.address_id,
+
                 h.house_no_and_name AS address_line1,
                 h.street_name       AS address_line2,
                 h.area_name,
@@ -514,33 +538,34 @@ namespace chc_pharma_API.DTO.ReqDTO
                 h.postal_code       AS pincode,
                 h.location_latitude  AS latitude,
                 h.location_longitude AS longitude,
+
                 a.is_active
-                FROM {Tbl.physiotheraphy_booking} AS a
-                LEFT JOIN {Tbl.payment_details} AS b
+            FROM {Tbl.physiotheraphy_booking} a
+            LEFT JOIN {Tbl.payment_details} b
                 ON a.physiotheraphy_bookings_id = b.physiotheraphy_bookings_id
-                LEFT JOIN {Tbl.doctors} AS c
+            LEFT JOIN {Tbl.doctors} c
                 ON a.doctors_id = c.doctors_id
-                LEFT JOIN {Tbl.consultation_timings} AS d
+            LEFT JOIN {Tbl.consultation_timings} d
                 ON a.consultation_timings_id = d.consultation_timings_id
-                LEFT JOIN {Tbl.address} AS h          -- 👈 address join
+            LEFT JOIN {Tbl.address} h
                 ON a.address_id = h.address_id
-                WHERE (@physiotheraphy_bookings_id = 0 OR a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id)
-                AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
-                AND (@patient_id = 0 OR a.patient_id = @patient_id)
-                AND (@booking_status IS NULL OR a.booking_status = @booking_status)
-                ORDER BY a.physiotheraphy_bookings_id DESC;";
+            WHERE (@physiotheraphy_bookings_id = 0 OR a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id)
+              AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+              AND (@patient_id = 0 OR a.patient_id = @patient_id)
+            AND (@booking_status IS NULL OR @booking_status = '' OR a.booking_status = @booking_status)
+            ORDER BY a.physiotheraphy_bookings_id DESC;";
         }
 
         internal static string Reschedule_physiotheraphy_bookings_update()
         {
             return $@"UPDATE {Tbl.physiotheraphy_booking}
-                SET booking_datetime = @booking_datetime,
-                consultation_timings_id = @consultation_timings_id
-                WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
+            SET booking_datetime = @booking_datetime,
+            consultation_timings_id = @consultation_timings_id
+            WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
         }
 
         #endregion
-    }   
+    }
     public class AppointmentBookingResDTO
     {
         public long patient_id { get; set; }
@@ -558,7 +583,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid? patient_gu_id { get; set; }
         public Guid? doc_gu_id { get; set; }
 
-        public string? address_line1 { get; set; }  
+        public string? address_line1 { get; set; }
         public string? address_line2 { get; set; }
         public string? area_name { get; set; }
         public string? city { get; set; }
@@ -570,130 +595,73 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string appointmentBooking_trigger_message()
         {
             return $@"SELECT a.patient_id,
-                b.patient_name,
-                b.phone_no,
-                a.doctors_id,
-                c.doctor_name,
-                c.phone_no AS doctor_phone_no,
-                d.specialty_type_id,
-                d.specialty_type,
-                a.booking_datetime,
-                a.consultation_timings_id,
-                g.consultation_time,
-                f.direction_link,
-                b.gu_id AS patient_gu_id,
-                c.gu_id AS doc_gu_id
-                FROM {Tbl.consultation_bookings} AS a
-                LEFT JOIN {Tbl.patients} AS b ON a.patient_id = b.patient_id
-                LEFT JOIN {Tbl.doctors} AS c ON a.doctors_id = c.doctors_id
-                LEFT JOIN {Tbl.doctors_specialty_type} AS d ON c.specialty_type_id = d.specialty_type_id
-                LEFT JOIN {Tbl.clinic_doctor} AS e ON c.doctors_id = e.doctors_id
-                LEFT JOIN {Tbl.clinic_master} AS f ON e.clinic_id = f.clinic_id
-                LEFT JOIN {Tbl.consultation_timings} AS g ON a.consultation_timings_id = g.consultation_timings_id
-                WHERE a.consultation_bookings_id = @consultation_bookings_id;";
+            b.patient_name,
+            b.phone_no,
+            a.doctors_id,
+            c.doctor_name,
+            c.phone_no AS doctor_phone_no,
+            d.specialty_type_id,
+            d.specialty_type,
+            a.booking_datetime,
+            a.consultation_timings_id,
+            g.consultation_time,
+            f.direction_link,
+            b.gu_id AS patient_gu_id,
+            c.gu_id AS doc_gu_id
+            FROM {Tbl.consultation_bookings} AS a
+            LEFT JOIN {Tbl.patients} AS b ON a.patient_id = b.patient_id
+            LEFT JOIN {Tbl.doctors} AS c ON a.doctors_id = c.doctors_id
+            LEFT JOIN {Tbl.doctors_specialty_type} AS d ON c.specialty_type_id = d.specialty_type_id
+            LEFT JOIN {Tbl.clinic_doctor} AS e ON c.doctors_id = e.doctors_id
+            LEFT JOIN {Tbl.clinic_master} AS f ON e.clinic_id = f.clinic_id
+            LEFT JOIN {Tbl.consultation_timings} AS g ON a.consultation_timings_id = g.consultation_timings_id
+            WHERE a.consultation_bookings_id = @consultation_bookings_id;";
         }
 
         // Physiotherapy Trigger Query
         internal static string physiotheraphy_appointmentBooking_trigger_message()
         {
             return $@"SELECT a.patient_id,
-            b.patient_name,
-            b.phone_no,
-            a.doctors_id,
-            c.doctor_name,
-            c.phone_no AS doctor_phone_no,
-            e.physiotherapy_specialty_type_id AS specialty_type_id,
-            p.physiotherapy_specialty_type AS specialty_type,
-            a.booking_datetime,
-            a.consultation_timings_id,
-            g.consultation_time,
-            f.direction_link,
-            b.gu_id AS patient_gu_id,
-            c.gu_id AS doc_gu_id,
-            h.house_no_and_name  AS address_line1,
-            h.street_name        AS address_line2,
-            h.area_name,
-            h.city,
-            h.postal_code        AS pincode,
-            h.location_latitude  AS latitude,
-            h.location_longitude AS longitude
-            FROM {Tbl.physiotheraphy_booking} AS a
-            LEFT JOIN {Tbl.patients} AS b
-            ON a.patient_id = b.patient_id
-            LEFT JOIN {Tbl.doctors} AS c
-            ON a.doctors_id = c.doctors_id
-            LEFT JOIN {Tbl.doctor_physiotheraphy_trans} AS e
-            ON a.doctors_id = e.doctors_id
-            LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS p
-            ON e.physiotherapy_specialty_type_id = p.physiotherapy_specialty_type_id
-            LEFT JOIN {Tbl.clinic_doctor} AS cd
-            ON c.doctors_id = cd.doctors_id
-            LEFT JOIN {Tbl.clinic_master} AS f
-            ON cd.clinic_id = f.clinic_id
-            LEFT JOIN {Tbl.consultation_timings} AS g
-            ON a.consultation_timings_id = g.consultation_timings_id
-            LEFT JOIN {Tbl.address} AS h
-            ON a.address_id = h.address_id
-            WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+        b.patient_name,
+        b.phone_no,
+        a.doctors_id,
+        c.doctor_name,
+        c.phone_no AS doctor_phone_no,
+        e.physiotherapy_specialty_type_id AS specialty_type_id,
+        p.physiotherapy_specialty_type AS specialty_type,
+        a.booking_datetime,
+        a.consultation_timings_id,
+        g.consultation_time,
+        f.direction_link,
+        b.gu_id AS patient_gu_id,
+        c.gu_id AS doc_gu_id,
+        h.house_no_and_name  AS address_line1,
+        h.street_name        AS address_line2,
+        h.area_name,
+        h.city,
+        h.postal_code        AS pincode,
+        h.location_latitude  AS latitude,
+        h.location_longitude AS longitude
+        FROM {Tbl.physiotheraphy_booking} AS a
+        LEFT JOIN {Tbl.patients} AS b
+        ON a.patient_id = b.patient_id
+        LEFT JOIN {Tbl.doctors} AS c
+        ON a.doctors_id = c.doctors_id
+        LEFT JOIN {Tbl.doctor_physiotheraphy_trans} AS e
+        ON a.doctors_id = e.doctors_id
+        LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS p
+        ON e.physiotherapy_specialty_type_id = p.physiotherapy_specialty_type_id
+        LEFT JOIN {Tbl.clinic_doctor} AS cd
+        ON c.doctors_id = cd.doctors_id
+        LEFT JOIN {Tbl.clinic_master} AS f
+        ON cd.clinic_id = f.clinic_id
+        LEFT JOIN {Tbl.consultation_timings} AS g
+        ON a.consultation_timings_id = g.consultation_timings_id
+        LEFT JOIN {Tbl.address} AS h
+        ON a.address_id = h.address_id
+        WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
         }
     }
-    //public class AppointmentBookingResDTO
-    //{
-    //    public long patient_id { get; set; }
-    //    public string patient_name { get; set; }
-    //    public string phone_no { get; set; }
-    //    public long? doctors_id { get; set; }
-    //    public string doctor_name { get; set; }
-    //    public string doctor_phone_no { get; set; }
-    //    public long? specialty_type_id { get; set; }
-    //    public string specialty_type { get; set; }
-    //    public DateTime? booking_datetime { get; set; }
-    //    public long consultation_timings_id { get; set; }
-    //    public TimeSpan consultation_time { get; set; }
-    //    public string direction_link { get; set; }
-    //    public Guid? patient_gu_id { get; set; }
-    //    public Guid? doc_gu_id { get; set; }
-
-    //    internal static string appointmentBooking_trigger_message()
-    //    {
-    //        return $@"
-    //                SELECT a.patient_id,
-    //                b.patient_name,
-    //                b.phone_no,
-    //                a.doctors_id,
-    //                c.doctor_name,
-    //                c.phone_no as doctor_phone_no,
-    //                d.specialty_type_id,
-    //                d.specialty_type,
-    //                a.booking_datetime,
-    //                a.consultation_timings_id,
-    //                g.consultation_time,
-    //                f.direction_link,
-    //                b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
-
-    //                FROM {Tbl.consultation_bookings} AS a
-    //                LEFT JOIN {Tbl.patients} AS b
-    //                ON a.patient_id = b.patient_id
-
-    //                LEFT JOIN {Tbl.doctors} AS c
-    //                ON a.doctors_id = c.doctors_id
-
-    //                LEFT JOIN {Tbl.doctors_specialty_type} AS d
-    //                ON c.specialty_type_id = d.specialty_type_id
-
-    //                LEFT JOIN {Tbl.clinic_doctor} AS e
-    //                ON c.doctors_id = e.doctors_id
-
-    //                LEFT JOIN {Tbl.clinic_master} AS f
-    //                ON e.clinic_id = f.clinic_id
-
-    //                LEFT JOIN {Tbl.consultation_timings} AS g
-    //                ON a.consultation_timings_id = g.consultation_timings_id
-
-    //                WHERE consultation_bookings_id = @consultation_bookings_id;";
-    //    }
-
-    //}
 
     public class PatientPrescriptionReqDTO
     {
@@ -1036,43 +1004,132 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
 
     }
-
     public class CancelConsultationReqDTO
     {
-        public long consultation_bookings_id { get; set; }
-        public string cancelled_by { get; set; }
+        public long? consultation_bookings_id { get; set; }  
+        public long? physiotheraphy_bookings_id { get; set; }  
+        public string cancelled_by { get; set; }  
         public string reason { get; set; }
+        public bool Is_consulation { get; set; }  
+        public long BookingId => Is_consulation ? consultation_bookings_id ?? 0 : physiotheraphy_bookings_id ?? 0;
 
-        #region Query
+        #region Consultation Queries
 
         internal static string consultation_bookings_select()
         {
-            return $@"SELECT a.booking_datetime,
-                    b.patient_name, b.phone_no as patient_phone_no, b.gu_id as patient_gu_id,
-                    c.doctor_name, c.phone_no as doctor_phone_no, c.gu_id as doc_gu_id,
-                    d.specialty_type, e.constult_type, f.consultation_time
-                    FROM {Tbl.consultation_bookings} AS a
-                    LEFT JOIN {Tbl.patients} AS b
-                    ON a.patient_id = b.patient_id
-                    LEFT JOIN {Tbl.doctors} AS c
-                    ON a.doctors_id = c.doctors_id
-                    LEFT JOIN {Tbl.doctors_specialty_type} AS d
-                    ON c.specialty_type_id = d.specialty_type_id
-                    LEFT JOIN {Tbl.consult_type} AS e
-                    ON a.consult_type_id = e.consult_type_id
-                    LEFT JOIN {Tbl.consultation_timings} AS f
-                    ON a.consultation_timings_id = f.consultation_timings_id
-                    WHERE consultation_bookings_id = @consultation_bookings_id";
+            return $@"SELECT 
+                    a.booking_datetime,
+                    b.patient_name, b.phone_no  AS patient_phone_no, b.gu_id AS patient_gu_id,
+                    c.doctor_name,  c.phone_no  AS doctor_phone_no,  c.gu_id AS doc_gu_id,
+                    d.specialty_type,
+                    e.constult_type,
+                    f.consultation_time
+                FROM {Tbl.consultation_bookings} AS a
+                LEFT JOIN {Tbl.patients} AS b  
+                ON a.patient_id = b.patient_id
+                LEFT JOIN {Tbl.doctors} AS c   
+                ON a.doctors_id = c.doctors_id
+                LEFT JOIN tbl_doctor_specialty_trans   AS dst
+                ON c.doctors_id              = dst.doctors_id
+                LEFT JOIN {Tbl.doctors_specialty_type} AS d  
+                ON dst.specialty_type_id     = d.specialty_type_id
+                LEFT JOIN {Tbl.consult_type}           AS e   
+                ON a.consult_type_id         = e.consult_type_id
+                LEFT JOIN {Tbl.consultation_timings}   AS f  
+                ON a.consultation_timings_id = f.consultation_timings_id
+                WHERE a.consultation_bookings_id = @consultation_bookings_id";
         }
+
         internal static string consultation_bookings_update()
         {
             return $@"UPDATE {Tbl.consultation_bookings}
-                            SET cancel_datetime = GETDATE(), booking_status ='cancelled', cancelled_by = @cancelled_by, reason = @reason
-                            WHERE consultation_bookings_id = @consultation_bookings_id;";
+                  SET cancel_datetime = GETDATE(),
+                      booking_status  = 'cancelled',
+                      cancelled_by    = @cancelled_by,
+                      reason          = @reason
+                  WHERE consultation_bookings_id = @consultation_bookings_id";
+        }
+
+        #endregion
+
+        #region Physiotherapy Queries
+
+        internal static string physio_bookings_select()
+        {
+            return $@"SELECT 
+                    a.booking_datetime,
+                    b.patient_name, b.phone_no  AS patient_phone_no, b.gu_id AS patient_gu_id,
+                    c.doctor_name,  c.phone_no  AS doctor_phone_no,  c.gu_id AS doc_gu_id,
+                    pst.specialty_type,
+                    e.constult_type,
+                    f.consultation_time
+                FROM tbl_physiotheraphy_booking AS a
+                LEFT JOIN tbl_patients AS b  
+                ON a.patient_id = b.patient_id
+                LEFT JOIN tbl_doctors AS c  
+                ON a.doctors_id = c.doctors_id
+                LEFT JOIN tbl_doctor_physiotheraphy_transAS dpt 
+                ON a.doctors_id = dpt.doctors_id
+                LEFT JOIN tbl_physiotherapy_specialty_type_mast AS pst 
+                ON dpt.physiotherapy_specialty_type_id = pst.physiotherapy_specialty_type_id
+                LEFT JOIN tbl_consult_type AS e   
+                ON a.consult_type_id   = e.consult_type_id
+                LEFT JOIN tbl_consultation_timings AS f  
+                ON a.consultation_timings_id  = f.consultation_timings_id
+                WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
+        }
+
+        internal static string physio_bookings_update()
+        {
+            return $@"UPDATE tbl_physiotheraphy_booking
+                  SET cancel_datetime = GETDATE(),
+                      booking_status  = 'cancelled',
+                      cancelled_by    = @cancelled_by,
+                      reason          = @reason
+                  WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
         }
 
         #endregion
     }
+    //public class CancelConsultationReqDTO
+    //{
+    //    public long consultation_bookings_id { get; set; }
+    //    public string cancelled_by { get; set; }
+    //    public string reason { get; set; }
+
+    //    #region Query
+
+    //    internal static string consultation_bookings_select()
+    //    {
+    //        return $@"SELECT a.booking_datetime,
+    //                b.patient_name, b.phone_no as patient_phone_no, b.gu_id as patient_gu_id,
+    //                c.doctor_name, c.phone_no as doctor_phone_no, c.gu_id as doc_gu_id,
+    //                d.specialty_type, e.constult_type, f.consultation_time
+    //                FROM {Tbl.consultation_bookings} AS a
+    //                LEFT JOIN {Tbl.patients} AS b
+    //                ON a.patient_id = b.patient_id
+    //                LEFT JOIN {Tbl.doctors} AS c
+    //                ON a.doctors_id = c.doctors_id
+    //                LEFT JOIN {Tbl.doctors_specialty_type} AS d
+    //                ON c.specialty_type_id = d.specialty_type_id
+    //                LEFT JOIN {Tbl.consult_type} AS e
+    //                ON a.consult_type_id = e.consult_type_id
+    //                LEFT JOIN {Tbl.consultation_timings} AS f
+    //                ON a.consultation_timings_id = f.consultation_timings_id
+    //                WHERE consultation_bookings_id = @consultation_bookings_id";
+    //    }
+
+    //    internal static string consultation_bookings_update()
+    //    {
+    //        return $@"UPDATE {Tbl.consultation_bookings}
+    //                        SET cancel_datetime = GETDATE(), booking_status ='cancelled', cancelled_by = @cancelled_by, reason = @reason
+    //                        WHERE consultation_bookings_id = @consultation_bookings_id;";
+    //    }
+
+
+
+    //    #endregion
+    //}
 
     public class CancelConsultationResDTO
     {
@@ -1110,155 +1167,152 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string days_select()
         {
             return $@"
-                SELECT b.available_id
-                FROM {Tbl.days} AS a
-                LEFT JOIN {Tbl.doctor_available} AS b
-                    ON a.day_id = b.day_id
-                   AND b.consult_type_id = @consult_type_id
-                   AND b.doctors_id = @doctors_id
-                   AND b.is_active = 1
-                WHERE a.day_type = @day_type;";
+SELECT TOP 1 b.available_id
+FROM {Tbl.days} a
+LEFT JOIN {Tbl.doctor_available} b
+  ON a.day_id = b.day_id
+ AND b.consult_type_id = @consult_type_id
+ AND b.doctors_id = @doctors_id
+ AND b.is_active = 1
+WHERE a.day_type = @day_type
+ORDER BY b.available_id DESC;";
         }
 
         internal static string physiotherapy_days_select()
         {
             return $@"
-            SELECT b.physiotherapy_available_id
-            FROM {Tbl.days} AS a
-            LEFT JOIN {Tbl.physiotheraphy_available} AS b
-                ON a.day_id = b.day_id
-               AND b.consult_type_id = @consult_type_id
-               AND b.doctors_id = @doctors_id
-               AND b.is_active = 1
-            WHERE a.day_type = @day_type;";
+SELECT TOP 1 b.physiotherapy_available_id
+FROM {Tbl.days} a
+LEFT JOIN {Tbl.physiotheraphy_available} b
+  ON a.day_id = b.day_id
+ AND b.consult_type_id = @consult_type_id
+ AND b.doctors_id = @doctors_id
+ AND b.is_active = 1
+WHERE a.day_type = @day_type
+ORDER BY b.physiotherapy_available_id DESC;";
         }
 
         internal static string consultation_timings_select()
         {
             return $@"
-                ;WITH Clinics AS (
-                    SELECT DISTINCT
-                        cm.clinic_id,
-                        cm.clinic_name,
-                        cm.area_name,
-                        cm.city
-                    FROM {Tbl.doctor_day_time} ddt
-                    INNER JOIN {Tbl.clinic_master} cm
-                        ON cm.clinic_id = ddt.clinic_id
-                       AND cm.is_active = 1
-                    WHERE ddt.is_active = 1
-                      AND ddt.available_id = @available_id
+;WITH Clinics AS (
+    -- clinics only when available_id exists
+    SELECT DISTINCT
+        cm.clinic_id,
+        cm.clinic_name,
+        cm.area_name,
+        cm.city
+    FROM {Tbl.doctor_day_time} ddt
+    INNER JOIN {Tbl.clinic_master} cm
+        ON cm.clinic_id = ddt.clinic_id
+       AND cm.is_active = 1
+    WHERE ddt.is_active = 1
+      AND ddt.available_id = @available_id
+      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+),
+ClinicsOrOneNull AS (
+    -- if Clinics empty, create one NULL row so timings still return
+    SELECT * FROM Clinics
+    UNION ALL
+    SELECT NULL, NULL, NULL, NULL
+    WHERE NOT EXISTS (SELECT 1 FROM Clinics)
+)
+SELECT
+    a.consultation_timings_id,
+    a.consultation_time,
 
-                      -- ✅ clinic filter
-                      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+    cl.clinic_id,
+    cl.clinic_name,
+    cl.area_name,
+    cl.city,
 
-                      -- ✅ area filter
-                      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
-
-                      -- ✅ main city filter
-                      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
-                )
-                SELECT
-                    a.consultation_timings_id,
-                    a.consultation_time,
-
-                    cl.clinic_id,
-                    cl.clinic_name,
-                    cl.area_name,
-                    cl.city,
-
-                    CASE
-                        WHEN (
-                            b.day_time_id IS NOT NULL
-                            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
-                        )
-                        THEN 'Available'
-                        ELSE 'Not Available'
-                    END AS is_available
-
-                FROM {Tbl.consultation_timings} a
-                CROSS JOIN Clinics cl
-
-                LEFT JOIN {Tbl.doctor_day_time} b
-                    ON b.consultation_timings_id = a.consultation_timings_id
-                   AND b.is_active = 1
-                   AND b.available_id = @available_id
-                   AND b.clinic_id = cl.clinic_id
-
-                LEFT JOIN {Tbl.consultation_bookings} c
-                    ON c.consultation_timings_id = a.consultation_timings_id
-                   AND c.booking_status = 'booking'
-                   AND c.clinic_id = cl.clinic_id
-                   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
-
-                WHERE a.is_active = 1
-                  AND a.priority_for_doctor_consulting IS NOT NULL
-
-                ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
+    CASE
+        WHEN (
+            @available_id IS NOT NULL
+            AND b.day_time_id IS NOT NULL
+            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
+        )
+        THEN 'Available'
+        ELSE 'Not Available'
+    END AS is_available
+FROM {Tbl.consultation_timings} a
+CROSS JOIN ClinicsOrOneNull cl
+LEFT JOIN {Tbl.doctor_day_time} b
+    ON b.consultation_timings_id = a.consultation_timings_id
+   AND b.is_active = 1
+   AND b.available_id = @available_id
+   AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
+LEFT JOIN {Tbl.consultation_bookings} c
+    ON c.consultation_timings_id = a.consultation_timings_id
+   AND c.booking_status = 'booking'
+   AND (@available_id IS NOT NULL)
+   AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
+   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+WHERE a.is_active = 1
+  AND a.priority_for_doctor_consulting IS NOT NULL
+ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
         }
-
         internal static string physiotherapy_timings_select()
         {
             return $@"
-                ;WITH Clinics AS (
-                    SELECT DISTINCT
-                        cm.clinic_id,
-                        cm.clinic_name,
-                        cm.area_name,
-                        cm.city
-                    FROM {Tbl.physiotherapy_day_time} pdt
-                    INNER JOIN {Tbl.clinic_master} cm
-                        ON cm.clinic_id = pdt.clinic_id
-                       AND cm.is_active = 1
-                    WHERE pdt.is_active = 1
-                      AND pdt.physiotherapy_available_id = @physiotherapy_available_id
+;WITH Clinics AS (
+    SELECT DISTINCT
+        cm.clinic_id,
+        cm.clinic_name,
+        cm.area_name,
+        cm.city
+    FROM {Tbl.physiotherapy_day_time} pdt
+    INNER JOIN {Tbl.clinic_master} cm
+        ON cm.clinic_id = pdt.clinic_id
+       AND cm.is_active = 1
+    WHERE pdt.is_active = 1
+      AND pdt.physiotherapy_available_id = @physiotherapy_available_id
+      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+),
+ClinicsOrOneNull AS (
+    SELECT * FROM Clinics
+    UNION ALL
+    SELECT NULL, NULL, NULL, NULL
+    WHERE NOT EXISTS (SELECT 1 FROM Clinics)
+)
+SELECT
+    a.consultation_timings_id,
+    a.consultation_time,
 
-                      -- ✅ clinic filter
-                      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+    cl.clinic_id,
+    cl.clinic_name,
+    cl.area_name,
+    cl.city,
 
-                      -- ✅ area filter
-                      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
-
-                      -- ✅ main city filter
-                      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
-                )
-                SELECT
-                    a.consultation_timings_id,
-                    a.consultation_time,
-
-                    cl.clinic_id,
-                    cl.clinic_name,
-                    cl.area_name,
-                    cl.city,
-
-                    CASE
-                        WHEN (
-                            b.physiotherapy_day_time_id IS NOT NULL
-                            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
-                        )
-                        THEN 'Available'
-                        ELSE 'Not Available'
-                    END AS is_available
-
-                FROM {Tbl.consultation_timings} a
-                CROSS JOIN Clinics cl
-
-                LEFT JOIN {Tbl.physiotherapy_day_time} b
-                    ON b.consultation_timings_id = a.consultation_timings_id
-                   AND b.is_active = 1
-                   AND b.physiotherapy_available_id = @physiotherapy_available_id
-                   AND b.clinic_id = cl.clinic_id
-
-                LEFT JOIN {Tbl.physiotheraphy_booking} c
-                    ON c.consultation_timings_id = a.consultation_timings_id
-                   AND c.booking_status = 'booking'
-                   AND c.clinic_id = cl.clinic_id
-                   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
-
-                WHERE a.is_active = 1
-                  AND a.priority_for_doctor_consulting IS NOT NULL
-
-                ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
+    CASE
+        WHEN (
+            @physiotherapy_available_id IS NOT NULL
+            AND b.physiotherapy_day_time_id IS NOT NULL
+            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
+        )
+        THEN 'Available'
+        ELSE 'Not Available'
+    END AS is_available
+FROM {Tbl.consultation_timings} a
+CROSS JOIN ClinicsOrOneNull cl
+LEFT JOIN {Tbl.physiotherapy_day_time} b
+    ON b.consultation_timings_id = a.consultation_timings_id
+   AND b.is_active = 1
+   AND b.physiotherapy_available_id = @physiotherapy_available_id
+   AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
+LEFT JOIN {Tbl.physiotheraphy_booking} c
+    ON c.consultation_timings_id = a.consultation_timings_id
+   AND c.booking_status = 'booking'
+   AND (@physiotherapy_available_id IS NOT NULL)
+   AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
+   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+WHERE a.is_active = 1
+  AND a.priority_for_doctor_consulting IS NOT NULL
+ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
         }
         #endregion
     }

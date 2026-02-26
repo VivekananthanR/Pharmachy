@@ -840,6 +840,16 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
 
+
+                obj.sortColumn = (obj.sortColumn ?? "").Trim();
+                obj.orderBy = (obj.orderBy ?? "").Trim().ToUpper();
+
+                if (obj.sortColumn != "Price" && obj.sortColumn != "ProductName")
+                    obj.sortColumn = "ProductName";
+
+                if (obj.orderBy != "ASC" && obj.orderBy != "DESC")
+                    obj.orderBy = "ASC";
+
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
 

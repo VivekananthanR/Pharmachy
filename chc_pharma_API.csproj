@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Folder Include="Logs\" />
+    <Folder Include="Resources\file\Order_Prescription\" />
     <Folder Include="Resources\Img\Diagnostics\" />
     <Folder Include="Resources\Img\Doctor\Profile_Img\" />
   </ItemGroup>
