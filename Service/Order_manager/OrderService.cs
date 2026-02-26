@@ -7,11 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
-using chc_pharma_API.IService.IToken;
-using chc_pharma_API.IService.IUser_manager;
-using System.IO;
 using System.Text.RegularExpressions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace chc_pharma_API.Service.Order_manager

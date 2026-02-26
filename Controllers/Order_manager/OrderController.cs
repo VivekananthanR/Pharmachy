@@ -4,9 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IOrder_manager;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace chc_pharma_API.Controllers.Order_manager
 {

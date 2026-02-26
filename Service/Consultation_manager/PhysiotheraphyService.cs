@@ -6,10 +6,7 @@ using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Common_manager;
 using System.Globalization;
-using System.Runtime.Intrinsics.Arm;
-using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Consultation_manager

@@ -6,16 +6,7 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Common_manager;
-using DocumentFormat.OpenXml.Spreadsheet;
-using Newtonsoft.Json;
-using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
-using System.Runtime.InteropServices;
-using System.Runtime.Intrinsics.Arm;
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using System.Transactions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Doctor_manager
