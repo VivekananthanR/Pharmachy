@@ -16,3 +16,7 @@ bin/Debug/net10.0/chc_pharma_API.exe
 /.vs
 /.vs/chc_pharma_API
 /obj
+/.vs
+/bin
+/obj
+/Properties
