@@ -327,6 +327,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double? MRP { get; set; }
         public string combination_id { get; set; }
         public string combination_name { get; set; }
+        public string sale_eligible { get; set; }
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
 
 
@@ -352,6 +353,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 b.ManufacturerName,
                 b.SalesPrice,
                 b.MRP,
+                b.sale_eligible,
                 c.img_name,
                 STRING_AGG(CAST(pc2.combination_id AS VARCHAR), ',') AS combination_id,
                 STRING_AGG(cb.combination_name, ',') AS combination_name
@@ -372,6 +374,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 b.ProductName,
                 b.ManufacturerName,
                 b.SalesPrice,
+                b.sale_eligible,
                 b.MRP,
                 c.img_name
             ORDER BY b.ProductCode DESC;
@@ -395,6 +398,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ProductName { get; set; }
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
+        public string sale_eligible { get; set; }
         public double? MRP { get; set; }
         public string img_name { get; set; }
 
@@ -407,6 +411,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             p.ProductName,
                             p.ManufacturerName,
                             p.SalesPrice,
+                            p.sale_eligible,
                             p.MRP,
                             img.img_name
                         FROM { Tbl.recently_view_product} rv
@@ -436,7 +441,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double SalesPrice { get; set; }
         public double MRP { get; set; }
         public string img_name { get; set; }
-
+        public string sale_eligible { get; set; }
         internal static string buy_it_again_select()
         {
             return $@"
@@ -445,6 +450,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             p.ProductName,
             p.ManufacturerName,
             p.SalesPrice,
+            p.sale_eligible,
             p.MRP,
             img.img_name,
             MAX(o.order_datetime) AS last_order_date
@@ -465,6 +471,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             p.ProductName,
             p.ManufacturerName,
             p.SalesPrice,
+            p.sale_eligible,
             p.MRP,
             img.img_name
         ORDER BY last_order_date DESC";

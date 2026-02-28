@@ -566,7 +566,7 @@ namespace chc_pharma_API.Service.Order_manager
 
                     if (orderDetails?.patient_gu_id != null)
                     {
-                        var notify = new DeviceNotificationRequest
+                      var notify = new DeviceNotificationRequest
                         {
                             Title = "✅ Order Placed - We've Got You!",
                             Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥. Sit back and relax – confirmation coming your way soon! 📱",
@@ -648,7 +648,7 @@ namespace chc_pharma_API.Service.Order_manager
 
                 await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
 
-                return $"file/Order_Prescription/{fileName}";
+                return $"Resources/file/Order_Prescription/{fileName}";
             }
             catch (Exception ex)
             {

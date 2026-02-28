@@ -162,10 +162,11 @@ namespace chc_pharma_API.Service.Common_manager
             try
             {
                 var datas = await _deviceTokenService.GetTokensForUser(request.DeviceToken,request.appName);
-                
+
                 //foreach (var token in datas)
                 //{
-                    string getTookensForUser = datas.token;
+
+                string getTookensForUser = datas.token;
                     var result = await SendNotificationToDevice(
                                     getTookensForUser,
                                     request.Title,

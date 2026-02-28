@@ -239,11 +239,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long id { get; set; }
         public long appointment_id { get; set; }
         public DateTime? appointment_date { get; set; }
-        //public TimeOnly? appointment_time { get; set; }
         public TimeSpan? appointment_time { get; set; }
 
-        // Helper Property for SQL
-        //public TimeSpan? appointmentTimeSql => appointment_time.HasValue ? appointment_time.Value.ToTimeSpan() : null;
         public TimeSpan? appointmentTimeSql => appointment_time;
 
         public string appointment_status { get; set; }
@@ -479,7 +476,6 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string physiotheraphy_bookings_insert()
         {
-            // FIX #6: changed @payment_status → @booking_payment_status to match DTO property
             return $@"INSERT INTO {Tbl.physiotheraphy_booking}
         (doctors_id, patient_id, consult_type_id, consultation_timings_id,
         booking_datetime, booking_status, payment_status, amount, clinic_id,
@@ -492,7 +488,6 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string physiotheraphy_bookings_update()
         {
-            // FIX #6: changed @payment_status → @booking_payment_status to match DTO property
             return $@"UPDATE {Tbl.physiotheraphy_booking}
             SET doctors_id = @doctors_id, patient_id = @patient_id, consult_type_id = @consult_type_id,
             consultation_timings_id = @consultation_timings_id, booking_datetime = @booking_datetime,

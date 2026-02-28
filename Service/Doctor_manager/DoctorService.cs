@@ -199,21 +199,15 @@ namespace chc_pharma_API.Service.Doctor_manager
                 if (obj?.items == null || obj.items.Count == 0)
                     return new ResponseDTO(false, "Invalid request");
 
-                // 1) Duplicate priority validation (request level)
                 if (obj.items.Select(x => x.priority).Distinct().Count() != obj.items.Count)
                     return new ResponseDTO(false, "Priority duplicate not allowed");
 
-                // 2) Duplicate ID validation (request level)
                 if (obj.items.Select(x => x.specialty_type_id).Distinct().Count() != obj.items.Count)
                     return new ResponseDTO(false, "Duplicate specialty type id not allowed");
 
                 query = UpdateDoctorSpecialtyTypePriorityReqDTO.temp_priority_reset();
                 string updateQuery = UpdateDoctorSpecialtyTypePriorityReqDTO.priority_update();
 
-                //If your _dp has Transaction methods, use Version B below.
-                // If not, this will still work but is not fully atomic.
-
-                // (Optional) temp shift to avoid unique index clash
                 await _dp.Execute(query, null, Ecom_db);
 
                 foreach (var item in obj.items) 
@@ -280,7 +274,54 @@ namespace chc_pharma_API.Service.Doctor_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> GetLanguagesMaster()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
 
+            try
+            {
+                query = doctor_languages_ReqDTO.Get_Languages_list();
+                var result = await _dp.SelectQuery<doctor_languages_ReqDTO>(query,null,Ecom_db );
+                return new ResponseDTO( result);
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging("",ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> SaveDoctorLanguages(long doctors_id, List<int> languages)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (doctors_id <= 0)
+                    return new ResponseDTO(false, "Invalid Doctor ID");
+
+                query = doctor_languages_ReqDTO.Doctor_languages_delete_by_doctor();
+                await _dp.Execute(query, new { doctors_id }, Ecom_db);
+
+                var distinct = languages.Where(x => x > 0).Distinct().ToList();
+                foreach (var languages_id in distinct)
+                {
+                    query = doctor_languages_ReqDTO.Doctor_languages_insert();
+                    await _dp.Execute(query, new { doctors_id, languages_id }, Ecom_db);
+                }
+
+                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
         public async Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -360,6 +401,8 @@ namespace chc_pharma_API.Service.Doctor_manager
                         {
                             await SavePhysiotherapySpecialtiesWithFees(obj.doctors_id, obj.physiotherapy_specialties_fees, Ecom_db);
                         }
+                        if (obj.languages != null && obj.languages.Any())
+                            await SaveDoctorLanguages(obj.doctors_id, obj.languages);
                     }
                 }
                 else
@@ -384,6 +427,8 @@ namespace chc_pharma_API.Service.Doctor_manager
                             await HardDeleteDoctorSpecialties(obj.doctors_id, Ecom_db);
                             await HardDeletePhysiotherapySpecialties(obj.doctors_id, Ecom_db);
                         }
+                        if (obj.languages != null && obj.languages.Any())
+                            await SaveDoctorLanguages(obj.doctors_id, obj.languages);
                     }
                 }
 
@@ -393,18 +438,16 @@ namespace chc_pharma_API.Service.Doctor_manager
                 if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
               
                 {
-                    // Extract MIME type (if present)
-                    string mimeType = "image/jpeg"; // Default MIME type
-                    string fileExtension = ".jpg"; // Default extension
+                    string mimeType = "image/jpeg"; 
+                    string fileExtension = ".jpg"; 
 
                     var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
                     if (match.Success)
                     {
                         mimeType = match.Groups[1].Value;
-                        base64String = base64String.Substring(match.Value.Length); // Remove prefix
+                        base64String = base64String.Substring(match.Value.Length);
                     }
 
-                    // Map MIME type to file extension
                     var mimeToExtensionMap = new Dictionary<string, string>
                                 {
                                     { "image/png", ".png" },
@@ -659,15 +702,19 @@ namespace chc_pharma_API.Service.Doctor_manager
                  query = GetEditDoctorDetails.Edit_doctors_select();
 
                 var result = await _dp.SelectQuery<GetEditDoctorDetails, DoctorSpecialtyFeeDTO, PhysiotherapySpecialtyFeeDTO>(
-                    query, new { doctor_id }, Ecom_db);
+                 query, new { doctor_id }, Ecom_db);
 
                 var data = result.Item1.FirstOrDefault();
                 if (data != null)
                 {
                     data.doctor_specialties_fees = result.Item2.ToList();
                     data.physiotherapy_specialties_fees = result.Item3.ToList();
-                }
 
+                     query = doctor_languages_ReqDTO.Doctor_languages_select();
+                    IEnumerable<doctor_languages_ReqDTO> langResult = await _dp.SelectQuery<doctor_languages_ReqDTO>( query, new { doctors_id = doctor_id }, Ecom_db);
+
+                    data.languages = langResult.Select(x => x.languages_id) .ToList();
+                }
                 return new ResponseDTO(data);
             }
             catch (Exception ex)
@@ -737,20 +784,22 @@ namespace chc_pharma_API.Service.Doctor_manager
                     foreach (var d in data)
                     {
                         var reqObj = new DoctorAvailableReqDTO { doctors_id = d.doctors_id };
-
                         bool isDoctor = string.IsNullOrWhiteSpace(obj.User_Type) || obj.User_Type == "doctor";
                         bool isPhysio = string.IsNullOrWhiteSpace(obj.User_Type) || obj.User_Type == "physiotherapy";
 
-                        // Fetch availability in parallel based on User_Type
-                        var doctorAvailTask = isDoctor ? GetDoctorAvailableDayArray(reqObj) : Task.FromResult(new List<DoctorAvailableReqDTO>());
-                        var physioAvailTask = isPhysio ? GetPhysiotherapyAvailableDayArray(reqObj) : Task.FromResult(new List<DoctorAvailableReqDTO>());
+                        var doctorAvailTask = isDoctor
+                            ? GetDoctorAvailableDayArray(reqObj)
+                            : Task.FromResult(new List<DoctorAvailableReqDTO>());
+
+                        var physioAvailTask = isPhysio
+                            ? GetPhysiotherapyAvailableDayArray(reqObj)
+                            : Task.FromResult(new List<DoctorAvailableReqDTO>());
 
                         await Task.WhenAll(doctorAvailTask, physioAvailTask);
 
                         d.doctorAvailableList = doctorAvailTask.Result;
                         d.physiotherapyAvailableList = physioAvailTask.Result;
 
-                        // Doctor specialty fees — only if doctor or no filter
                         if (isDoctor && !string.IsNullOrWhiteSpace(d.specialty_type_ids_str))
                         {
                             d.specialty_type_ids = d.specialty_type_ids_str
@@ -759,10 +808,10 @@ namespace chc_pharma_API.Service.Doctor_manager
                                 .Where(x => x.HasValue)
                                 .Select(x => x.Value)
                                 .ToList();
+
                             d.doctor_specialties_fees = await GetDoctorSpecialtiesWithFees(d.doctors_id, Ecom_db);
                         }
 
-                        // Physiotherapy specialty fees — only if physio or no filter
                         if (isPhysio && !string.IsNullOrWhiteSpace(d.physiotherapy_specialty_type_ids_str))
                         {
                             d.physiotherapy_specialty_type_ids = d.physiotherapy_specialty_type_ids_str
@@ -771,7 +820,21 @@ namespace chc_pharma_API.Service.Doctor_manager
                                 .Where(x => x.HasValue)
                                 .Select(x => x.Value)
                                 .ToList();
+
                             d.physiotherapy_specialties_fees = await GetPhysiotherapySpecialtiesWithFees(d.doctors_id, Ecom_db);
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(d.languages_ids))
+                        {
+                            d.languages = d.languages_ids
+                                .Split(',')
+                                .Where(x => int.TryParse(x.Trim(), out _))
+                                .Select(x => int.Parse(x.Trim()))
+                                .ToList();
+                        }
+                        else
+                        {
+                            d.languages = new List<int>();
                         }
                     }
                 }

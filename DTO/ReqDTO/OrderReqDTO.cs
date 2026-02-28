@@ -55,9 +55,12 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
                     delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km, discount_price,
                     verify_otp, expected_arrival,prescription_img )
-                    VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
-                    @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, @order_status, @payment_status, @distance_km, @discount_price,@prescription_img,
-                    @verify_otp, DATEADD(MINUTE, 30, GETDATE()));";
+                    VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, 
+                            @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
+                            @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, 
+                            @order_status, @payment_status, @distance_km, @discount_price,
+                            @verify_otp, DATEADD(MINUTE, 30, GETDATE()), @prescription_img );";
+
         }
 
         internal static string orders_select()
@@ -598,7 +601,9 @@ WHERE a.is_active = 1
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
                 WHERE {condition};
-                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km
+                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km,    shipped_datetime,
+    delivered_datetime,
+    confirmed_datetime
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
@@ -609,7 +614,7 @@ WHERE a.is_active = 1
 
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id,order_datetime, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.amount, a.discount_price,
+            return $@"SELECT a.order_id,order_datetime,a.prescription_img, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.amount, a.discount_price,
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
                     placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
                     sub_total_amount, delivery_charges, used_hw_coins, net_payable, payment_status,
@@ -639,50 +644,6 @@ WHERE a.is_active = 1
                     AND a.order_id = @order_id;";
         }
 
-        //internal static string order_items_select()
-        //{
-        //    return $@"
-        //SELECT 
-        //    a.order_item_id,
-        //    a.order_id,
-        //    a.ProductCode,
-        //    b.ProductName,
-        //    b.ProductFullName,
-        //    a.quantity,
-        //    a.mrp,
-        //    a.centralSalesTax,
-        //    a.localSalesTax,
-        //    a.effectiveTaxPercentage,
-        //    a.tax_amount,
-        //    a.taxable_amount,
-        //    a.total_price,
-
-        //    CASE 
-        //        WHEN r.product_review_id IS NULL THEN CAST(0 AS BIT)
-        //        ELSE CAST(1 AS BIT)
-        //    END AS is_reviewed
-
-        //FROM {Tbl.order_items} AS a
-
-        //LEFT JOIN {Tbl.product} AS b
-        //    ON a.ProductCode = b.ProductCode
-
-        //INNER JOIN {Tbl.orders} AS o
-        //    ON o.order_id = a.order_id
-        //    AND o.is_active = 1
-
-        //LEFT JOIN {Tbl.product_order_review} AS r
-        //    ON r.order_id = a.order_id
-        //    AND r.ProductCode = a.ProductCode
-        //    AND r.created_by = o.patient_id     -- ✅ patient check
-        //    AND r.is_active = 1
-
-        //WHERE a.is_active = 1
-        //  AND a.order_id = @order_id
-        //";
-        //}
-
-
     }
 
     public class OrderDetailsResDTO
@@ -697,6 +658,10 @@ WHERE a.is_active = 1
         public string order_status { get; set; }
         public string payment_status { get; set; }
         public double? distance_km {  get; set; }
+
+        public DateTime? shipped_datetime { get; set; }
+        public DateTime? delivered_datetime { get; set; }
+        public DateTime? confirmed_datetime { get; set; }
     }
 
     public class OrderDetailsResDTO2
@@ -725,6 +690,8 @@ WHERE a.is_active = 1
         public int? delivered_by_id { get; set; }
         public int? hold_reason_id { get; set; }
         public string hold_reason { get; set; }
+
+        public string? prescription_img { get; set; }
 
         public List<OrderItemDetails> orderItemDetails { get; set; }
         public double? amount { get; set; }

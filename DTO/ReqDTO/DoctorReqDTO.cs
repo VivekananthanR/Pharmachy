@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using Microsoft.VisualBasic;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.Intrinsics.Arm;
 
@@ -44,6 +45,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool? is_available_on_call { get; set; }
         public string email_id { get; set; }
         public string? phone_no { get; set; }
+
+        public List<int> languages { get; set; }
+        public string? languages_ids { get; set; } 
+        public string? languages_names { get; set; } 
+
+        public string? about_description { get; set; }
+
         public bool emerceny_avail { get; set; }
         public int consult_type_id { get; set; }
         public string constult_type { get; set; }
@@ -112,9 +120,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.doctors}
                 (doctor_name,consult_type_id, img_name, date_of_birth, gender, experience, license_number, qulification, is_available_at_clinic, is_available_on_call, email_id,
-                phone_no, emerceny_avail, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees)
+                phone_no, emerceny_avail, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees,about_description)
                 VALUES( @doctor_name,@consult_type_id, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available_at_clinic, @is_available_on_call, @email_id,
-                @phone_no, @emerceny_avail, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees)";
+                @phone_no, @emerceny_avail, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees,@about_description)";
         }
 
         internal static string doctors_update()
@@ -123,7 +131,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET doctor_name = @doctor_name,consult_type_id=@consult_type_id, img_name = @img_name, date_of_birth = @date_of_birth,
                     gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available_at_clinic = @is_available_at_clinic, email_id = @email_id,
                     phone_no = @phone_no, emerceny_avail = @emerceny_avail, house_no_and_name = @house_no_and_name, is_available_on_call = @is_available_on_call,
-                    street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
+                    street_name = @street_name,about_description =@about_description, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
                     WHERE doctors_id =@doctors_id;";
         }
 
@@ -188,7 +196,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.fees,
                         a.is_available_on_call,
                         a.is_active,
+                        a.about_description,
 
+                        lang.languages_ids,
+                        lang.languages_names,
+                        
                         clinic.clinic_id,
                         clinic.clinic_phone_no,
                         clinic.clinic_location_latitude,
@@ -206,6 +218,24 @@ namespace chc_pharma_API.DTO.ReqDTO
                     LEFT JOIN {Tbl.consult_type} AS ct
                         ON ct.consult_type_id = a.consult_type_id
 
+                     OUTER APPLY (
+                        SELECT
+                            STUFF((
+                                SELECT ',' + CAST(dl.languages_id AS VARCHAR(20))
+                                FROM {Tbl.doctor_languages} dl
+                                WHERE dl.doctors_id = a.doctors_id
+                                FOR XML PATH(''), TYPE
+                            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS languages_ids,
+
+                            STUFF((
+                                SELECT ', ' + lm.languages_name
+                                FROM {Tbl.doctor_languages} dl
+                                INNER JOIN {Tbl.languages_mast} lm
+                                    ON lm.languages_id = dl.languages_id
+                                WHERE dl.doctors_id = a.doctors_id
+                                FOR XML PATH(''), TYPE
+                            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS languages_names
+                    ) lang
                     OUTER APPLY (
                         SELECT
                             STUFF((
@@ -387,6 +417,52 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
 
     }
+
+    public class doctor_languages_ReqDTO
+    {
+        public long doctor_languages_id { get; set; }
+        public long doctors_id { get; set; }
+        public int languages_id { get; set; }
+        public string? languages_name { get; set; }  
+        public bool? is_active { get; set; }
+
+        #region Query
+        internal static string Get_Languages_list()
+        {
+            return $@"SELECT languages_id, languages_name, is_active
+              FROM {Tbl.languages_mast} 
+              WHERE is_active = 1";
+        }
+
+        internal static string Doctor_languages_insert()
+        {
+            return $@"INSERT INTO {Tbl.doctor_languages}(doctors_id, languages_id)
+              VALUES(@doctors_id, @languages_id)";
+        }
+
+        internal static string Doctor_languages_delete_by_doctor()
+        {
+            return $@"DELETE FROM {Tbl.doctor_languages} 
+              WHERE doctors_id = @doctors_id";
+        }
+
+        internal static string Doctor_languages_select()
+        {
+            return $@"
+        SELECT 
+            dl.languages_id,
+            lm.languages_name
+        FROM {Tbl.doctor_languages} dl
+        INNER JOIN {Tbl.languages_mast} lm
+            ON lm.languages_id = dl.languages_id
+        WHERE dl.doctors_id = @doctors_id
+          AND lm.is_active = 1;";
+        }
+
+        #endregion
+
+    }
+
 
     public class DoctorSpecialtyFeeDTO
     {
@@ -878,7 +954,6 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"
         SET NOCOUNT ON;
 
-        -- Step 1: Filter into temp table
         SELECT a.doctors_id
         INTO #FilteredDoctors
         FROM {Tbl.doctors} AS a
@@ -985,10 +1060,8 @@ namespace chc_pharma_API.DTO.ReqDTO
             )
         );
 
-        -- Step 2: COUNT
         SELECT COUNT(*) FROM #FilteredDoctors;
 
-        -- Step 3: Paginated result
         SELECT
             a.doctors_id,
             a.doctor_name,
@@ -1052,7 +1125,6 @@ namespace chc_pharma_API.DTO.ReqDTO
         OFFSET @offset ROWS
         FETCH NEXT @pageSize ROWS ONLY;
 
-        -- Step 4: Cleanup
         DROP TABLE #FilteredDoctors;";
         }
         #endregion
@@ -1092,6 +1164,10 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? state_id { get; set; }
         public long? country_id { get; set; }
         public string postal_code { get; set; }
+
+        public List<int>? languages { get; set; }
+       
+        public string? about_description { get; set; }
         public string img_name { get; set; }
         public bool is_available_at_clinic { get; set; }
         public bool is_available_on_call { get; set; }
@@ -1124,6 +1200,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.country_id,
                         a.postal_code,
                         a.img_name,
+                        a.about_description,
                         a.is_available_at_clinic,
                         a.is_available_on_call,
                         a.emerceny_avail,
@@ -1132,7 +1209,6 @@ namespace chc_pharma_API.DTO.ReqDTO
                     FROM {Tbl.doctors} AS a
                     WHERE a.doctors_id = @doctor_id;
 
-                    -- Doctor specialty fees
                    SELECT 
                         dst.specialty_type_id,
                         st.specialty_type,       
@@ -1143,7 +1219,6 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ON st.specialty_type_id = dst.specialty_type_id  
                     WHERE dst.doctors_id = @doctor_id;
 
-                    -- Physiotherapy specialty fees
                     SELECT 
                         dpt.physiotherapy_specialty_type_id,
                         pst.specialty_type,          
@@ -1152,7 +1227,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     FROM {Tbl.doctor_physiotheraphy_trans} dpt
                     INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pst
                     ON pst.physiotherapy_specialty_type_id = dpt.physiotherapy_specialty_type_id
-                    WHERE dpt.doctors_id = @doctor_id;";
+                    WHERE dpt.doctors_id = @doctor_id; ";
         }
 
         #endregion
