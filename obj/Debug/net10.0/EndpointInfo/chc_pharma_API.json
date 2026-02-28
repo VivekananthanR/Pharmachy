@@ -3695,6 +3695,35 @@
         }
       }
     },
+    "/api/Doctor/GetLanguagesMaster": {
+      "get": {
+        "tags": [
+          "Doctor"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Doctor/AddUpdateDoctor": {
       "post": {
         "tags": [
@@ -14477,6 +14506,26 @@
             "type": "string",
             "nullable": true
           },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "languages_ids": {
+            "type": "string",
+            "nullable": true
+          },
+          "languages_names": {
+            "type": "string",
+            "nullable": true
+          },
+          "about_description": {
+            "type": "string",
+            "nullable": true
+          },
           "emerceny_avail": {
             "type": "boolean"
           },
@@ -17286,6 +17335,10 @@
             "nullable": true
           },
           "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sale_eligible": {
             "type": "string",
             "nullable": true
           },

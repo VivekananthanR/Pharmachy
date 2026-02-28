@@ -660,6 +660,7 @@ AND (
         public string routerLink { get; set; }
         public long? categoryId { get; set; }
         public long? mainCategoryId { get; set; }
+        public string? mainCategoryName { get; set; }
         public long? subCategoryID { get; set; }
     }
 

@@ -1719,11 +1719,12 @@ namespace chc_pharma_API.Service.Consultation_manager
         //}
         public async Task<ResponseDTO> RescheduleConsultationByPatient(ConsultationBookingReqDTO obj)
         {
-            ErrorMessage = string.Empty;    
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
             try
             {
 
-                string query = obj.is_consulation ? ConsultationBookingReqDTO.Reschedule_consultation_bookings_update() : ConsultationBookingReqDTO.Reschedule_physiotheraphy_bookings_update();
+                query = obj.is_consulation ? ConsultationBookingReqDTO.Reschedule_consultation_bookings_update() : ConsultationBookingReqDTO.Reschedule_physiotheraphy_bookings_update();
 
                 var updated = await _dp.Execute(query, obj, Ecom_db);
 

@@ -10,7 +10,7 @@ using System.Text;
 
 namespace chc_pharma_API.Common
 {
-    public class CommonFunctions
+    public class    CommonFunctions
     {
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";

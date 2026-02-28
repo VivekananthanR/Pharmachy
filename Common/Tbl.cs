@@ -12,6 +12,8 @@
         public static readonly string state = "tbl_state";
 
         public static readonly string doctors = "tbl_doctors";
+        public static readonly string doctor_languages = "tbl_doctor_languages";    
+        public static readonly string languages_mast = "tbl_languages_mast";
         public static readonly string doctor_specialty_trans = "tbl_doctor_specialty_trans";
         public static readonly string doctors_specialty_type = "tbl_doctors_specialty_type";
         public static readonly string doctor_available = "tbl_doctor_available";

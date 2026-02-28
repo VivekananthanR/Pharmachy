@@ -2441,6 +2441,26 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
+    "Method": "GetLanguagesMaster",
+    "RelativePath": "api/Doctor/GetLanguagesMaster",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Doctor_manager.DoctorController",
     "Method": "GetPastAppointmentList",
     "RelativePath": "api/Doctor/GetPastAppointmentList",
     "HttpMethod": "POST",

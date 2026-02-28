@@ -74,7 +74,14 @@ namespace chc_pharma_API.Controllers.Doctor_manager
         }
         #endregion
 
+        #region HttpGet=api/Doctor/GetLanguagesMaster
+        [HttpGet("GetLanguagesMaster")]
+        public async Task<ActionResult<ResponseDTO>> GetLanguagesMaster()
+        {
+            return await _doctorService.GetLanguagesMaster();
+        }
 
+        #endregion
         #region HttpPost=api/Doctor/AddUpdateDoctor
         [HttpPost("AddUpdateDoctor")]
         public async Task<ActionResult<ResponseDTO>> AddUpdateDoctor(DoctorReqDTO obj)
