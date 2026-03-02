@@ -435,12 +435,71 @@ namespace chc_pharma_API.Service.Doctor_manager
                 if (changed <= 0)
                     return new ResponseDTO(false, ResponseMessage.Failed);
 
-                if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
-              
-                {
-                    string mimeType = "image/jpeg"; 
-                    string fileExtension = ".jpg"; 
+                //if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
 
+                //{
+                //    string mimeType = "image/jpeg"; 
+                //    string fileExtension = ".jpg"; 
+
+                //    var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
+                //    if (match.Success)
+                //    {
+                //        mimeType = match.Groups[1].Value;
+                //        base64String = base64String.Substring(match.Value.Length);
+                //    }
+
+                //    var mimeToExtensionMap = new Dictionary<string, string>
+                //                {
+                //                    { "image/png", ".png" },
+                //                    { "image/jpeg", ".jpg" },
+                //                    { "image/jpg", ".jpg" },
+                //                    { "image/gif", ".gif" },
+                //                    { "image/webp", ".webp" },
+                //                    { "image/svg+xml", ".svg" }
+                //                };
+
+                //    if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                //    {
+                //        fileExtension = ext;
+                //    }
+
+                //    byte[] imageBytes;
+
+                //    try
+                //    {
+                //        imageBytes = Convert.FromBase64String(base64String);
+                //    }
+                //    catch (FormatException ex)
+                //    {
+                //        CommonFunctions.ILoging(obj, ex.ToString());
+                //        ErrorMessage = ResponseMessage.Please_Try_Again;
+                //        return new ResponseDTO(false, "Image can't Upload");
+                //    }
+
+                //    var stream = new MemoryStream(imageBytes);
+
+                //    IFormFile imageFile = new FormFile(stream, 0, imageBytes.Length, "file", $"ProductImage_{obj.doctors_id}_{1}{fileExtension}")
+                //    {
+                //        Headers = new HeaderDictionary(),
+                //        ContentType = mimeType
+                //    };
+
+                //    UploadImgReqDTO uploadImgReqDTO = new UploadImgReqDTO
+                //    {
+                //        id = obj.doctors_id,
+                //        img_file = imageFile
+                //    };
+                //    await UploadImgDoctor(uploadImgReqDTO);
+                //}
+
+                if (changed > 0 && base64String.Contains("Resources") == false && !string.IsNullOrWhiteSpace(base64String))
+                {
+                    string oldImgQuery = $"SELECT img_name FROM {Tbl.doctors} WHERE doctors_id = @doctors_id";
+                    var oldData = await _dp.QuerySingle<DoctorReqDTO>(oldImgQuery, new { obj.doctors_id }, Ecom_db);
+                    string oldImgPath = oldData?.img_name;
+
+                    string mimeType = "image/jpeg";
+                    string fileExtension = ".jpg";
                     var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
                     if (match.Success)
                     {
@@ -449,22 +508,19 @@ namespace chc_pharma_API.Service.Doctor_manager
                     }
 
                     var mimeToExtensionMap = new Dictionary<string, string>
-                                {
-                                    { "image/png", ".png" },
-                                    { "image/jpeg", ".jpg" },
-                                    { "image/jpg", ".jpg" },
-                                    { "image/gif", ".gif" },
-                                    { "image/webp", ".webp" },
-                                    { "image/svg+xml", ".svg" }
-                                };
+                    {
+                        { "image/png",     ".png"  },
+                        { "image/jpeg",    ".jpg"  },
+                        { "image/jpg",     ".jpg"  },
+                        { "image/gif",     ".gif"  },
+                        { "image/webp",    ".webp" },
+                        { "image/svg+xml", ".svg"  }
+                    };
 
                     if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
-                    {
                         fileExtension = ext;
-                    }
 
                     byte[] imageBytes;
-
                     try
                     {
                         imageBytes = Convert.FromBase64String(base64String);
@@ -477,7 +533,6 @@ namespace chc_pharma_API.Service.Doctor_manager
                     }
 
                     var stream = new MemoryStream(imageBytes);
-
                     IFormFile imageFile = new FormFile(stream, 0, imageBytes.Length, "file", $"ProductImage_{obj.doctors_id}_{1}{fileExtension}")
                     {
                         Headers = new HeaderDictionary(),
@@ -489,8 +544,13 @@ namespace chc_pharma_API.Service.Doctor_manager
                         id = obj.doctors_id,
                         img_file = imageFile
                     };
+
+                    if (!string.IsNullOrEmpty(oldImgPath))
+                        CommonFunctions.DeleteImage(CommonFunctions.FolderPath(oldImgPath));
+
                     await UploadImgDoctor(uploadImgReqDTO);
                 }
+
 
 
                 return new ResponseDTO(changed > 0, changed > 0 ? (doctor_id == 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Updated_Successfully) : ResponseMessage.Failed);

@@ -96,28 +96,35 @@ namespace chc_pharma_API.Service.Consultation_manager
                     if (validationMsg != null)
                         return new ResponseDTO(false, validationMsg);
 
+                    var oldPathList = await _dp.SelectQuery<string>(
+                        AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_get_img(),
+                        new { physiotherapy_specialty_type_id = specialtyId },
+                        Ecom_db);
+
+                    string oldImgPath = oldPathList?.FirstOrDefault();
+
                     var extension = Path.GetExtension(obj.img_name.FileName);
                     var fileName = $"{obj.gu_id}{extension}";
-
                     var folderPath = CommonFunctions.FolderPath("Img\\Physiotherapy\\SpecialityType");
                     Directory.CreateDirectory(folderPath);
 
-                    string path = await CommonFunctions.InsertImage(
-                        obj.img_name,
-                        folderPath,
-                        fileName
-                    );
+                    string newPath = await CommonFunctions.InsertImage(obj.img_name, folderPath, fileName);
+
+                    if (!string.IsNullOrEmpty(oldImgPath))
+                    {
+                        string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(), oldImgPath);
+                        CommonFunctions.DeleteImage(oldFullPath);
+                    }
+
                     query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.physiotherapy_specialty_type_img_insert();
                     int rows = await _dp.Execute(
-                         query,
-                         new
-                         {
-                             physiotherapy_specialty_type_id = specialtyId,
-                             File_path = path.Replace(
-                                 Directory.GetCurrentDirectory() + "\\", "")
-                         },
-                         Ecom_db
-                     );
+                        query,
+                        new
+                        {
+                            physiotherapy_specialty_type_id = specialtyId,
+                            File_path = newPath.Replace(Directory.GetCurrentDirectory() + "\\", "") 
+                        },
+                        Ecom_db);
 
                     if (rows == 0)
                         return new ResponseDTO(false, "Image path not updated in DB");
