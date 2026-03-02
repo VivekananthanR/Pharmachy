@@ -38,40 +38,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public static string tbl_physiotherapy_specialty_type_mast_insert()
         {
 
-            //return $@"
-            //    SET NOCOUNT ON;
-            //    SET XACT_ABORT ON;
 
-            //    BEGIN TRAN;
-
-            //    DECLARE @nextPriority BIGINT;
-
-            //    SELECT @nextPriority = ISNULL(MAX(priority),0) + 1
-            //    FROM {Tbl.physiotherapy_specialty_type_mast} WITH (UPDLOCK, HOLDLOCK)
-            //    WHERE is_active = 1 AND deleted_datetime IS NULL;
-
-            //    INSERT INTO {Tbl.physiotherapy_specialty_type_mast}
-            //    (
-            //        gu_id,
-            //        specialty_type,
-            //        is_active,
-            //        created_datetime,
-            //        created_by,
-            //        priority
-            //    )
-            //    VALUES
-            //    (
-            //        @gu_id,
-            //        @specialty_type,
-            //        @is_active,
-            //        GETDATE(),
-            //        @created_by,
-            //        @nextPriority
-            //    );
-
-            //    COMMIT;
-
-            //    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
 
            return $@" INSERT INTO { Tbl.physiotherapy_specialty_type_mast}
             (
@@ -112,7 +79,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET img_name = @File_path
                     WHERE  physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id";
         }
-
+        internal static string physiotherapy_specialty_type_get_img()
+        {
+            return $@"SELECT img_name FROM {Tbl.physiotherapy_specialty_type_mast} 
+              WHERE physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id";
+        }
         public static string physiotherapy_specialty_type_get_guid()
         {
             return $@"
