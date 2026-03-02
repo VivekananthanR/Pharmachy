@@ -25,7 +25,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #region HttpPost=api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type
         
         [HttpPost("AddUpdate_Physiotheraphy_specialty_type"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization, AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddUpdate_Physiotheraphy_specialty_type([FromHeader] string Authorization, [FromForm] AddUpdate_Physiotheraphy_specialty_typeReqDTO obj)
         {
 
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
