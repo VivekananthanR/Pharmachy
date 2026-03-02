@@ -22,5 +22,9 @@
   "f305254e-9605-4dc4-9bc8-871c18607432": {
     "token": "d-nAMCmnQwG2keNbAzM3F6:APA91bEurrreZCSZpLw_IPxs7-afGVwr3-ysgIoJKavYfyH8RO2gxv-7Y63hu8bLYv7jzG57ZjumkatHz0AaC-G1wdiWW9W5g_8rDNIENF-jP51rESSmVLg",
     "type": "Ios"
+  },
+  "3ea5262a-cd16-459c-8ef7-b3993c4fe73d": {
+    "token": "d0_MEePp9gie5vKINrRG_M:APA91bHvjMZpkGVVhyBtLQkavyA3akiwF2c2iDgaNcI23tmmzRZnk0_dP7MOa5ntojy2B-_GJa3HXQNmY5oQjUOGUDwubJDgSzx8KGdceg-EHb5cv1EPemo",
+    "type": "android"
   }
 }
