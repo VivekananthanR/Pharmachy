@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using System.Text.RegularExpressions;
 
 namespace chc_pharma_API.Service.Clinic_manager
 {
@@ -43,15 +44,44 @@ namespace chc_pharma_API.Service.Clinic_manager
             string query = string.Empty;
             int changed = 0;
             try
-            {
+            {             
                 if (obj.clinic_id == 0)
                 {
+                    string temImg = obj.clinic_img;
+                    obj.clinic_img = null;
+
                     query = ClinicReqDTO.clinic_master_insert();
                     obj.clinic_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     changed = 1;
+
+                    if(obj.clinic_id > 0 && !string.IsNullOrEmpty(temImg))
+                    {
+                        string imgPath = await SaveBase64Image(temImg, obj.clinic_id);
+                        if(imgPath != null)
+                        {
+                            obj.clinic_img = imgPath;
+                            string ImgUpdate = $"Update {Tbl.clinic_master} set clinic_img = @clinic_img where clinic_id =@clinic_id";
+                            await _dp.Execute(ImgUpdate, new { obj.clinic_id, obj.clinic_img }, Ecom_db);
+                        }
+                    }
                 }
                 else
                 {
+                    if(!string.IsNullOrEmpty(obj.clinic_img) && obj.clinic_img.StartsWith("data:"))
+                    {
+                        string oldImgQuery = $"select clinic_img from {Tbl.clinic_master} where clinic_id = @clinic_id";
+                        var oldData = await _dp.QuerySingle<ClinicReqDTO>(oldImgQuery, new { obj.clinic_id }, Ecom_db);
+                        string oldImgPath = oldData?.clinic_img;
+
+                        string imgPath = await SaveBase64Image(obj.clinic_img, obj.clinic_id);
+                        if (imgPath == null)
+                            return new ResponseDTO(false, "Image Upload Failed");
+
+                        if (!string.IsNullOrEmpty(oldImgPath))
+                            CommonFunctions.DeleteImage(CommonFunctions.FolderPath(oldImgPath));
+
+                        obj.clinic_img = imgPath;
+                    }
                     query = ClinicReqDTO.clinic_master_update();
                     changed = await _dp.Execute(query, obj, Ecom_db);
                 }
@@ -73,7 +103,69 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        private async Task<string> SaveBase64Image(string base64String, long orderId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(base64String))
+                    return null;
 
+                string mimeType = "image/jpeg";
+                string fileExtension = ".jpg";
+
+                var match = Regex.Match(base64String, @"^data:([\w\/\+]+);base64,");
+                if (match.Success)
+                {
+                    mimeType = match.Groups[1].Value;
+                    base64String = base64String.Substring(match.Value.Length);
+                }
+
+                var mimeToExtensionMap = new Dictionary<string, string>
+                 {
+                     { "image/png",       ".png"  },
+                     { "image/jpeg",      ".jpg"  },
+                     { "image/jpg",       ".jpg"  },
+                     { "image/gif",       ".gif"  },
+                     { "image/webp",      ".webp" },
+                     { "image/svg+xml",   ".svg"  },
+                     { "application/pdf", ".pdf"  }
+                 };
+
+                if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                    fileExtension = ext;
+
+                byte[] fileBytes;
+                try
+                {
+                    fileBytes = Convert.FromBase64String(base64String);
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"❌ Invalid Base64 for Order {orderId}: {ex.Message}");
+                    return null;
+                }
+
+
+                string folderPath = CommonFunctions.FolderPath("Img\\Clinic_img");
+
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                string fileName = $"prescription_{orderId}_{DateTime.Now:yyyyMMddHHmmss}{fileExtension}";
+                string filePath = Path.Combine(folderPath, fileName);
+
+                CommonFunctions.DeleteImage(filePath);
+
+                await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
+
+                return $"Resources/Img/Clinic_img/{fileName}";
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(null, ex.ToString());
+                return null;
+            }
+        }
         public async Task<ResponseDTO> GetClinics(ClinicReqDTO obj)
         {
             ErrorMessage = string.Empty;

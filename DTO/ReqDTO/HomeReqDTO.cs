@@ -275,7 +275,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string MainCategoriesWithCount()
         {
             return $@"
-                    SELECT
+                   SELECT
                         main.sub_category_id,
                         main.label_name,
                         COUNT(DISTINCT p.ProductCode) AS product_count,
@@ -288,23 +288,33 @@ namespace chc_pharma_API.DTO.ReqDTO
                                  )
                             THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
                         END AS is_selected
-                    FROM {Tbl.sub_category} main
-                    LEFT JOIN {Tbl.sub_category} child
-                        ON child.main_sub_category_id = main.sub_category_id
-                       AND child.is_active = 1
-                    LEFT JOIN {Tbl.product_sub_category} psc
-                        ON psc.sub_category_id = child.sub_category_id
-                       AND psc.is_active = 1
-                    LEFT JOIN {Tbl.product} p
-                        ON p.ProductCode = psc.ProductCode
-                       AND p.is_active = 1
-                    WHERE main.is_active = 1
-                      AND main.sub_category_title_id = @sub_category_title_id
-                      AND main.main_sub_category_id IS NULL
+                        FROM {Tbl.sub_category} main
+                        LEFT JOIN (
+                            -- Direct products under main
+                            SELECT psc.ProductCode, psc.sub_category_id AS main_sub_category_id
+                            FROM {Tbl.product_sub_category} psc
+                            WHERE psc.is_active = 1
 
-                    GROUP BY main.sub_category_id, main.label_name
-                    HAVING COUNT(DISTINCT p.ProductCode) > 0
-                    ORDER BY main.label_name;";
+                            UNION
+
+                            -- Products under children of main
+                            SELECT psc.ProductCode, child.main_sub_category_id
+                            FROM {Tbl.sub_category} child
+                            INNER JOIN {Tbl.product_sub_category} psc
+                                ON psc.sub_category_id = child.sub_category_id
+                               AND psc.is_active = 1
+                            WHERE child.is_active = 1
+                              AND child.main_sub_category_id IS NOT NULL
+                        ) combined ON combined.main_sub_category_id = main.sub_category_id
+                        LEFT JOIN {Tbl.product} p
+                            ON p.ProductCode = combined.ProductCode
+                           AND p.is_active = 1
+                        WHERE main.is_active = 1
+                          AND main.sub_category_title_id = @sub_category_title_id
+                          AND main.main_sub_category_id IS NULL
+                        GROUP BY main.sub_category_id, main.label_name
+                        HAVING COUNT(DISTINCT p.ProductCode) > 0
+                        ORDER BY main.label_name;";
         }
 
 

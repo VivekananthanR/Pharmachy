@@ -160,21 +160,16 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj?.items == null || obj.items.Count == 0)
                     return new ResponseDTO(false, "Invalid request");
 
-                // 1) Duplicate priority validation (request level)
                 if (obj.items.Select(x => x.priority).Distinct().Count() != obj.items.Count)
                     return new ResponseDTO(false, "Priority duplicate not allowed");
 
-                // 2) Duplicate ID validation (request level)
                 if (obj.items.Select(x => x.physiotherapy_specialty_type_id).Distinct().Count() != obj.items.Count)
                     return new ResponseDTO(false, "Duplicate specialty type id not allowed");
 
                  query = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.temp_priority_reset();
                 string updateQuery = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.priority_update();
 
-                // If your _dp has Transaction methods, use Version B below.
-                // If not, this will still work but is not fully atomic.
-
-                // (Optional) temp shift to avoid unique index clash
+         
                 await _dp.Execute(query, null, Ecom_db);
 
                 foreach (var item in obj.items)

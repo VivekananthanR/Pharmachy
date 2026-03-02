@@ -8188,84 +8188,46 @@
         "tags": [
           "Physiotheraphy"
         ],
-        "parameters": [
-          {
-            "name": "physiotherapy_specialty_type_id",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "gu_id",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "specialty_type",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "priority",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "created_by",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "created_datetime",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "deleted_by",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          {
-            "name": "deleted_datetime",
-            "in": "query",
-            "schema": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          {
-            "name": "is_active",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
+                  "physiotherapy_specialty_type_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "specialty_type": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
                   "img_name": {
                     "type": "string",
                     "format": "binary"
@@ -8273,6 +8235,33 @@
                 }
               },
               "encoding": {
+                "physiotherapy_specialty_type_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "specialty_type": {
+                  "style": "form"
+                },
+                "priority": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_by": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
                 "img_name": {
                   "style": "form"
                 }
@@ -12915,6 +12904,10 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "clinic_img": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
