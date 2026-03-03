@@ -102,17 +102,17 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_check_Validation()
         {
             return $@"
-    SELECT TOP 1
-        d.doctors_id,
-        d.phone_no,
-        d.email_id
-    FROM {Tbl.doctors} d
-    WHERE d.is_active = 1
-      AND d.doctors_id <> @doctors_id
-      AND (
-            d.phone_no = @phone_no
-            OR (@email_id IS NOT NULL AND @email_id <> '' AND d.email_id = @email_id)
-          );";
+                    SELECT TOP 1
+                        d.doctors_id,
+                        d.phone_no,
+                        d.email_id
+                    FROM {Tbl.doctors} d
+                    WHERE d.is_active = 1
+                      AND d.doctors_id <> @doctors_id
+                      AND (
+                            d.phone_no = @phone_no
+                            OR (@email_id IS NOT NULL AND @email_id <> '' AND d.email_id = @email_id)
+                          );";
         }
 
 
