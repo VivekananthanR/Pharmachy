@@ -235,52 +235,86 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string TitleTotalProducts()
         {
             return $@"
-    SELECT COUNT(DISTINCT p.ProductCode) AS product_count
-    FROM {Tbl.product} p
-    INNER JOIN {Tbl.product_sub_category} psc ON psc.ProductCode = p.ProductCode AND psc.is_active = 1
-    INNER JOIN {Tbl.sub_category} sc ON sc.sub_category_id = psc.sub_category_id AND sc.is_active = 1
-    -- Ensures we only count products belonging to the current Title branch
-    INNER JOIN {Tbl.sub_category} parent ON (parent.sub_category_id = sc.sub_category_id OR parent.sub_category_id = sc.main_sub_category_id)
-    WHERE p.is_active = 1 
-      AND parent.main_sub_category_id IS NULL 
-      AND parent.sub_category_title_id = @sub_category_title_id
-      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
-      AND (@max_price IS NULL OR p.SalesPrice <= @max_price);";
+                SELECT SUM(category_count) AS product_count
+                FROM (
+                    SELECT main.sub_category_id, COUNT(DISTINCT p.ProductCode) AS category_count
+                    FROM {Tbl.sub_category} main
+                    INNER JOIN (
+                        -- Products mapped DIRECTLY to a main category
+                        SELECT psc.ProductCode, psc.sub_category_id AS main_id
+                        FROM {Tbl.product_sub_category} psc
+                        INNER JOIN {Tbl.sub_category} m
+                            ON m.sub_category_id = psc.sub_category_id
+                           AND m.main_sub_category_id IS NULL
+                           AND m.is_active = 1
+                        WHERE psc.is_active = 1
+
+                        UNION ALL
+
+                        -- Products mapped via CHILD category (roll up to main)
+                        SELECT psc.ProductCode, child.main_sub_category_id AS main_id
+                        FROM {Tbl.product_sub_category} psc
+                        INNER JOIN {Tbl.sub_category} child
+                            ON child.sub_category_id = psc.sub_category_id
+                           AND child.is_active = 1
+                           AND child.main_sub_category_id IS NOT NULL
+                        WHERE psc.is_active = 1
+                    ) combined ON combined.main_id = main.sub_category_id
+                    INNER JOIN {Tbl.product} p
+                        ON p.ProductCode = combined.ProductCode
+                       AND p.is_active = 1
+                    WHERE main.is_active = 1
+                      AND main.main_sub_category_id IS NULL
+                      AND main.sub_category_title_id = @sub_category_title_id
+                      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                      AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+                    GROUP BY main.sub_category_id
+                ) AS per_category;";
         }
+
 
         // Main Categories with Count - Affected by sub_category, dosage, manufacturer filters
         internal static string MainCategoriesWithCount()
         {
             return $@"
-    SELECT
-        main.sub_category_id,
-        main.label_name,
-        COUNT(DISTINCT p.ProductCode) AS product_count,
-        CASE 
-            WHEN @main_sub_category_id IS NOT NULL
-                 AND main.sub_category_id IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ','))
-            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
-        END AS is_selected
-    FROM {Tbl.sub_category} main
-    -- Subquery handles products mapped to main directly OR via children
-    INNER JOIN (
-        SELECT psc.ProductCode, psc.sub_category_id AS cat_id FROM {Tbl.product_sub_category} psc WHERE psc.is_active = 1
-        UNION
-        SELECT psc.ProductCode, child.main_sub_category_id FROM {Tbl.sub_category} child 
-        INNER JOIN {Tbl.product_sub_category} psc ON psc.sub_category_id = child.sub_category_id AND psc.is_active = 1
-        WHERE child.is_active = 1 AND child.main_sub_category_id IS NOT NULL
-    ) combined ON combined.cat_id = main.sub_category_id
-    INNER JOIN {Tbl.product} p ON p.ProductCode = combined.ProductCode AND p.is_active = 1
-    WHERE main.is_active = 1
-      AND main.main_sub_category_id IS NULL
-      AND main.sub_category_title_id = @sub_category_title_id
-      -- Apply cross-facet filters
-      AND (@dosage_id IS NULL OR p.dosage_id IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@dosage_id, ',')))
-      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
-      AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
-    GROUP BY main.sub_category_id, main.label_name
-    HAVING COUNT(DISTINCT p.ProductCode) > 0
-    ORDER BY main.label_name;";
+                    SELECT
+                        main.sub_category_id,
+                        main.label_name,
+                        COUNT(DISTINCT p.ProductCode) AS product_count,
+                        CASE 
+                            WHEN @main_sub_category_id IS NOT NULL
+                                 AND main.sub_category_id IN (SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ','))
+                            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
+                        END AS is_selected
+                    FROM {Tbl.sub_category} main
+                    INNER JOIN (
+                        -- Products mapped DIRECTLY to main
+                        SELECT psc.ProductCode, psc.sub_category_id AS cat_id
+                        FROM {Tbl.product_sub_category} psc
+                        WHERE psc.is_active = 1
+
+                        UNION
+
+                        -- Products mapped via child (roll up to main)
+                        SELECT psc.ProductCode, child.main_sub_category_id
+                        FROM {Tbl.sub_category} child 
+                        INNER JOIN {Tbl.product_sub_category} psc 
+                            ON psc.sub_category_id = child.sub_category_id 
+                           AND psc.is_active = 1
+                        WHERE child.is_active = 1 
+                          AND child.main_sub_category_id IS NOT NULL
+                    ) combined ON combined.cat_id = main.sub_category_id
+                    INNER JOIN {Tbl.product} p ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                    WHERE main.is_active = 1
+                      AND main.main_sub_category_id IS NULL
+                      AND main.sub_category_title_id = @sub_category_title_id
+                      AND (@dosage_id IS NULL OR p.dosage_id IN (
+                              SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@dosage_id, ',')))
+                      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                      AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+                    GROUP BY main.sub_category_id, main.label_name
+                    HAVING COUNT(DISTINCT p.ProductCode) > 0
+                    ORDER BY main.label_name;";
         }
 
 
@@ -288,98 +322,65 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string SubCategoriesWithCount()
         {
             return $@"
-                       WITH base_products AS (
-                           SELECT DISTINCT
-                               p.ProductCode,
-                               sc.sub_category_id AS child_id,
-                               main.sub_category_id AS main_id,
-                               p.dosage_id,
-                               p.ManufacturerName
-                           FROM {Tbl.product} p
-                        INNER JOIN {Tbl.product_sub_category} psc
-                            ON psc.ProductCode = p.ProductCode
-                           AND psc.is_active = 1
-                        INNER JOIN {Tbl.sub_category} sc
-                            ON sc.sub_category_id = psc.sub_category_id
-                           AND sc.is_active = 1
-                        INNER JOIN {Tbl.sub_category} main
-                            ON (main.sub_category_id = sc.main_sub_category_id 
-                                OR main.sub_category_id = psc.sub_category_id)
-                           AND main.main_sub_category_id IS NULL
-                           AND main.is_active = 1
-                           WHERE p.is_active = 1
-                             AND main.sub_category_title_id = @sub_category_title_id
-
-                             AND (
-                                   @main_sub_category_id IS NULL OR main.sub_category_id IN (
-                                       SELECT TRY_CAST(value AS BIGINT)
-                                       FROM STRING_SPLIT(@main_sub_category_id, ',')
-                                       WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                                   )
-                                 )
-
-                             AND (
-                                   @dosage_id IS NULL OR p.dosage_id IN (
-                                       SELECT TRY_CAST(value AS BIGINT)
-                                       FROM STRING_SPLIT(@dosage_id, ',')
-                                       WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                                   )
-                                 )
-
-                             AND (
-                                   @manufacturerName IS NULL OR
-                                   UPPER(LTRIM(RTRIM(p.ManufacturerName))) IN (
-                                       SELECT UPPER(LTRIM(RTRIM(value)))
-                                       FROM STRING_SPLIT(@manufacturerName, '|')
-                                   )
-                                 )
-
-
-                            AND (
-                                        (@min_price IS NULL OR p.SalesPrice >= @min_price)
-                                    AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
-                                      )
-
-
-                       )
-
-                       SELECT
-                           child.sub_category_id,
-                           child.main_sub_category_id,
-                           child.label_name,
-                           COUNT(DISTINCT bp.ProductCode) AS product_count
-                       FROM {Tbl.sub_category} child
-                       LEFT JOIN base_products bp
-                           ON bp.child_id = child.sub_category_id
-                       WHERE child.is_active = 1
-                         AND child.main_sub_category_id IS NOT NULL
-
-                         -- main filter decides which parent(s) children we show
-                         AND (
-                               @main_sub_category_id IS NULL OR child.main_sub_category_id IN (
-                                   SELECT TRY_CAST(value AS BIGINT)
-                                   FROM STRING_SPLIT(@main_sub_category_id, ',')
-                                   WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                               )
-                             )
-
-                         --  child filter only applies if UI sends child ids;
-                         -- if UI sends main id like 2, it won't match any child_id => still shows all children (like 4)
-                         AND (
-                               @sub_category_id IS NULL OR child.sub_category_id IN (
-                                   SELECT TRY_CAST(value AS BIGINT)
-                                   FROM STRING_SPLIT(@sub_category_id, ',')
-                                   WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                               )
-                             )
-
-                       GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
-                       HAVING COUNT(DISTINCT bp.ProductCode) > 0
-                       ORDER BY child.label_name;";
+                WITH base_products AS (
+                    SELECT DISTINCT
+                        p.ProductCode,
+                        combined.child_id,
+                        combined.main_id,
+                        p.dosage_id,
+                        p.ManufacturerName
+                    FROM (
+                        -- Products mapped to a CHILD category only
+                        SELECT 
+                            psc.ProductCode, 
+                            child.sub_category_id AS child_id, 
+                            child.main_sub_category_id AS main_id
+                        FROM {Tbl.product_sub_category} psc
+                        INNER JOIN {Tbl.sub_category} child
+                            ON child.sub_category_id = psc.sub_category_id
+                           AND child.is_active = 1
+                           AND child.main_sub_category_id IS NOT NULL
+                        WHERE psc.is_active = 1
+                    ) combined
+                    INNER JOIN {Tbl.sub_category} main
+                        ON main.sub_category_id = combined.main_id
+                       AND main.main_sub_category_id IS NULL
+                       AND main.is_active = 1
+                    INNER JOIN {Tbl.product} p
+                        ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                    WHERE main.sub_category_title_id = @sub_category_title_id
+                      AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
+                              SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
+                              WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                      AND (@dosage_id IS NULL OR p.dosage_id IN (
+                              SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@dosage_id, ',')
+                              WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                      AND (@manufacturerName IS NULL OR
+                           UPPER(LTRIM(RTRIM(p.ManufacturerName))) IN (
+                               SELECT UPPER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@manufacturerName, '|')))
+                      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                      AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+                )
+                SELECT
+                    child.sub_category_id,
+                    child.main_sub_category_id,
+                    child.label_name,
+                    COUNT(DISTINCT bp.ProductCode) AS product_count
+                FROM {Tbl.sub_category} child
+                LEFT JOIN base_products bp ON bp.child_id = child.sub_category_id
+                WHERE child.is_active = 1
+                  AND child.main_sub_category_id IS NOT NULL
+                  AND (@main_sub_category_id IS NULL OR child.main_sub_category_id IN (
+                          SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
+                          WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                  AND (@sub_category_id IS NULL OR child.sub_category_id IN (
+                          SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@sub_category_id, ',')
+                          WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
+                HAVING COUNT(DISTINCT bp.ProductCode) > 0
+                ORDER BY child.label_name;";
         }
-
     }
-
 
     public class SidebarDosageDTO
     {
@@ -391,86 +392,75 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string DosageWithCount()
         {
             return $@"
-    WITH base_products AS (
-        SELECT DISTINCT
-            p.ProductCode,
-            p.dosage_id
-        FROM {Tbl.product} p
-        INNER JOIN {Tbl.product_sub_category} psc
-            ON psc.ProductCode = p.ProductCode
-           AND psc.is_active = 1
-        INNER JOIN {Tbl.sub_category} child
-            ON child.sub_category_id = psc.sub_category_id
-           AND child.is_active = 1
-        INNER JOIN {Tbl.sub_category} main
-            ON main.sub_category_id = child.main_sub_category_id
-           AND main.main_sub_category_id IS NULL
-           AND main.is_active = 1
-        WHERE p.is_active = 1
-          AND main.sub_category_title_id = @sub_category_title_id
+                    WITH base_products AS (
+                        SELECT DISTINCT
+                            p.ProductCode,
+                            p.dosage_id
+                        FROM (
+                            -- Products mapped DIRECTLY to a main category
+                            SELECT psc.ProductCode, psc.sub_category_id AS main_id, NULL AS child_id
+                            FROM {Tbl.product_sub_category} psc
+                            INNER JOIN {Tbl.sub_category} main
+                                ON main.sub_category_id = psc.sub_category_id
+                               AND main.main_sub_category_id IS NULL
+                               AND main.is_active = 1
+                            WHERE psc.is_active = 1
 
-          -- Apply MAIN filter
-          AND (
-                @main_sub_category_id IS NULL OR main.sub_category_id IN (
-                    SELECT TRY_CAST(value AS BIGINT)
-                    FROM STRING_SPLIT(@main_sub_category_id, ',')
-                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                )
-              )
+                            UNION
 
-          -- Apply SUB filter
-          AND (
-                @sub_category_id IS NULL OR child.sub_category_id IN (
-                    SELECT TRY_CAST(value AS BIGINT)
-                    FROM STRING_SPLIT(@sub_category_id, ',')
-                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                )
-              )
-
-          -- Apply Manufacturer filter
-          AND (
-                @manufacturerName IS NULL OR
-                UPPER(LTRIM(RTRIM(p.ManufacturerName))) IN (
-                    SELECT UPPER(LTRIM(RTRIM(value)))
-                    FROM STRING_SPLIT(@manufacturerName, '|')
-                )
-              )
-
-
-AND (
-            (@min_price IS NULL OR p.SalesPrice >= @min_price)
-        AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
-    )
-
-          -- ❌ SKIP dosage filter here (so dosages list updates based on other selections)
-    )
-    SELECT
-        d.dosage_id,
-        d.dosage_name,
-        COUNT(DISTINCT bp.ProductCode) AS product_count,
-        CASE
-            WHEN @dosage_id IS NOT NULL
-             AND d.dosage_id IN (
-                SELECT TRY_CAST(value AS BIGINT)
-                FROM STRING_SPLIT(@dosage_id, ',')
-                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-             )
-            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
-        END AS is_selected
-    FROM {Tbl.dosage} d
-    LEFT JOIN base_products bp
-        ON bp.dosage_id = d.dosage_id
-    WHERE d.is_active = 1
-    GROUP BY d.dosage_id, d.dosage_name
-    HAVING COUNT(DISTINCT bp.ProductCode) > 0
-    ORDER BY d.dosage_name;";
+                            -- Products mapped to a CHILD category (roll up to main)
+                            SELECT psc.ProductCode, child.main_sub_category_id AS main_id, child.sub_category_id AS child_id
+                            FROM {Tbl.product_sub_category} psc
+                            INNER JOIN {Tbl.sub_category} child
+                                ON child.sub_category_id = psc.sub_category_id
+                               AND child.is_active = 1
+                               AND child.main_sub_category_id IS NOT NULL
+                            WHERE psc.is_active = 1
+                        ) combined
+                        INNER JOIN {Tbl.sub_category} main
+                            ON main.sub_category_id = combined.main_id
+                           AND main.main_sub_category_id IS NULL
+                           AND main.is_active = 1
+                        INNER JOIN {Tbl.product} p
+                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                        WHERE main.sub_category_title_id = @sub_category_title_id
+                          AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
+                                  SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
+                                  WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                          -- ✅ direct-to-main products (child_id IS NULL) always pass sub filter
+                          AND (
+                                @sub_category_id IS NULL
+                                OR combined.child_id IS NULL
+                                OR combined.child_id IN (
+                                    SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@sub_category_id, ',')
+                                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL)
+                              )
+                          AND (@manufacturerName IS NULL OR
+                               UPPER(LTRIM(RTRIM(p.ManufacturerName))) IN (
+                                   SELECT UPPER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@manufacturerName, '|')))
+                          AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                          AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
+                          -- ❌ SKIP dosage filter here
+                    )
+                    SELECT
+                        d.dosage_id,
+                        d.dosage_name,
+                        COUNT(DISTINCT bp.ProductCode) AS product_count,
+                        CASE
+                            WHEN @dosage_id IS NOT NULL
+                             AND d.dosage_id IN (
+                                SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@dosage_id, ',')
+                                WHERE TRY_CAST(value AS BIGINT) IS NOT NULL)
+                            THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
+                        END AS is_selected
+                    FROM {Tbl.dosage} d
+                    LEFT JOIN base_products bp ON bp.dosage_id = d.dosage_id
+                    WHERE d.is_active = 1
+                    GROUP BY d.dosage_id, d.dosage_name
+                    HAVING COUNT(DISTINCT bp.ProductCode) > 0
+                    ORDER BY d.dosage_name;";
         }
-
-
-
-
     }
-
     public class SidebarBrandDTO
     {
         public string manufacturerName { get; set; }
@@ -485,47 +475,50 @@ AND (
                         SELECT DISTINCT
                             p.ProductCode,
                             UPPER(LTRIM(RTRIM(p.ManufacturerName))) AS manufacturer_name_norm
-                        FROM {Tbl.product} p
-                        INNER JOIN {Tbl.product_sub_category} psc
-                            ON psc.ProductCode = p.ProductCode
-                           AND psc.is_active = 1
-                        INNER JOIN {Tbl.sub_category} child
-                            ON child.sub_category_id = psc.sub_category_id
-                           AND child.is_active = 1
+                        FROM (
+                            -- Products mapped DIRECTLY to a main category
+                            SELECT psc.ProductCode, psc.sub_category_id AS main_id, NULL AS child_id
+                            FROM {Tbl.product_sub_category} psc
+                            INNER JOIN {Tbl.sub_category} main
+                                ON main.sub_category_id = psc.sub_category_id
+                               AND main.main_sub_category_id IS NULL
+                               AND main.is_active = 1
+                            WHERE psc.is_active = 1
+
+                            UNION
+
+                            -- Products mapped to a CHILD category (roll up to main)
+                            SELECT psc.ProductCode, child.main_sub_category_id AS main_id, child.sub_category_id AS child_id
+                            FROM {Tbl.product_sub_category} psc
+                            INNER JOIN {Tbl.sub_category} child
+                                ON child.sub_category_id = psc.sub_category_id
+                               AND child.is_active = 1
+                               AND child.main_sub_category_id IS NOT NULL
+                            WHERE psc.is_active = 1
+                        ) combined
                         INNER JOIN {Tbl.sub_category} main
-                            ON main.sub_category_id = child.main_sub_category_id
+                            ON main.sub_category_id = combined.main_id
                            AND main.main_sub_category_id IS NULL
                            AND main.is_active = 1
-                        WHERE p.is_active = 1
-                          AND main.sub_category_title_id = @sub_category_title_id
-                          -- Apply MAIN filter
+                        INNER JOIN {Tbl.product} p
+                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                        WHERE main.sub_category_title_id = @sub_category_title_id
+                          AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
+                                  SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
+                                  WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                          -- ✅ direct-to-main products (child_id IS NULL) always pass sub filter
                           AND (
-                                @main_sub_category_id IS NULL OR main.sub_category_id IN (
-                                    SELECT TRY_CAST(value AS BIGINT)
-                                    FROM STRING_SPLIT(@main_sub_category_id, ',')
-                                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                                )
+                                @sub_category_id IS NULL
+                                OR combined.child_id IS NULL
+                                OR combined.child_id IN (
+                                    SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@sub_category_id, ',')
+                                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL)
                               )
-                          -- Apply SUB filter
-                          AND (
-                                @sub_category_id IS NULL OR child.sub_category_id IN (
-                                    SELECT TRY_CAST(value AS BIGINT)
-                                    FROM STRING_SPLIT(@sub_category_id, ',')
-                                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                                )
-                              )
-                          -- Apply DOSAGE filter (இதை add செய்யுங்கள்!)
-                          AND (
-                                @dosage_id IS NULL OR p.dosage_id IN (
-                                    SELECT TRY_CAST(value AS BIGINT)
-                                    FROM STRING_SPLIT(@dosage_id, ',')
-                                    WHERE TRY_CAST(value AS BIGINT) IS NOT NULL
-                                )
-                              )
-AND (
-            (@min_price IS NULL OR p.SalesPrice >= @min_price)
-        AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
-    )
+                          AND (@dosage_id IS NULL OR p.dosage_id IN (
+                                  SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@dosage_id, ',')
+                                  WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
+                          AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                          AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
                           -- ❌ SKIP manufacturer filter here
                     )
                     SELECT
@@ -534,9 +527,7 @@ AND (
                         CASE
                             WHEN @manufacturerName IS NOT NULL
                              AND bp.manufacturer_name_norm IN (
-                                SELECT UPPER(LTRIM(RTRIM(value)))
-                                FROM STRING_SPLIT(@manufacturerName, '|')
-                             )
+                                SELECT UPPER(LTRIM(RTRIM(value))) FROM STRING_SPLIT(@manufacturerName, '|'))
                             THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT)
                         END AS is_selected
                     FROM base_products bp
@@ -546,12 +537,9 @@ AND (
                     HAVING COUNT(DISTINCT bp.ProductCode) > 0
                     ORDER BY bp.manufacturer_name_norm;";
         }
-
-
     }
 
-
-    public class SubCategoryReqDTO
+        public class SubCategoryReqDTO
     {
         public long sub_category_id { get; set; }
         public long sub_category_title_id { get; set; }
