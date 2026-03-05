@@ -1108,13 +1108,11 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 if (obj.ProductCode == 0)
                 {          
-                    // 1. Insert Product
                     query = Add_and_Update_Product_MasterReqDTO.product_insert();
                     long newProductId = Convert.ToInt64(await _dp.ExecuteAndGetId(query, obj, Ecom_db));
 
                     if (newProductId > 0)
                     {
-                        // Update ProductCode with the new ProductId
                         query = $@"UPDATE {Tbl.product}
                             SET ProductCode = @ProductCode
                             WHERE ProductId = @ProductId;";
@@ -1132,7 +1130,6 @@ namespace chc_pharma_API.Service.Home_manager
                         return new ResponseDTO(false, "Failed to insert product");
                     }
 
-                    // 2. Validate Sub-categories
                     if (obj.sub_category != null && obj.sub_category.Count > 0 &&
                         obj.main_sub_category != null && obj.main_sub_category.Count > 0)
                     {
@@ -1160,7 +1157,6 @@ namespace chc_pharma_API.Service.Home_manager
                         }
                     }
 
-                    // 3. Insert Sub-categories
                     if (obj.sub_category != null && obj.sub_category.Count > 0)
                     {
                         List<product_sub_category_ReqDTO> psc_list = new List<product_sub_category_ReqDTO>();
@@ -1178,7 +1174,6 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, psc_list, Ecom_db);
                     }
 
-                    // 4. Insert Features
                     if (obj.featuresResDTOs != null && obj.featuresResDTOs.Count > 0)
                     {
                         foreach (var feature in obj.featuresResDTOs)
@@ -1190,7 +1185,6 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, obj.featuresResDTOs, Ecom_db);
                     }
 
-                    // 5. Insert Combinations
                     if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
                     {
                         foreach (var combination in obj.productCombinationResDTOs)
@@ -1202,7 +1196,6 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, obj.productCombinationResDTOs, Ecom_db);
                     }
 
-                    // 6. Insert Images
                     if (obj.productimgReqDTOs != null && obj.productimgReqDTOs.Count > 0)
                     {
                         await insertImages(obj.productimgReqDTOs, obj.ProductCode);
@@ -1213,9 +1206,6 @@ namespace chc_pharma_API.Service.Home_manager
                 else
                 {
                
-
-                    // 1. Update Product
-
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1226,7 +1216,6 @@ namespace chc_pharma_API.Service.Home_manager
                             var subCatIds = string.Join(",", obj.sub_category);
                             var mainCatIds = string.Join(",", obj.main_sub_category);
 
-                            // Check which sub_category_ids are valid
                             query = $@"
                                     SELECT DISTINCT sub_category_id 
                                     FROM {Tbl.sub_category}
@@ -1274,15 +1263,12 @@ namespace chc_pharma_API.Service.Home_manager
                         }
                     }
 
-                    // 3. Update Sub-categories
                     if (obj.sub_category != null && obj.sub_category.Count > 0)
                     {
-                        // Delete sub-categories that are not in the new list
                         var subCategoryIds = string.Join(",", obj.sub_category);
                         query = Add_and_Update_Product_MasterReqDTO.product_sub_category_delete();
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, sub_category = subCategoryIds }, Ecom_db);
 
-                        // Insert new sub-categories
                         foreach (var sub_category_id in obj.sub_category)
                         {
                             query = $@"SELECT * FROM {Tbl.product_sub_category}
@@ -1308,7 +1294,6 @@ namespace chc_pharma_API.Service.Home_manager
                         }
                     }
 
-                    // 4. Update Features
                     if (obj.featuresResDTOs != null && obj.featuresResDTOs.Count > 0)
                     {
                         List<long> feature_id = new List<long>();
@@ -1319,27 +1304,23 @@ namespace chc_pharma_API.Service.Home_manager
 
                             if (feature.features_id != 0)
                             {
-                                // Update existing feature
                                 query = Add_and_Update_Product_MasterReqDTO.product_features_update();
                                 await _dp.Execute(query, feature, Ecom_db);
                                 feature_id.Add(feature.features_id);
                             }
                             else
                             {
-                                // Insert new feature
                                 query = Add_and_Update_Product_MasterReqDTO.product_features_insert();
                                 var feature_id_exe = await _dp.ExecuteAndGetId(query, feature, Ecom_db);
                                 feature_id.Add(feature_id_exe);
                             }
                         }
 
-                        // Delete features that are not in the list
                         var feature_ids = string.Join(",", feature_id);
                         query = Add_and_Update_Product_MasterReqDTO.product_features_delete();
                         await _dp.Execute(query, new { ProductCode = obj.ProductCode, features_id = feature_ids }, Ecom_db);
                     }
 
-                    // 5. Update Combinations
                     if (obj.productCombinationResDTOs != null && obj.productCombinationResDTOs.Count > 0)
                     {
                         List<long> keepCombinationIds = new();
@@ -1359,7 +1340,6 @@ namespace chc_pharma_API.Service.Home_manager
                                     await _dp.Execute(query, combination, Ecom_db);
                                 }
 
-                                // Always add FK combination_id (not identity)
                                 keepCombinationIds.Add(combination.combination_id.Value);
                             }
                         }
@@ -1371,13 +1351,11 @@ namespace chc_pharma_API.Service.Home_manager
                     }
 
 
-                    // 6. Update Images
                     if (obj.productimgReqDTOs != null && obj.productimgReqDTOs.Count > 0)
                     {
                         List<long> product_img_ids = new List<long>();
                         int valueIndex = 0;
 
-                        // Update priority for existing images
                         foreach (var img in obj.productimgReqDTOs)
                         {
                             if (img.product_img_id != 0)
@@ -1392,7 +1370,6 @@ namespace chc_pharma_API.Service.Home_manager
                             }
                         }
 
-                        // Delete images that are not in the list
                         if (product_img_ids.Count > 0)
                         {
                             var product_img_id = string.Join(",", product_img_ids);
@@ -1417,7 +1394,6 @@ namespace chc_pharma_API.Service.Home_manager
                             }
                         }
 
-                        // Insert new images
                         var newImages = obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList();
                         if (newImages.Count > 0)
                         {
@@ -1444,18 +1420,16 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 var productImg = productimgReqDTOs[i];
 
-                // Check if img_name is valid
                 if (string.IsNullOrWhiteSpace(productImg.img_name))
                 {
                     Console.WriteLine($"⚠️ Skipping image for ProductCode {ProductCode}: Empty or Null Base64 String");
-                    continue; // Skip this entry
+                    continue; 
                 }
 
                 string base64String = productImg.img_name;
 
-                // Extract MIME type (if present)
-                string mimeType = "image/jpeg"; // Default MIME type
-                string fileExtension = ".jpg"; // Default extension
+                string mimeType = "image/jpeg"; 
+                string fileExtension = ".jpg"; 
 
                 var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
                 if (match.Success)

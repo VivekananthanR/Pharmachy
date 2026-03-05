@@ -7007,6 +7007,489 @@
         }
       }
     },
+    "/api/LabTest/AddandUpdateLabTestMast": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab_test_mast_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "lab_test_name": {
+                    "type": "string"
+                  },
+                  "mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "lab_test_mast_Imgs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "pageNumber": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "lab_test_mast_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "lab_test_name": {
+                  "style": "form"
+                },
+                "mrp": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "lab_test_mast_Imgs": {
+                  "style": "form"
+                },
+                "search": {
+                  "style": "form"
+                },
+                "pageNumber": {
+                  "style": "form"
+                },
+                "pageSize": {
+                  "style": "form"
+                },
+                "offset": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabTestMastList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/EditGetLabTestDetails": {
+      "get": {
+        "tags": [
+          "LabTest"
+        ],
+        "parameters": [
+          {
+            "name": "lab_test_mast_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/AddUpdateLabPackage": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab_package_mast_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "lab_package_name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "discount_mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "duration_type": {
+                    "type": "string"
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "lab_package_img": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "lab_test_mast_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "pageNumber": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "lab_package_mast_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "lab_package_name": {
+                  "style": "form"
+                },
+                "description": {
+                  "style": "form"
+                },
+                "mrp": {
+                  "style": "form"
+                },
+                "discount_mrp": {
+                  "style": "form"
+                },
+                "duration_type": {
+                  "style": "form"
+                },
+                "start_date": {
+                  "style": "form"
+                },
+                "end_date": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "lab_package_img": {
+                  "style": "form"
+                },
+                "lab_test_mast_ids": {
+                  "style": "form"
+                },
+                "search": {
+                  "style": "form"
+                },
+                "pageNumber": {
+                  "style": "form"
+                },
+                "pageSize": {
+                  "style": "form"
+                },
+                "offset": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabPackageList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/EditGetLabPackageDetails": {
+      "get": {
+        "tags": [
+          "LabTest"
+        ],
+        "parameters": [
+          {
+            "name": "lab_package_mast_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Notifications/send-to-device": {
       "post": {
         "tags": [
@@ -15966,6 +16449,166 @@
         },
         "additionalProperties": false
       },
+      "Lab_Package_Mast_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_package_mast_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lab_package_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "discount_mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "duration_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lab_package_img": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "nullable": true
+          },
+          "lab_test_mast_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "search": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lab_Test_Mast_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_mast_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lab_test_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lab_test_mast_Imgs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "nullable": true
+          },
+          "search": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
       "MasterCategory_ResDTO": {
         "type": "object",
         "properties": {
@@ -18540,6 +19183,9 @@
     },
     {
       "name": "Home"
+    },
+    {
+      "name": "LabTest"
     },
     {
       "name": "Notifications"

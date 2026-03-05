@@ -1,24 +1,26 @@
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.Emr_manager;
 using chc_pharma_API.IService.IClinic_manager;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IDoctor_manager;
 using chc_pharma_API.IService.IHome_manager;
+using chc_pharma_API.IService.ILab_test;
 using chc_pharma_API.IService.IOrder_manager;
-using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
 using chc_pharma_API.Service.Clinic_manager;
+using chc_pharma_API.Service.Common_manager;
 using chc_pharma_API.Service.Consultation_manager;
 using chc_pharma_API.Service.Dapper;
 using chc_pharma_API.Service.Doctor_manager;
 using chc_pharma_API.Service.Emr_manager;
 using chc_pharma_API.Service.Exception_handler;
 using chc_pharma_API.Service.Home_manager;
+using chc_pharma_API.Service.LabTest;
 using chc_pharma_API.Service.Order_manager;
-using chc_pharma_API.Service.Common_manager;
 using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
@@ -88,6 +90,7 @@ builder.Services.AddScoped<IDeviceTokenService, DeviceTokenService>();
 builder.Services.AddScoped<IFirebaseNotificationService, FirebaseNotificationService>();
 builder.Services.AddScoped<ICallsService, CallsService>();
 builder.Services.AddScoped<IHelperService, HelperService>();
+builder.Services.AddScoped<ILabTestService, LabTestService>();
 #endregion
 
 builder.Services.AddSingleton<StandardTokenResDTO>();
