@@ -70,7 +70,9 @@
         public static readonly string lab_package_mrp_history = "tbl_lab_package_mrp_history";
         public static readonly string lab_package_img = "tbl_lab_package_img";
         public static readonly string lab_package_test_trans = "tbl_lab_package_test_trans";    
-
+        public static readonly string lab_test_booking = "tbl_lab_test_booking";    
+        public static readonly string lab_test_booking_package = "tbl_lab_test_booking_package";    
+            
 
         public static readonly string lab_test_mast = "tbl_lab_test_mast";  
         public static readonly string lab_test_mrp_history = "tbl_lab_test_mrp_history";

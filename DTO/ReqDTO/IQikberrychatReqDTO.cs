@@ -61,6 +61,7 @@
         public string phone_no { get; set; }
         public string patient_name { get; set; }
         public string specility_type {  get; set; }        
+        public string package_name {  get; set; }            
         public string booking_date { get; set; }
         public string booking_time {  get; set; }
         public string? google_location { get; set; }
@@ -93,12 +94,13 @@
         public string phone_no { get; set; }
         public string patient_name { get; set; }
         public string specility_type { get; set; }
+        public string package_name { get; set; }    
         public string booking_date { get; set; }
         public string booking_time { get; set; }
-        public string? address_line1 { get; set; }
-        public string? address_line2 { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
         public string? city { get; set; }
-        public string? pincode { get; set; }
+        public string? postal_code { get; set; }
         public string? landmark { get; set; }
     }
 
@@ -112,10 +114,10 @@
         public string booking_date { get; set; }
         public string booking_time { get; set; }
         public string? app_link { get; set; }
-        public string? address_line1 { get; set; }
-        public string? address_line2 { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
         public string? city { get; set; }
-        public string? pincode { get; set; }
+        public string? postal_code { get; set; }
         public string? landmark { get; set; }
     }
 

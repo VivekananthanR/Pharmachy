@@ -374,7 +374,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                           SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
                           WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
                   AND (@sub_category_id IS NULL OR child.sub_category_id IN (
-                          SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@sub_category_id, ',')
+                                     SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@sub_category_id, ',')
                           WHERE TRY_CAST(value AS BIGINT) IS NOT NULL))
                 GROUP BY child.sub_category_id, child.main_sub_category_id, child.label_name
                 HAVING COUNT(DISTINCT bp.ProductCode) > 0
@@ -1932,7 +1932,7 @@ a.injection_fee, a.only_antibiotic_or_single_IV_fee, a.iv_injection_fee, a.blood
 a.diet_consultation_fee, a.dressing_fee, a.ecg_fee, a.nebuliser_fee, a.pathology_fee, a.physiotheraphy_consultation_id, a.physiotheraphy_consultation_fee, 
 a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a.appointment_date, a.appointment_time,
                         P.gu_id, patient_name, profile_img, P.phone_no, P.email_id, gender, date_of_birth, age, address, P.country_id,
-                        P.state_id, city_id, pincode,a.is_active as is_active, d.area_name as clinic_location
+                        P.state_id, city_id, postal_code,a.is_active as is_active, d.area_name as clinic_location
                         FROM {Tbl.EMR_book_appointment} AS a
                         LEFT JOIN {Tbl.EMR_patients} AS P
                         ON a.patient_id=p.patient_id

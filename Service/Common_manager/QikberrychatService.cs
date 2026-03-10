@@ -515,9 +515,9 @@ namespace chc_pharma_API.Service.Common_manager
                 bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.address_line1 });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.house_no_and_name });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.city });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.pincode });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.postal_code });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.landmark });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -547,9 +547,9 @@ namespace chc_pharma_API.Service.Common_manager
                 bodyparameters.Add(new Parameter { type = "text", text = obj.patient_first_name });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.address_line1 });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.house_no_and_name });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.city });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.pincode });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.postal_code });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.landmark });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.app_link });
 

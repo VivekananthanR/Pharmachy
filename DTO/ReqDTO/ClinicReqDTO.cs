@@ -994,6 +994,7 @@ WHERE a.is_active = 1
         public long? clinic_id { get; set; }
         public string phone_no { get; set; }
         public string commitment_status { get; set; }
+        public string product_provided_type { get; set; }
         public DateTime? from_date { get; set; }
         public DateTime? to_date { get; set; }
         public int pageNumber { get; set; }
@@ -1007,12 +1008,56 @@ WHERE a.is_active = 1
         internal static string commitment_mast_select(Get_Commitment_Request_ListReqDTO obj)
         {
             string condition = $@" a.is_active = 1
-                    AND(@commitment_id IS NULL OR a.commitment_id = @commitment_id)
-                    AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
-                    AND (@phone_no IS NULL OR a.phone_no  LIKE '%'+@phone_no+'%')
-                    AND (@commitment_status IS NULL OR a.commitment_status = @commitment_status)
-                    AND  (@from_date IS NULL OR @to_date IS NULL OR
-                    (requested_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+                AND (@commitment_id IS NULL OR a.commitment_id = @commitment_id)
+                AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
+                AND (@phone_no IS NULL OR a.phone_no LIKE '%'+@phone_no+'%')
+                AND (@product_provided_type IS NULL OR a.product_provided_type = @product_provided_type)
+                AND (@from_date IS NULL OR @to_date IS NULL OR
+                    (requested_datetime BETWEEN CAST(@from_date AS DATETIME) AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))))
+               AND (
+                    @commitment_status IS NULL
+                    OR (
+                        @commitment_status != 'Pharmacy' 
+                        AND a.commitment_status = @commitment_status
+                        AND NOT (
+                            a.product_provided_type = 'Counter to Home delivery'
+                            AND a.assigned_datetime IS NULL
+                            AND a.cancelled_datetime IS NULL
+                            AND (
+                                a.sub_assigned_datetime IS NOT NULL
+                                OR a.sub_shipped_datetime IS NOT NULL
+                                OR a.sub_delivery_datetime IS NOT NULL
+                            )
+                        )
+                        AND NOT (
+                            a.product_provided_type = 'Counter Pickup'
+                            AND a.patient_recived_datetime IS NULL
+                            AND a.delivery_datetime IS NOT NULL
+                            AND a.cancelled_datetime IS NULL
+                        )
+                    )
+                    OR (
+                        @commitment_status = 'Pharmacy' AND (
+                            (
+                                a.product_provided_type = 'Counter to Home delivery'
+                                AND a.assigned_datetime IS NULL
+                                AND a.cancelled_datetime IS NULL
+                                AND (
+                                    a.sub_assigned_datetime IS NOT NULL
+                                    OR a.sub_shipped_datetime IS NOT NULL
+                                    OR a.sub_delivery_datetime IS NOT NULL
+                                )
+                            )
+                            OR
+                            (
+                                a.product_provided_type = 'Counter Pickup'
+                                AND a.patient_recived_datetime IS NULL
+                                AND a.delivery_datetime IS NOT NULL
+                                AND a.cancelled_datetime IS NULL
+                            )
+                        )
+                    )
+                )";
 
             string tableName = $@"{Tbl.commitment_mast} AS a
                                 LEFT JOIN {Tbl.patients} AS b
