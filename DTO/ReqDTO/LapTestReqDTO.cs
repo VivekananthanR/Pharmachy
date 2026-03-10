@@ -2,6 +2,8 @@
 using DocumentFormat.OpenXml.Presentation;
 using DocumentFormat.OpenXml.Vml;
 using Microsoft.AspNetCore.Http.HttpResults;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using static Dapper.SqlMapper;
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -194,7 +196,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
 
         public List<IFormFile> lab_package_img { get; set; }
-        public List<long> lab_test_mast_ids { get; set; }   
+        public List<long> lab_test_mast_ids { get; set; }
 
         public string? search { get; set; }
         public int pageNumber { get; set; }
@@ -228,6 +230,33 @@ namespace chc_pharma_API.DTO.ReqDTO
             WHERE lab_package_mast_id = @lab_package_mast_id;";
         }
 
+        internal static string lab_package_select_list()
+        {
+            return $@"SELECT 
+                a.lab_package_mast_id,
+                a.lab_package_name,
+                a.mrp,
+                a.discount_mrp,
+                a.is_active,
+                STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), ',') AS lab_test_ids_str,
+                STRING_AGG(b.lab_test_name, ',') AS lab_test_names_str
+              FROM {Tbl.lab_package_mast} a
+              LEFT JOIN {Tbl.lab_package_test_trans} t
+                ON t.lab_package_mast_id = a.lab_package_mast_id
+              LEFT JOIN {Tbl.lab_test_mast} b
+                ON b.lab_test_mast_id = t.lab_test_mast_id
+              WHERE (NULLIF(@lab_package_name,'') IS NULL 
+                     OR a.lab_package_name LIKE '%' + @lab_package_name + '%')
+                AND a.is_active = 1
+                AND a.deleted_datetime IS NULL
+              GROUP BY 
+                a.lab_package_mast_id,
+                a.lab_package_name,
+                a.mrp,
+                a.discount_mrp,
+                a.is_active
+              ORDER BY a.lab_package_mast_id ASC;";
+        }
         internal static string lab_package_calculate_mrp()
         {
             return $@"SELECT ISNULL(SUM(mrp), 0)    
@@ -238,7 +267,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string lab_package_test_trans_Insert()
         {
-            return $@"INSERT INTO {Tbl.lab_package_test_trans}
+            return $@"INSERT INTO {Tbl.lab_package_test_trans}  
                     (lab_package_mast_id, lab_test_mast_id)
                   VALUES
                     (@lab_package_mast_id, @lab_test_mast_id);";
@@ -270,6 +299,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     m.lab_package_name,
                     m.description,
                     m.mrp,
+                    m.discount_mrp,
                     m.duration_type,
                     m.start_date,
                     m.end_date,
@@ -295,6 +325,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 m.lab_package_name,
                 m.description,
                 m.mrp,
+                m.discount_mrp,
                 m.duration_type,
                 m.start_date,
                 m.end_date,
@@ -310,7 +341,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                 i.priority
               FROM {Tbl.lab_package_img} i
               WHERE i.lab_package_mast_id = @lab_package_mast_id
-              ORDER BY i.priority ASC;";
+              ORDER BY i.priority ASC;
+
+               SELECT t.lab_test_mast_id
+              FROM {Tbl.lab_package_test_trans} t
+              WHERE t.lab_package_mast_id = @lab_package_mast_id;";
         }
         #endregion
 
@@ -348,16 +383,42 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string lab_package_name { get; set; }
         public string description { get; set; }
         public decimal mrp { get; set; }
+        public decimal discount_mrp { get; set; }
         public string duration_type { get; set; }
-        public DateTime start_date { get; set; }
-        public DateTime end_date { get; set; }
+        public DateTime? start_date { get; set; }
+        public DateTime? end_date { get; set; }
         public bool is_active { get; set; }
         public string img_file { get; set; }
         public List<Lab_Package_Img_ReqDTO> images { get; set; }
-        public List<long> lab_test_mast_ids { get; set; }
-        //public List<Lab_Test_Mast_ResDTO> lab_tests { get; set; }
-    }
 
+        public List<long> lab_test_mast_ids { get; set; }
+        public List<Lab_Test_Mast_ResDTO> lab_tests { get; set; }
+    }
+    public class Lab_Package_Select_ResDTO
+    {
+        public long lab_package_mast_id { get; set; }
+        public string lab_package_name { get; set; }
+        public decimal mrp { get; set; }
+        public decimal discount_mrp { get; set; }
+        public bool is_active { get; set; }
+        public string lab_test_ids_str { get; set; }
+        public string lab_test_names_str { get; set; }
+
+        public List<long> lab_test_mast_ids =>
+            string.IsNullOrEmpty(lab_test_ids_str)
+                ? new List<long>()
+                : lab_test_ids_str.Split(',').Select(long.Parse).ToList();
+
+        public List<Lab_Test_Mast_ResDTO> lab_tests =>
+            string.IsNullOrEmpty(lab_test_ids_str)
+                ? new List<Lab_Test_Mast_ResDTO>()
+                : lab_test_ids_str.Split(',')
+                    .Zip(lab_test_names_str.Split(','), (id, name) => new Lab_Test_Mast_ResDTO
+                    {
+                        lab_test_mast_id = long.Parse(id),
+                        lab_test_name = name
+                    }).ToList();
+    }
 
     public class Lab_Package_Img_ReqDTO
     {
@@ -391,5 +452,445 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long lab_package_test_trans_id { get; set; }
         public long lab_package_mast_id { get; set; }
         public long lab_test_mast_id { get; set; }
+    }
+
+
+    public class Lab_Test_Booking_ReqDTO
+    {
+
+        public long? lab_test_booking_id { get; set; }
+
+        public Guid gu_id { get; set; }
+        public long patient_id { get; set; }
+        public int consult_type_id { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_timing { get; set; }  
+        public List<Lab_Test_Booking_Package_ReqDTO> lab_Test_Booking_Packages { get; set; }
+
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
+
+        public string booking_status { get; set; }
+        public double total_amount { get; set; }
+
+        public long? clinic_id { get; set; }
+        public long? address_id { get; set; }
+
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        // Cancellation
+        public string? cancelled_user_type { get; set; }
+        public long? cancelled_by { get; set; }
+        public string? cancelled_reason { get; set; }
+        public string? remarks { get; set; }
+
+        // Payment
+        public string? booking_payment_status { get; set; }
+        public string? payment_method { get; set; }
+        public DateTime? payment_datetime { get; set; }
+        public string? payment_detail_status { get; set; }
+        public string? transaction_id { get; set; }
+
+
+        // Address (read - select join)
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? postal_code { get; set; }
+
+        #region Query
+
+        internal static string lab_test_bookings_insert()
+        {
+            return $@"Insert into {Tbl.lab_test_booking}
+                       (patient_id, consult_type_id, consultation_timings_id, booking_datetime ,booking_status ,payment_status, total_amount,clinic_id, address_id ,created_datetime)
+                      Values (@patient_id, @consult_type_id, @consultation_timings_id, @booking_datetime ,@booking_status ,@booking_payment_status, @total_amount,@clinic_id, @address_id ,getdate())";
+        }
+
+        internal static string lab_test_bookings_update()
+        {
+            return $@"Update {Tbl.lab_test_booking}
+                        Set patient_id = @patient_id, 
+                            consult_type_id = @consult_type_id, 
+                            consultation_timings_id = @consultation_timings_id, 
+                            booking_datetime = @booking_datetime,
+                            completed_datetime = @completed_datetime,
+                            cancel_datetime = @cancel_datetime,
+                            booking_status = @booking_status,
+                            payment_status = @payment_status,
+                            total_amount = @total_amount,
+                            clinic_id = @clinic_id, 
+                            address_id = @address_id,
+                            cancelled_user_type = @cancelled_user_type,
+                            cancelled_by = @cancelled_by,
+                            cancelled_reason = @cancelled_reason,
+                            remarks = @remarks
+                            
+                            where lab_test_booking_id = @lab_test_booking_id";
+        }
+        internal static string lab_test_slot_exists_check()
+        {
+            return $@"
+                    SELECT TOP 1 1
+                    FROM {Tbl.lab_test_booking} lb
+                    WHERE lb.consultation_timings_id = @consultation_timings_id
+                      AND lb.consult_type_id = @consult_type_id
+                      AND lb.booking_status = 'booking'
+                      AND lb.cancel_datetime IS NULL
+                      AND CAST(lb.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                      AND (
+                            (@consult_type_id IN (1,3) AND lb.clinic_id IS NULL)
+                            OR
+                            (@consult_type_id IN (2,4) AND lb.clinic_id = @clinic_id)
+                          )
+                      AND (
+                            @lab_test_booking_id IS NULL
+                            OR @lab_test_booking_id = 0
+                            OR lb.lab_test_booking_id <> @lab_test_booking_id
+                          );";
+        }
+        internal static string lab_test_bookings_select()
+        {
+            return $@"SELECT 
+                        a.lab_test_booking_id,
+                        a.gu_id,
+                        a.patient_id,
+                        a.consult_type_id,
+                        a.consultation_timings_id,
+                        a.booking_datetime,
+                        a.completed_datetime,
+                        a.cancel_datetime,
+                        a.booking_status,
+                        a.payment_status AS booking_payment_status,
+                        a.total_amount,
+                        a.clinic_id,
+                        a.address_id,
+                        a.created_datetime,
+                        a.cancelled_user_type,
+                        a.cancelled_by,
+                        a.cancelled_reason,
+                        a.remarks,
+                        a.is_active,
+                        b.payment_method,
+                        b.payment_datetime,
+                        b.payment_status AS payment_detail_status,
+                        b.transaction_id,
+                        c.consultation_time AS consultation_timing,
+
+                        COALESCE(NULLIF(LTRIM(RTRIM(d.house_no_and_name)), ''), NULLIF(LTRIM(RTRIM(cm.house_no_and_name)), '')) AS house_no_and_name,
+                        COALESCE(NULLIF(LTRIM(RTRIM(d.street_name)), ''), NULLIF(LTRIM(RTRIM(cm.street_name)), '')) AS street_name,
+                        COALESCE(NULLIF(LTRIM(RTRIM(d.area_name)), ''), NULLIF(LTRIM(RTRIM(cm.area_name)), '')) AS area_name,
+                        COALESCE(NULLIF(LTRIM(RTRIM(d.city)), ''), NULLIF(LTRIM(RTRIM(cm.city)), '')) AS city,
+                        COALESCE(NULLIF(LTRIM(RTRIM(d.postal_code)), ''), NULLIF(LTRIM(RTRIM(cm.postal_code)), '')) AS postal_code
+
+                    FROM {Tbl.lab_test_booking} AS a
+
+                    LEFT JOIN {Tbl.payment_details} AS b
+                        ON a.lab_test_booking_id = b.lab_test_booking_id
+
+                    LEFT JOIN {Tbl.consultation_timings} AS c
+                        ON a.consultation_timings_id = c.consultation_timings_id
+
+                    LEFT JOIN {Tbl.address} AS d
+                        ON a.address_id = d.address_id AND a.address_id <> 0
+
+                    LEFT JOIN {Tbl.clinic_master} AS cm
+                        ON a.clinic_id = cm.clinic_id
+
+                    WHERE (@lab_test_booking_id = 0 OR a.lab_test_booking_id = @lab_test_booking_id)
+                      AND (@patient_id = 0 OR a.patient_id = @patient_id)
+                      AND (@booking_status IS NULL OR @booking_status = '' OR a.booking_status = @booking_status)
+
+                    ORDER BY a.lab_test_booking_id DESC;";
+        }
+
+        internal static string lab_test_booking_package_insert()
+        {
+            return $@" Insert Into {Tbl.lab_test_booking_package} (lab_test_booking_id, lab_package_mast_id, lab_package_amount, created_datetime)
+                        Values (@lab_test_booking_id,@lab_package_mast_id,@lab_package_amount,getdate())";
+        }
+
+        internal static string lab_test_booking_packages_soft_delete()
+        {
+            return $@"UPDATE {Tbl.lab_test_booking_package}
+                      SET is_active = 0,
+                      deleted_datetime = GETDATE()
+                     WHERE lab_test_booking_id = @lab_test_booking_id;";
+        }
+
+        internal static string lab_test_booking_packages_select()
+        {
+            return $@"
+                    SELECT
+                        a.lab_test_booking_package_id,
+                        a.lab_test_booking_id,
+                        a.lab_package_mast_id,
+                        b.lab_package_name,
+                        img.img_file,
+                        a.lab_package_amount,
+                        a.created_datetime,
+                        a.deleted_datetime,
+                        a.is_active
+                    FROM {Tbl.lab_test_booking_package} a
+                    INNER JOIN {Tbl.lab_package_mast} b
+                        ON a.lab_package_mast_id = b.lab_package_mast_id
+                    OUTER APPLY
+                    (
+                        SELECT TOP 1 lpi.img_file
+                        FROM {Tbl.lab_package_img} lpi
+                        WHERE lpi.lab_package_mast_id = b.lab_package_mast_id
+                        ORDER BY lpi.priority ASC, lpi.lab_package_img_id ASC
+                    ) img
+                    WHERE a.lab_test_booking_id = @lab_test_booking_id
+                      AND a.is_active = 1
+                      AND b.is_active = 1;";
+        }
+        #endregion
+
+
+    }
+
+    public class Lab_Test_Booking_Package_ReqDTO
+    {
+        public long? lab_test_booking_package_id { get; set; }
+        public long? lab_test_booking_id { get; set; }
+        public long lab_package_mast_id { get; set; }
+        public decimal lab_package_amount { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+
+        public string? lab_package_name { get; set; }
+        public string? img_file { get; set; }
+    }
+
+    public class Lab_Test_Booking_ResDTO
+    {
+        public long lab_test_booking_id { get; set; }
+        public long patient_id { get; set; }
+        public string? patient_name { get; set; }
+        public string? phone_no { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public string? package_names { get; set; }
+        public string? clinic_name { get; set; }
+        public string? direction_link { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? postal_code { get; set; }
+
+
+        #region Query 
+        internal static string lab_test_booking_trigger_message()
+        {
+            return $@"
+                    SELECT
+                        a.lab_test_booking_id,
+                        a.patient_id,
+                        b.patient_name,
+                        b.phone_no,
+                        b.gu_id  AS patient_gu_id,
+                        a.booking_datetime,
+                        a.completed_datetime,
+                        a.cancel_datetime,
+                        g.consultation_time,
+                        f.clinic_name,
+                        f.direction_link,
+                        COALESCE(h.house_no_and_name,f.house_no_and_name) AS house_no_and_name,
+                        COALESCE(h.street_name,f.street_name) AS street_name,
+                        COALESCE(h.area_name,f.area_name) AS area_name,
+                        COALESCE(h.city,f.city) AS city,
+                        COALESCE(h.postal_code,f.postal_code) AS postal_code
+                        STUFF((
+                            SELECT ', ' + lp.lab_package_name
+                            FROM   {Tbl.lab_test_booking_package} bp
+                            JOIN   {Tbl.lab_package_mast} lp
+                                ON bp.lab_package_mast_id = lp.lab_package_mast_id
+                            WHERE  bp.lab_test_booking_id = a.lab_test_booking_id
+                              AND  bp.is_active = 1
+                            FOR XML PATH(''), TYPE).value('.','NVARCHAR(MAX)'), 1, 2, ''
+                        ) AS package_names
+                    FROM {Tbl.lab_test_booking} a
+                    LEFT JOIN {Tbl.patients} b  
+                    ON b.patient_id = a.patient_id
+                    LEFT JOIN {Tbl.consultation_timings} g 
+                    ON g.consultation_timings_id = a.consultation_timings_id
+                    LEFT JOIN {Tbl.clinic_master} f  
+                    ON f.clinic_id = a.clinic_id
+                    LEFT JOIN {Tbl.address} h
+                    ON h.address_id = NULLIF(a.address_id, 0)
+                    WHERE a.lab_test_booking_id = @lab_test_booking_id;";
+        }
+
+        #endregion
+    }
+
+    public class CancelLabTestReqDTO
+    {
+        public long? lab_test_booking_id { get; set; }
+        public string cancelled_user_type { get; set; }        // ('patient','pharmacy')
+        public long cancelled_by { get; set; }                 // patient_id or employee_id
+        public string? cancelled_reason { get; set; }
+
+        public long BookingId => lab_test_booking_id ?? 0;
+        #region
+        internal static string lab_test_booking_cancel_select()
+        {
+            return $@"SELECT
+                a.booking_datetime,
+                a.consult_type_id,
+                b.patient_name,
+                b.phone_no      AS patient_phone_no,
+                b.gu_id         AS patient_gu_id,
+                e.constult_type,
+                f.consultation_time,
+                STUFF((
+                    SELECT ', ' + lp.lab_package_name
+                    FROM   {Tbl.lab_test_booking_package} bp
+                    JOIN   {Tbl.lab_package_mast} lp
+                        ON bp.lab_package_mast_id = lp.lab_package_mast_id
+                    WHERE  bp.lab_test_booking_id = a.lab_test_booking_id
+                      AND  bp.is_active = 1
+                    FOR XML PATH(''), TYPE).value('.','NVARCHAR(MAX)'), 1, 2, ''
+                ) AS package_names
+            FROM {Tbl.lab_test_booking} AS a
+            LEFT JOIN {Tbl.patients}             AS b ON b.patient_id              = a.patient_id
+            LEFT JOIN {Tbl.consult_type}         AS e ON e.consult_type_id         = a.consult_type_id
+            LEFT JOIN {Tbl.consultation_timings} AS f ON f.consultation_timings_id = a.consultation_timings_id
+            WHERE a.lab_test_booking_id = @lab_test_booking_id;";
+        }
+
+        internal static string lab_test_booking_cancel_update()
+        {
+            return $@"UPDATE {Tbl.lab_test_booking}
+            SET cancel_datetime     = GETDATE(),
+                booking_status      = 'cancelled',
+                cancelled_user_type = @cancelled_user_type,
+                cancelled_by        = @cancelled_by,
+                cancelled_reason    = @cancelled_reason
+            WHERE lab_test_booking_id = @lab_test_booking_id;";
+        }
+        #endregion
+    }
+    public class CancelLabTestResDTO
+    {
+        public DateTime? booking_datetime { get; set; }
+        public int consult_type_id { get; set; }
+        public string? patient_name { get; set; }
+        public string? patient_phone_no { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public string? constult_type { get; set; }
+        public TimeSpan consultation_time { get; set; }
+        public string? package_names { get; set; }
+    }
+
+    public class RescheduleLabTestReqDTO
+    {
+        public long? lab_test_booking_id { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public long consultation_timings_id { get; set; }
+
+        #region Query
+        internal static string lab_test_booking_reschedule_update()
+        {
+            return $@"UPDATE {Tbl.lab_test_booking}
+            SET booking_datetime        = @booking_datetime,
+                consultation_timings_id = @consultation_timings_id
+            WHERE lab_test_booking_id   = @lab_test_booking_id;";
+        }
+        #endregion
+    }
+
+    public class GetLabTestAvailableTimingListReqDTO
+    {
+        public DateTime? booking_datetime { get; set; }
+        public long? clinic_id { get; set; }
+        public string? area_name { get; set; }
+        public string? main_city { get; set; }
+
+        [Required]
+        public int consult_type_id { get; set; }
+
+        #region Query
+
+        internal static string lab_test_timings_select()
+        {
+            return $@"
+                    ;WITH ClinicData AS
+                    (
+                        SELECT
+                            cm.clinic_id,
+                            cm.clinic_name,
+                            cm.area_name,
+                            cm.city
+                        FROM {Tbl.clinic_master} cm
+                        WHERE cm.is_active = 1
+                          AND @consult_type_id IN (2,4)
+                          AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+                          AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+                          AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+
+                        UNION ALL
+
+                        SELECT
+                            NULL AS clinic_id,
+                            NULL AS clinic_name,
+                            NULL AS area_name,
+                            NULL AS city
+                        WHERE @consult_type_id IN (1,3)
+                    )
+                    SELECT
+                        a.consultation_timings_id,
+                        CONVERT(VARCHAR(8), a.consultation_time) AS consultation_time,
+                        cd.clinic_id,
+                        cd.clinic_name,
+                        cd.area_name,
+                        cd.city,
+                        CASE
+                            WHEN EXISTS
+                            (
+                                SELECT 1
+                                FROM {Tbl.lab_test_booking} lb
+                                WHERE lb.consultation_timings_id = a.consultation_timings_id
+                                  AND lb.consult_type_id = @consult_type_id
+                                  AND lb.booking_status = 'booking'
+                                  AND lb.cancel_datetime IS NULL
+                                  AND CAST(lb.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                                  AND (
+                                        (@consult_type_id IN (1,3) AND lb.clinic_id IS NULL)
+                                        OR
+                                        (@consult_type_id IN (2,4) AND lb.clinic_id = cd.clinic_id)
+                                      )
+                            )
+                            THEN 'Not Available'
+                            ELSE 'Available'
+                        END AS is_available
+                    FROM {Tbl.consultation_timings} a
+                    CROSS JOIN ClinicData cd
+                    WHERE a.is_active = 1
+                      AND a.priority_for_doctor_consulting IS NOT NULL
+                    ORDER BY a.priority_for_doctor_consulting, cd.clinic_name;";
+        }
+
+        #endregion
+    }
+    public class GetLabTestAvailableTimingListResDTO
+    {
+        public long consultation_timings_id { get; set; }
+        public string consultation_time { get; set; }
+        public long? clinic_id { get; set; }
+        public string? clinic_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string is_available { get; set; }
     }
 };

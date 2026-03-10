@@ -482,7 +482,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? country_id { get; set; }
         public long? state_id { get; set; }
         public long? city_id { get; set; }
-        public string pincode { get; set; }
+        public string postal_code { get; set; }
         public long? created_by { get; set; }
         public DateTime? created_datetime { get; set; }
         public long? modified_by { get; set; }
@@ -493,8 +493,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string EMR_patients_insert()
         {
             return $@"INSERT INTO {Tbl.EMR_patients}
-(patient_name, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, pincode, created_by)
-VALUES(@patient_name, @phone_no, @email_id, @gender, @date_of_birth, @age, @address, @country_id, @state_id, @city_id,@pincode, @created_by)";
+(patient_name, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, postal_code, created_by)
+VALUES(@patient_name, @phone_no, @email_id, @gender, @date_of_birth, @age, @address, @country_id, @state_id, @city_id,@postal_code, @created_by)";
         }
 
         internal static string EMR_patients_update()
@@ -502,13 +502,13 @@ VALUES(@patient_name, @phone_no, @email_id, @gender, @date_of_birth, @age, @addr
             return $@"UPDATE {Tbl.EMR_patients}
 SET patient_name = @patient_name, phone_no = @phone_no, email_id = @email_id, gender = @gender,
 date_of_birth = @date_of_birth, age = @age, address = @address, country_id = @country_id, state_id = @state_id, city_id= @city_id,
-pincode = @pincode, modified_by = @modified_by, modified_datetime = getdate()
+postal_code = @postal_code, modified_by = @modified_by, modified_datetime = getdate()
 WHERE patient_id = @patient_id;";
         }
 
         internal static string EMR_patients_select(EMRPatientReqDTO obj)
         {
-            string query = $@"SELECT patient_id, gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, pincode, created_by, created_datetime, modified_by, modified_datetime, deleted_datetime, is_active 
+            string query = $@"SELECT patient_id, gu_id, patient_name, profile_img, phone_no, email_id, gender, date_of_birth, age, address, country_id, state_id, city_id, postal_code, created_by, created_datetime, modified_by, modified_datetime, deleted_datetime, is_active 
                             FROM {Tbl.EMR_patients}
                             where (@patient_id = 0 OR patient_id = @patient_id)
                             AND  (@phone_no IS NULL OR phone_no LIKE '%'+@phone_no+'%')";

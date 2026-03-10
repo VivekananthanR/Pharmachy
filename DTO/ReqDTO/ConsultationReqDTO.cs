@@ -390,11 +390,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? payment_detail_status { get; set; }
         public string? transaction_id { get; set; }
 
-        public string? address_line1 { get; set; }
-        public string? address_line2 { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
         public string? area_name { get; set; }
         public string? city { get; set; }
-        public string? pincode { get; set; }
+        public string? postal_code { get; set; }
         public double? latitude { get; set; }
         public double? longitude { get; set; }
 
@@ -526,11 +526,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                 a.clinic_id,
                 a.address_id,
 
-                h.house_no_and_name AS address_line1,
-                h.street_name       AS address_line2,
+                h.house_no_and_name AS house_no_and_name,
+                h.street_name       AS street_name,
                 h.area_name,
                 h.city,
-                h.postal_code       AS pincode,
+                h.postal_code       AS postal_code,
                 h.location_latitude  AS latitude,
                 h.location_longitude AS longitude,
 
@@ -578,11 +578,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid? patient_gu_id { get; set; }
         public Guid? doc_gu_id { get; set; }
 
-        public string? address_line1 { get; set; }
-        public string? address_line2 { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
         public string? area_name { get; set; }
         public string? city { get; set; }
-        public string? pincode { get; set; }
+        public string? postal_code { get; set; }
         public double? latitude { get; set; }
         public double? longitude { get; set; }
 
@@ -630,11 +630,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         f.direction_link,
         b.gu_id AS patient_gu_id,
         c.gu_id AS doc_gu_id,
-        h.house_no_and_name  AS address_line1,
-        h.street_name        AS address_line2,
+        h.house_no_and_name  AS house_no_and_name,
+        h.street_name        AS street_name,
         h.area_name,
         h.city,
-        h.postal_code        AS pincode,
+        h.postal_code        AS postal_code,
         h.location_latitude  AS latitude,
         h.location_longitude AS longitude
         FROM {Tbl.physiotheraphy_booking} AS a
@@ -1162,152 +1162,152 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string days_select()
         {
             return $@"
-SELECT TOP 1 b.available_id
-FROM {Tbl.days} a
-LEFT JOIN {Tbl.doctor_available} b
-  ON a.day_id = b.day_id
- AND b.consult_type_id = @consult_type_id
- AND b.doctors_id = @doctors_id
- AND b.is_active = 1
-WHERE a.day_type = @day_type
-ORDER BY b.available_id DESC;";
+                    SELECT TOP 1 b.available_id
+                    FROM {Tbl.days} a
+                    LEFT JOIN {Tbl.doctor_available} b
+                      ON a.day_id = b.day_id
+                     AND b.consult_type_id = @consult_type_id
+                     AND b.doctors_id = @doctors_id
+                     AND b.is_active = 1
+                    WHERE a.day_type = @day_type
+                    ORDER BY b.available_id DESC;";
         }
 
         internal static string physiotherapy_days_select()
         {
             return $@"
-SELECT TOP 1 b.physiotherapy_available_id
-FROM {Tbl.days} a
-LEFT JOIN {Tbl.physiotheraphy_available} b
-  ON a.day_id = b.day_id
- AND b.consult_type_id = @consult_type_id
- AND b.doctors_id = @doctors_id
- AND b.is_active = 1
-WHERE a.day_type = @day_type
-ORDER BY b.physiotherapy_available_id DESC;";
+                    SELECT TOP 1 b.physiotherapy_available_id
+                    FROM {Tbl.days} a
+                    LEFT JOIN {Tbl.physiotheraphy_available} b
+                      ON a.day_id = b.day_id
+                     AND b.consult_type_id = @consult_type_id
+                     AND b.doctors_id = @doctors_id
+                     AND b.is_active = 1
+                    WHERE a.day_type = @day_type
+                    ORDER BY b.physiotherapy_available_id DESC;";
         }
 
         internal static string consultation_timings_select()
         {
             return $@"
-;WITH Clinics AS (
-    -- clinics only when available_id exists
-    SELECT DISTINCT
-        cm.clinic_id,
-        cm.clinic_name,
-        cm.area_name,
-        cm.city
-    FROM {Tbl.doctor_day_time} ddt
-    INNER JOIN {Tbl.clinic_master} cm
-        ON cm.clinic_id = ddt.clinic_id
-       AND cm.is_active = 1
-    WHERE ddt.is_active = 1
-      AND ddt.available_id = @available_id
-      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
-      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
-      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
-),
-ClinicsOrOneNull AS (
-    -- if Clinics empty, create one NULL row so timings still return
-    SELECT * FROM Clinics
-    UNION ALL
-    SELECT NULL, NULL, NULL, NULL
-    WHERE NOT EXISTS (SELECT 1 FROM Clinics)
-)
-SELECT
-    a.consultation_timings_id,
-    a.consultation_time,
+                    ;WITH Clinics AS (
+                        -- clinics only when available_id exists
+                        SELECT DISTINCT
+                            cm.clinic_id,
+                            cm.clinic_name,
+                            cm.area_name,
+                            cm.city
+                        FROM {Tbl.doctor_day_time} ddt
+                        INNER JOIN {Tbl.clinic_master} cm
+                            ON cm.clinic_id = ddt.clinic_id
+                           AND cm.is_active = 1
+                        WHERE ddt.is_active = 1
+                          AND ddt.available_id = @available_id
+                          AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+                          AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+                          AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+                    ),
+                    ClinicsOrOneNull AS (
+                        -- if Clinics empty, create one NULL row so timings still return
+                        SELECT * FROM Clinics
+                        UNION ALL
+                        SELECT NULL, NULL, NULL, NULL
+                        WHERE NOT EXISTS (SELECT 1 FROM Clinics)
+                    )
+                    SELECT
+                        a.consultation_timings_id,
+                        a.consultation_time,
 
-    cl.clinic_id,
-    cl.clinic_name,
-    cl.area_name,
-    cl.city,
+                        cl.clinic_id,
+                        cl.clinic_name,
+                        cl.area_name,
+                        cl.city,
 
-    CASE
-        WHEN (
-            @available_id IS NOT NULL
-            AND b.day_time_id IS NOT NULL
-            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
-        )
-        THEN 'Available'
-        ELSE 'Not Available'
-    END AS is_available
-FROM {Tbl.consultation_timings} a
-CROSS JOIN ClinicsOrOneNull cl
-LEFT JOIN {Tbl.doctor_day_time} b
-    ON b.consultation_timings_id = a.consultation_timings_id
-   AND b.is_active = 1
-   AND b.available_id = @available_id
-   AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
-LEFT JOIN {Tbl.consultation_bookings} c
-    ON c.consultation_timings_id = a.consultation_timings_id
-   AND c.booking_status = 'booking'
-   AND (@available_id IS NOT NULL)
-   AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
-   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
-WHERE a.is_active = 1
-  AND a.priority_for_doctor_consulting IS NOT NULL
-ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
+                        CASE
+                            WHEN (
+                                @available_id IS NOT NULL
+                                AND b.day_time_id IS NOT NULL
+                                AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
+                            )
+                            THEN 'Available'
+                            ELSE 'Not Available'
+                        END AS is_available
+                    FROM {Tbl.consultation_timings} a
+                    CROSS JOIN ClinicsOrOneNull cl
+                    LEFT JOIN {Tbl.doctor_day_time} b
+                        ON b.consultation_timings_id = a.consultation_timings_id
+                       AND b.is_active = 1
+                       AND b.available_id = @available_id
+                       AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
+                    LEFT JOIN {Tbl.consultation_bookings} c
+                        ON c.consultation_timings_id = a.consultation_timings_id
+                       AND c.booking_status = 'booking'
+                       AND (@available_id IS NOT NULL)
+                       AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
+                       AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    WHERE a.is_active = 1
+                      AND a.priority_for_doctor_consulting IS NOT NULL
+                    ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
         }
         internal static string physiotherapy_timings_select()
         {
             return $@"
-;WITH Clinics AS (
-    SELECT DISTINCT
-        cm.clinic_id,
-        cm.clinic_name,
-        cm.area_name,
-        cm.city
-    FROM {Tbl.physiotherapy_day_time} pdt
-    INNER JOIN {Tbl.clinic_master} cm
-        ON cm.clinic_id = pdt.clinic_id
-       AND cm.is_active = 1
-    WHERE pdt.is_active = 1
-      AND pdt.physiotherapy_available_id = @physiotherapy_available_id
-      AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
-      AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
-      AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
-),
-ClinicsOrOneNull AS (
-    SELECT * FROM Clinics
-    UNION ALL
-    SELECT NULL, NULL, NULL, NULL
-    WHERE NOT EXISTS (SELECT 1 FROM Clinics)
-)
-SELECT
-    a.consultation_timings_id,
-    a.consultation_time,
+                    ;WITH Clinics AS (
+                        SELECT DISTINCT
+                            cm.clinic_id,
+                            cm.clinic_name,
+                            cm.area_name,
+                            cm.city
+                        FROM {Tbl.physiotherapy_day_time} pdt
+                        INNER JOIN {Tbl.clinic_master} cm
+                            ON cm.clinic_id = pdt.clinic_id
+                           AND cm.is_active = 1
+                        WHERE pdt.is_active = 1
+                          AND pdt.physiotherapy_available_id = @physiotherapy_available_id
+                          AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+                          AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+                          AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+                    ),
+                    ClinicsOrOneNull AS (
+                        SELECT * FROM Clinics
+                        UNION ALL
+                        SELECT NULL, NULL, NULL, NULL
+                        WHERE NOT EXISTS (SELECT 1 FROM Clinics)
+                    )
+                    SELECT
+                        a.consultation_timings_id,
+                        a.consultation_time,
 
-    cl.clinic_id,
-    cl.clinic_name,
-    cl.area_name,
-    cl.city,
+                        cl.clinic_id,
+                        cl.clinic_name,
+                        cl.area_name,
+                        cl.city,
 
-    CASE
-        WHEN (
-            @physiotherapy_available_id IS NOT NULL
-            AND b.physiotherapy_day_time_id IS NOT NULL
-            AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
-        )
-        THEN 'Available'
-        ELSE 'Not Available'
-    END AS is_available
-FROM {Tbl.consultation_timings} a
-CROSS JOIN ClinicsOrOneNull cl
-LEFT JOIN {Tbl.physiotherapy_day_time} b
-    ON b.consultation_timings_id = a.consultation_timings_id
-   AND b.is_active = 1
-   AND b.physiotherapy_available_id = @physiotherapy_available_id
-   AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
-LEFT JOIN {Tbl.physiotheraphy_booking} c
-    ON c.consultation_timings_id = a.consultation_timings_id
-   AND c.booking_status = 'booking'
-   AND (@physiotherapy_available_id IS NOT NULL)
-   AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
-   AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
-WHERE a.is_active = 1
-  AND a.priority_for_doctor_consulting IS NOT NULL
-ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
+                        CASE
+                            WHEN (
+                                @physiotherapy_available_id IS NOT NULL
+                                AND b.physiotherapy_day_time_id IS NOT NULL
+                                AND (c.booking_datetime IS NULL OR c.cancel_datetime IS NOT NULL)
+                            )
+                            THEN 'Available'
+                            ELSE 'Not Available'
+                        END AS is_available
+                    FROM {Tbl.consultation_timings} a
+                    CROSS JOIN ClinicsOrOneNull cl
+                    LEFT JOIN {Tbl.physiotherapy_day_time} b
+                        ON b.consultation_timings_id = a.consultation_timings_id
+                       AND b.is_active = 1
+                       AND b.physiotherapy_available_id = @physiotherapy_available_id
+                       AND (cl.clinic_id IS NULL OR b.clinic_id = cl.clinic_id)
+                    LEFT JOIN {Tbl.physiotheraphy_booking} c
+                        ON c.consultation_timings_id = a.consultation_timings_id
+                       AND c.booking_status = 'booking'
+                       AND (@physiotherapy_available_id IS NOT NULL)
+                       AND (cl.clinic_id IS NULL OR c.clinic_id = cl.clinic_id)
+                       AND CAST(c.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+                    WHERE a.is_active = 1
+                      AND a.priority_for_doctor_consulting IS NOT NULL
+                    ORDER BY a.priority_for_doctor_consulting, cl.clinic_name;";
         }
         #endregion
     }

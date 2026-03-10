@@ -508,10 +508,10 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     specility_type = res.specialty_type,
                                     booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
                                     booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    address_line1 = res.address_line1,
-                                    address_line2 = res.address_line2,
+                                    house_no_and_name = res.house_no_and_name,
+                                    street_name = res.street_name,
                                     city = res.city,
-                                    pincode = res.pincode,
+                                    postal_code = res.postal_code,
                                 };
                                 await _iqberrychatService.Chc_HomeVisit_Appointments_Patient(php);
 
@@ -529,7 +529,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     { "Booking Time",   php.booking_time },
                                     { "Specility Type", res.specialty_type },
                                     { "Mode",           "Physiotherapy Home" },
-                                    { "Address",        $"{res.address_line1}, {res.city} - {res.pincode}" },
+                                    { "Address",        $"{res.house_no_and_name}, {res.city} - {res.postal_code}" },
                                 },
                                     });
                                 }
@@ -548,10 +548,10 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
                                     booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
                                     app_link = AppName.doctor_app_link_android,
-                                    address_line1 = res.address_line1,
-                                    address_line2 = res.address_line2,
+                                    house_no_and_name = res.house_no_and_name,
+                                    street_name = res.street_name,
                                     city = res.city,
-                                    pincode = res.pincode,
+                                    postal_code = res.postal_code,
                                 };
                                 await _iqberrychatService.Chc_HomeVisit_Appointments_Doctor(phd);
 
@@ -560,7 +560,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     await _firebaseService.SendToDevice(new DeviceNotificationRequest
                                     {
                                         Title = "🏠 New Physiotherapy Home Visit",
-                                        Body = $"🏠 Vanakkam, Doctor! New Home Visit: {phd.booking_date} at {phd.booking_time} 📅. Patient Address: {res.address_line1}, {res.city}. Details in CHC Doctors App 📱",
+                                        Body = $"🏠 Vanakkam, Doctor! New Home Visit: {phd.booking_date} at {phd.booking_time} 📅. Patient Address: {res.house_no_and_name}, {res.city}. Details in CHC Doctors App 📱",
                                         appName = AppName.doctorApp,
                                         DeviceToken = res.doc_gu_id.ToString(),
                                         Data = new Dictionary<string, string>
@@ -570,7 +570,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     { "Specility Type", res.specialty_type },
                                     { "Mode",           "Physiotherapy Home" },
                                     { "Patient Name",   res.patient_name },
-                                    { "Address",        $"{res.address_line1}, {res.city} - {res.pincode}" },
+                                    { "Address",        $"{res.house_no_and_name}, {res.city} - {res.postal_code}" },
                                 },
                                     });
                                 }

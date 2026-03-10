@@ -58,7 +58,7 @@ namespace chc_pharma_API.DTO.ResDTO
         public int country_id { get; set; }
         public int state_id { get; set; }
         public int city_id { get; set; }
-        public string pincode { get; set; }
+        public string postal_code { get; set; }
         public string clinic_location { get; set; }
         public bool is_active { get; set; }
 

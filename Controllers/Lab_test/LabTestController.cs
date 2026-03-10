@@ -49,7 +49,7 @@ namespace chc_pharma_API.Controllers.Lab_test
         }
 
         #endregion
-
+    
 
         #region HttpPost = api/LabTest/AddUpdateLabPackage
         [HttpPost("AddUpdateLabPackage"), Authorize]
@@ -77,6 +77,62 @@ namespace chc_pharma_API.Controllers.Lab_test
             return await _labTest.EditGetLabPackageDetails(lab_package_mast_id);
         }
         #endregion
+
+        #region HttpGet = api/LabTest/GetLabPackageSelectList?lab_package_name
+        [HttpGet("GetLabPackageSelectList")]
+        public async Task<ActionResult<ResponseDTO>> GetLabPackageSelectList(string lab_package_name)
+        {
+            return await _labTest.GetLabPackageSelectList(lab_package_name);    
+        }
+        #endregion
+
+        #region HttpPost = api/LabTest/BookingLabTest
+        [HttpPost("BookingLabTest"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> BookingLabTest([FromHeader] string authorization, [FromBody] Lab_Test_Booking_ReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(authorization);
+            obj.patient_id = claimResult.id;
+            return await _labTest.BookingLabTest(obj);
+        }
+        #endregion
+
+        #region HttpPost = api/LabTest/GetLabTestBookingList
+        [HttpPost("GetLabTestBookingList"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetLabTestBookingList([FromHeader] string authorization, [FromBody] Lab_Test_Booking_ReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(authorization);
+            obj.patient_id = claimResult.id;
+            return await _labTest.GetLabTestBookingList(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/LabTestBooking/CancelLabTest
+        [HttpPost("CancelLabTest")]
+        public async Task<ActionResult<ResponseDTO>> CancelLabTest(CancelLabTestReqDTO obj)
+        {
+            return await _labTest.CancelLabTest(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/LabTestBooking/RescheduleLabTestByPatient
+        [HttpPost("RescheduleLabTestByPatient"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> RescheduleLabTestByPatient(RescheduleLabTestReqDTO obj)
+        {
+           return await _labTest.RescheduleLabTestByPatient(obj);
+        }
+        #endregion
+
+
+        #region HttpPost = api/LabTest/GetLabTestAvailableTimingList
+
+        [HttpPost("GetLabTestAvailableTimingList")]
+        public async Task<ActionResult<ResponseDTO>> GetLabTestAvailableTimingList([FromBody] GetLabTestAvailableTimingListReqDTO obj)
+        {
+            return await _labTest.GetLabTestAvailableTimingList(obj);
+        }
+
+        #endregion
+
     }
 
 }

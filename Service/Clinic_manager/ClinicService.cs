@@ -1972,7 +1972,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<ResponseDTO> Get_Commitment_Request_List(Get_Commitment_Request_ListReqDTO obj)
+        public async Task<ResponseDTO> Get_Commitment_Request_List(Get_Commitment_Request_ListReqDTO obj) 
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;

@@ -7490,6 +7490,284 @@
         }
       }
     },
+    "/api/LabTest/GetLabPackageSelectList": {
+      "get": {
+        "tags": [
+          "LabTest"
+        ],
+        "parameters": [
+          {
+            "name": "lab_package_name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/BookingLabTest": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabTestBookingList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Booking_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/CancelLabTest": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelLabTestReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelLabTestReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelLabTestReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/RescheduleLabTestByPatient": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleLabTestReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleLabTestReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleLabTestReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabTestAvailableTimingList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetLabTestAvailableTimingListReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetLabTestAvailableTimingListReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetLabTestAvailableTimingListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Notifications/send-to-device": {
       "post": {
         "tags": [
@@ -12770,6 +13048,34 @@
         },
         "additionalProperties": false
       },
+      "CancelLabTestReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_booking_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "cancelled_user_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelled_by": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cancelled_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookingId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
       "CardReqDTO": {
         "type": "object",
         "properties": {
@@ -13060,6 +13366,10 @@
             "nullable": true
           },
           "specility_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "package_name": {
             "type": "string",
             "nullable": true
           },
@@ -13647,11 +13957,11 @@
             "type": "string",
             "nullable": true
           },
-          "address_line1": {
+          "house_no_and_name": {
             "type": "string",
             "nullable": true
           },
-          "address_line2": {
+          "street_name": {
             "type": "string",
             "nullable": true
           },
@@ -13663,7 +13973,7 @@
             "type": "string",
             "nullable": true
           },
-          "pincode": {
+          "postal_code": {
             "type": "string",
             "nullable": true
           },
@@ -15248,7 +15558,7 @@
             "format": "int64",
             "nullable": true
           },
-          "pincode": {
+          "postal_code": {
             "type": "string",
             "nullable": true
           },
@@ -15847,6 +16157,37 @@
         },
         "additionalProperties": false
       },
+      "GetLabTestAvailableTimingListReqDTO": {
+        "required": [
+          "consult_type_id"
+        ],
+        "type": "object",
+        "properties": {
+          "booking_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "GetPastAppointmentListReqDTO": {
         "type": "object",
         "properties": {
@@ -16240,6 +16581,10 @@
             "type": "string",
             "nullable": true
           },
+          "product_provided_type": {
+            "type": "string",
+            "nullable": true
+          },
           "from_date": {
             "type": "string",
             "format": "date-time",
@@ -16541,6 +16886,189 @@
             "type": "integer",
             "format": "int32",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lab_Test_Booking_Package_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_booking_package_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "lab_test_booking_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "lab_package_mast_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lab_package_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lab_package_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "img_file": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lab_Test_Booking_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_booking_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patient_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "consult_type_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "consultation_timing": {
+            "type": "string",
+            "format": "date-span",
+            "nullable": true
+          },
+          "lab_Test_Booking_Packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Lab_Test_Booking_Package_ReqDTO"
+            },
+            "nullable": true
+          },
+          "booking_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancel_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "booking_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "total_amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "address_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "cancelled_user_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "cancelled_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "cancelled_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "booking_payment_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_method": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payment_detail_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "transaction_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "house_no_and_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "street_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "postal_code": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -17129,6 +17657,11 @@
             "nullable": true
           },
           "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "lab_test_booking_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -17984,6 +18517,26 @@
               "$ref": "#/components/schemas/ProductImgReqDTO"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RescheduleLabTestReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_booking_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "booking_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false
