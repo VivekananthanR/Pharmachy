@@ -1820,6 +1820,15 @@
         "tags": [
           "Consultation"
         ],
+        "parameters": [
+          {
+            "name": "doctorType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -3405,57 +3414,9 @@
         "tags": [
           "Doctor"
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddSpecialityTypeReqDTO"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResponseDTO"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/Doctor/UploadImgSpecialityType": {
-      "post": {
-        "tags": [
-          "Doctor"
-        ],
         "parameters": [
           {
-            "name": "id",
+            "name": "specialty_type_id",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3466,7 +3427,54 @@
             "name": "gu_id",
             "in": "query",
             "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "specialty_type",
+            "in": "query",
+            "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_by",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "created_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "deleted_datetime",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "is_active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -3476,14 +3484,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "img_file": {
+                  "img_name": {
                     "type": "string",
                     "format": "binary"
                   }
                 }
               },
               "encoding": {
-                "img_file": {
+                "img_name": {
                   "style": "form"
                 }
               }
@@ -3528,6 +3536,54 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/UpdateDoctorSpecialtyTypePriority": {
+      "post": {
+        "tags": [
+          "Doctor"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDoctorSpecialtyTypePriorityReqDTO"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -3614,6 +3670,35 @@
               "format": "int64"
             }
           }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Doctor/GetLanguagesMaster": {
+      "get": {
+        "tags": [
+          "Doctor"
         ],
         "responses": {
           "200": {
@@ -4820,6 +4905,54 @@
         }
       }
     },
+    "/api/Geocoding/GetAllBranchReviews": {
+      "post": {
+        "tags": [
+          "Geocoding"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleReviewsReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleReviewsReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleReviewsReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/AddandUpdateCategory": {
       "post": {
         "tags": [
@@ -5559,6 +5692,83 @@
         }
       }
     },
+    "/api/Home/Get_Recent_View_Product": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecentlyViewedReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/GetBuyItAgainProducts": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Home/GlobalSearch": {
       "get": {
         "tags": [
@@ -5617,6 +5827,102 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/SearchProductListReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/GetSidebarFilter": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SidebarFilterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/FilterProductList": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductFilterReqDTO"
               }
             }
           }
@@ -5847,6 +6153,54 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/Add_and_Update_Product_MasterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Home/Add_and_Update_Product_Approve_Master": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Add_and_Update_Product_Approve_MasterReqDTO"
               }
             }
           }
@@ -6653,6 +7007,489 @@
         }
       }
     },
+    "/api/LabTest/AddandUpdateLabTestMast": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab_test_mast_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "lab_test_name": {
+                    "type": "string"
+                  },
+                  "mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "lab_test_mast_Imgs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "pageNumber": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "lab_test_mast_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "lab_test_name": {
+                  "style": "form"
+                },
+                "mrp": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "lab_test_mast_Imgs": {
+                  "style": "form"
+                },
+                "search": {
+                  "style": "form"
+                },
+                "pageNumber": {
+                  "style": "form"
+                },
+                "pageSize": {
+                  "style": "form"
+                },
+                "offset": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabTestMastList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Test_Mast_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/EditGetLabTestDetails": {
+      "get": {
+        "tags": [
+          "LabTest"
+        ],
+        "parameters": [
+          {
+            "name": "lab_test_mast_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/AddUpdateLabPackage": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lab_package_mast_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "lab_package_name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "discount_mrp": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "duration_type": {
+                    "type": "string"
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "lab_package_img": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "lab_test_mast_ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "format": "int64"
+                    }
+                  },
+                  "search": {
+                    "type": "string"
+                  },
+                  "pageNumber": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "format": "int32"
+                  }
+                }
+              },
+              "encoding": {
+                "lab_package_mast_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "lab_package_name": {
+                  "style": "form"
+                },
+                "description": {
+                  "style": "form"
+                },
+                "mrp": {
+                  "style": "form"
+                },
+                "discount_mrp": {
+                  "style": "form"
+                },
+                "duration_type": {
+                  "style": "form"
+                },
+                "start_date": {
+                  "style": "form"
+                },
+                "end_date": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "lab_package_img": {
+                  "style": "form"
+                },
+                "lab_test_mast_ids": {
+                  "style": "form"
+                },
+                "search": {
+                  "style": "form"
+                },
+                "pageNumber": {
+                  "style": "form"
+                },
+                "pageSize": {
+                  "style": "form"
+                },
+                "offset": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/GetLabPackageList": {
+      "post": {
+        "tags": [
+          "LabTest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Lab_Package_Mast_ReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/LabTest/EditGetLabPackageDetails": {
+      "get": {
+        "tags": [
+          "LabTest"
+        ],
+        "parameters": [
+          {
+            "name": "lab_package_mast_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Notifications/send-to-device": {
       "post": {
         "tags": [
@@ -7397,6 +8234,159 @@
         }
       }
     },
+    "/api/Order/AddUpdateProductReviews": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "order_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "ProductCode": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "product_review_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "product_ratings": {
+                    "type": "integer",
+                    "format": "int32"
+                  },
+                  "review_title": {
+                    "type": "string"
+                  },
+                  "review_description": {
+                    "type": "string"
+                  },
+                  "purchase_verified": {
+                    "type": "boolean"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "product_review_images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              },
+              "encoding": {
+                "order_id": {
+                  "style": "form"
+                },
+                "ProductCode": {
+                  "style": "form"
+                },
+                "product_review_id": {
+                  "style": "form"
+                },
+                "product_ratings": {
+                  "style": "form"
+                },
+                "review_title": {
+                  "style": "form"
+                },
+                "review_description": {
+                  "style": "form"
+                },
+                "purchase_verified": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "product_review_images": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Order/GetProductReview": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductReviewReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Order/OrderDetails": {
       "post": {
         "tags": [
@@ -7676,6 +8666,298 @@
         }
       }
     },
+    "/api/Physiotheraphy/AddUpdate_Physiotheraphy_specialty_type": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "physiotherapy_specialty_type_id": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "gu_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "specialty_type": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "created_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "deleted_by": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
+                  "deleted_datetime": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "is_active": {
+                    "type": "boolean"
+                  },
+                  "img_name": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "physiotherapy_specialty_type_id": {
+                  "style": "form"
+                },
+                "gu_id": {
+                  "style": "form"
+                },
+                "specialty_type": {
+                  "style": "form"
+                },
+                "priority": {
+                  "style": "form"
+                },
+                "created_by": {
+                  "style": "form"
+                },
+                "created_datetime": {
+                  "style": "form"
+                },
+                "deleted_by": {
+                  "style": "form"
+                },
+                "deleted_datetime": {
+                  "style": "form"
+                },
+                "is_active": {
+                  "style": "form"
+                },
+                "img_name": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/GetPhysiotheraphySpecialityType": {
+      "get": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "parameters": [
+          {
+            "name": "specialty_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/UpdatePhysiotherapySpecialtyTypePriority": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhysiotherapySpecialtyTypePriorityReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/GetPhysiotheraphySpecialityType_SP": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetPhysiotheraphySpecialityType_SPReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetPhysiotheraphySpecialityType_SPReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetPhysiotheraphySpecialityType_SPReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Physiotheraphy/GetAvailableDoctorPhysiotheraphyList": {
+      "post": {
+        "tags": [
+          "Physiotheraphy"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAvailableDoctorPhysiotheraphyReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Qikberrychat/Chc_Welcom_Message": {
       "post": {
         "tags": [
@@ -7869,6 +9151,54 @@
       }
     },
     "/api/Qikberrychat/Chc_Delivery_Confirmation": {
+      "post": {
+        "tags": [
+          "Qikberrychat"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChcDeliveryConfirmationReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Qikberrychat/Chc_Customer_Product_Readiness": {
       "post": {
         "tags": [
           "Qikberrychat"
@@ -10163,28 +11493,6 @@
         },
         "additionalProperties": false
       },
-      "AddSpecialityTypeReqDTO": {
-        "type": "object",
-        "properties": {
-          "specialty_type_id": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "gu_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "speciality_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "prority": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "additionalProperties": false
-      },
       "AddStateReqDTO": {
         "type": "object",
         "properties": {
@@ -10616,6 +11924,38 @@
         },
         "additionalProperties": false
       },
+      "Add_and_Update_Product_Approve_MasterReqDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_approve_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Add_and_Update_Product_MasterReqDTO": {
         "type": "object",
         "properties": {
@@ -10625,11 +11965,6 @@
           },
           "productName": {
             "type": "string",
-            "nullable": true
-          },
-          "manufacturerCode": {
-            "type": "integer",
-            "format": "int64",
             "nullable": true
           },
           "manufacturerName": {
@@ -10718,6 +12053,42 @@
           },
           "sale_eligible": {
             "type": "string",
+            "nullable": true
+          },
+          "modified_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "modified_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "approved_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "approved_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_approve_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_sub_category": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
             "nullable": true
           },
           "sub_category": {
@@ -11372,7 +12743,13 @@
         "properties": {
           "consultation_bookings_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "cancelled_by": {
             "type": "string",
@@ -11381,6 +12758,14 @@
           "reason": {
             "type": "string",
             "nullable": true
+          },
+          "is_consulation": {
+            "type": "boolean"
+          },
+          "bookingId": {
+            "type": "integer",
+            "format": "int64",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -12002,6 +13387,10 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "clinic_img": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12152,7 +13541,16 @@
         "properties": {
           "consultation_bookings_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "is_consulation": {
+            "type": "boolean"
           },
           "gu_id": {
             "type": "string",
@@ -12206,10 +13604,6 @@
             "type": "string",
             "nullable": true
           },
-          "payment_status": {
-            "type": "string",
-            "nullable": true
-          },
           "amount": {
             "type": "number",
             "format": "double"
@@ -12222,6 +13616,20 @@
           "is_active": {
             "type": "boolean"
           },
+          "clinic_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "address_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "booking_payment_status": {
+            "type": "string",
+            "nullable": true
+          },
           "payment_method": {
             "type": "string",
             "nullable": true
@@ -12231,13 +13639,42 @@
             "format": "date-time",
             "nullable": true
           },
+          "payment_detail_status": {
+            "type": "string",
+            "nullable": true
+          },
           "transaction_id": {
             "type": "string",
             "nullable": true
           },
-          "clinic_id": {
-            "type": "integer",
-            "format": "int64",
+          "address_line1": {
+            "type": "string",
+            "nullable": true
+          },
+          "address_line2": {
+            "type": "string",
+            "nullable": true
+          },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "pincode": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -12938,6 +14375,15 @@
             "format": "int64",
             "nullable": true
           },
+          "patient_recived_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "without_otp_reason": {
+            "type": "string",
+            "nullable": true
+          },
           "commitment_items": {
             "type": "array",
             "items": {
@@ -13303,10 +14749,28 @@
         },
         "additionalProperties": false
       },
+      "DocterPriorityItem": {
+        "type": "object",
+        "properties": {
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
       "DoctorAvailableReqDTO": {
         "type": "object",
         "properties": {
           "available_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "physiotherapy_available_id": {
             "type": "integer",
             "format": "int64"
           },
@@ -13340,11 +14804,23 @@
         "properties": {
           "day_time_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_day_time_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "available_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "consultation_timings_id": {
             "type": "integer",
@@ -13379,6 +14855,10 @@
       "DoctorReqDTO": {
         "type": "object",
         "properties": {
+          "user_Type": {
+            "type": "string",
+            "nullable": true
+          },
           "doctors_id": {
             "type": "integer",
             "format": "int64"
@@ -13388,12 +14868,68 @@
             "format": "int64",
             "nullable": true
           },
+          "specialty_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
           "specialty_type_id": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "nullable": true
           },
           "specialty_type": {
             "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_specialties_fees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorSpecialtyFeeDTO"
+            },
+            "nullable": true
+          },
+          "physiotherapy_specialties_fees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhysiotherapySpecialtyFeeDTO"
+            },
             "nullable": true
           },
           "gu_id": {
@@ -13414,11 +14950,13 @@
             "nullable": true
           },
           "gender": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "experience": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "nullable": true
           },
           "license_number": {
             "type": "string",
@@ -13444,6 +14982,26 @@
             "type": "string",
             "nullable": true
           },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "languages_ids": {
+            "type": "string",
+            "nullable": true
+          },
+          "languages_names": {
+            "type": "string",
+            "nullable": true
+          },
+          "about_description": {
+            "type": "string",
+            "nullable": true
+          },
           "emerceny_avail": {
             "type": "boolean"
           },
@@ -13451,7 +15009,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "consult_type": {
+          "constult_type": {
             "type": "string",
             "nullable": true
           },
@@ -13553,6 +15111,42 @@
             "items": {
               "$ref": "#/components/schemas/DoctorAvailableReqDTO"
             },
+            "nullable": true
+          },
+          "physiotherapyAvailableList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DoctorAvailableReqDTO"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DoctorSpecialtyFeeDTO": {
+        "type": "object",
+        "properties": {
+          "doctor_specialty_trans_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "specialty_type_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_fee": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "online_fee": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -13868,6 +15462,10 @@
           "product_provided_type": {
             "type": "string",
             "nullable": true
+          },
+          "without_otp_reason": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -13934,11 +15532,96 @@
       "GetAvailableDoctorListReqDTO": {
         "type": "object",
         "properties": {
+          "doctor_type": {
+            "type": "string",
+            "nullable": true
+          },
           "doctors_id": {
             "type": "integer",
             "format": "int64"
           },
           "specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_type_ids_str": {
+            "type": "string",
+            "nullable": true
+          },
+          "physiotherapy_specialty_types": {
+            "type": "string",
+            "nullable": true
+          },
+          "doctor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_at_clinic": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "phone_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_available_on_call": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "consult_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetAvailableDoctorPhysiotheraphyReqDTO": {
+        "type": "object",
+        "properties": {
+          "doctors_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "physiotherapy_specialty_type_id": {
             "type": "integer",
             "format": "int64"
           },
@@ -14034,6 +15717,9 @@
         "additionalProperties": false
       },
       "GetDoctorAvailableTimeingListReqDTO": {
+        "required": [
+          "consult_type_id"
+        ],
         "type": "object",
         "properties": {
           "booking_datetime": {
@@ -14054,11 +15740,24 @@
             "format": "int64",
             "nullable": true
           },
+          "area_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "main_city": {
+            "type": "string",
+            "nullable": true
+          },
           "consult_type_id": {
             "type": "integer",
             "format": "int32"
           },
           "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_available_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -14087,6 +15786,11 @@
             "format": "int64",
             "nullable": true
           },
+          "physiotherapy_available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "clinic_id": {
             "type": "integer",
             "format": "int64",
@@ -14106,7 +15810,19 @@
             "type": "integer",
             "format": "int64"
           },
+          "emp_type_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
           "emp_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "emp_types": {
             "type": "string",
             "nullable": true
           }
@@ -14156,6 +15872,38 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetPhysiotheraphySpecialityType_SPReqDTO": {
+        "type": "object",
+        "properties": {
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -14636,6 +16384,32 @@
         },
         "additionalProperties": false
       },
+      "GoogleReviewsReqDTO": {
+        "type": "object",
+        "properties": {
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "InitiateCallReqDTO": {
         "type": "object",
         "properties": {
@@ -14671,6 +16445,166 @@
           "caller_Name": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lab_Package_Mast_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_package_mast_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lab_package_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "discount_mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "duration_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lab_package_img": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "nullable": true
+          },
+          "lab_test_mast_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "search": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Lab_Test_Mast_ReqDTO": {
+        "type": "object",
+        "properties": {
+          "lab_test_mast_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "gu_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lab_test_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double"
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "created_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deleted_datetime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "lab_test_mast_Imgs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "nullable": true
+          },
+          "search": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -14921,6 +16855,18 @@
           "is_active": {
             "type": "boolean"
           },
+          "is_reviewed": {
+            "type": "boolean"
+          },
+          "avg_rating": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "review_count": {
+            "type": "integer",
+            "format": "int32"
+          },
           "productList2ResDTO": {
             "$ref": "#/components/schemas/ProductList2ResDTO"
           }
@@ -15075,6 +17021,10 @@
             "type": "string",
             "nullable": true
           },
+          "prescription_img": {
+            "type": "string",
+            "nullable": true
+          },
           "orderItemsReqDTOs": {
             "type": "array",
             "items": {
@@ -15178,6 +17128,11 @@
             "format": "int64",
             "nullable": true
           },
+          "physiotheraphy_bookings_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
           "payment_method": {
             "type": "string",
             "nullable": true
@@ -15215,6 +17170,48 @@
           },
           "is_active": {
             "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PhysiotherapyPriorityItem": {
+        "type": "object",
+        "properties": {
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PhysiotherapySpecialtyFeeDTO": {
+        "type": "object",
+        "properties": {
+          "doctor_physiotheraphy_trans_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "physiotherapy_specialty_type_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "specialty_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "clinic_fee": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "home_fee": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -15321,6 +17318,10 @@
             "format": "int64",
             "nullable": true
           },
+          "dose": {
+            "type": "string",
+            "nullable": true
+          },
           "combination_id": {
             "type": "integer",
             "format": "int64",
@@ -15350,12 +17351,100 @@
             "format": "date-time",
             "nullable": true
           },
-          "dose": {
+          "is_active": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductFilterReqDTO": {
+        "type": "object",
+        "properties": {
+          "sub_category_title_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "sub_category_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "dosage_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "manufacturer_names_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "search": {
             "type": "string",
             "nullable": true
           },
-          "is_active": {
-            "type": "boolean",
+          "main_sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturer_names": {
+            "type": "string",
+            "nullable": true
+          },
+          "min_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -15701,12 +17790,130 @@
             "type": "boolean",
             "nullable": true
           },
+          "sale_eligible": {
+            "type": "string",
+            "nullable": true
+          },
+          "uom_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "uom_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sale_unit_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "sale_unit_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit_short_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "dosage_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturer_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "manufacturer_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination": {
+            "type": "string",
+            "nullable": true
+          },
+          "avg_rating": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "review_count": {
+            "type": "integer",
+            "format": "int32"
+          },
           "productImgReqDTOs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductImgReqDTO"
             },
             "nullable": true
+          },
+          "variantsResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantsResDTO"
+            },
+            "nullable": true
+          },
+          "relatedProductListResDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelatedProductListResDTO"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductReviewReqDTO": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          },
+          "sortColumn": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecentlyViewedReqDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -15728,6 +17935,54 @@
           },
           "type": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RelatedProductListResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "combination_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sale_eligible": {
+            "type": "string",
+            "nullable": true
+          },
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
             "nullable": true
           }
         },
@@ -16171,6 +18426,73 @@
         },
         "additionalProperties": false
       },
+      "SidebarFilterReqDTO": {
+        "type": "object",
+        "properties": {
+          "sub_category_title_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "main_sub_category_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "sub_category_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "dosage_id_list": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "nullable": true
+          },
+          "manufacturerName_list": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "main_sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "sub_category_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosage_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "min_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max_price": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "SignUpReqDTO": {
         "type": "object",
         "properties": {
@@ -16433,9 +18755,19 @@
         "additionalProperties": false
       },
       "UpdateDoctorAvailableTimeReqDTO": {
+        "required": [
+          "consult_type_id",
+          "consultation_timings_id",
+          "day_id"
+        ],
         "type": "object",
         "properties": {
           "available_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "physiotherapy_available_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
@@ -16456,17 +18788,21 @@
           },
           "day_time_id": {
             "type": "integer",
-            "format": "int64"
-          },
-          "day_id": {
-            "type": "integer",
-            "format": "int32",
+            "format": "int64",
             "nullable": true
           },
-          "consultation_timings_id": {
+          "physiotherapy_day_time_id": {
             "type": "integer",
             "format": "int64",
             "nullable": true
+          },
+          "day_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "consultation_timings_id": {
+            "type": "integer",
+            "format": "int64"
           },
           "is_active": {
             "type": "boolean"
@@ -16478,6 +18814,28 @@
           },
           "day_type": {
             "type": "string",
+            "nullable": true
+          },
+          "isPhysio": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateDoctorSpecialtyTypePriorityReqDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocterPriorityItem"
+            },
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           }
         },
@@ -16529,6 +18887,24 @@
         },
         "additionalProperties": false
       },
+      "UpdatePhysiotherapySpecialtyTypePriorityReqDTO": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhysiotherapyPriorityItem"
+            },
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "UploadPrescriptionsListMasterReqDTO": {
         "type": "object",
         "properties": {
@@ -16567,6 +18943,55 @@
             "type": "integer",
             "format": "int32",
             "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VariantsResDTO": {
+        "type": "object",
+        "properties": {
+          "productCode": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "manufacturerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "mrp": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "salesPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "dose": {
+            "type": "string",
+            "nullable": true
+          },
+          "combination_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "combination_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "productImgReqDTOs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImgReqDTO"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -16760,6 +19185,9 @@
       "name": "Home"
     },
     {
+      "name": "LabTest"
+    },
+    {
       "name": "Notifications"
     },
     {
@@ -16767,6 +19195,9 @@
     },
     {
       "name": "Payment"
+    },
+    {
+      "name": "Physiotheraphy"
     },
     {
       "name": "Qikberrychat"
