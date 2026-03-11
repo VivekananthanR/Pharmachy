@@ -13,7 +13,6 @@ namespace chc_pharma_API.Service.Doctor_manager
 {
     public class DoctorService : IDoctorService 
     {
-
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         private readonly IConsultationService _consultationService;
