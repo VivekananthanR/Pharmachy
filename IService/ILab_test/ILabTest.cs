@@ -26,6 +26,11 @@ namespace chc_pharma_API.IService.ILab_test
 
         Task<ResponseDTO> GetLabTestAvailableTimingList(GetLabTestAvailableTimingListReqDTO obj);
 
+        Task<ResponseDTO> LabBookingDetails(LabBookingDetailsReqDTO obj);
+        Task<ResponseDTO> GetLabBookingDetails(long lab_test_booking_id);
+        Task<ResponseDTO> UpdateLabBookingDetails(UpdateLabBookingDetailsReqDTO obj);
+
+
     }
-}   
+}       
         

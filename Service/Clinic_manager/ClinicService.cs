@@ -430,6 +430,46 @@ namespace chc_pharma_API.Service.Clinic_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> Save_User_Type_DragDrop_Priority(UpdateMasterCategoryPriorityReqDTO obj)
+        {
+            ErrorMessage = string.Empty;    
+            try
+            {
+                if (obj?.items == null || obj.items.Count == 0)
+                    return new ResponseDTO(false, "Invalid request");
+
+                if (obj.items.Select(x => x.priority).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Priority duplicate not allowed");
+
+                if (obj.items.Select(x => x.category_id).Distinct().Count() != obj.items.Count)
+                    return new ResponseDTO(false, "Duplicate category id not allowed");
+
+                string resetQuery = UpdateMasterCategoryPriorityReqDTO.temp_priority_reset();
+                string updateQuery = UpdateMasterCategoryPriorityReqDTO.priority_update();
+
+                await _dp.Execute(resetQuery, null, Ecom_db);
+
+                foreach (var item in obj.items)
+                {
+                    await _dp.Execute(updateQuery, new
+                    {
+                        category_id = item.category_id,
+                        priority = item.priority,
+                        created_by = obj.created_by
+                    }, Ecom_db);
+                }
+
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
         {
             ErrorMessage = string.Empty;

@@ -133,6 +133,32 @@ namespace chc_pharma_API.Controllers.Lab_test
 
         #endregion
 
+        #region HttpPost = api/LabTest/LabBookingDetails
+        [HttpPost("LabBookingDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> LabBookingDetails([FromBody] LabBookingDetailsReqDTO obj)
+        { 
+            return await _labTest.LabBookingDetails(obj);
+        }
+        #endregion
+
+
+        #region HttpGet=api/LabTest/GetLabBookingDetails?lab_test_booking_id=
+        [HttpGet("GetLabBookingDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetLabBookingDetails(long lab_test_booking_id)
+        {
+            return await _labTest.GetLabBookingDetails(lab_test_booking_id);
+        }
+        #endregion
+
+        #region HttpPost = api/LabTest/UpdateLabBookingDetails
+        [HttpPost("UpdateLabBookingDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UpdateLabBookingDetails([FromHeader] string authorization,[FromBody] UpdateLabBookingDetailsReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(authorization);
+            obj.emp_id = claimResult.id;
+            return await _labTest.UpdateLabBookingDetails(obj);
+        }
+        #endregion
     }
 
 }

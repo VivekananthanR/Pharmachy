@@ -314,6 +314,51 @@ created_by,
                         WHERE category_id = @category_id";
         }
 
+        internal static string master_category_Insert()
+        {
+            return $@"INSERT INTO {Tbl.master_category} 
+                    (label_name, router_link, created_by, created_datetime,
+                     is_active, priority, permissions_category, main_category_id)
+                  VALUES 
+                    (@label_name, @router_link, @created_by, GETDATE(),
+                     1, @priority, '[]', @main_category_id)";
+        }
+
+        #endregion
+    }
+
+    public class UpdateMasterCategoryPriorityReqDTO
+    {
+        public List<CategoryPriorityItem> items { get; set; }
+        public long? created_by { get; set; }
+
+        public class CategoryPriorityItem
+        {
+            public int category_id { get; set; }
+            public int priority { get; set; }
+        }
+
+        #region Query
+
+        internal static string temp_priority_reset()
+        {
+           return $@"
+            UPDATE {Tbl.master_category}
+            SET priority = priority + 30
+            WHERE is_active = 1;";
+        }
+
+        internal static string priority_update()
+        {
+            return $@"
+        UPDATE {Tbl.master_category}
+        SET priority = @priority,
+            created_by = ISNULL(@created_by, created_by),
+            created_datetime = GETDATE()
+        WHERE category_id = @category_id
+          AND is_active = 1;";
+        }
+
         #endregion
     }
 
@@ -1008,80 +1053,98 @@ WHERE a.is_active = 1
         internal static string commitment_mast_select(Get_Commitment_Request_ListReqDTO obj)
         {
             string condition = $@" a.is_active = 1
-                AND (@commitment_id IS NULL OR a.commitment_id = @commitment_id)
-                AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
-                AND (@phone_no IS NULL OR a.phone_no LIKE '%'+@phone_no+'%')
-                AND (@product_provided_type IS NULL OR a.product_provided_type = @product_provided_type)
-                AND (@from_date IS NULL OR @to_date IS NULL OR
-                    (requested_datetime BETWEEN CAST(@from_date AS DATETIME) AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))))
-               AND (
-                    @commitment_status IS NULL
-                    OR (
-                        @commitment_status != 'Pharmacy' 
-                        AND a.commitment_status = @commitment_status
-                        AND NOT (
-                            a.product_provided_type = 'Counter to Home delivery'
-                            AND a.assigned_datetime IS NULL
-                            AND a.cancelled_datetime IS NULL
-                            AND (
-                                a.sub_assigned_datetime IS NOT NULL
-                                OR a.sub_shipped_datetime IS NOT NULL
-                                OR a.sub_delivery_datetime IS NOT NULL
-                            )
-                        )
-                        AND NOT (
-                            a.product_provided_type = 'Counter Pickup'
-                            AND a.patient_recived_datetime IS NULL
-                            AND a.delivery_datetime IS NOT NULL
-                            AND a.cancelled_datetime IS NULL
-                        )
-                    )
-                    OR (
-                        @commitment_status = 'Pharmacy' AND (
-                            (
-                                a.product_provided_type = 'Counter to Home delivery'
-                                AND a.assigned_datetime IS NULL
-                                AND a.cancelled_datetime IS NULL
-                                AND (
-                                    a.sub_assigned_datetime IS NOT NULL
-                                    OR a.sub_shipped_datetime IS NOT NULL
-                                    OR a.sub_delivery_datetime IS NOT NULL
-                                )
-                            )
-                            OR
-                            (
-                                a.product_provided_type = 'Counter Pickup'
-                                AND a.patient_recived_datetime IS NULL
-                                AND a.delivery_datetime IS NOT NULL
-                                AND a.cancelled_datetime IS NULL
-                            )
-                        )
-                    )
-                )";
+    AND (@commitment_id IS NULL OR a.commitment_id = @commitment_id)
+    AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
+    AND (@phone_no IS NULL OR a.phone_no LIKE '%'+@phone_no+'%')
+    AND (@product_provided_type IS NULL OR a.product_provided_type = @product_provided_type)
+    AND (@from_date IS NULL OR @to_date IS NULL OR
+        (requested_datetime BETWEEN CAST(@from_date AS DATETIME) AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))))
+    AND (
+        @commitment_status IS NULL
 
+        -- Normal status filter (exclude pharmacy records)
+        OR (
+            @commitment_status NOT IN ('assigned_pharmacy', 'shipped_pharmacy', 'delivered_pharmacy', 'counter_pickup_pharmacy')
+            AND a.commitment_status = @commitment_status
+            AND NOT (
+                a.product_provided_type = 'Counter to Home delivery'
+                AND a.assigned_datetime IS NULL
+                AND a.cancelled_datetime IS NULL
+                AND (
+                    a.sub_assigned_datetime IS NOT NULL
+                    OR a.sub_shipped_datetime IS NOT NULL
+                    OR a.sub_delivery_datetime IS NOT NULL
+                )
+            )
+            AND NOT (
+                a.product_provided_type = 'Counter Pickup'
+                AND a.patient_recived_datetime IS NULL
+                AND a.delivery_datetime IS NOT NULL
+                AND a.cancelled_datetime IS NULL
+            )
+        )
+
+        -- Assigned (Pharmacy)
+        OR (
+            @commitment_status = 'assigned_pharmacy'
+            AND a.product_provided_type = 'Counter to Home delivery'
+            AND a.assigned_datetime IS NULL
+            AND a.cancelled_datetime IS NULL
+            AND a.sub_assigned_datetime IS NOT NULL
+            AND a.sub_shipped_datetime IS NULL
+            AND a.sub_delivery_datetime IS NULL
+        )
+
+        -- Shipped (Pharmacy)
+        OR (
+            @commitment_status = 'shipped_pharmacy'
+            AND a.product_provided_type = 'Counter to Home delivery'
+            AND a.assigned_datetime IS NULL
+            AND a.cancelled_datetime IS NULL
+            AND a.sub_shipped_datetime IS NOT NULL
+            AND a.sub_delivery_datetime IS NULL
+        )
+
+        -- Delivered (Pharmacy)
+        OR (
+            @commitment_status = 'delivered_pharmacy'
+            AND a.product_provided_type = 'Counter to Home delivery'
+            AND a.assigned_datetime IS NULL
+            AND a.cancelled_datetime IS NULL
+            AND a.sub_delivery_datetime IS NOT NULL
+        )
+
+        -- Counter Pickup (Pharmacy)
+        OR (
+            @commitment_status = 'counter_pickup_pharmacy'
+            AND a.product_provided_type = 'Counter Pickup'
+            AND a.patient_recived_datetime IS NULL
+            AND a.delivery_datetime IS NOT NULL
+            AND a.cancelled_datetime IS NULL
+        )
+    )";
             string tableName = $@"{Tbl.commitment_mast} AS a
-                                LEFT JOIN {Tbl.patients} AS b
-                                ON a.patient_id = b.patient_id
-                                LEFT JOIN {Tbl.clinic_master} AS d
-                                ON a.clinic_id = d.clinic_id";
+                        LEFT JOIN {Tbl.patients} AS b
+                        ON a.patient_id = b.patient_id
+                        LEFT JOIN {Tbl.clinic_master} AS d
+                        ON a.clinic_id = d.clinic_id";
 
-            return $@"SELECT COUNT(1)  as totalRecord 
+            return $@"SELECT COUNT(1) as totalRecord 
                FROM {tableName}
-                WHERE {condition};
-                SELECT a.commitment_id, a.patient_id, a.clinic_id, a.address_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
-                    a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.commitment_type, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
-                    a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
-                    a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
-                    a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.patient_recived_datetime,
-                    a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id,a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
-                    b.patient_name,                    
-                    d.clinic_name, d.area_name
-                    FROM {tableName}
-                    WHERE {condition}
-                    ORDER BY {obj.sortColumn} {obj.orderBy}
-                    OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+               WHERE {condition};
+               SELECT a.commitment_id, a.patient_id, a.clinic_id, a.address_id, a.phone_no, a.requested_by, a.requested_datetime, a.approved_by,
+                   a.approved_datetime, a.ordered_by, a.ordered_datetime, a.crm_by, a.crm_datetime, a.commitment_type, a.received_by, a.received_datetime, a.assigned_by, a.assigned_datetime,
+                   a.shipped_datetime, a.delivery_datetime, a.hold_datetime, a.cancelled_by, a.cancelled_datetime, a.expected_arrival_datetime,
+                   a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
+                   a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.patient_recived_datetime,
+                   a.commitment_status, a.remarks, a.created_by, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.verify_otp, a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
+                   b.patient_name,                    
+                   d.clinic_name, d.area_name
+               FROM {tableName}
+               WHERE {condition}
+               ORDER BY {obj.sortColumn} {obj.orderBy}
+               OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
-
         internal static string delivery_details_select()
         {
             return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location, without_otp_reason

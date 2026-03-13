@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.ILab_test;
 using chc_pharma_API.IService.IToken;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace chc_pharma_API.Service.LabTest
 {
@@ -51,6 +52,14 @@ namespace chc_pharma_API.Service.LabTest
                     ErrorMessage = ResponseMessage.Required_Field;
                     return new ResponseDTO(false, ErrorMessage);
                 }
+                if (string.IsNullOrWhiteSpace(obj.lab_test_name))
+                {
+                    ErrorMessage = "Lab test name is required.";
+                    return new ResponseDTO(false, ErrorMessage);
+                }
+
+                obj.lab_test_name = obj.lab_test_name.Trim(); 
+
                 if (obj.mrp <= 0)
                 {
                     ErrorMessage = "MRP must be greater than zero.";
@@ -59,6 +68,14 @@ namespace chc_pharma_API.Service.LabTest
 
                 if (obj.lab_test_mast_id == null || obj.lab_test_mast_id == 0)
                 {
+                    query = Lab_Test_Mast_ReqDTO.lab_test_mast_DuplicateCheck();
+                    bool isDuplicate = await _dp.QuerySingle<bool>(query, obj, Ecom_db);
+                    if (isDuplicate)
+                    {
+                        ErrorMessage = "Lab test name already exists.";
+                        return new ResponseDTO(false, ErrorMessage);
+                    }
+
                     query = Lab_Test_Mast_ReqDTO.lab_test_mast_Insert();
                     obj.lab_test_mast_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                     if (obj.lab_test_mast_id <= 0)
@@ -66,9 +83,16 @@ namespace chc_pharma_API.Service.LabTest
                 }
                 else
                 {
+                    query = Lab_Test_Mast_ReqDTO.lab_test_mast_DuplicateCheckForUpdate();
+                    bool isDuplicate = await _dp.QuerySingle<bool>(query, obj, Ecom_db);
+                    if (isDuplicate)
+                    {
+                        ErrorMessage = "Lab test name already exists.";
+                        return new ResponseDTO(false, ErrorMessage);
+                    }
+
                     query = Lab_Test_Mast_ReqDTO.lab_test_mast_get_current_mrp();
                     double oldMrp = await _dp.QuerySingle<double>(query, obj, Ecom_db);
-
                     if (oldMrp != obj.mrp)
                     {
                         var historyObj = new Lab_Test_Mrp_History_ReqDTO
@@ -81,6 +105,7 @@ namespace chc_pharma_API.Service.LabTest
                         query = Lab_Test_Mrp_History_ReqDTO.mrp_history_Insert();
                         await _dp.Execute(query, historyObj, Ecom_db);
                     }
+
                     query = Lab_Test_Mast_ReqDTO.lab_test_mast_Update();
                     long a = await _dp.Execute(query, obj, Ecom_db);
                     if (a <= 0)
@@ -102,7 +127,6 @@ namespace chc_pharma_API.Service.LabTest
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
         public async Task<ResponseDTO> UploadLabTestImg(Lab_Test_Mast_ReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -476,9 +500,10 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request.");
 
-                int changed = 0;
+                int changed = 0; 
 
-                obj.booking_datetime ??= DateTime.UtcNow;
+                if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
+                    obj.booking_datetime = DateTime.Now;
 
                 if (obj.consult_type_id <= 0)
                     return new ResponseDTO(false, "consult_type_id is required.");
@@ -493,9 +518,29 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
                     obj.clinic_id = null;
 
+                if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
+                    return new ResponseDTO(false, "Please select at least one package.");
+
+                double calculatedTotal = 0;
+                foreach (var pkg in obj.lab_Test_Booking_Packages)
+                {
+                    query = Lab_Package_Mast_ReqDTO.lab_package_Select_ById_ForBooking();
+                    var pkgData = await _dp.QuerySingle<Lab_Package_Mast_ReqDTO>(
+                        query,
+                        new { lab_package_mast_id = pkg.lab_package_mast_id },
+                        Ecom_db);
+
+                    if (pkgData == null)
+                        return new ResponseDTO(false, $"Invalid package selected.");
+
+                    pkg.lab_package_amount = pkgData.discount_mrp; 
+                    calculatedTotal += (double)pkgData.mrp;                
+                }
+
+                obj.total_amount = calculatedTotal;
+
                 query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
                 var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
-
                 if (slotTaken > 0)
                     return new ResponseDTO(false, "Selected time slot is already booked.");
 
@@ -514,17 +559,14 @@ namespace chc_pharma_API.Service.LabTest
                 if (changed <= 0)
                     return new ResponseDTO(false, ResponseMessage.Failed);
 
-                if (obj.lab_Test_Booking_Packages != null && obj.lab_Test_Booking_Packages.Any())
-                {
-                    query = Lab_Test_Booking_ReqDTO.lab_test_booking_packages_soft_delete();
-                    await _dp.Execute(query, new { lab_test_booking_id = obj.lab_test_booking_id }, Ecom_db);
+                query = Lab_Test_Booking_ReqDTO.lab_test_booking_packages_soft_delete();
+                await _dp.Execute(query, new { lab_test_booking_id = obj.lab_test_booking_id }, Ecom_db);
 
-                    foreach (var data in obj.lab_Test_Booking_Packages)
-                    {
-                        data.lab_test_booking_id = obj.lab_test_booking_id;
-                        query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
-                        await _dp.Execute(query, data, Ecom_db);
-                    }
+                foreach (var data in obj.lab_Test_Booking_Packages)
+                {
+                    data.lab_test_booking_id = obj.lab_test_booking_id;
+                    query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
+                    await _dp.Execute(query, data, Ecom_db);
                 }
 
                 if (!string.IsNullOrEmpty(obj.transaction_id))
@@ -546,6 +588,7 @@ namespace chc_pharma_API.Service.LabTest
                     await _paymentService.UpdatePayment(paymentReqDTO);
                 }
 
+                // Background task — unchanged
                 var snapshot = new
                 {
                     obj.consult_type_id,
@@ -836,6 +879,15 @@ namespace chc_pharma_API.Service.LabTest
             ErrorMessage = string.Empty;
             try
             {
+                if (obj.lab_test_booking_id == null || obj.lab_test_booking_id <= 0)
+                    return new ResponseDTO(false, "lab_test_booking_id is required.");
+
+                if (obj.consultation_timings_id <= 0)
+                    return new ResponseDTO(false, "consultation_timings_id is required.");
+
+                if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
+                    return new ResponseDTO(false, "booking_datetime is required.");  
+
                 var updated = await _dp.Execute(
                                 RescheduleLabTestReqDTO.lab_test_booking_reschedule_update(),
                                 obj, Ecom_db);
@@ -848,7 +900,6 @@ namespace chc_pharma_API.Service.LabTest
                 return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
             }
         }
-
         public async Task<ResponseDTO> GetLabTestAvailableTimingList(GetLabTestAvailableTimingListReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -885,6 +936,276 @@ namespace chc_pharma_API.Service.LabTest
             }
 
             return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> LabBookingDetails(LabBookingDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = LabBookingDetailsReqDTO.lab_test_booking_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, LabBookingDetailsResDTO>(query, obj, Ecom_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetLabBookingDetails(long lab_test_booking_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+
+            try
+            {
+                query = LabBookingDetailsReqDTO.lab_booking_select();
+                var data = (await _dp.SelectQuery<LabBookingDetailsResDTO2>(
+                    query,
+                    new { lab_test_booking_id = lab_test_booking_id },
+                    Ecom_db)).FirstOrDefault();
+
+                if (data != null)
+                {
+                    query = LabBookingDetailsReqDTO.lab_booking_packages_select();
+                    data.packageDetails = (await _dp.SelectQuery<LabBookingPackageDetailsDTO>(
+                        query,
+                        new { lab_test_booking_id = lab_test_booking_id },
+                        Ecom_db)).ToList();
+                }
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(lab_test_booking_id, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> UpdateLabBookingDetails(UpdateLabBookingDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+
+            try
+            {
+                if (obj == null || obj.lab_test_booking_id <= 0)
+                    return new ResponseDTO(false, "Invalid lab_test_booking_id");
+
+                var emp = (await _dp.SelectQuery<EmployeeTypeCheckDTO>(
+                               $@"SELECT emp_id, emp_type_id
+                                  FROM {Tbl.employee_master}
+                                  WHERE emp_id = @emp_id
+                                  AND is_active = 1",
+                               new { emp_id = obj.emp_id },
+                               Ecom_db)).FirstOrDefault();
+
+                if (emp == null)
+                    return new ResponseDTO(false, "Employee not found");
+
+                if (emp.emp_type_id != 7)
+                    return new ResponseDTO(false, "Only Clinical employee can update lab booking details");
+
+
+                obj.booking_status = obj.booking_status?.Trim().ToLower();
+                obj.booking_payment_status = obj.booking_payment_status?.Trim().ToLower();
+                obj.remarks = string.IsNullOrWhiteSpace(obj.remarks) ? null : obj.remarks.Trim();
+                obj.cancelled_reason = string.IsNullOrWhiteSpace(obj.cancelled_reason) ? null : obj.cancelled_reason.Trim();
+
+                var data = (await _dp.SelectQuery<LabBookingDetailsMessageDTO>(LabBookingDetailsMessageDTO.lab_booking_message_select(),
+                    new { lab_test_booking_id = obj.lab_test_booking_id },
+                    Ecom_db)).FirstOrDefault();
+
+                if (data == null)
+                    return new ResponseDTO(false, "Lab booking not found");
+
+                DeviceNotificationRequest notify = new DeviceNotificationRequest();
+                string fileName = null;
+
+                if (obj.booking_status == "booking")
+                {
+                    query = UpdateLabBookingDetailsReqDTO.lab_test_booking_update_booking();
+                    await _dp.Execute(query, obj, Ecom_db);
+
+                    // WhatsApp / SMS
+                    if (!string.IsNullOrEmpty(data.phone_no))
+                    {
+                        await _iqberrychatService.Chc_Clinic_Appointments_Patient(new ChcOnlineAppointmentsPatientReqDTO
+                        {
+                            phone_no = data.phone_no,
+                            patient_name = data.patient_name,
+                            package_name = data.package_names,
+                            booking_date = data.booking_datetime?.ToString("dd-MM-yyyy"),
+                            booking_time = DateTime.Today
+                                .Add(data.consultation_time ?? TimeSpan.Zero)
+                                .ToString("hh:mm tt", CultureInfo.InvariantCulture)
+                        });
+                    }
+
+                    // Push
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🧪 Lab Test Booking Updated";
+                        notify.Body = $"Vanakkam! Your lab booking #{data.lab_test_booking_id} is booked successfully.";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        notify.Data = new Dictionary<string, string>
+                        {
+                            { "Lab Booking Id", data.lab_test_booking_id.ToString() },
+                            { "Booking Status", "booking" },
+                            { "Packages", data.package_names ?? "" }
+                        };
+
+                        await _firebaseService.SendToDevice(notify);
+                    }
+                }
+                else if (obj.booking_status == "completed")
+                {
+                    if (!string.IsNullOrWhiteSpace(obj.img_base64))
+                        fileName = await SaveBase64Image(obj.img_base64, obj.lab_test_booking_id);
+
+                    query = UpdateLabBookingDetailsReqDTO.lab_test_booking_update_completed();
+                    await _dp.Execute(query, new
+                    {
+                        obj.lab_test_booking_id,
+                        obj.booking_payment_status,
+                        obj.remarks,
+                        img_base64 = fileName   
+                    }, Ecom_db);
+
+                    // Push
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "✅ Lab Test Completed";
+                        notify.Body = $"Vanakkam! Your lab test booking #{data.lab_test_booking_id} has been completed.";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        notify.Data = new Dictionary<string, string>
+                        {
+                            { "Lab Booking Id", data.lab_test_booking_id.ToString() },
+                            { "Booking Status", "completed" },
+                            { "Packages", data.package_names ?? "" },
+                            { "File Name", fileName ?? "" }
+                        };
+
+                        await _firebaseService.SendToDevice(notify);
+                    }
+                }
+                else if (obj.booking_status == "cancelled")
+                {
+                    obj.cancelled_by = obj.emp_id;
+                    obj.cancelled_user_type = "pharmacy";
+
+                    query = UpdateLabBookingDetailsReqDTO.lab_test_booking_update_canceled();
+                    await _dp.Execute(query, obj, Ecom_db);
+
+                    // Push
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "❌ Lab Test Booking Canceled";
+                        notify.Body = $"Vanakkam! Your lab booking #{data.lab_test_booking_id} has been canceled.";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        notify.Data = new Dictionary<string, string>
+                        {
+                            { "Lab Booking Id", data.lab_test_booking_id.ToString() },
+                            { "Booking Status", "canceled" },
+                            { "Canceled Reason", obj.cancelled_reason ?? "" }
+                        };
+
+                        await _firebaseService.SendToDevice(notify);
+                    }
+                }
+                else
+                {
+                    query = UpdateLabBookingDetailsReqDTO.lab_test_booking_update_remarks();
+                    await _dp.Execute(query, obj, Ecom_db);
+                }
+
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        private async Task<string> SaveBase64Image(string base64String, long lab_test_booking_id)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(base64String))
+                    return null;
+
+                string mimeType = "image/jpeg";
+                string fileExtension = ".jpg";
+
+                var match = Regex.Match(base64String, @"^data:([\w\/\+]+);base64,");
+                if (match.Success)
+                {
+                    mimeType = match.Groups[1].Value;
+                    base64String = base64String.Substring(match.Value.Length);
+                }
+
+                var mimeToExtensionMap = new Dictionary<string, string>
+                    {
+                        { "image/png",       ".png"  },
+                        { "image/jpeg",      ".jpg"  },
+                        { "image/jpg",       ".jpg"  },
+                        { "image/gif",       ".gif"  },
+                        { "image/webp",      ".webp" },
+                        { "image/svg+xml",   ".svg"  },
+                        { "application/pdf", ".pdf"  }
+                    };
+
+                if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                    fileExtension = ext;
+
+                byte[] fileBytes;
+                try
+                {
+                    fileBytes = Convert.FromBase64String(base64String);
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"❌ Invalid Base64 for Booking {lab_test_booking_id}: {ex.Message}");
+                    return null;
+                }
+
+                string folderPath = CommonFunctions.FolderPath("file\\Lab_Test");
+
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                string fileName = $"lab_test_{lab_test_booking_id}_{DateTime.Now:yyyyMMddHHmmss}{fileExtension}";
+                string filePath = Path.Combine(folderPath, fileName);
+
+                CommonFunctions.DeleteImage(filePath);
+
+                await System.IO.File.WriteAllBytesAsync(filePath, fileBytes);
+
+                return $"Resources/file/Lab_Test/{fileName}";
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(null, ex.ToString());
+                return null;
+            }
         }
     }
 }

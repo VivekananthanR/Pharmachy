@@ -1,0 +1,706 @@
+2026-03-11 10:19:48.682 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":"","from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'CASE'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+ClientConnectionId:503bf6f0-dbf8-4ea7-9881-cd125e6aa984
+Error Number:156,State:1,Class:15
+2026-03-11 10:21:07.125 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":"","from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near the keyword 'CASE'.
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+ClientConnectionId:503bf6f0-dbf8-4ea7-9881-cd125e6aa984
+Error Number:156,State:1,Class:15
+2026-03-11 10:24:44.257 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Must declare the scalar variable "@payment_status".
+Invalid usage of the option NEXT in the FETCH statement.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+ClientConnectionId:503bf6f0-dbf8-4ea7-9881-cd125e6aa984
+Error Number:137,State:2,Class:15
+2026-03-11 10:25:43.492 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+2026-03-11 10:27:08.681 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+2026-03-11 10:27:17.014 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+2026-03-11 10:27:35.052 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+2026-03-11 10:29:07.667 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.InvalidOperationException: Sequence contains more than one element
+   at System.Linq.ThrowHelper.ThrowMoreThanOneElementException()
+   at System.Linq.Enumerable.TryGetSingle[TSource](IEnumerable`1 source, Boolean& found)
+   at System.Linq.Enumerable.SingleOrDefault[TSource](IEnumerable`1 source)
+   at Dapper.SqlMapper.ThrowMultipleRows(Row row) in /_/Dapper/SqlMapper.cs:line 1276
+   at Dapper.SqlMapper.GridReader.ReadRowAsyncImpl[T](Type type, Row row) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 217
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+2026-03-11 10:29:51.392 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.DataException: Error parsing column 7 (consultation_time=20:00:00 - TimeSpan)
+ ---> System.InvalidCastException: Object must implement IConvertible.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Deserializeba65fcbf-2527-4d68-9424-dc043bd7625f(DbDataReader)
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3966
+   at Deserializeba65fcbf-2527-4d68-9424-dc043bd7625f(DbDataReader)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 235
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 241
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 109
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+2026-03-11 10:32:48.902 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.DataException: Error parsing column 7 (consultation_time=20:00:00 - TimeSpan)
+ ---> System.InvalidCastException: Object must implement IConvertible.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Deserializeba65fcbf-2527-4d68-9424-dc043bd7625f(DbDataReader)
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3966
+   at Deserializeba65fcbf-2527-4d68-9424-dc043bd7625f(DbDataReader)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 235
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 241
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 109
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+2026-03-11 10:39:34.468 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.DataException: Error parsing column 7 (consultation_time=20:00:00 - TimeSpan)
+ ---> System.InvalidCastException: Object must implement IConvertible.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Deserialize58fd3b00-d011-4b03-9c2a-ae0e8751a089(DbDataReader)
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3966
+   at Deserialize58fd3b00-d011-4b03-9c2a-ae0e8751a089(DbDataReader)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 235
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 241
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 109
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+2026-03-11 10:53:02.333 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"DESC","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.DataException: Error parsing column 7 (consultation_time=20:00:00 - TimeSpan)
+ ---> System.InvalidCastException: Object must implement IConvertible.
+   at System.Convert.ChangeType(Object value, Type conversionType, IFormatProvider provider)
+   at Deserialize5830effe-558f-4483-9542-f4dbd6add053(DbDataReader)
+   --- End of inner exception stack trace ---
+   at Dapper.SqlMapper.ThrowDataException(Exception ex, Int32 index, IDataReader reader, Object value) in /_/Dapper/SqlMapper.cs:line 3966
+   at Deserialize5830effe-558f-4483-9542-f4dbd6add053(DbDataReader)
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 235
+   at Dapper.SqlMapper.GridReader.ReadBufferedAsync[T](Int32 index, Func`2 deserializer) in /_/Dapper/SqlMapper.GridReader.Async.cs:line 241
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 109
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 897
+2026-03-11 10:53:30.339 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_name":null,"order_status":"ALL","clinic_id":0,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"OrderDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'lab_test_booking_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.Order_manager.OrderService.OrderDetails(OrderDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 666
+ClientConnectionId:f4083543-fc65-4f52-9f95-aa03d0f9e746
+Error Number:207,State:1,Class:16
+2026-03-11 10:59:19.769 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_name":null,"order_status":"ALL","clinic_id":0,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"OrderDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'lab_test_booking_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.Order_manager.OrderService.OrderDetails(OrderDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 666
+ClientConnectionId:41fe6d65-5008-4bfb-bb52-b41816d1640e
+Error Number:207,State:1,Class:16
+2026-03-11 10:59:38.329 +05:30 [ERR] (New Error) => Object = {"order_id":0,"patient_name":null,"order_status":"ALL","clinic_id":0,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"OrderDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'lab_test_booking_id'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.Order_manager.OrderService.OrderDetails(OrderDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Order_manager\OrderService.cs:line 666
+ClientConnectionId:d7b3728a-b0ab-496e-a66c-2c7d7a2186e7
+Error Number:207,State:1,Class:16
+2026-03-11 11:48:47.622 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\DTO\ReqDTO\ConsultationReqDTO.cs:line 113
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 225
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 206
+2026-03-11 12:09:23.723 +05:30 [ERR] (New Error) => Object = 15 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'a'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 921
+ClientConnectionId:d5b6e102-2f61-4dd5-880b-221caa7cee77
+Error Number:102,State:1,Class:15
+2026-03-11 12:09:32.226 +05:30 [ERR] (New Error) => Object = 13 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'a'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 921
+ClientConnectionId:d5b6e102-2f61-4dd5-880b-221caa7cee77
+Error Number:102,State:1,Class:15
+2026-03-11 12:09:46.054 +05:30 [ERR] (New Error) => Object = 14 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'a'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 921
+ClientConnectionId:de60e18c-9772-4ac3-9830-8c6082219514
+Error Number:102,State:1,Class:15
+2026-03-11 12:09:54.184 +05:30 [ERR] (New Error) => Object = 13 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'a'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 921
+ClientConnectionId:de60e18c-9772-4ac3-9830-8c6082219514
+Error Number:102,State:1,Class:15
+2026-03-11 12:09:56.562 +05:30 [ERR] (New Error) => Object = 12 and Error = System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'a'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 921
+ClientConnectionId:de60e18c-9772-4ac3-9830-8c6082219514
+Error Number:102,State:1,Class:15
+2026-03-11 12:13:14.041 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:14d483ec-6a71-484f-b109-b5ef47aeea46
+Error Number:209,State:1,Class:16
+2026-03-11 12:13:19.030 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:9f0f5139-4c3b-42e4-827b-998713c01d96
+Error Number:209,State:1,Class:16
+2026-03-11 12:13:26.569 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:9f0f5139-4c3b-42e4-827b-998713c01d96
+Error Number:209,State:1,Class:16
+2026-03-11 12:13:27.522 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:9f0f5139-4c3b-42e4-827b-998713c01d96
+Error Number:209,State:1,Class:16
+2026-03-11 12:13:53.034 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"DESC","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:f7d2a1fa-bb14-4239-9bbf-f1081f7f6217
+Error Number:209,State:1,Class:16
+2026-03-11 12:14:12.647 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"DESC","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:f7d2a1fa-bb14-4239-9bbf-f1081f7f6217
+Error Number:209,State:1,Class:16
+2026-03-11 12:14:24.842 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:f7d2a1fa-bb14-4239-9bbf-f1081f7f6217
+Error Number:209,State:1,Class:16
+2026-03-11 12:14:26.055 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:f7d2a1fa-bb14-4239-9bbf-f1081f7f6217
+Error Number:209,State:1,Class:16
+2026-03-11 12:14:49.783 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":"ALL","payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"desc","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 103
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 896
+ClientConnectionId:9f0f5139-4c3b-42e4-827b-998713c01d96
+Error Number:209,State:1,Class:16
+2026-03-11 12:16:06.796 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":0,"clinic_id":0,"patient_name":null,"order_status":null,"payment_status":null,"from_date":null,"to_date":null,"pageNumber":1,"pageSize":10,"offset":0,"sortColumn":"lab_test_booking_id","orderBy":"DESC","$type":"LabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Ambiguous column name 'clinic_id'.
+Ambiguous column name 'clinic_id'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryMultipleAsync(IDbConnection cnn, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 1042
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQueryWithCount[T1,T2](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.LabBookingDetails(LabBookingDetailsReqDTO obj)
+ClientConnectionId:9f0f5139-4c3b-42e4-827b-998713c01d96
+Error Number:209,State:1,Class:16
+2026-03-11 12:18:54.782 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType)
+2026-03-11 12:20:34.913 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType)
+2026-03-11 12:24:39.052 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\DTO\ReqDTO\ConsultationReqDTO.cs:line 113
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 225
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 206
+2026-03-11 12:25:56.572 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\DTO\ReqDTO\ConsultationReqDTO.cs:line 113
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 225
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 206
+2026-03-11 12:34:10.994 +05:30 [ERR] (New Error) => Object = {"payment_id":0,"order_id":null,"patient_id":31,"doctors_id":79,"consultation_bookings_id":0,"physiotheraphy_bookings_id":12,"lab_test_booking_id":null,"payment_method":"wallet","payment_datetime":"2026-03-11T07:04:07.3610000Z","payment_status":null,"transaction_id":"pay_SPpUFOh1bMXHXM","amount":100,"created_datetime":null,"modified_by":0,"modified_datetime":null,"is_active":false,"$type":"PaymentReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): The INSERT statement conflicted with the FOREIGN KEY constraint "FK__tbl_payme__consu__2DB1C7EE". The conflict occurred in database "chc_pharma_DB", table "dbo.tbl_consultation_bookings", column 'consultation_bookings_id'.
+The statement has been terminated.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 34
+   at chc_pharma_API.Service.Common_manager.PaymentService.UpdatePayment(PaymentReqDTO obj) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Common_manager\PaymentService.cs:line 61
+ClientConnectionId:6728e4fb-85dd-4821-9763-0539c75f0a86
+Error Number:547,State:0,Class:16
+2026-03-11 12:34:11.095 +05:30 [ERR] (New Error) => Object = null and Error = [BookConsultation BG] System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'physiotherapy_specialty_type'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.<>c__DisplayClass24_1.<<BookConsultation>b__0>d.MoveNext() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Consultation_manager\ConsultationService.cs:line 339
+ClientConnectionId:6728e4fb-85dd-4821-9763-0539c75f0a86
+Error Number:207,State:1,Class:16
+2026-03-11 15:14:37.236 +05:30 [ERR] (New Error) => Object = 15 and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_lab_test_booking.img_file' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 922
+ClientConnectionId:b2be6cbf-1565-4a68-91fb-7b56e55111a2
+Error Number:8120,State:1,Class:16
+2026-03-11 15:14:57.131 +05:30 [ERR] (New Error) => Object = 15 and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_lab_test_booking.img_file' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 922
+ClientConnectionId:b2be6cbf-1565-4a68-91fb-7b56e55111a2
+Error Number:8120,State:1,Class:16
+2026-03-11 15:15:07.137 +05:30 [ERR] (New Error) => Object = 16 and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_lab_test_booking.img_file' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 922
+ClientConnectionId:b2be6cbf-1565-4a68-91fb-7b56e55111a2
+Error Number:8120,State:1,Class:16
+2026-03-11 15:15:39.656 +05:30 [ERR] (New Error) => Object = 16 and Error = System.Data.SqlClient.SqlException (0x80131904): Column 'tbl_lab_test_booking.img_file' is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.GetLabBookingDetails(Int64 lab_test_booking_id)
+ClientConnectionId:b2be6cbf-1565-4a68-91fb-7b56e55111a2
+Error Number:8120,State:1,Class:16
+2026-03-11 15:40:36.053 +05:30 [ERR] (New Error) => Object = {"lab_test_booking_id":15,"emp_id":16,"booking_status":"completed","booking_payment_status":"pending","cancelled_reason":null,"cancelled_user_type":null,"cancelled_by":null,"remarks":null,"img_base64":"data:image/png;base64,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","$type":"UpdateLabBookingDetailsReqDTO"} and Error = System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'file_name'.
+   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString)
+   at System.Data.SqlClient.SqlCommand.CompleteAsyncExecuteReader()
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQueryInternal(IAsyncResult asyncResult)
+   at System.Data.SqlClient.SqlCommand.EndExecuteNonQuery(IAsyncResult asyncResult)
+   at System.Threading.Tasks.TaskFactory`1.FromAsyncCoreLogic(IAsyncResult iar, Func`2 endFunction, Action`1 endAction, Task`1 promise, Boolean requiresSynchronization)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.ExecuteImplAsync(IDbConnection cnn, CommandDefinition command, Object param) in /_/Dapper/SqlMapper.Async.cs:line 662
+   at chc_pharma_API.Service.Dapper.DapperSql.Execute(String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.UpdateLabBookingDetails(UpdateLabBookingDetailsReqDTO obj)
+ClientConnectionId:e0a9394f-63dd-4cea-8bbe-80e3a222562e
+Error Number:207,State:1,Class:16
+2026-03-11 15:44:00.214 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Lab Booking Id":"14","Booking Status":"completed","Packages":"das","File Name":"Resources/file/Lab_Test/lab_test_14_20260311154252.png"},"Notification":{"Title":"✅ Lab Test Completed","Body":"Vanakkam! Your lab test booking #14 has been completed.","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"✅ Lab Test Completed","Subtitle":null,"Body":"Vanakkam! Your lab test booking #14 has been completed.","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 15:44:00.396 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 15:52:52.665 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Lab Booking Id":"15","Booking Status":"completed","Packages":"das","File Name":"Resources/file/Lab_Test/lab_test_15_20260311155252.pdf"},"Notification":{"Title":"✅ Lab Test Completed","Body":"Vanakkam! Your lab test booking #15 has been completed.","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"✅ Lab Test Completed","Subtitle":null,"Body":"Vanakkam! Your lab test booking #15 has been completed.","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 15:52:52.781 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 16:01:26.240 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext()
+ClientConnectionId:1a557dc6-64b9-4e29-96a5-5dff372d2473
+Error Number:102,State:1,Class:15
+2026-03-11 16:02:02.858 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext()
+ClientConnectionId:1a557dc6-64b9-4e29-96a5-5dff372d2473
+Error Number:102,State:1,Class:15
+2026-03-11 16:03:07.376 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-03-2026","Booking Time":"07:30 PM","Specility Type":null,"Mode":"Clinic","Clinic Location":"https://maps.app.goo.gl/TxgudyvWG2BDpwhj9"},"Notification":{"Title":"📅 Appointment Booked - See You Soon!","Body":"📅 Vanakkam! Your CHC Pharmacy Clinic appointment is confirmed for 11-03-2026 at 07:30 PM 🏥. All details are available in your CHC Pharmacy App! 📱✨","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"📅 Appointment Booked - See You Soon!","Subtitle":null,"Body":"📅 Vanakkam! Your CHC Pharmacy Clinic appointment is confirmed for 11-03-2026 at 07:30 PM 🏥. All details are available in your CHC Pharmacy App! 📱✨","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 16:03:07.481 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 16:03:07.687 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-03-2026","Booking Time":"07:30 PM","Specility Type":null,"Mode":"Clinic","Patient Name":"Dharun Gowtham","Clinic Location":"https://maps.app.goo.gl/TxgudyvWG2BDpwhj9"},"Notification":{"Title":"🩺 New Appointment","Body":"🩺 Vanakkam, Doctor! New Clinic patient appointment: 11-03-2026 at 07:30 PM 📅. Details available in your CHC Doctors App 📱","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"🩺 New Appointment","Subtitle":null,"Body":"🩺 Vanakkam, Doctor! New Clinic patient appointment: 11-03-2026 at 07:30 PM 📅. Details available in your CHC Doctors App 📱","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 16:03:07.812 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 16:10:52.644 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Lab Booking Id":"13","Booking Status":"canceled","Canceled Reason":""},"Notification":{"Title":"❌ Lab Test Booking Canceled","Body":"Vanakkam! Your lab booking #13 has been canceled.","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"❌ Lab Test Booking Canceled","Subtitle":null,"Body":"Vanakkam! Your lab booking #13 has been canceled.","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 16:10:52.752 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 16:17:56.531 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType)
+2026-03-11 16:25:16.054 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType)
+2026-03-11 16:25:20.170 +05:30 [ERR] (New Error) => Object = null and Error = [BookConsultation BG] System.Data.SqlClient.SqlException (0x80131904): Invalid column name 'physiotherapy_specialty_type'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.<>c__DisplayClass24_1.<<BookConsultation>b__0>d.MoveNext()
+ClientConnectionId:609bce3a-0a9b-405a-8428-cb5acc4a7052
+Error Number:207,State:1,Class:16
+2026-03-11 16:27:47.249 +05:30 [ERR] (New Error) => Object =  and Error = System.NullReferenceException: Object reference not set to an instance of an object.
+   at chc_pharma_API.DTO.ReqDTO.AddandUpdateConsultTypeReqDTO.consult_type_select(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultTypeArray(String doctorType)
+   at chc_pharma_API.Service.Consultation_manager.ConsultationService.GetConsultType(String doctorType)
+2026-03-11 16:34:07.130 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext()
+ClientConnectionId:8fdf8b64-7292-4af3-8751-c098ad71d2d7
+Error Number:102,State:1,Class:15
+2026-03-11 16:37:36.914 +05:30 [ERR] (New Error) => Object = {"Token":null,"Topic":null,"Condition":null,"Data":{"Booking Date":"11-03-2026","Booking Time":"05:00 PM","Packages":"blood test dfdfdfdf dfdfdfdfd fdfdfdfdfdf dfdfd fdfdfdf dfdfdf dfdfdfdfdf dfdfdfd fdfdfdfd fdfdfdfdfdfdfdfdfdfdfdfdf, das","Mode":"Clinic"},"Notification":{"Title":"🧪❌ Lab Test Cancelled","Body":"📅❌ Vanakkam! Your Lab Test (blood test dfdfdfdf dfdfdfdfd fdfdfdfdfdf dfdfd fdfdfdf dfdfdf dfdfdfdfdf dfdfdfd fdfdfdfd fdfdfdfdfdfdfdfdfdfdfdfdf, das) booking #19 for 11-03-2026 at 05:00 PM has been cancelled. Need help? Call us at 74-3003-3003 📞","ImageUrl":null,"$type":"Notification"},"Android":{"CollapseKey":null,"Priority":"High","TimeToLive":null,"RestrictedPackageName":null,"Data":null,"DirectBootOk":null,"Notification":null,"FcmOptions":null,"$type":"AndroidConfig"},"Webpush":null,"Apns":{"Headers":null,"FcmOptions":null,"Aps":{"Alert":{"Title":"🧪❌ Lab Test Cancelled","Subtitle":null,"Body":"📅❌ Vanakkam! Your Lab Test (blood test dfdfdfdf dfdfdfdfd fdfdfdfdfdf dfdfd fdfdfdf dfdfdf dfdfdfdfdf dfdfdfd fdfdfdfd fdfdfdfdfdfdfdfdfdfdfdfdf, das) booking #19 for 11-03-2026 at 05:00 PM has been cancelled. Need help? Call us at 74-3003-3003 📞","LocKey":null,"LocArgs":null,"TitleLocKey":null,"TitleLocArgs":null,"SubtitleLocKey":null,"SubtitleLocArgs":null,"ActionLocKey":null,"LaunchImage":null,"$type":"ApsAlert"},"AlertString":null,"Badge":null,"Sound":null,"CriticalSound":null,"ContentAvailable":true,"MutableContent":false,"Category":null,"ThreadId":null,"CustomData":null,"$type":"Aps"},"CustomData":null,"LiveActivityToken":null,"$type":"ApnsConfig"},"FcmOptions":null,"$type":"Message"} and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+2026-03-11 16:37:37.049 +05:30 [ERR] (New Error) => Object =  and Error = System.ArgumentException: Exactly one of Token, Topic or Condition is required.
+   at FirebaseAdmin.Messaging.Message.CopyAndValidate()
+   at FirebaseAdmin.Messaging.FirebaseMessagingClient.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun, CancellationToken cancellationToken)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message, Boolean dryRun)
+   at FirebaseAdmin.Messaging.FirebaseMessaging.SendAsync(Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendMessageAsync(String appType, Message message)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendNotificationToDevice(String deviceToken, String title, String body, Dictionary`2 data, String appType)
+   at chc_pharma_API.Service.Common_manager.FirebaseNotificationService.SendToDevice(DeviceNotificationRequest request)
+2026-03-11 16:47:53.363 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString)
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext()
+ClientConnectionId:909b214e-7e9d-4b2a-851a-fee96a2f804f
+Error Number:102,State:1,Class:15
+2026-03-11 18:02:19.442 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 606
+ClientConnectionId:bbdffc22-1827-4172-a8d8-a6308abae110
+Error Number:102,State:1,Class:15
+2026-03-11 18:03:46.879 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 606
+ClientConnectionId:9485511c-ac25-4976-848b-ca73fe1c6760
+Error Number:102,State:1,Class:15
+2026-03-11 18:27:41.903 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 607
+ClientConnectionId:656450ba-0568-425e-9138-d1118ba834ad
+Error Number:102,State:1,Class:15
+2026-03-11 18:34:38.746 +05:30 [ERR] (New Error) => Object = null and Error = [BookLabTest BG] System.Data.SqlClient.SqlException (0x80131904): Incorrect syntax near 'STUFF'.
+Incorrect syntax near the keyword 'FOR'.
+   at System.Data.SqlClient.SqlCommand.<>c.<ExecuteDbDataReaderAsync>b__126_0(Task`1 result)
+   at System.Threading.Tasks.ContinuationResultTaskFromResultTask`2.InnerInvoke()
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+--- End of stack trace from previous location ---
+   at Dapper.SqlMapper.QueryAsync[T](IDbConnection cnn, Type effectiveType, CommandDefinition command) in /_/Dapper/SqlMapper.Async.cs:line 434
+   at chc_pharma_API.Service.Dapper.DapperSql.SelectQuery[T](String sql, Object parameters, String connectionString) in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\Dapper\DapperSql.cs:line 70
+   at chc_pharma_API.Service.LabTest.LabTestService.<>c__DisplayClass22_0.<<BookingLabTest>b__0>d.MoveNext() in D:\Projects\Back End\CHC-Pharmacy-Healthcare-API\Service\LabTest\LabTestService.cs:line 607
+ClientConnectionId:a40d561a-65bc-4340-af57-54a7aec0989e
+Error Number:102,State:1,Class:15
