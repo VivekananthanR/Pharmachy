@@ -125,7 +125,17 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.Save_User_Type_Permissions(obj);
         }
         #endregion
-                
+
+
+        #region HttpPost = api/Clinic/Save_User_Type_DragDrop_Priority
+        [HttpPost("Save_User_Type_DragDrop_Priority"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Save_User_Type_DragDrop_Priority([FromBody] UpdateMasterCategoryPriorityReqDTO obj)
+        {
+            return await _clinicService.Save_User_Type_DragDrop_Priority(obj);
+        }
+        #endregion
+
+
         #region HttpPost=api/Clinic/GetEmployeeListBaseOnRole
         [HttpPost("GetEmployeeListBaseOnRole"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj)
