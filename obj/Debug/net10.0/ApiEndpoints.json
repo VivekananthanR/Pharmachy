@@ -1577,6 +1577,37 @@
   },
   {
     "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
+    "Method": "UpdatePrescriptionListMaster",
+    "RelativePath": "api/Consultation/UpdatePrescriptionListMaster",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "Authorization",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "obj",
+        "Type": "chc_pharma_API.DTO.ReqDTO.UpdatePrescriptionListMasterReqDTO",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "chc_pharma_API.DTO.ResDTO.ResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "chc_pharma_API.Controllers.Consultation_manager.ConsultationController",
     "Method": "UploadPrescription",
     "RelativePath": "api/Consultation/UploadPrescription",
     "HttpMethod": "POST",

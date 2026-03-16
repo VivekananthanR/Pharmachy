@@ -2718,6 +2718,54 @@
         }
       }
     },
+    "/api/Consultation/UpdatePrescriptionListMaster": {
+      "post": {
+        "tags": [
+          "Consultation"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrescriptionListMasterReqDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrescriptionListMasterReqDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrescriptionListMasterReqDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Consultation/GetProductListForPrescription": {
       "get": {
         "tags": [
@@ -16883,6 +16931,10 @@
             "type": "string",
             "nullable": true
           },
+          "product_approve_status": {
+            "type": "string",
+            "nullable": true
+          },
           "subCategoryStatus": {
             "type": "string",
             "nullable": true
@@ -19824,6 +19876,34 @@
             "nullable": true
           },
           "created_by": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdatePrescriptionListMasterReqDTO": {
+        "type": "object",
+        "properties": {
+          "patient_prescription_id": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "ws_bill_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "canceled_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "canceled_by": {
             "type": "integer",
             "format": "int64",
             "nullable": true

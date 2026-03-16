@@ -1372,6 +1372,26 @@ namespace chc_pharma_API.Service.Consultation_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> UpdatePrescriptionListMaster(UpdatePrescriptionListMasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;    
+            string query = string.Empty;
+            try
+            {
+                if (obj == null || obj.patient_prescription_id == null || obj.patient_prescription_id <= 0)
+                    return new ResponseDTO(false, "Invalid patient_prescription_id");
+
+                query = UpdatePrescriptionListMasterReqDTO.prescription_status_update();
+                await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         public async Task<ResponseDTO> GetProductListForPrescription(string filter)
         {
@@ -1424,7 +1444,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-
+     
         public async Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj)
         {
             ErrorMessage = string.Empty;
