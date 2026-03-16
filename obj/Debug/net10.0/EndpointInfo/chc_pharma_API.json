@@ -707,6 +707,54 @@
         }
       }
     },
+    "/api/Clinic/Add_Update_Master_Category": {
+      "post": {
+        "tags": [
+          "Clinic"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterCategory_ResDTO"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterCategory_ResDTO"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterCategory_ResDTO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Clinic/Save_User_Type_DragDrop_Priority": {
       "post": {
         "tags": [
@@ -17429,6 +17477,11 @@
           "priority": {
             "type": "integer",
             "format": "int32"
+          },
+          "main_category_id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           },
           "sub_masterCategory": {
             "type": "array",
