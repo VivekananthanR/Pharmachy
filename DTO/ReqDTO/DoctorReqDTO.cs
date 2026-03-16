@@ -1615,7 +1615,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
     public class DoctorLoginResDTO
     {
-        public long doctors_id { get; set; }
+        public long? doctors_id { get; set; }
         public Guid? gu_id { get; set; }
         public string doctor_name { get; set; }
         public string img_name { get; set; }
