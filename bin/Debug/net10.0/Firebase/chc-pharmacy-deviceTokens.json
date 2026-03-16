@@ -24,7 +24,7 @@
     "type": "Ios"
   },
   "3ea5262a-cd16-459c-8ef7-b3993c4fe73d": {
-    "token": "d0_MEePp9gie5vKINrRG_M:APA91bHvjMZpkGVVhyBtLQkavyA3akiwF2c2iDgaNcI23tmmzRZnk0_dP7MOa5ntojy2B-_GJa3HXQNmY5oQjUOGUDwubJDgSzx8KGdceg-EHb5cv1EPemo",
+    "token": "dqSe8xel9Y2XI7-_VzOlsk:APA91bFmubuHX0Cpps2Kos6Hvy0hQMsdlflUyEz-oRaS1kvr0_Qy9nckLkPOG_lue4SKpbvOWKxOZDJQQHx5OCWsTqaQqIrNQJ_8BZE6urDvWZaIy5a_55s",
     "type": "android"
   },
   "14c83501-4506-4ca6-b3d6-260297ee0d5b": {
@@ -33,6 +33,10 @@
   },
   "782f8f58-a690-4814-8ead-d9e9595bee2c": {
     "token": "d0_MEePp9gie5vKINrRG_M:APA91bHvjMZpkGVVhyBtLQkavyA3akiwF2c2iDgaNcI23tmmzRZnk0_dP7MOa5ntojy2B-_GJa3HXQNmY5oQjUOGUDwubJDgSzx8KGdceg-EHb5cv1EPemo",
+    "type": "android"
+  },
+  "8ad4bb25-e48a-4eea-ad8b-effa1c7ab781": {
+    "token": "dChqV6gFQ8W3NXnXvcKGTt:APA91bHEWcepR5qSqsxfQwOFxoPriRKOlZhRDRPB1fyZeaGbuXqcXWcW7LjtxnsvLuHoD0F2egKMs0QgX4K3z4wpuGG2m7IdoikWhtaWnkZNWaKbFQvsWKM",
     "type": "android"
   }
 }

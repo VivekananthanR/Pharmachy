@@ -21,6 +21,7 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> GetClinicCity();
         Task<ResponseDTO> Get_User_Type_Permissions();  
         Task<ResponseDTO> Save_User_Type_Permissions(MasterCategory_ResDTO[] obj);
+        Task<ResponseDTO> Add_Update_Master_Category(MasterCategory_ResDTO obj);
         Task<ResponseDTO> Save_User_Type_DragDrop_Priority(UpdateMasterCategoryPriorityReqDTO obj);
         Task<ResponseDTO> GetEmployeeListBaseOnRole(GetEmployeeListBaseOnRoleReqDTO obj);
         Task<ResponseDTO> DeliveryPersonLogin(DeliveryPersonLoginReqDTO obj);

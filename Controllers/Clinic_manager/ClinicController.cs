@@ -126,6 +126,16 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         }
         #endregion
 
+        #region HttpPost = api/Clinic/Add_Update_Master_Category
+        [HttpPost ("Add_Update_Master_Category"), Authorize]
+        public async Task<ResponseDTO> Add_Update_Master_Category([FromHeader] string Authorization,[FromBody]MasterCategory_ResDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.created_by = tokenClaim.id;
+            return await _clinicService.Add_Update_Master_Category(obj);
+        }
+        #endregion
+
 
         #region HttpPost = api/Clinic/Save_User_Type_DragDrop_Priority
         [HttpPost("Save_User_Type_DragDrop_Priority"), Authorize]

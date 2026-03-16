@@ -431,6 +431,35 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> Add_Update_Master_Category(MasterCategory_ResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj == null) return new ResponseDTO(false, "Invalid Request");
+                if(obj.category_id == 0 )
+                {
+                    obj.main_category_id = (obj.main_category_id == null || obj.main_category_id == 0) ? null : obj.main_category_id;
+                    query = MasterCategory_ResDTO.master_category_MainTab_Insert();
+                    obj.category_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                }
+                else
+                {
+                    query = MasterCategory_ResDTO.master_category_MainTab_Update();
+                    await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+                }
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false,ErrorMessage);
+        }
+
         public async Task<ResponseDTO> Save_User_Type_DragDrop_Priority(UpdateMasterCategoryPriorityReqDTO obj)
         {
             ErrorMessage = string.Empty;    
