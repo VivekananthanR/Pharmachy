@@ -590,7 +590,7 @@ WHERE a.is_active = 1
                     AND (@order_id = 0 OR order_id = @order_id)
                     AND (@patient_name IS NULL OR patient_name LIKE '%'+@patient_name+'%')
                     AND (@order_status = 'ALL' OR order_status = @order_status)
-                    AND (@clinic_id = 0 OR clinic_id = @clinic_id)
+                    AND (@clinic_id = 0 OR a.clinic_id = @clinic_id)
                     AND  (@from_date IS NULL OR @to_date IS NULL OR
                     (order_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
 
@@ -600,13 +600,17 @@ WHERE a.is_active = 1
                FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
+                    Left Join {Tbl.clinic_master} as c
+                    on c.clinic_id = a.clinic_id
                 WHERE {condition};
                 SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km,    shipped_datetime,
-    delivered_datetime,
-    confirmed_datetime
+                    delivered_datetime,c.area_name,
+                    confirmed_datetime
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
+                    Left Join {Tbl.clinic_master} as c
+                    on c.clinic_id = a.clinic_id
                     WHERE {condition}
                     ORDER BY {obj.sortColumn} {obj.orderBy}
                     OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
@@ -650,6 +654,7 @@ WHERE a.is_active = 1
     {
         public long order_id { get; set; }
         public long? clinic_id { get; set; }
+        public string? area_name { get; set; }
         public long? patient_id { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
