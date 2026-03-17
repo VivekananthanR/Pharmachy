@@ -30,6 +30,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
         Task<ResponseDTO> UploadPrescriptionsList(PatientPrescriptionReqDTO obj);
         Task<ResponseDTO> UploadPrescriptionsListMaster(UploadPrescriptionsListMasterReqDTO obj);
         Task<ResponseDTO> GetPrescriptionsDetails(long patient_prescription_id);
+        Task<ResponseDTO> UpdatePrescriptionListMaster(UpdatePrescriptionListMasterReqDTO obj);
         Task<ResponseDTO> GetProductListForPrescription(string filter);
 
         Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj);

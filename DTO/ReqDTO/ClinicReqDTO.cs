@@ -324,19 +324,16 @@ created_by,
                 (@label_name, @router_link, @created_by, GETDATE(),
                  1,
                  CASE 
-                    -- Main Tab: max priority where main_category_id is NULL
                     WHEN @main_category_id IS NULL THEN
                         (SELECT ISNULL(MAX(priority), 0) + 1 
                          FROM {Tbl.master_category} 
                          WHERE main_category_id IS NULL)
-                    -- Sub Tab: max priority under same parent
                     ELSE
                         (SELECT ISNULL(MAX(priority), 0) + 1 
                          FROM {Tbl.master_category} 
                          WHERE main_category_id = @main_category_id)
                  END,
-                 '[]', @main_category_id);
-              SELECT CAST(SCOPE_IDENTITY() AS INT);";
+                 '[]', @main_category_id);";
         }
         internal static string master_category_MainTab_Update()
         {

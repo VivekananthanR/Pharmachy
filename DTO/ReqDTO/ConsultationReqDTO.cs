@@ -725,6 +725,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string patient_prescription_select()
         {
+
             string tables = $@" {Tbl.patient_prescription} AS a
                     LEFT JOIN {Tbl.prescription_img} AS b
                     ON a.patient_prescription_id = b.patient_prescription_id
@@ -733,7 +734,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     LEFT JOIN {Tbl.prescription_order} AS d
                     ON a.patient_prescription_id =  d.patient_prescription_id and d.is_active = 1";
 
-            string condition = $@" (@clinic_id is null OR a.clinic_id = @clinic_id)
+            string condition = $@"(@clinic_id IS NULL OR @clinic_id = 0 OR a.clinic_id = @clinic_id)
                     AND (@status is null OR a.status = @status)
                     AND (a.is_active = 1 AND b.is_active = 1 AND c.is_active = 1)
                     AND (@phone_no IS NULL OR c.phone_no like '%'+@phone_no+'%')
@@ -773,11 +774,14 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long? patient_prescription_id { get; set; }
         public long? patient_id { get; set; }
+        public string? ws_bill_no { get; set; }   
         public string status { get; set; }
         public DateTime? created_datetime { get; set; }
+        public DateTime? canceled_datetime { get; set; }  
         public long? clinic_id { get; set; }
         public string notes { get; set; }
-        public string patient_name { get; set; }
+        public string canceled_reason { get; set; }   
+        public string patient_name { get; set; }        
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public long? address_id { get; set; }
@@ -803,7 +807,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Query
         internal static string patient_prescription_select()
         {
-            return $@"SELECT a.patient_prescription_id, a.patient_id, a.status, a.created_datetime, a.clinic_id, a.notes,
+            return $@"SELECT a.patient_prescription_id, a.patient_id, a.status, a.created_datetime, a.clinic_id, a.notes, a.ws_bill_no, a.canceled_reason, a.canceled_datetime,
                     b.patient_name, b.phone_no, b.email_id,
                     c.address_id, c.address_name, c.house_no_and_name, c.street_name, c.area_name, c.city, c.state_id, c.postal_code, c.location_latitude, c.location_longitude,
                     d.prescription_img_id, d.presciption_file, d.file_name,
@@ -828,6 +832,30 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
 
+    }
+
+    public class UpdatePrescriptionListMasterReqDTO 
+    {
+        public long? patient_prescription_id { get; set; }
+        public string status { get; set; }
+        public string? ws_bill_no { get; set; }
+        public string? canceled_reason { get; set; }
+        public long? canceled_by { get; set; }
+
+        #region Query
+        internal static string prescription_status_update()
+        {
+            return $@"UPDATE {Tbl.patient_prescription} SET
+                    status = @status,
+                    ws_bill_no = @ws_bill_no,
+                    canceled_reason = CASE WHEN @status = 'canceled' THEN @canceled_reason ELSE canceled_reason END,
+                    canceled_datetime = CASE WHEN @status = 'canceled' THEN GETDATE() ELSE canceled_datetime END,
+                    canceled_by = CASE WHEN @status = 'canceled' THEN @canceled_by ELSE canceled_by END,
+                    updated_datetime = GETDATE()
+                    WHERE patient_prescription_id = @patient_prescription_id
+                    AND is_active = 1";
+        }
+        #endregion
     }
     public class UploadPrescriptionsListMasterResDTO
     {

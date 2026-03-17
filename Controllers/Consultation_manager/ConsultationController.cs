@@ -188,6 +188,15 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpPost = api/Consultation/UpdatePrescriptionListMaster
+        [HttpPost("UpdatePrescriptionListMaster"),Authorize]
+        public async Task<ResponseDTO> UpdatePrescriptionListMaster([FromHeader] string Authorization,  [FromBody] UpdatePrescriptionListMasterReqDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.canceled_by = tokenClaim.id;
+            return await _consultationService.UpdatePrescriptionListMaster(obj);
+        }
+        #endregion
         #region HttpGet=api/Consultation/GetProductListForPrescription
         [HttpGet("GetProductListForPrescription")]
         public async Task<ActionResult<ResponseDTO>> GetProductListForPrescription(string filter)
