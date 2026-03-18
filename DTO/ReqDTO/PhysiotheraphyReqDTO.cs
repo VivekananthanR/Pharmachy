@@ -513,6 +513,29 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
-
+    public class PhysiotheraphyBookingV2ReqDTO
+    {
+        public long physiotheraphy_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public long physiotherapy_specialty_type_id { get; set; }   
+        //public string? doctor_name { get; set; }
+        //public string img_name { get; set; }
+        public long patient_id { get; set; }
+        public int physiotheraphy_consult_type_id { get; set; }
+        public long physiotherapy_day_time_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
+        public string booking_status { get; set; }
+        public string? payment_status { get; set; }
+        public double amount { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+        public string? payment_method { get; set; }
+        public DateTime? payment_datetime { get; set; }
+        public string? transaction_id { get; set; }
+        public long? clinic_id { get; set; }
+    }
 
 }
