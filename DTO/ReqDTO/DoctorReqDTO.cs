@@ -1380,7 +1380,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? available_id { get; set; }
         public long? physiotherapy_available_id { get; set; }
         [Required]
-        public int consult_type_id { get; set; }
+        public int? consult_type_id { get; set; }
         public long? doctors_id { get; set; }
         public long? clinic_id { get; set; }
         public long? day_time_id { get; set; }
@@ -1615,7 +1615,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
     public class DoctorLoginResDTO
     {
-        public long doctors_id { get; set; }
+        public long? doctors_id { get; set; }
         public Guid? gu_id { get; set; }
         public string doctor_name { get; set; }
         public string img_name { get; set; }
