@@ -23,8 +23,8 @@ namespace chc_pharma_API.Common
         #region Live or local
         public static bool DataOnLive()
         {
-            return false; // If its Local
-            //return true; // If its Live
+            //return false; // If its Local
+            return true; // If its Live
         }
         #endregion
 
