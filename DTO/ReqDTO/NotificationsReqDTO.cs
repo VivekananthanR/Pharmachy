@@ -51,4 +51,6 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_read { get; set; }
         public DateTime? created_date { get; set; }
     }
+
+    
 }

@@ -274,6 +274,10 @@ namespace chc_pharma_API.Common
             {
                 return "Firebase/chc-delivery-deviceTokens.json";
             }
+            else if(appName == AppName.dashboardWeb)
+            {
+                return "Firebase/chc-pharmacy-dashboard-deviceTokens.json";
+            }
 
             return "Firebase/chc-pharmacy-deviceTokens.json";
         }

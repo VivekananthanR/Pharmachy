@@ -6,7 +6,7 @@
         public int PageNumber { get; set; } 
         public int PageSize { get; set; } 
 
-        public string SortColumn { get; set; } = "Rating"; 
+        public string SortColumn { get; set; } 
         public string OrderBy { get; set; } 
 
         public string BranchName { get; set; }

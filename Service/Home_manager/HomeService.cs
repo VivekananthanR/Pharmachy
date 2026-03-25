@@ -388,7 +388,7 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-       
+
 
 
         public async Task<ResponseDTO> GlobalSearch(string searchdata)
@@ -430,7 +430,7 @@ namespace chc_pharma_API.Service.Home_manager
               AND a.label_name LIKE '%' + @label_name + '%' 
               AND a.is_active = 1;",
 
-     
+
 
                     @"SELECT DISTINCT(a.ProductCode) as id, a.ProductName as label, 'Product' as value_type,
                     (select top 1 img_name from tbl_product_img where ProductCode = a.ProductCode) as img_name,'' as routerLink,
@@ -489,7 +489,7 @@ namespace chc_pharma_API.Service.Home_manager
                 {
                     foreach (var item in data)
                     {
-                       
+
                         ProductImgReqDTO productimgObj = new ProductImgReqDTO();
                         productimgObj.ProductCode = item.ProductCode;
                         item.productImgReqDTOs = await GetProductImgList(productimgObj);
@@ -536,7 +536,7 @@ namespace chc_pharma_API.Service.Home_manager
                         }
 
                         query = RelatedProductListResDTO.related_products_select();
-                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(query, new { ProductCode = item.ProductCode}, Ecom_db)).ToList();
+                        item.RelatedProductListResDTOs = (await _dp.SelectQuery<RelatedProductListResDTO>(query, new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
 
                         foreach (var comb in item.RelatedProductListResDTOs)
                         {
@@ -646,12 +646,13 @@ namespace chc_pharma_API.Service.Home_manager
                                                 FROM {Tbl.patients}
                                                 WHERE patient_id = @patient_id";
 
-                int count = await _dp.Execute(patientCheckQuery,new { patient_id }, Ecom_db);
+                int count = await _dp.Execute(patientCheckQuery, new { patient_id }, Ecom_db);
 
                 if (count == 0)
                 {
                     return new ResponseDTO(false, "Invalid patient");
-                };
+                }
+                ;
 
                 string upsertQuery = $@"
                                         IF EXISTS (
@@ -669,17 +670,17 @@ namespace chc_pharma_API.Service.Home_manager
                                             VALUES (@patient_id, @ProductCode)
                                         END";
 
-                await _dp.Execute( upsertQuery,new { patient_id = patient_id, ProductCode = obj.ProductCode }, Ecom_db);
+                await _dp.Execute(upsertQuery, new { patient_id = patient_id, ProductCode = obj.ProductCode }, Ecom_db);
 
                 query = RecentlyViewedProductResDTO.RecentlyViewedProducts();
 
-                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>( query,  new { patient_id, ProductCode = obj.ProductCode }, Ecom_db)).ToList();
+                var items = (await _dp.SelectQuery<RecentlyViewedProductResDTO>(query, new { patient_id, ProductCode = obj.ProductCode }, Ecom_db)).ToList();
 
-               var response = new
-               {
+                var response = new
+                {
                     totalCount = items.Count,
                     items = items
-                };  
+                };
 
                 return new ResponseDTO(response);
 
@@ -711,7 +712,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 query = BuyItAgainProductResDTO.buy_it_again_select();
 
-                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>( query,  new { patient_id = patient_id }, Ecom_db)).ToList();
+                var items = (await _dp.SelectQuery<BuyItAgainProductResDTO>(query, new { patient_id = patient_id }, Ecom_db)).ToList();
 
                 var response = new
                 {
@@ -738,7 +739,7 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj == null || obj.sub_category_title_id <= 0)
                     return new ResponseDTO(false, "Invalid sub_category_title_id");
 
-                
+
                 obj.main_sub_category_id =
                     (obj.main_sub_category_id_list != null && obj.main_sub_category_id_list.Any(x => x > 0))
                         ? string.Join(",", obj.main_sub_category_id_list.Where(x => x > 0).Distinct())
@@ -765,31 +766,31 @@ namespace chc_pharma_API.Service.Home_manager
                 var finalRes = new SidebarFilterResDTO();
                 var cat = new SidebarCategoryTitleDTO { sub_category_title_id = obj.sub_category_title_id };
 
-               
+
                 query = SidebarCategoryTitleDTO.TitleTotalProducts();
                 cat.product_count = (await _dp.SelectQuery<long>(query, obj, Ecom_db)).FirstOrDefault();
 
-                
+
                 query = SidebarCategoryTitleDTO.MainCategoriesWithCount();
                 var mains = (await _dp.SelectQuery<MainCategoryFilterDTO>(query, obj, Ecom_db)).ToList();
 
-               
+
                 var selectedMainIds = obj.main_sub_category_id_list?.Where(x => x > 0).ToHashSet() ?? new HashSet<long>();
                 foreach (var main in mains)
                 {
                     main.is_selected = selectedMainIds.Contains(main.sub_category_id);
                 }
 
-                
+
                 List<SubCategoryFilterDTO> allSubs = new();
                 if (selectedMainIds.Any())
                 {
-                   
+
                     var objForAllSubs = new SidebarFilterReqDTO
                     {
                         sub_category_title_id = obj.sub_category_title_id,
                         main_sub_category_id = obj.main_sub_category_id,
-                        sub_category_id = null, 
+                        sub_category_id = null,
                         dosage_id = obj.dosage_id,
                         manufacturerName = obj.manufacturerName
                     };
@@ -797,7 +798,7 @@ namespace chc_pharma_API.Service.Home_manager
                     query = SidebarCategoryTitleDTO.SubCategoriesWithCount();
                     allSubs = (await _dp.SelectQuery<SubCategoryFilterDTO>(query, objForAllSubs, Ecom_db)).ToList();
 
-                   
+
                     var selectedSubIds = obj.sub_category_id_list?.Where(x => x > 0).ToHashSet() ?? new HashSet<long>();
                     foreach (var sub in allSubs)
                     {
@@ -805,13 +806,13 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                 }
 
-               
+
                 var subsByMain = allSubs
                     .Where(x => x.main_sub_category_id.HasValue)
                     .GroupBy(x => x.main_sub_category_id!.Value)
                     .ToDictionary(g => g.Key, g => g.ToList());
 
-               
+
                 foreach (var m in mains)
                 {
                     m.sub_categories = subsByMain.TryGetValue(m.sub_category_id, out var list)
@@ -822,11 +823,11 @@ namespace chc_pharma_API.Service.Home_manager
                 cat.main_categories = mains;
                 finalRes.category = cat;
 
-               
+
                 query = SidebarDosageDTO.DosageWithCount();
                 finalRes.dosages = (await _dp.SelectQuery<SidebarDosageDTO>(query, obj, Ecom_db)).ToList();
 
-               
+
                 query = SidebarBrandDTO.BrandsWithCount();
                 finalRes.brands = (await _dp.SelectQuery<SidebarBrandDTO>(query, obj, Ecom_db)).ToList();
 
@@ -875,7 +876,7 @@ namespace chc_pharma_API.Service.Home_manager
                     ? string.Join(",", obj.dosage_id_list.Where(x => x > 0).Distinct())
                     : null;
 
-                
+
                 obj.manufacturer_names = (obj.manufacturer_names_list?.Any(x => !string.IsNullOrWhiteSpace(x)) == true)
                     ? string.Join("|", obj.manufacturer_names_list
                         .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -1107,7 +1108,7 @@ namespace chc_pharma_API.Service.Home_manager
             try
             {
                 if (obj.ProductCode == 0)
-                {          
+                {
                     query = Add_and_Update_Product_MasterReqDTO.product_insert();
                     long newProductId = Convert.ToInt64(await _dp.ExecuteAndGetId(query, obj, Ecom_db));
 
@@ -1205,7 +1206,7 @@ namespace chc_pharma_API.Service.Home_manager
                 }
                 else
                 {
-               
+
                     query = Add_and_Update_Product_MasterReqDTO.product_update();
                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1423,13 +1424,13 @@ namespace chc_pharma_API.Service.Home_manager
                 if (string.IsNullOrWhiteSpace(productImg.img_name))
                 {
                     Console.WriteLine($"⚠️ Skipping image for ProductCode {ProductCode}: Empty or Null Base64 String");
-                    continue; 
+                    continue;
                 }
 
                 string base64String = productImg.img_name;
 
-                string mimeType = "image/jpeg"; 
-                string fileExtension = ".jpg"; 
+                string mimeType = "image/jpeg";
+                string fileExtension = ".jpg";
 
                 var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
                 if (match.Success)
@@ -1498,21 +1499,21 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-                if(obj.product_approve_status == "Product live")
+                if (obj.product_approve_status == "Product live")
                 {
                     obj.is_active = true;
                     ErrorMessage = "Product Approved";
                 }
                 else
                 {
-                    obj.is_active = false ;
-                    ErrorMessage = "Product Rejected"; 
+                    obj.is_active = false;
+                    ErrorMessage = "Product Rejected";
                 }
 
                 query = Add_and_Update_Product_Approve_MasterReqDTO.update();
                 await _dp.Execute(query, obj, Ecom_db);
 
-                return new ResponseDTO(true, ErrorMessage); 
+                return new ResponseDTO(true, ErrorMessage);
 
             }
             catch (Exception ex)
@@ -2065,5 +2066,7 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+       
     }
 }
