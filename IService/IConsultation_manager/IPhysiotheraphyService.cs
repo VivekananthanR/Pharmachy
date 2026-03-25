@@ -16,7 +16,7 @@ namespace chc_pharma_API.IService.IConsultation_manager
 
         //Task<ResponseDTO> PhysiotheraphyBookConsultation(PhysiotheraphyBookingReqDTO obj);
 
-        //Task<ResponseDTO> PhysiotheraphyBookConsultationV2(PhysiotheraphyBookingV2ReqDTO obj);   
+        Task<ResponseDTO> PhysiotheraphyBookConsultationV2(PhysiotheraphyBookingReqDTOV2 obj);   
     }
 }   
     

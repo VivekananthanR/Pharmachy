@@ -408,13 +408,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long physiotheraphy_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
-        public int consult_type_id { get; set; }
+        public long physiotherapy_specialty_type_id { get; set; }
+        public int physiotheraphy_consult_type_id { get; set; }//consult_type_id
         public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_timing { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set;  }
         public string booking_status { get; set; }
-        public string? payment_status { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
@@ -422,11 +423,95 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? address_id { get; set; }
         public long? cancelled_by { get; set; }
         public string? reason{get; set; }
+
+        public string? booking_payment_status { get; set; }
         public string? payment_method { get; set; }
         public DateTime? payment_datetime { get; set; }
+        public string? payment_detail_status { get; set; }
         public string? transaction_id { get; set; }
 
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? postal_code { get; set; }
 
+
+
+        #region Query
+        internal static string physio_booking_insert()
+        {
+            return $@" insert into {Tbl.physiotheraphy_booking}
+                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id)
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id)";
+        }
+
+        internal static string physio_booking_update()
+        {
+            return $@"update {Tbl.physiotheraphy_booking}
+                        set patient_id = @patient_id,physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id,consult_type_id=@physiotheraphy_consult_type_id,consultation_timings_id=@consultation_timings_id,booking_datetime=@booking_datetime,
+                            completed_datetime=@completed_datetime,cancel_datetime=@cancel_datetime,booking_status=@booking_status,payment_status=@booking_payment_status,amount=@amount,
+                            clinic_id=@clinic_id,address_id=@address_id,cancelled_by=@cancelled_by,reason=@reason,servicer_name=@servicer_name
+                            where physiotheraphy_bookings_id =@physiotheraphy_bookings_id and is_active=1 ";
+        }
+        #endregion
+
+
+    }
+
+    public class PhysiotheraphyBookingResDTOV2
+    {
+        public long physiotheraphy_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? physiotherapy_specialty_type_id { get; set; }
+        public string specialty_type { get; set; }
+        public string direction_link { get; set; }
+
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+
+        #region Query
+        internal static string physio_booking_trigger_message() 
+        {
+            return $@" SELECT a.patient_id,
+                    b.patient_name,
+                    b.phone_no,
+                    a.doctors_id,
+                    d.physiotherapy_specialty_type_id,
+                    d.specialty_type,
+                    a.booking_datetime,
+                    a.consultation_timings_id,
+                    g.physiotherapy_day_time_id,
+                    g.day_id,
+                    f.direction_link,
+                    b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
+
+                    FROM {Tbl.physiotheraphy_booking} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+
+                    LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS d
+                    ON a.physiotherapy_specialty_type_id = d.physiotherapy_specialty_type_id
+
+                    LEFT JOIN {Tbl.clinic_doctor} AS e
+                    ON c.doctors_id = e.doctors_id
+
+                    LEFT JOIN {Tbl.clinic_master} AS f
+                    ON e.clinic_id = f.clinic_id
+
+                    LEFT JOIN {Tbl.physiotherapy_day_time} AS g
+                    ON a.consultation_timings_id = g.consultation_timings_id
+
+                    WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+        }
+        #endregion
     }
 
     public class GetPhysiotheraphyCurrentAvailableListReqDTO    
@@ -537,29 +622,6 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
-    public class PhysiotheraphyBookingV2ReqDTO
-    {
-        public long physiotheraphy_bookings_id { get; set; }
-        public Guid gu_id { get; set; }
-        public long physiotherapy_specialty_type_id { get; set; }
-        public string specialty_type { get; set; }
-
-        public long patient_id { get; set; }
-        public int physiotheraphy_consult_type_id { get; set; }
-        public long physiotherapy_day_time_id { get; set; }
-        public TimeSpan? consultation_time { get; set; }
-        public DateTime? booking_datetime { get; set; }
-        public DateTime? completed_datetime { get; set; }
-        public DateTime? cancel_datetime { get; set; }
-        public string booking_status { get; set; }
-        public string? payment_status { get; set; }
-        public double amount { get; set; }
-        public DateTime? created_datetime { get; set; }
-        public bool is_active { get; set; }
-        public string? payment_method { get; set; }
-        public DateTime? payment_datetime { get; set; }
-        public string? transaction_id { get; set; }
-        public long? clinic_id { get; set; }
-    }
+   
 
 }
