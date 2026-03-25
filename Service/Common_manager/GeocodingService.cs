@@ -183,13 +183,16 @@ namespace chc_pharma_API.Service.Common_manager
 
                     if (!string.IsNullOrWhiteSpace(placeId))
                     {
-                        list.Add(new BranchPlaceDTO
+                        if (rating > 0)
                         {
-                            BranchName = name,
-                            PlaceId = placeId,
-                            rating = rating,
-                            user_ratings_total = user_ratings_total
-                        });
+                            list.Add(new BranchPlaceDTO
+                            {
+                                BranchName = name,
+                                PlaceId = placeId,
+                                rating = rating,
+                                user_ratings_total = user_ratings_total
+                            });
+                        }
                     }
                 }
             }
@@ -245,7 +248,7 @@ namespace chc_pharma_API.Service.Common_manager
                 var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
 
                 return new ResponseDTO(new
-                {   
+                {
                     totalreviewCount = branches.Sum(x => x.user_ratings_total),
                     average_ratings = branches.Sum(x => x.rating) / branches.Count(),
                     items = pagedData
