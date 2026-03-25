@@ -209,7 +209,6 @@ namespace chc_pharma_API.Service.Common_manager
 
                 var allReviews = new List<GoogleReviewDTO>();
 
-
                 foreach (var branch in branches)
                 {
                     var reviewResponse = await GetReviewsByPlaceId(branch.PlaceId);
@@ -217,9 +216,7 @@ namespace chc_pharma_API.Service.Common_manager
                     if (reviewResponse.Count == 0)
                         continue;
 
-                    var data = reviewResponse;
-
-                    foreach (var review in data)
+                    foreach (var review in reviewResponse)
                     {
                         review.BranchName = branch.BranchName;
                         review.PlaceId = branch.PlaceId;
@@ -229,25 +226,46 @@ namespace chc_pharma_API.Service.Common_manager
 
                 if (!string.IsNullOrWhiteSpace(obj.BranchName))
                 {
-                    allReviews = allReviews.Where(r => r.BranchName != null && r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase)).ToList();
+                    allReviews = allReviews
+                        .Where(r => r.BranchName != null &&
+                               r.BranchName.Contains(obj.BranchName,
+                               StringComparison.OrdinalIgnoreCase))
+                        .ToList();
                 }
 
                 IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
                 {
-                    "Rating" => obj.OrderBy?.ToLower() == "desc" ? allReviews.OrderByDescending(r => r.Rating) : allReviews.OrderBy(r => r.Rating),
+                    "Rating" => obj.OrderBy?.ToLower() == "desc"
+                        ? allReviews.OrderByDescending(r => r.Rating)
+                        : allReviews.OrderBy(r => r.Rating),
 
-                    "ReviewTime" => obj.OrderBy?.ToLower() == "desc" ? allReviews.OrderByDescending(r => r.ReviewTime) : allReviews.OrderBy(r => r.ReviewTime),
+                    "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
+                        ? allReviews.OrderByDescending(r => r.ReviewTime)
+                        : allReviews.OrderBy(r => r.ReviewTime),
 
-                    _ => allReviews.OrderBy(r => r.ReviewTime)
+                    _ => allReviews.OrderByDescending(r => r.ReviewTime)
                 };
 
+                var pagedData = ordered
+                    .Skip((obj.PageNumber - 1) * obj.PageSize)
+                    .Take(obj.PageSize)
+                    .ToList();
 
-                var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
+
+                var totalUsers = branches.Sum(x => x.user_ratings_total ?? 0);
+
+                var weightedRating = totalUsers == 0
+                    ? 0
+                    : branches.Sum(x =>
+                        (x.rating ?? 0) *
+                        (x.user_ratings_total ?? 0)
+                      ) / totalUsers;
+
 
                 return new ResponseDTO(new
-                {   
-                    totalreviewCount = branches.Sum(x => x.user_ratings_total),
-                    average_ratings = branches.Sum(x => x.rating) / branches.Count(),
+                {
+                    totalreviewCount = totalUsers,   
+                    average_ratings = Math.Round(weightedRating, 1),
                     items = pagedData
                 });
             }
@@ -256,7 +274,6 @@ namespace chc_pharma_API.Service.Common_manager
                 CommonFunctions.ILoging("ALL_BRANCH_REVIEWS", ex.ToString());
                 return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
             }
-
         }
 
 

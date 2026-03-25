@@ -364,7 +364,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 								on a.state_id = c.state_id
 								left join {Tbl.country} as d
 								on a.country_id = d.country_id
-                                where a.is_active=1 AND a.patient_id={patient_id};";
+                                where a.patient_id={patient_id};";
             return query;
         }
         internal static string address_select()
@@ -382,6 +382,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                                 AND a.patient_id= @patient_id 
                                 AND address_id = @address_id;";
             return query;
+        }
+
+        internal static string active_address(long patient_id,long address_id,bool is_active)
+        {
+            return $@" Update {Tbl.address}
+                        Set is_active = {(is_active ? 1 : 0)},
+                        modified_datetime = getdate()
+                        Where patient_id ={patient_id} and address_id = {address_id}";
         }
 
         #endregion

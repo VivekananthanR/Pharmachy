@@ -28,6 +28,7 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> GetState(string state_name);
         Task<ResponseDTO> AddandUpdateAddress(AddandUpdateAddressReqDTO obj);
         Task<ResponseDTO> GetAddressList(long patient_id);
+        Task<ResponseDTO> ActiveAddressList(AddandUpdateAddressReqDTO obj);
         Task<ResponseDTO> GetAddressObj(long patient_id, long address_id);
         Task<ResponseDTO> DeleteAddress(DeleteAddressReqDTO obj);
         Task<ResponseDTO> SetPrimaryAddress(DeleteAddressReqDTO obj);

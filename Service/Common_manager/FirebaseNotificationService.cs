@@ -66,6 +66,15 @@ namespace chc_pharma_API.Service.Common_manager
                     ProjectId = "chc-delivery"
                 }, "deliveryApp");
             _messagingClients["deliveryApp"] = FirebaseMessaging.GetMessaging(deliveryApp);
+
+            // Dashboard Web
+            var dashboardWeb = FirebaseApp.GetInstance("dashboardWeb") ??
+                FirebaseApp.Create(new AppOptions
+                {
+                    Credential = GoogleCredential.FromFile("Firebase/chc-pharmacy-dashboard-firebase-adminsdk.json"),
+                    ProjectId = "chc-pharmacy-dashboard"
+                }, "dashboardWeb");
+            _messagingClients["dashboardWeb"] = FirebaseMessaging.GetMessaging(dashboardWeb);
         }
 
 

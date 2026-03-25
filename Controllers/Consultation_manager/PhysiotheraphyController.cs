@@ -97,15 +97,15 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         //#endregion
 
 
-        #region HttpPost = api/Physiotheraphy/PhysiotheraphyBookConsultationV2
+        //#region HttpPost = api/Physiotheraphy/PhysiotheraphyBookConsultationV2
 
-        [HttpPost("PhysiotheraphyBookConsultationV2"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> PhysiotheraphyBookConsultationV2([FromHeader] string Authorization,[FromBody] PhysiotheraphyBookingV2ReqDTO obj)
-        {
-            TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.patient_id = claimResult.id;
-            return await _physiotheraphyService.PhysiotheraphyBookConsultationV2(obj);
-        }
-        #endregion
+        //[HttpPost("PhysiotheraphyBookConsultationV2"), Authorize]
+        //public async Task<ActionResult<ResponseDTO>> PhysiotheraphyBookConsultationV2([FromHeader] string Authorization,[FromBody] PhysiotheraphyBookingV2ReqDTO obj)
+        //{
+        //    TokenClaim claimResult = Validation.ClaimValues(Authorization);
+        //    obj.patient_id = claimResult.id;
+        //    return await _physiotheraphyService.PhysiotheraphyBookConsultationV2(obj);
+        //}
+        //#endregion
     }
 }
