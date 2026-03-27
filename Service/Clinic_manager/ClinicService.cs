@@ -438,6 +438,9 @@ namespace chc_pharma_API.Service.Clinic_manager
             try
             {
                 if (obj == null) return new ResponseDTO(false, "Invalid Request");
+                if (string.IsNullOrEmpty(obj.label_name)) return new ResponseDTO(false, "Lable Name is Required");
+                if (string.IsNullOrEmpty(obj.router_link)) return new ResponseDTO(false, "Router Link is Required");
+                if (string.IsNullOrEmpty(obj.permissions_category)) return new ResponseDTO(false, "permissions_category is Required");
                 if(obj.category_id == 0 )
                 {
                     obj.main_category_id = (obj.main_category_id == null || obj.main_category_id == 0) ? null : obj.main_category_id;

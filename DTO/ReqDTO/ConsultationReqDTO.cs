@@ -371,6 +371,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? img_name { get; set; }
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
+        public long physiotherapy_specialty_type_id { get; set; }   
         public long consultation_timings_id { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public DateTime? booking_datetime { get; set; }
@@ -509,6 +510,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 a.patient_id,
                 a.consult_type_id,
                 a.consultation_timings_id,
+                a.physiotherapy_specialty_type_id,
                 d.consultation_time,
                 a.booking_datetime,
                 a.completed_datetime,

@@ -107,5 +107,36 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _physiotheraphyService.PhysiotheraphyBookConsultationV2(obj);
         }
         #endregion
+
+
+        #region HttpPost = api/Physiotherapy/BookingDetailesMaster
+        [HttpPost("BookingDetailesMaster"), Authorize]
+        public async Task<ResponseDTO> BookingDetailesMaster([FromHeader] string Authorization,BookingDetailesMasterReqDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.patient_id = tokenClaim.id;
+            return await _physiotheraphyService.BookingDetailesMaster(obj);
+        }
+        #endregion
+
+
+        #region HttpGet =api/Physiotheraphy/GetBookingDetailesMaster?physiotheraphy_bookings_id=
+        [HttpGet("GetBookingDetailesMaster"),Authorize]
+        public async Task<ResponseDTO> GetBookingDetailesMaster(long physiotheraphy_bookings_id)
+        {
+            return await _physiotheraphyService.GetBookingDetailesMaster(physiotheraphy_bookings_id);
+        }
+        #endregion
+
+        #region HttpPost = api/Physiotheraphy/UpdateBookingDetailesMaster
+        [HttpPost("UpdateBookingDetailesMaster"),Authorize]
+        public async Task<ResponseDTO> UpdateBookingDetailesMaster([FromHeader] string Authorization, BookingDetailesMasterReqDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.patient_id = tokenClaim.id;
+            obj.cancelled_by_id = tokenClaim.id;
+            return await _physiotheraphyService.UpdateBookingDetailesMaster(obj);
+        }
+        #endregion
     }
 }

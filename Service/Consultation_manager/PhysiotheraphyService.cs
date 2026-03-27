@@ -656,6 +656,8 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.consultation_timings_id <= 0)
                     return new ResponseDTO(false, "consultation_timings_id is required.");
 
+                if (obj.physiotherapy_specialty_type_id == 0) return new ResponseDTO(false, "physiotherapy_specialty_type_id is required ");
+
                 if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime)) 
                     obj.booking_datetime = DateTime.Now;
 
@@ -812,5 +814,81 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+
+        public async Task<ResponseDTO> BookingDetailesMaster(BookingDetailesMasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = BookingDetailesMasterReqDTO.bookingDetailsMasterSelect(obj);
+                var (totalCount,data) = await _dp.SelectQueryWithCount<long, BookingDetailesMasterReqDTO>(query, obj, Ecom_db);
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data    
+                };
+                return new ResponseDTO( response);
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging(obj,ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetBookingDetailesMaster(long physiotheraphy_bookings_id)
+        {
+
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = BookingDetailesMasterReqDTO.GetbookingDetailsMasterSelect();
+                var result = await _dp.SelectQuery<BookingDetailesMasterReqDTO>(query, new { physiotheraphy_bookings_id = physiotheraphy_bookings_id }, Ecom_db);
+                return new ResponseDTO(result);
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+
+        }
+
+        public async Task<ResponseDTO> UpdateBookingDetailesMaster(BookingDetailesMasterReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid Request");
+
+                if (string.IsNullOrEmpty(obj.booking_status))
+                    return new ResponseDTO(false, "Booking status is required");
+
+                if (obj.booking_status.ToLower() == "assigned")
+                {
+                    if (string.IsNullOrEmpty(obj.servicer_name))
+                        return new ResponseDTO(false, "Assigned Servicer Name Must Declare");
+                }
+                query = BookingDetailesMasterReqDTO.UpdateBookingDetailesMaster();
+                await _dp.Execute(query, obj, Ecom_db);
+                return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
     }
 }
