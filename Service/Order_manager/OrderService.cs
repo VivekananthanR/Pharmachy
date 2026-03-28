@@ -949,7 +949,7 @@ namespace chc_pharma_API.Service.Order_manager
                             discountQuery,
                             new { amount = item.total_Amount, discount_type = discount_type, departmentName = item.DepartmentName }, Ecom_db)).FirstOrDefault();
 
-                        resObj.discount_price += discountPercentage > 0 ? Math.Round((item.total_Amount * discountPercentage) / 100, 2) : 0;
+                        resObj.discount_price += discountPercentage > 0 ? Math.Floor((item.total_Amount * discountPercentage) / 100) : 0;
                     }
                 }
 
@@ -974,7 +974,7 @@ namespace chc_pharma_API.Service.Order_manager
                 }
 
                 // Calculate final totals
-                resObj.sub_total = Math.Round(resObj.total - resObj.discount_price + resObj.delivery_charges - resObj.chc_coins, 2);
+                resObj.sub_total = Math.Round(resObj.total + resObj.delivery_charges - resObj.chc_coins, 2);
 
                 if (obj.km_in_distance > 10)
                 {
