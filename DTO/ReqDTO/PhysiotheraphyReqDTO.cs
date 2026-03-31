@@ -411,7 +411,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long patient_id { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public int physiotheraphy_consult_type_id { get; set; }//consult_type_id
-        public long consultation_timings_id { get; set; }
+        public long? consultation_timings_id { get; set; }
         public TimeSpan? consultation_timing { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
@@ -467,7 +467,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string patient_name { get; set; }
         public string phone_no { get; set; }
         public DateTime? booking_datetime { get; set; }
-        public long consultation_timings_id { get; set; }
+        public long? consultation_timings_id { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public long? physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }

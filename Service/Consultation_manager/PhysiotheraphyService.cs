@@ -640,8 +640,8 @@ namespace chc_pharma_API.Service.Consultation_manager
                 DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 int changed = 0;
 
-                if (obj.physiotheraphy_consult_type_id != 3 && obj.physiotheraphy_consult_type_id != 4 )
-                    return new ResponseDTO(false, "consult_type_id must be 3 (Home) or 4 (Physio Clinic).");
+                if (obj.physiotheraphy_consult_type_id != 3 && obj.physiotheraphy_consult_type_id != 4 && obj.physiotheraphy_consult_type_id != 5)
+                    return new ResponseDTO(false, "consult_type_id must be 3 (Home) or 4 (Physio Clinic) or 5 (Physio_online).");
 
                 if(obj.physiotheraphy_consult_type_id == 3)
                 {
@@ -653,8 +653,11 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.physiotheraphy_consult_type_id == 4 && (!obj.clinic_id.HasValue || obj.clinic_id <= 0))
                     return new ResponseDTO(false, " clinic_id is required for Physio Clinic.");
 
-                if (obj.consultation_timings_id <= 0)
-                    return new ResponseDTO(false, "consultation_timings_id is required.");
+                if (obj.physiotheraphy_consult_type_id == 5 && (!obj.booking_datetime.HasValue))
+                    return new ResponseDTO(false, "Online Booking Date Is Required");
+
+                //if (obj.consultation_timings_id <= 0)
+                //    return new ResponseDTO(false, "consultation_timings_id is required.");
 
                 if (obj.physiotherapy_specialty_type_id == 0) return new ResponseDTO(false, "physiotherapy_specialty_type_id is required ");
 
@@ -717,17 +720,18 @@ namespace chc_pharma_API.Service.Consultation_manager
                         {
                             await Task.Delay(1000);
 
-                            if (obj.physiotheraphy_consult_type_id == 3)
+                            if (obj.physiotheraphy_consult_type_id == 3) //home
                             {
                                 if (res.phone_no != null && res.phone_no != "")
                                 {
-                                    ChcOnlineAppointmentsPatientReqDTO oap = new ChcOnlineAppointmentsPatientReqDTO();
+                                    ChcHomeVisitAppointmentsPatientReqDTO oap = new ChcHomeVisitAppointmentsPatientReqDTO();
                                     oap.phone_no = res.phone_no;
                                     oap.patient_name = res.patient_name;
                                     oap.specility_type = res.specialty_type;
                                     oap.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
                                     oap.booking_time = DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture);
-                                    await _qikberrychatService.Chc_Online_Appointments_Patient(oap);
+
+                                    await _qikberrychatService.Chc_HomeVisit_Appointments_Patient(oap);
 
                                     if (res.gu_id != null)
                                     {
@@ -738,14 +742,15 @@ namespace chc_pharma_API.Service.Consultation_manager
                                                     {
                                                         { "Booking Date", oap.booking_date },
                                                         { "Booking Time", oap.booking_time },
-                                                        { "Specility Type", res.specialty_type }
+                                                        { "Specility Type", res.specialty_type },
+                                                        { "Mode", "Home" },
                                                     };
                                         notify.DeviceToken = res.gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }
                                 }
                             }
-                            else if (obj.physiotheraphy_consult_type_id == 4)
+                            else if (obj.physiotheraphy_consult_type_id == 4) //clinic
                             {
                                 if (res.phone_no != null && res.phone_no != "")
                                 {
@@ -772,6 +777,38 @@ namespace chc_pharma_API.Service.Consultation_manager
                                                         { "Mode", "Clinic" },
                                                         { "Clinic Location", res.direction_link }
                                                     };
+                                        notify.DeviceToken = res.gu_id.ToString();
+                                        await _firebaseService.SendToDevice(notify);
+                                    }
+                                }
+                            }
+                            else if(obj.physiotheraphy_consult_type_id ==5) //online
+                            {
+                                if(res.phone_no != null && res.phone_no !="" )
+                                {
+                                    ChcOnlineAppointmentsPatientReqDTO phy_online =new  ChcOnlineAppointmentsPatientReqDTO();
+                                    phy_online.phone_no = res.phone_no;
+                                    phy_online.patient_name = res.patient_name;
+                                    phy_online.specility_type = res.specialty_type;
+                                    phy_online.booking_date = res.booking_datetime != null ? res.booking_datetime.Value.ToString("dd-MM-yyyy") : null;
+                                    phy_online.booking_time = DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture);
+                                    //phy_online.google_location = res.direction_link;
+
+                                    await _qikberrychatService.Chc_Online_Appointments_Patient(phy_online);
+
+                                    if (res.gu_id != null)
+                                    {
+                                        notify.Title = "📅 Appointment Booked - See You Soon!";
+                                        notify.Body = $"📅 Vanakkam! Your CHC Pharmacy Online appointment is confirmed for {phy_online.booking_date} at {phy_online.booking_time} 🏥. All details are available in your CHC Pharmacy App! 📱✨";
+                                        notify.appName = AppName.pharmacyApp;
+                                        notify.Data = new Dictionary<string, string>
+                                        {
+                                            { "Booking Date", phy_online.booking_date },
+                                            { "Booking Time", phy_online.booking_time },
+                                            { "Specility Type", res.specialty_type },
+                                            { "Mode", "Online" }
+                                            //{ "Clinic Location", res.direction_link }
+                                        };
                                         notify.DeviceToken = res.gu_id.ToString();
                                         await _firebaseService.SendToDevice(notify);
                                     }

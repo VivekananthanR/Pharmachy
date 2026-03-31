@@ -254,29 +254,32 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string lab_package_select_list()
         {
             return $@"SELECT 
-                    a.lab_package_mast_id,
-                    a.lab_package_name,
-                    a.mrp,
-                    a.discount_mrp,
-                    a.is_active,
-                    STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), '|') AS lab_test_ids_str,
-                    STRING_AGG(b.lab_test_name, '|') AS lab_test_names_str
-                  FROM {Tbl.lab_package_mast} a
-                  LEFT JOIN {Tbl.lab_package_test_trans} t
-                    ON t.lab_package_mast_id = a.lab_package_mast_id
-                  LEFT JOIN {Tbl.lab_test_mast} b
-                    ON b.lab_test_mast_id = t.lab_test_mast_id
-                  WHERE (NULLIF(@lab_package_name,'') IS NULL 
-                         OR a.lab_package_name LIKE '%' + @lab_package_name + '%')
-                    AND a.is_active = 1
-                    AND a.deleted_datetime IS NULL
-                  GROUP BY 
-                    a.lab_package_mast_id,
-                    a.lab_package_name,
-                    a.mrp,
-                    a.discount_mrp,
-                    a.is_active
-                  ORDER BY a.lab_package_mast_id ASC;";
+            a.lab_package_mast_id,
+            a.lab_package_name,
+            a.mrp,
+            a.discount_mrp,
+            a.is_active,    
+            MIN(img.img_file) AS lab_package_img,  
+            STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), '|') AS lab_test_ids_str,
+            STRING_AGG(b.lab_test_name, '|') AS lab_test_names_str
+          FROM {Tbl.lab_package_mast} a
+          LEFT JOIN {Tbl.lab_package_test_trans} t
+            ON t.lab_package_mast_id = a.lab_package_mast_id
+          LEFT JOIN {Tbl.lab_test_mast} b
+            ON b.lab_test_mast_id = t.lab_test_mast_id
+          LEFT JOIN {Tbl.lab_package_img} AS img
+            ON img.lab_package_mast_id = a.lab_package_mast_id
+          WHERE (NULLIF(@lab_package_name,'') IS NULL 
+                 OR a.lab_package_name LIKE '%' + @lab_package_name + '%')
+            AND a.is_active = 1
+            AND a.deleted_datetime IS NULL
+          GROUP BY 
+            a.lab_package_mast_id,
+            a.lab_package_name,
+            a.mrp,
+            a.discount_mrp,
+            a.is_active
+          ORDER BY a.lab_package_mast_id ASC;";
         }
         internal static string lab_package_calculate_mrp()
         {
@@ -430,6 +433,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string lab_package_name { get; set; }
         public decimal mrp { get; set; }
         public decimal discount_mrp { get; set; }
+        public string lab_package_img { get; set; }
         public bool is_active { get; set; }
         public string lab_test_ids_str { get; set; }
         public string lab_test_names_str { get; set; }
