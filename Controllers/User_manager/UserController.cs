@@ -202,14 +202,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-        #region HttpPost = api/User/ActiveAddressList
-        [HttpPost("ActiveAddressList")]
-        public async Task<ResponseDTO> ActiveAddressList (AddandUpdateAddressReqDTO obj)
-        {
-            return await _userService.ActiveAddressList(obj);
-        }
-
-        #endregion
 
         #region HttpGet=api/User/GetAddressObj?address_id=
         [HttpGet("GetAddressObj"), Authorize]

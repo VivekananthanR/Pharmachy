@@ -235,43 +235,28 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string TitleTotalProducts()
         {
             return $@"
-                SELECT SUM(category_count) AS product_count
-                FROM (
-                    SELECT main.sub_category_id, COUNT(DISTINCT p.ProductCode) AS category_count
-                    FROM {Tbl.sub_category} main
-                    INNER JOIN (
-                        -- Products mapped DIRECTLY to a main category
-                        SELECT psc.ProductCode, psc.sub_category_id AS main_id
-                        FROM {Tbl.product_sub_category} psc
-                        INNER JOIN {Tbl.sub_category} m
-                            ON m.sub_category_id = psc.sub_category_id
-                           AND m.main_sub_category_id IS NULL
-                           AND m.is_active = 1
-                        WHERE psc.is_active = 1
-
-                        UNION ALL
-
-                        -- Products mapped via CHILD category (roll up to main)
-                        SELECT psc.ProductCode, child.main_sub_category_id AS main_id
-                        FROM {Tbl.product_sub_category} psc
-                        INNER JOIN {Tbl.sub_category} child
-                            ON child.sub_category_id = psc.sub_category_id
-                           AND child.is_active = 1
-                           AND child.main_sub_category_id IS NOT NULL
-                        WHERE psc.is_active = 1
-                    ) combined ON combined.main_id = main.sub_category_id
-                    INNER JOIN {Tbl.product} p
-                        ON p.ProductCode = combined.ProductCode
-                       AND p.is_active = 1
-                    WHERE main.is_active = 1
-                      AND main.main_sub_category_id IS NULL
-                      AND main.sub_category_title_id = @sub_category_title_id
-                      AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
-                      AND (@max_price IS NULL OR p.SalesPrice <= @max_price)
-                    GROUP BY main.sub_category_id
-                ) AS per_category;";
+                SELECT ISNULL(COUNT(DISTINCT p.ProductCode), 0) AS product_count
+                FROM {Tbl.product_sub_category} psc
+                INNER JOIN {Tbl.sub_category} s
+                    ON s.sub_category_id = psc.sub_category_id
+                   AND s.is_active = 1
+                INNER JOIN {Tbl.product} p
+                    ON p.ProductCode = psc.ProductCode
+                   AND p.is_active = 1
+                WHERE psc.is_active = 1
+                  AND (
+                      s.sub_category_title_id = @sub_category_title_id
+                      OR s.main_sub_category_id IN (
+                          SELECT sub_category_id 
+                          FROM {Tbl.sub_category} 
+                          WHERE sub_category_title_id = @sub_category_title_id
+                            AND main_sub_category_id IS NULL
+                            AND is_active = 1
+                      )
+                  )
+                  AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
+                  AND (@max_price IS NULL OR p.SalesPrice <= @max_price);";
         }
-
 
         // Main Categories with Count - Affected by sub_category, dosage, manufacturer filters
         internal static string MainCategoriesWithCount()

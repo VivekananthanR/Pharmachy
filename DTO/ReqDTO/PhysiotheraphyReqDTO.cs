@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using DocumentFormat.OpenXml.Drawing;
 using FirebaseAdmin.Messaging;
 using System.Numerics;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -408,13 +409,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long physiotheraphy_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
-        public int consult_type_id { get; set; }
-        public long consultation_timings_id { get; set; }
+        public long physiotherapy_specialty_type_id { get; set; }
+        public int physiotheraphy_consult_type_id { get; set; }//consult_type_id
+        public long? consultation_timings_id { get; set; }
+        public TimeSpan? consultation_timing { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set;  }
         public string booking_status { get; set; }
-        public string? payment_status { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
@@ -422,11 +424,95 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? address_id { get; set; }
         public long? cancelled_by { get; set; }
         public string? reason{get; set; }
+
+        public string? booking_payment_status { get; set; }
         public string? payment_method { get; set; }
         public DateTime? payment_datetime { get; set; }
+        public string? payment_detail_status { get; set; }
         public string? transaction_id { get; set; }
 
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? postal_code { get; set; }
 
+
+
+        #region Query
+        internal static string physio_booking_insert()
+        {
+            return $@" insert into {Tbl.physiotheraphy_booking}
+                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id)
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id)";
+        }
+
+        internal static string physio_booking_update()
+        {
+            return $@"update {Tbl.physiotheraphy_booking}
+                        set patient_id = @patient_id,physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id,consult_type_id=@physiotheraphy_consult_type_id,consultation_timings_id=@consultation_timings_id,booking_datetime=@booking_datetime,
+                            completed_datetime=@completed_datetime,cancel_datetime=@cancel_datetime,booking_status=@booking_status,payment_status=@booking_payment_status,amount=@amount,
+                            clinic_id=@clinic_id,address_id=@address_id,cancelled_by=@cancelled_by,reason=@reason,servicer_name=@servicer_name
+                            where physiotheraphy_bookings_id =@physiotheraphy_bookings_id and is_active=1 ";
+        }
+        #endregion
+
+
+    }
+
+    public class PhysiotheraphyBookingResDTOV2
+    {
+        public long physiotheraphy_bookings_id { get; set; }
+        public Guid gu_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no { get; set; }
+        public DateTime? booking_datetime { get; set; }
+        public long? consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
+        public long? physiotherapy_specialty_type_id { get; set; }
+        public string specialty_type { get; set; }
+        public string direction_link { get; set; }
+
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+
+        #region Query
+        internal static string physio_booking_trigger_message() 
+        {
+            return $@" SELECT a.patient_id,
+                    b.patient_name,
+                    b.phone_no,
+                    a.doctors_id,
+                    d.physiotherapy_specialty_type_id,
+                    d.specialty_type,
+                    a.booking_datetime,
+                    a.consultation_timings_id,
+                    g.physiotherapy_day_time_id,
+                    g.day_id,
+                    f.direction_link,
+                    b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
+
+                    FROM {Tbl.physiotheraphy_booking} AS a
+                    LEFT JOIN {Tbl.patients} AS b
+                    ON a.patient_id = b.patient_id
+
+                    LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS d
+                    ON a.physiotherapy_specialty_type_id = d.physiotherapy_specialty_type_id
+
+                    LEFT JOIN {Tbl.clinic_doctor} AS e
+                    ON c.doctors_id = e.doctors_id
+
+                    LEFT JOIN {Tbl.clinic_master} AS f
+                    ON e.clinic_id = f.clinic_id
+
+                    LEFT JOIN {Tbl.physiotherapy_day_time} AS g
+                    ON a.consultation_timings_id = g.consultation_timings_id
+
+                    WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+        }
+        #endregion
     }
 
     public class GetPhysiotheraphyCurrentAvailableListReqDTO    
@@ -537,29 +623,138 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
-    public class PhysiotheraphyBookingV2ReqDTO
+    public class BookingDetailesMasterReqDTO
     {
         public long physiotheraphy_bookings_id { get; set; }
-        public Guid gu_id { get; set; }
+        public long? patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string phone_no   { get; set; }
+        public long consult_type_id { get; set; }
+        public long? clinic_id { get; set; }
+        public long? address_id { get; set; }
+        public string address_name { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string state_name { get; set; }
+        public string postal_code { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
-
-        public long patient_id { get; set; }
-        public int physiotheraphy_consult_type_id { get; set; }
-        public long physiotherapy_day_time_id { get; set; }
-        public TimeSpan? consultation_time { get; set; }
-        public DateTime? booking_datetime { get; set; }
-        public DateTime? completed_datetime { get; set; }
-        public DateTime? cancel_datetime { get; set; }
-        public string booking_status { get; set; }
-        public string? payment_status { get; set; }
+        public string cancelled_by { get; set; }   
+        public long cancelled_by_id { get; set; }       
+        public string reason { get; set; } 
+        public string servicer_name { get; set; }  
+        public DateTime? from_date { get; set; }
+        public DateTime? to_date { get; set; }
+        public DateTime? booking_datetime { get; set; } 
+        public DateTime? assigned_datetime { get; set; } 
+        public DateTime? completed_datetime { get; set; } 
+        public DateTime? cancel_datetime { get; set; } 
+        public string booking_status { get; set; }//all,assigned,booking,cancelled,completed
+        public string payment_status { get; set; }//pending,completed,cancelled
         public double amount { get; set; }
-        public DateTime? created_datetime { get; set; }
-        public bool is_active { get; set; }
-        public string? payment_method { get; set; }
-        public DateTime? payment_datetime { get; set; }
-        public string? transaction_id { get; set; }
-        public long? clinic_id { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+        public string sortColumn { get; set; }
+        public string orderBy { get; set; }
+
+        #region Query
+        internal static string bookingDetailsMasterSelect(BookingDetailesMasterReqDTO obj)
+        {
+
+            string conditon = $@" a.is_active = 1
+                                and (@physiotheraphy_bookings_id = 0 or a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id)
+                                and (@patient_name is null or @patient_name = '' or c.patient_name like '%' + @patient_name + '%')
+                                and (@from_date is null or @to_date  is null or
+                                    (booking_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))
+                                and (@booking_status = 'all' or booking_status = @booking_status)
+                                and(@clinic_id = 0 or a.clinic_id = @clinic_id)
+                                and(@consult_type_id = 0 or a.consult_type_id = @consult_type_id)";
+
+            return $@" select count(1) as totalRecord
+                        from {Tbl.physiotheraphy_booking} as a
+                              left join {Tbl.consult_type} as b
+                                on a.consult_type_id = b.consult_type_id
+                              left join {Tbl.patients} as c
+                                on a.patient_id = c.patient_id
+                              left join {Tbl.clinic_master} as d
+                                on a.clinic_id = d.clinic_id
+                        where {conditon};
+
+
+                    select a.physiotheraphy_bookings_id,a.patient_id,a.consult_type_id,a.booking_status,a.booking_datetime,
+                            a.payment_status,a.clinic_id,a.amount,c.patient_name,c.phone_no,d.area_name,c.patient_name,c.phone_no
+
+                             from {Tbl.physiotheraphy_booking} as a
+                              left join {Tbl.consult_type} as b
+                                on a.consult_type_id = b.consult_type_id
+                              left join {Tbl.patients} as c
+                                on a.patient_id = c.patient_id
+                              left join {Tbl.clinic_master} as d
+                                on a.clinic_id = d.clinic_id
+                             where {conditon}
+                            ORDER BY {obj.sortColumn} {obj.orderBy}
+                            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        internal static string GetbookingDetailsMasterSelect()
+        {
+            return $@"select a.physiotheraphy_bookings_id,a.booking_datetime,a.assigned_datetime,a.completed_datetime,a.patient_id,c.patient_name,c.phone_no,
+                             a.cancel_datetime,a.physiotherapy_specialty_type_id,e.specialty_type,a.address_id,
+                             a.amount,a.servicer_name,a.booking_status,a.payment_status,a.reason,
+                             COALESCE(f.address_name, d.clinic_name) AS address_name,
+                             COALESCE(f.house_no_and_name, d.house_no_and_name) AS house_no_and_name,
+                             COALESCE(f.street_name, d.street_name) AS street_name,
+                             COALESCE(f.area_name, d.area_name) AS area_name,
+                             COALESCE(f.city, d.city) AS city,
+                             COALESCE(f.postal_code, d.postal_code) AS postal_code   
+
+                             from {Tbl.physiotheraphy_booking}  a
+                             left join {Tbl.consult_type}  b
+                             on a.consult_type_id = b.consult_type_id
+                             left join {Tbl.patients}  c
+                             on a.patient_id = c.patient_id
+                             left join {Tbl.clinic_master}  d
+                             on a.clinic_id = d.clinic_id
+                             left join {Tbl.physiotherapy_specialty_type_mast} e
+                             on e.physiotherapy_specialty_type_id = a.physiotherapy_specialty_type_id
+                             left join {Tbl.address} f
+                             on f.address_id = a.address_id
+                             where a.is_active = 1 and a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
+        }
+
+        internal static string UpdateBookingDetailesMaster()
+        {
+            return $@"UPDATE {Tbl.physiotheraphy_booking}
+                     SET booking_status = @booking_status,
+                      payment_status = @payment_status,
+                      servicer_name = CASE 
+                                         WHEN @booking_status = 'assigned' THEN @servicer_name
+                                         ELSE servicer_name
+                                      END,
+                      reason = @reason,
+                      assigned_datetime = CASE 
+                                             WHEN @booking_status = 'assigned' THEN GETDATE()
+                                             ELSE assigned_datetime
+                                          END,
+                      completed_datetime = CASE 
+                                              WHEN @booking_status = 'completed' THEN GETDATE()
+                                              ELSE completed_datetime
+                                           END,
+                      cancel_datetime = CASE 
+                                           WHEN @booking_status = 'cancelled' THEN GETDATE()
+                                           ELSE cancel_datetime
+                                        END
+                  WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id 
+                  AND is_active = 1";
+        }
+
+        #endregion
     }
+
+
+
 
 }

@@ -709,33 +709,7 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        public async Task<ResponseDTO> ActiveAddressList(AddandUpdateAddressReqDTO obj)
-        {
-            ErrorMessage = string.Empty;
-            string query = string.Empty;
-            try
-            {
-                if (obj.patient_id == 0) return new ResponseDTO(false, "Invalid Patient Id");
-                if (obj.address_id == 0) return new ResponseDTO(false, "Invalid Address Id");
-
-                query = AddandUpdateAddressReqDTO.active_address(obj.patient_id, obj.address_id, obj.is_active);
-                var result = await _dp.Execute(query, obj,Ecom_db);
-
-                if(result > 0 )
-                {
-                    string status = obj.is_active ? "active" : "inactive";
-                    return new ResponseDTO(true, $"Address marked as {status} successfully");
-                }
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging(obj, ex.ToString());
-                ErrorMessage = ResponseMessage.Please_Try_Again;
-            }
-            return new ResponseDTO(false, ErrorMessage);    
-        }
-
+      
         public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
         {
             ErrorMessage = string.Empty;
