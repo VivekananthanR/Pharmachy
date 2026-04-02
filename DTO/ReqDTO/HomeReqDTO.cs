@@ -235,28 +235,37 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string TitleTotalProducts()
         {
             return $@"
-                SELECT ISNULL(COUNT(DISTINCT p.ProductCode), 0) AS product_count
-                FROM {Tbl.product_sub_category} psc
-                INNER JOIN {Tbl.sub_category} s
-                    ON s.sub_category_id = psc.sub_category_id
-                   AND s.is_active = 1
-                INNER JOIN {Tbl.product} p
-                    ON p.ProductCode = psc.ProductCode
-                   AND p.is_active = 1
-                WHERE psc.is_active = 1
-                  AND (
-                      s.sub_category_title_id = @sub_category_title_id
-                      OR s.main_sub_category_id IN (
-                          SELECT sub_category_id 
-                          FROM {Tbl.sub_category} 
-                          WHERE sub_category_title_id = @sub_category_title_id
-                            AND main_sub_category_id IS NULL
-                            AND is_active = 1
+                    SELECT ISNULL(COUNT(DISTINCT p.ProductCode), 0) AS product_count
+                    FROM {Tbl.product} p
+
+                    INNER JOIN {Tbl.product_sub_category} psc
+                        ON p.ProductCode = psc.ProductCode
+                       AND psc.is_active = 1
+
+                    INNER JOIN {Tbl.sub_category} s
+                        ON s.sub_category_id = psc.sub_category_id
+                       AND s.is_active = 1
+
+                    WHERE p.is_active = 1
+                      AND p.product_approve_status = 'Product Live'
+                      AND EXISTS (
+                            SELECT 1 
+                            FROM {Tbl.product_img} img
+                            WHERE img.ProductCode = p.ProductCode
                       )
-                  )
-                  AND (@min_price IS NULL OR p.SalesPrice >= @min_price)
-                  AND (@max_price IS NULL OR p.SalesPrice <= @max_price);";
+                      AND (
+                            s.sub_category_title_id = @sub_category_title_id
+
+                            OR s.main_sub_category_id IN (
+                                SELECT sc.sub_category_id
+                                FROM {Tbl.sub_category} sc
+                                WHERE sc.sub_category_title_id = @sub_category_title_id
+                                  AND sc.main_sub_category_id IS NULL
+                                  AND sc.is_active = 1
+                            )
+                      );";
         }
+        
 
         // Main Categories with Count - Affected by sub_category, dosage, manufacturer filters
         internal static string MainCategoriesWithCount()
@@ -1082,7 +1091,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
             string query = $@"SELECT COUNT(DISTINCT a.ProductCode) AS totalRecord
                                     FROM {Tbl.product} AS a
-                                    LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
+                                    LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode and b.is_active = 1
                                     LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
                                     LEFT JOIN {Tbl.uom} AS d on a.uom_id = d.uom_id
                                     LEFT JOIN {Tbl.sale_unit} AS e ON a.sale_unit_id = e.sale_unit_id
