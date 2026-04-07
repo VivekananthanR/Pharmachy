@@ -702,7 +702,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string GetbookingDetailsMasterSelect()
         {
             return $@"select a.physiotheraphy_bookings_id,a.booking_datetime,a.assigned_datetime,a.completed_datetime,a.patient_id,c.patient_name,c.phone_no,
-                             a.cancel_datetime,a.physiotherapy_specialty_type_id,e.specialty_type,a.address_id,
+                             a.cancel_datetime,a.physiotherapy_specialty_type_id,e.specialty_type,a.address_id,a.consult_type_id,
                              a.amount,a.servicer_name,a.booking_status,a.payment_status,a.reason,
                              COALESCE(f.address_name, d.clinic_name) AS address_name,
                              COALESCE(f.house_no_and_name, d.house_no_and_name) AS house_no_and_name,
