@@ -33,6 +33,10 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public IFormFile? img_name { get; set; }
 
+        public decimal? home_fee { get; set; }
+        public decimal? clinic_fee { get; set; }
+        public decimal? online_fee { get; set; }
+
 
         #region  Query  
 
@@ -94,29 +98,67 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
 
-        internal static string tbl_physiotherapy_specialty_mast_select(string specialty_type)
+        internal static string tbl_physiotherapy_specialty_mast_select()
         {
-            string query = $@"SELECT 
-                            physiotherapy_specialty_type_id,
-                            gu_id,
-                            specialty_type,
-                            img_name,
-                            priority,
-                            is_active
-                        FROM {Tbl.physiotherapy_specialty_type_mast}
-                        WHERE is_active = 1";
-
-            if (!string.IsNullOrWhiteSpace(specialty_type))
-            {
-                query += $" AND specialty_type LIKE '%{specialty_type}%'";
-            }
-
-            query += " ORDER BY priority ASC;";
-
-            return query;
+            return $@"SELECT 
+                physiotherapy_specialty_type_id,
+                gu_id,
+                specialty_type,
+                img_name,
+                priority,
+                is_active
+            FROM {Tbl.physiotherapy_specialty_type_mast}
+            WHERE is_active = 1
+            AND (@specialty_type IS NULL OR specialty_type LIKE '%' + @specialty_type + '%')
+            ORDER BY priority ASC;";
+        }
+        public static string tbl_physiotherapy_specialty_type_trans_insert()
+        {
+            return @"
+        INSERT INTO tbl_physiotherapy_specialty_type_trans
+        (
+            physiotherapy_specialty_type_id,
+            home_fee,
+            clinic_fee,
+            online_fee
+        )
+        VALUES
+        (
+            @physiotherapy_specialty_type_id,
+            @home_fee,
+            @clinic_fee,
+            @online_fee
+        );";
+        }
+        public static string tbl_physiotherapy_specialty_type_trans_update()
+        {
+            return @"
+        UPDATE tbl_physiotherapy_specialty_type_trans
+        SET
+            home_fee = @home_fee,
+            clinic_fee = @clinic_fee,
+            online_fee = @online_fee
+        WHERE physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id";
         }
 
+        public static string tbl_physiotherapy_specialty_with_fee_select()  
+        {
+            return $@"
+        SELECT 
+            m.physiotherapy_specialty_type_id,
+            m.specialty_type,
+            m.img_name,
+            m.is_active,
+            t.home_fee,
+            t.clinic_fee,
+            t.online_fee
 
+        FROM {Tbl.physiotherapy_specialty_type_mast} m
+        LEFT JOIN {Tbl.physiotherapy_specialty_type_trans} t
+            ON m.physiotherapy_specialty_type_id = t.physiotherapy_specialty_type_id
+
+        WHERE m.is_active = 1";
+        }
         #endregion
     }
 
