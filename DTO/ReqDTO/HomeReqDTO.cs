@@ -1076,102 +1076,46 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
-            string condition = $@" (@ProductCode = 0 OR a.ProductCode = @ProductCode)
-                          AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
-                          AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
-                          AND (
-                                @product_approve_status = 'all'                    
+            string condition = $@" 
+                            (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                            AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
+                            AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
+                            AND (
+                                @product_approve_status = 'all'
                                 OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live'))
-                                OR (@product_approve_status != 'Not Live' AND @product_approve_status != 'all' AND a.product_approve_status = @product_approve_status)
-                              )";
+                                OR (a.product_approve_status = @product_approve_status)
+                            )
+                            AND (@subCategoryStatus = 'both' OR (
+                                (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode)) OR
+                                (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
+                            ))
+                            AND (@imageStatus = 'both' OR (
+                                (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode)) OR
+                                (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
+                            ))";
 
             string query = $@"
-                        SELECT COUNT(DISTINCT a.ProductCode) AS totalRecord
-                        FROM {Tbl.product} AS a
-                        WHERE {condition}
-                          AND (
-                            @subCategoryStatus = 'both' OR (
-                              (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode)) OR
-                              (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode))
-                            )
-                          )
-                          AND (
-                            @imageStatus = 'both' OR (
-                              (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode)) OR
-                              (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode))
-                            )
-                          );
+                            SELECT COUNT(a.ProductCode) AS totalRecord 
+                            FROM {Tbl.product} AS a 
+                            WHERE {condition};
 
-                        SELECT 
-                            a.ProductCode,
-                            COUNT(DISTINCT b.product_sub_category_id) AS subCategoryCount,
-                            COUNT(DISTINCT c.product_img_id) AS imageCount,
-                            a.ProductName,
-                            a.ManufacturerCode,
-                            a.ManufacturerName,
-                            a.HSNCode,
-                            a.EffectiveTaxPercentage,
-                            a.CentralSalesTax,
-                            a.LocalSalesTax,
-                            a.SaleUnit,
-                            a.SalesPrice,
-                            a.MRP,
-                            a.CombinationCode,
-                            a.CombinationName,
-                            a.PurchaseUnit,
-                            a.PerUnitSalesPrice,
-                            a.DefaultDiscountPercentage,
-                            a.created_datetime,
-                            a.description,
-                            a.sale_unit_id, 
-                            e.sale_unit_name,
-                            a.uom_id, 
-                            d.uom_name,
-                            a.dosage_id, 
-                            f.dosage_name,
-                            a.class_name,
-                            a.sale_eligible,
-                            a.modified_by,
-                            a.modified_datetime,
-                            a.approved_by,
-                            a.approved_datetime,
-                            a.remarks,
-                            a.product_approve_status,
-                            a.is_active,
-                            a.with_prescription 
-                        FROM {Tbl.product} AS a
-                        LEFT JOIN {Tbl.product_sub_category} AS b ON a.ProductCode = b.ProductCode
-                        LEFT JOIN {Tbl.product_img} AS c ON a.ProductCode = c.ProductCode
-                        LEFT JOIN {Tbl.uom} AS d ON a.uom_id = d.uom_id
-                        LEFT JOIN {Tbl.sale_unit} AS e ON a.sale_unit_id = e.sale_unit_id
-                        LEFT JOIN {Tbl.dosage} AS f ON a.dosage_id = f.dosage_id
-                        WHERE {condition}
-                          AND (
-                            @subCategoryStatus = 'both' OR (
-                              (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode)) OR
-                              (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_sub_category WHERE ProductCode = a.ProductCode))
-                            )
-                          )
-                          AND (
-                            @imageStatus = 'both' OR (
-                              (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode)) OR
-                              (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM tbl_product_img WHERE ProductCode = a.ProductCode))
-                            )
-                          )
-                        GROUP BY 
-                            a.ProductCode, a.ProductName, a.ManufacturerCode, a.ManufacturerName, a.HSNCode, 
-                            a.EffectiveTaxPercentage, a.CentralSalesTax, a.LocalSalesTax, a.SaleUnit, 
-                            a.SalesPrice, a.MRP, a.CombinationCode, a.CombinationName, a.PurchaseUnit, 
-                            a.PerUnitSalesPrice, a.DefaultDiscountPercentage, a.created_datetime, 
-                            a.description, a.is_active, a.sale_unit_id, e.sale_unit_name, a.uom_id, d.uom_name,
-                            a.dosage_id, f.dosage_name, a.class_name, a.with_prescription, a.modified_by,
-                            a.modified_datetime, a.approved_by, a.approved_datetime, a.remarks,
-                            a.product_approve_status, a.sale_eligible
-                        ORDER BY a.ProductCode ASC";
+                            SELECT 
+                                a.*,
+                                (SELECT COUNT(*) FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode) AS subCategoryCount,
+                                (SELECT COUNT(*) FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode) AS imageCount,
+                                d.uom_name,
+                                e.sale_unit_name,
+                                f.dosage_name
+                            FROM {Tbl.product} AS a
+                            LEFT JOIN {Tbl.uom} d ON a.uom_id = d.uom_id
+                            LEFT JOIN {Tbl.sale_unit} e ON a.sale_unit_id = e.sale_unit_id
+                            LEFT JOIN {Tbl.dosage} f ON a.dosage_id = f.dosage_id
+                            WHERE {condition}
+                            ORDER BY a.ProductCode ASC";
 
             if (obj.pageSize > 0)
             {
-                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY ;";
+                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
             }
 
             return query;
@@ -1184,6 +1128,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class SubCategoryResDTO
     {
         public long category_id { get; set; }
+        public long ProductCode  { get; set; }
         public string category_label_name { get; set; }
         public long main_sub_category_id { get; set; }
         public string main_sub_category_lable_name { get; set; }

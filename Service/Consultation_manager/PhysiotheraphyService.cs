@@ -53,6 +53,9 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (string.IsNullOrWhiteSpace(obj.specialty_type))
                     return new ResponseDTO(false, "Specialty type is required");
 
+                if (obj.home_fee <= 0 || obj.clinic_fee <= 0 || obj.online_fee <= 0 || obj.clinic_fee==null || obj.online_fee == null || obj.home_fee == null )
+                    return new ResponseDTO(false, "All fees must be greater than 0");
+
                 if (obj.physiotherapy_specialty_type_id == null || obj.physiotherapy_specialty_type_id == 0)
                 {
 
@@ -68,6 +71,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                         return new ResponseDTO(false, ResponseMessage.Failed);
 
                     obj.physiotherapy_specialty_type_id = specialtyId;
+
                     ErrorMessage = ResponseMessage.Saved_Successfully;
                 }
                 else
@@ -88,6 +92,29 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     await _dp.Execute(query, obj, Ecom_db);
                     ErrorMessage = ResponseMessage.Updated_Successfully;
+                }
+                if(specialtyId > 0)
+                {
+                    var existingFee = await _dp.SelectQuery<int>(
+                        $@"select count(1) from {Tbl.physiotherapy_specialty_type_trans} where physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id",
+                        new { physiotherapy_specialty_type_id = specialtyId }, Ecom_db);
+                    string feeQuery;
+
+                    if (existingFee.FirstOrDefault() > 0)
+                    {
+                        feeQuery = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_trans_update();
+                    }
+                    else
+                    {
+                        feeQuery = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_type_trans_insert();
+                    }
+                    await _dp.Execute(feeQuery, new
+                    {
+                        physiotherapy_specialty_type_id = specialtyId,
+                        home_fee = obj.home_fee,
+                        clinic_fee = obj.clinic_fee,
+                        online_fee = obj.online_fee
+                    },Ecom_db);
                 }
 
 
@@ -147,8 +174,14 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
-                query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_mast_select(specialty_type);
-                var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).ToList();
+                query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_with_fee_select();
+
+                var data = (await _dp.SelectQuery<dynamic>(
+                    query,
+                    new { specialty_type },
+                    Ecom_db
+                )).ToList();
+
                 return new ResponseDTO(data);
             }
             catch (Exception ex)

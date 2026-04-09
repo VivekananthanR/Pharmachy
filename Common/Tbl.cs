@@ -23,6 +23,7 @@
             
         //Physiotherapy
         public static readonly string physiotherapy_specialty_type_mast = "tbl_physiotherapy_specialty_type_mast";
+        public static readonly string physiotherapy_specialty_type_trans = "tbl_physiotherapy_specialty_type_trans";
         public static readonly string doctor_physiotheraphy_trans = "tbl_doctor_physiotheraphy_trans";
         public static readonly string physiotheraphy_available = "tbl_physiotheraphy_available";
         //public static readonly string physiotheraphy_consult_type_mast = "tbl_physiotheraphy_consult_type_mast";
