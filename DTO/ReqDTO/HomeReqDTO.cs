@@ -1077,25 +1077,39 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
             string condition = $@" 
-                            (@ProductCode = 0 OR a.ProductCode = @ProductCode)
-                            AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
-                            AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
-                            AND (
-                                @product_approve_status = 'all'
-                                OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live'))
-                                OR (a.product_approve_status = @product_approve_status)
-                            )
-                            AND (@subCategoryStatus = 'both' OR (
-                                (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode)) OR
-                                (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
-                            ))
-                            AND (@imageStatus = 'both' OR (
-                                (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode)) OR
-                                (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
-                            ))";
+                                a.is_active = 1
+                                AND a.ProductName IS NOT NULL
+
+                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                                AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
+                                AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
+
+                                AND (
+                                    @product_approve_status = 'all'
+                                    OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live'))
+                                    OR (LOWER(a.product_approve_status) = LOWER(@product_approve_status))
+                                )
+
+                                AND (@subCategoryStatus = 'both' OR (
+                                    (@subCategoryStatus = 'selected' AND EXISTS (
+                                        SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode
+                                    )) OR
+                                    (@subCategoryStatus = 'notSelected' AND NOT EXISTS (
+                                        SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode
+                                    ))
+                                ))
+
+                                AND (@imageStatus = 'both' OR (
+                                    (@imageStatus = 'selected' AND EXISTS (
+                                        SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode
+                                    )) OR
+                                    (@imageStatus = 'notSelected' AND NOT EXISTS (
+                                        SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode
+                                    ))
+                                ))";
 
             string query = $@"
-                            SELECT COUNT(a.ProductCode) AS totalRecord 
+                            SELECT COUNT(distinct a.ProductCode) AS totalRecord 
                             FROM {Tbl.product} AS a 
                             WHERE {condition};
 

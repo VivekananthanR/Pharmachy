@@ -95,6 +95,7 @@ builder.Services.AddScoped<IHelperService, HelperService>();
 builder.Services.AddScoped<ILabTestService, LabTestService>();
 #endregion
 
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<StandardTokenResDTO>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<StandardTokenService>();
