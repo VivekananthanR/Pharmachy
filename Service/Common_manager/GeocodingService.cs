@@ -257,7 +257,8 @@ namespace chc_pharma_API.Service.Common_manager
 
                     var allReviews = new ConcurrentBag<GoogleReviewDTO>();
 
-                    using var semaphore = new SemaphoreSlim(10);
+                    using var semaphore = new SemaphoreSlim(50);
+
                     var tasks = branches.Select(async branch =>
                     {
                         await semaphore.WaitAsync();
@@ -285,40 +286,39 @@ namespace chc_pharma_API.Service.Common_manager
                 // Filtering
                 var filteredReviews = cachedData.reviews.AsEnumerable();
 
-                if (!string.IsNullOrWhiteSpace(obj.BranchName))
-                    filteredReviews = filteredReviews
-                        .Where(r => r.BranchName != null &&
-                                    r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase));
+                if (!string.IsNullOrWhiteSpace(obj.BranchName)) filteredReviews = filteredReviews.Where(r => r.BranchName != null && r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase));
+
+                filteredReviews = filteredReviews.Where(r => r.Rating == 5 && !string.IsNullOrWhiteSpace(r.Text) && r.Text.Length > 2);
+
+                // valid time
+                var filteredValidReviews = filteredReviews.Where(r => r.ReviewTime != default);
 
                 IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
                 {
                     "Rating" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredReviews.OrderByDescending(r => r.Rating)
-                        : filteredReviews.OrderBy(r => r.Rating),
+                        ? filteredValidReviews.OrderByDescending(r => r.Rating)
+                        : filteredValidReviews.OrderBy(r => r.Rating),
 
                     "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredReviews.OrderByDescending(r => r.ReviewTime)
-                        : filteredReviews.OrderBy(r => r.ReviewTime),
+                        ? filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+                        : filteredValidReviews.OrderBy(r => r.ReviewTime.UtcDateTime),
 
-                    _ => filteredReviews.OrderByDescending(r => r.ReviewTime)
+                    // Default = ALWAYS latest first
+                    _ => filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
                 };
 
-                var pagedData = ordered
-                    .Skip((obj.PageNumber - 1) * obj.PageSize)
-                    .Take(obj.PageSize)
-                    .ToList();
+                var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize) .Take(obj.PageSize).ToList();
 
-                var validBranches = cachedData.branches
-                    .Where(x => x.rating != null && x.user_ratings_total > 0).ToList();
+                var validBranches = cachedData.branches.Where(x => x.rating != null && x.user_ratings_total > 0).ToList();
 
-                var totalUsers = validBranches.Sum(x => x.user_ratings_total!.Value);
-                var weightedRating = totalUsers == 0
-                    ? 0
-                    : validBranches.Sum(x => x.rating!.Value * x.user_ratings_total!.Value) / totalUsers;
+                var totalUsersCount = validBranches.Sum(x => x.user_ratings_total!.Value);
+
+                var weightedRating = totalUsersCount == 0 ? 0 : validBranches.Sum(x => x.rating!.Value * x.user_ratings_total!.Value) / (double)totalUsersCount;
+
 
                 return new ResponseDTO(new
                 {
-                    totalreviewCount = totalUsers,
+                    totalreviewCount = totalUsersCount,
                     average_ratings = Math.Round(weightedRating, 1),
                     items = pagedData
                 });
@@ -337,7 +337,7 @@ namespace chc_pharma_API.Service.Common_manager
 
             try
             {
-                var url = $"{_placeidurl}?place_id={placeId}&fields=reviews&key={_apiKey}";
+                var url = $"{_placeidurl}?place_id={placeId}&fields=reviews&reviews_sort=newest&key={_apiKey}";
 
                 var json = await _httpClient.GetStringAsync(url);
                 using var doc = JsonDocument.Parse(json);
