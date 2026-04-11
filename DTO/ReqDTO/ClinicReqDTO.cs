@@ -88,7 +88,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     OR (a.postal_code LIKE '%'+ @clinic_name+'%')
 					OR (c.state_name LIKE '%'+ @clinic_name+'%')))
 					)
-                    AND a.is_active  = 1 ;";
+                    AND a.is_active  = 1 
+                    Order by a.area_name asc;";
         }
 
         internal static string clinic_master_insert()

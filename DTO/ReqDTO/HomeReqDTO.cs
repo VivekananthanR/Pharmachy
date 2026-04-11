@@ -1082,8 +1082,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                                 AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
                                 AND (
                                     @product_approve_status = 'all'
-                                    OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live' OR a.ProductName is not null))
-                                    OR (@product_approve_status != 'Not Live' AND @product_approve_status != 'all' AND a.product_approve_status = @product_approve_status)
+                                    OR (
+                                        @product_approve_status = 'Not Live' 
+                                        AND ISNULL(a.product_approve_status, 'Not Live') = 'Not Live'
+                                    )
+                                    OR (
+                                        @product_approve_status NOT IN ('all','Not Live')
+                                        AND a.product_approve_status = @product_approve_status
+                                    )
                                 )
                                 AND (@subCategoryStatus = 'both'
                                     OR (@subCategoryStatus = 'selected'    AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
