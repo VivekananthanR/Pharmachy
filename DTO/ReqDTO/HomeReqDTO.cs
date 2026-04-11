@@ -1076,51 +1076,48 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
-            string condition = $@" 
-                            (@ProductCode = 0 OR a.ProductCode = @ProductCode)
-                            AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
-                            AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
-                            AND (
-                                @product_approve_status = 'all'
-                                OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live'))
-                                OR (a.product_approve_status = @product_approve_status)
-                            )
-                            AND (@subCategoryStatus = 'both' OR (
-                                (@subCategoryStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode)) OR
-                                (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
-                            ))
-                            AND (@imageStatus = 'both' OR (
-                                (@imageStatus = 'selected' AND EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode)) OR
-                                (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
-                            ))";
+            string condition = $@"
+                                (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                                AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
+                                AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
+                                AND (
+                                    @product_approve_status = 'all'
+                                    OR (@product_approve_status = 'Not Live' AND (a.product_approve_status IS NULL OR a.product_approve_status = 'Not Live' OR a.ProductName is not null))
+                                    OR (@product_approve_status != 'Not Live' AND @product_approve_status != 'all' AND a.product_approve_status = @product_approve_status)
+                                )
+                                AND (@subCategoryStatus = 'both'
+                                    OR (@subCategoryStatus = 'selected'    AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
+                                    OR (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
+                                )
+                                AND (@imageStatus = 'both'
+                                    OR (@imageStatus = 'selected'    AND EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
+                                    OR (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
+                                )";
 
             string query = $@"
-                            SELECT COUNT(a.ProductCode) AS totalRecord 
-                            FROM {Tbl.product} AS a 
+                            SELECT COUNT(DISTINCT a.ProductCode) AS totalRecord
+                            FROM {Tbl.product} AS a
                             WHERE {condition};
 
-                            SELECT 
+                            SELECT
                                 a.*,
                                 (SELECT COUNT(*) FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode) AS subCategoryCount,
-                                (SELECT COUNT(*) FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode) AS imageCount,
-                                d.uom_name,
-                                e.sale_unit_name,
-                                f.dosage_name
+                                (SELECT COUNT(*) FROM {Tbl.product_img}          WHERE ProductCode = a.ProductCode) AS imageCount
                             FROM {Tbl.product} AS a
-                            LEFT JOIN {Tbl.uom} d ON a.uom_id = d.uom_id
-                            LEFT JOIN {Tbl.sale_unit} e ON a.sale_unit_id = e.sale_unit_id
-                            LEFT JOIN {Tbl.dosage} f ON a.dosage_id = f.dosage_id
+                            LEFT JOIN {Tbl.uom}       AS d ON d.uom_id       = a.uom_id
+                            LEFT JOIN {Tbl.sale_unit} AS e ON e.sale_unit_id = a.sale_unit_id
+                            LEFT JOIN {Tbl.dosage}    AS f ON f.dosage_id    = a.dosage_id
                             WHERE {condition}
                             ORDER BY a.ProductCode ASC";
 
             if (obj.pageSize > 0)
             {
-                query += " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+                int offset = (obj.pageNumber > 0 ? obj.pageNumber - 1 : 0) * obj.pageSize;
+                query += $" OFFSET {offset} ROWS FETCH NEXT {obj.pageSize} ROWS ONLY;";
             }
 
             return query;
         }
-
         #endregion
 
     }
