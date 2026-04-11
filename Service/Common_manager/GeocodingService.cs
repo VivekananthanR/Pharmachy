@@ -178,9 +178,12 @@ namespace chc_pharma_API.Service.Common_manager
 
                 do
                 {
+                    //var url = nextPageToken != null
+                    //    ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
+                    //    : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&key={_apiKey}";
                     var url = nextPageToken != null
-                        ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
-                        : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&key={_apiKey}";
+                            ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
+                            : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&location=13.0827,80.2707&radius=2000&type=pharmacy&key={_apiKey}";
 
                     var json = await _httpClient.GetStringAsync(url);
                     using var doc = JsonDocument.Parse(json);
@@ -195,6 +198,9 @@ namespace chc_pharma_API.Service.Common_manager
                     {
                         var name = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : string.Empty;
                         var placeId = item.TryGetProperty("place_id", out var placeIdEl) ? placeIdEl.GetString() : string.Empty;
+
+                        if (!name.Contains("CHC Pharmacy", StringComparison.OrdinalIgnoreCase))
+                            continue;
 
                         if (string.IsNullOrWhiteSpace(placeId)) continue;
 
@@ -224,7 +230,7 @@ namespace chc_pharma_API.Service.Common_manager
                     .Select(g => g.First())
                     .ToList();
 
-                _cache.Set(cacheKey, finalList, TimeSpan.FromHours(3));
+                _cache.Set(cacheKey, finalList, TimeSpan.FromHours(6));
                 return finalList;
             }
             catch (Exception ex)
@@ -251,14 +257,12 @@ namespace chc_pharma_API.Service.Common_manager
 
                     var allReviews = new ConcurrentBag<GoogleReviewDTO>();
 
-                    // ✅ foreach → Parallel.WhenAll (All branches ஒரே நேரத்துல fetch)
                     using var semaphore = new SemaphoreSlim(10);
                     var tasks = branches.Select(async branch =>
                     {
                         await semaphore.WaitAsync();
                         try
                         {
-                            // ✅ fields=reviews மட்டும் — rating already இருக்கு
                             var reviews = await GetReviewsByPlaceId(branch.PlaceId);
                             foreach (var review in reviews)
                             {
@@ -304,7 +308,6 @@ namespace chc_pharma_API.Service.Common_manager
                     .Take(obj.PageSize)
                     .ToList();
 
-                // ✅ Rating — cache-ல இருக்க branch data-ல இருந்து calculate
                 var validBranches = cachedData.branches
                     .Where(x => x.rating != null && x.user_ratings_total > 0).ToList();
 
@@ -334,7 +337,6 @@ namespace chc_pharma_API.Service.Common_manager
 
             try
             {
-                // fields-ல rating, user_ratings_total remove பண்ணோம்
                 var url = $"{_placeidurl}?place_id={placeId}&fields=reviews&key={_apiKey}";
 
                 var json = await _httpClient.GetStringAsync(url);
