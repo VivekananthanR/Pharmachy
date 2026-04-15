@@ -23,6 +23,7 @@
             
         //Physiotherapy
         public static readonly string physiotherapy_specialty_type_mast = "tbl_physiotherapy_specialty_type_mast";
+        public static readonly string physiotherapy_specialty_type_trans = "tbl_physiotherapy_specialty_type_trans";
         public static readonly string doctor_physiotheraphy_trans = "tbl_doctor_physiotheraphy_trans";
         public static readonly string physiotheraphy_available = "tbl_physiotheraphy_available";
         //public static readonly string physiotheraphy_consult_type_mast = "tbl_physiotheraphy_consult_type_mast";
@@ -129,6 +130,7 @@
         public static readonly string pharmacyApp = "pharmacyApp";
         public static readonly string doctorApp = "doctorApp";
         public static readonly string deliveryApp = "deliveryApp";
+        public static readonly string dashboardWeb = "dashboardWeb";
 
         public static readonly string pharmacy_app_link_android = "https://play.google.com/store/apps/details?id=com.chc.pharmacy";
         public static readonly string delivery_app_link_android = "https://play.google.com/store/apps/details?id=com.chc.deliveryapp";

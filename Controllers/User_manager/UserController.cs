@@ -202,6 +202,7 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+
         #region HttpGet=api/User/GetAddressObj?address_id=
         [HttpGet("GetAddressObj"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetAddressObj([FromHeader] string Authorization, long address_id)
@@ -210,6 +211,7 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.GetAddressObj(claimResult.id, address_id);
         }
         #endregion
+
 
         #region HttpPost=api/User/DeleteAddress
         [HttpPost("DeleteAddress"), Authorize]
@@ -285,7 +287,7 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.EmrRegisterPatient(obj);
         }
         #endregion
-       
+
         #region HttpPost=api/User/EmrPatientDetails
         [HttpPost("EmrPatientDetails")]
         public async Task<ActionResult<ResponseDTO>> EmrPatientDetails(EMRPatientReqDTO obj)
@@ -298,4 +300,5 @@ namespace chc_pharma_API.Controllers.User_manager
         #endregion
 
     }
+
 }

@@ -439,6 +439,9 @@ namespace chc_pharma_API.Service.Clinic_manager
             try
             {
                 if (obj == null) return new ResponseDTO(false, "Invalid Request");
+                if (string.IsNullOrEmpty(obj.label_name)) return new ResponseDTO(false, "Lable Name is Required");
+                if (string.IsNullOrEmpty(obj.router_link)) return new ResponseDTO(false, "Router Link is Required");
+                if (string.IsNullOrEmpty(obj.permissions_category)) return new ResponseDTO(false, "permissions_category is Required");
                 if(obj.category_id == 0 )
                 {
                     obj.main_category_id = (obj.main_category_id == null || obj.main_category_id == 0) ? null : obj.main_category_id;
@@ -1018,10 +1021,14 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                             Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
                             ccdObj.patient_id = data.patient_id;
+                            if(data.saved_coins!= null && data.saved_coins != 0)
+                            {
+                                ccdObj.credited_coins = data.saved_coins.Value;
 
-                            ccdObj.credited_coins = data.net_payable / 100;
+                                await _helperService.Coins_Credit_Debit(ccdObj);
 
-                            await _helperService.Coins_Credit_Debit(ccdObj);
+                            }
+                            
 
                             #region Push Notification
 

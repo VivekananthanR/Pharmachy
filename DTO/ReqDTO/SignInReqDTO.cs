@@ -331,6 +331,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string location_longitude {  get; set; }
         public bool is_primary { get; set; }
         public bool is_active { get; set; }
+        public bool address_status { get; set; }
 
         #region Query 
         internal static string address_insert()
@@ -347,7 +348,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             SET patient_id = @patient_id, house_no_and_name = @house_no_and_name, street_name = @street_name, 
                             area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id,
                             postal_code = @postal_code, address_type_id = @address_type_id, is_primary = @is_primary,
-                            modified_datetime = GETDATE(), is_active = @is_active, address_name = @address_name,
+                            modified_datetime = GETDATE(), is_active = @is_active, address_status = @address_status, address_name = @address_name,
                             location_latitude = @location_latitude, location_longitude = @location_longitude
                             WHERE address_id = @address_id;";
             return query;
@@ -356,7 +357,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string address_select(long patient_id)
         {
             string query = $@"select address_id,address_name, patient_id, house_no_and_name, street_name, area_name, city, a.state_id,c.state_name, a.country_id, d.country_name, postal_code,
-                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active, a.location_latitude, a.location_longitude
+                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active,a.address_status, a.location_latitude, a.location_longitude
                                 from {Tbl.address} as a
 								left join {Tbl.address_type} as b
 								on a.address_type_id = b.address_type_id
@@ -364,13 +365,13 @@ namespace chc_pharma_API.DTO.ReqDTO
 								on a.state_id = c.state_id
 								left join {Tbl.country} as d
 								on a.country_id = d.country_id
-                                where a.is_active=1 AND a.patient_id={patient_id};";
+                                where a.patient_id={patient_id};";
             return query;
         }
         internal static string address_select()
         {
             string query = $@"select address_id,address_name, patient_id, house_no_and_name, street_name, area_name, city, a.state_id,c.state_name, a.country_id, d.country_name, postal_code,
-                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active, a.location_latitude, a.location_longitude
+                                a.address_type_id,b.address_type, is_primary, created_datetime, modified_datetime, a.is_active,a.address_status, a.location_latitude, a.location_longitude
                                 from {Tbl.address} as a
 								left join {Tbl.address_type} as b
 								on a.address_type_id = b.address_type_id
@@ -384,6 +385,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             return query;
         }
 
+      
         #endregion
     }
 

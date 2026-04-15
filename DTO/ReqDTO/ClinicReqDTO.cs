@@ -90,7 +90,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     OR (a.postal_code LIKE '%'+ @clinic_name+'%')
 					OR (c.state_name LIKE '%'+ @clinic_name+'%')))
 					)
-                    AND a.is_active  = 1 ;";
+                    AND a.is_active  = 1 
+                    Order by a.area_name asc;";
         }
 
         internal static string clinic_master_insert()
@@ -335,7 +336,7 @@ created_by,
                          FROM {Tbl.master_category} 
                          WHERE main_category_id = @main_category_id)
                  END,
-                 '[]', @main_category_id);";
+                 @permissions_category, @main_category_id);";
         }
         internal static string master_category_MainTab_Update()
         {
@@ -344,8 +345,7 @@ created_by,
                             router_link = @router_link,
                             permissions_category = @permissions_category,
                             main_category_id = @main_category_id,
-                            priority = @priority,
-                            is_active = @is_active
+                            priority = @priority
                             WHERE category_id = @category_id";
         }
 

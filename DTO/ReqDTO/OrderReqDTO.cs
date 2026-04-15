@@ -19,6 +19,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string alt_phone_no { get; set; }
         public DateTime? order_datetime { get; set; }
         public double amount { get; set; }
+        public decimal? saved_coins { get; set; }
         public double total_Tax_Percentage { get; set; }
         public double total_Tax_Amount { get; set; }
         public double delivery_charges { get; set; }
@@ -54,12 +55,12 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"INSERT INTO {Tbl.orders}
                     ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
                     delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km, discount_price,
-                    verify_otp, expected_arrival,prescription_img )
+                    verify_otp, expected_arrival,prescription_img,saved_coins )
                     VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, 
                             @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
                             @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, 
                             @order_status, @payment_status, @distance_km, @discount_price,
-                            @verify_otp, DATEADD(MINUTE, 30, GETDATE()), @prescription_img );";
+                            @verify_otp, DATEADD(MINUTE, 30, GETDATE()), @prescription_img,@saved_coins );";
 
         }
 
@@ -815,6 +816,7 @@ WHERE a.is_active = 1
         public string emp_name { get; set; }
         public decimal net_payable { get; set; }
         public string phone_no { get; set; }
+        public decimal? saved_coins { get; set; }
         public string product_provided_type { get; set; }
         public Guid? patient_gu_id { get; set; }
         public Guid? emp_gu_id { get; set; }
@@ -827,7 +829,7 @@ WHERE a.is_active = 1
         #region Query
         internal static string orders_select()
         {
-            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,
+            return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,a.saved_coins,
             c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b

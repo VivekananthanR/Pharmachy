@@ -24,6 +24,8 @@ using chc_pharma_API.Service.Order_manager;
 using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
@@ -93,6 +95,7 @@ builder.Services.AddScoped<IHelperService, HelperService>();
 builder.Services.AddScoped<ILabTestService, LabTestService>();
 #endregion
 
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<StandardTokenResDTO>();
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<StandardTokenService>();

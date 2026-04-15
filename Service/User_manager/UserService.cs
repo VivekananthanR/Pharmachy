@@ -709,7 +709,7 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-
+      
         public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
         {
             ErrorMessage = string.Empty;
