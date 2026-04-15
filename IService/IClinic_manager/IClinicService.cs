@@ -40,5 +40,7 @@ namespace chc_pharma_API.IService.IClinic_manager
         Task<ResponseDTO> Insert_ROL_excel(Rol_Excel_Insert_ResDTO obj);
         Task<ResponseDTO> Update_Rol_request(Rol_Update_Item_Master_ResDTO obj);
         Task<ResponseDTO> Get_Rol_List(Get_Rol_Request_ListReqDTO obj);
+        Task<ResponseDTO> Update_Tele_Order_Request(Create_Tele_Order_RequestReqDTO obj);
+        Task<ResponseDTO> Get_Tele_Order_List(Get_Tele_Order_ResDTO obj);
     }
 }

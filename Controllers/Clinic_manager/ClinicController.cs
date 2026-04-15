@@ -177,6 +177,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         public async Task<ActionResult<ResponseDTO>> StartDelivery([FromHeader] string Authorization, StartDeliveryReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.shipped_by = claimResult.id;
             return await _clinicService.StartDelivery(obj);
         }
         #endregion
@@ -186,6 +187,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         public async Task<ActionResult<ResponseDTO>> EndDelivery([FromHeader] string Authorization, EndDeliveryReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.delivered_by_id = claimResult.id;
             return await _clinicService.EndDelivery(obj);
         }
         #endregion
@@ -343,7 +345,23 @@ namespace chc_pharma_API.Controllers.Clinic_manager
             return await _clinicService.Get_Rol_List(obj);
         }
         #endregion
-
+        #region HttpPost=api/Clinic/Update_Tele_Order_Request
+        [HttpPost("Update_Tele_Order_Request")]
+        public async Task<ActionResult<ResponseDTO>> Update_Tele_Order_Request([FromHeader] string Authorization, Create_Tele_Order_RequestReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            obj.created_by = claimResult.id;
+            return await _clinicService.Update_Tele_Order_Request(obj);
+        }
+        #endregion
+        #region HttpPost=api/Clinic/Get_Tele_Order_List
+        [HttpPost("Get_Tele_Order_List")]
+        public async Task<ActionResult<ResponseDTO>> Get_Tele_Order_List([FromHeader] string Authorization, Get_Tele_Order_ResDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _clinicService.Get_Tele_Order_List(obj);
+        }
+        #endregion
 
     }
 }

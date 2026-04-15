@@ -797,6 +797,7 @@ WHERE a.is_active = 1
     {
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
+        public long? tele_order_id { get; set; }
         public long? bounce_id { get; set; }
         public int otp { get; set; }
         public long patient_id { get; set; }
@@ -886,6 +887,24 @@ WHERE a.is_active = 1
                 AND b.delivery_id = @delivery_id
                 ORDER BY delivery_id DESC;";
         }
+        internal static string tele_order_mast_select()
+        {
+            return $@"select a.tele_order_id,a.patient_id,a.patient_ph as phone_no,a.shipped_datetime,a.assigned_datetime,
+p.patient_name,a.verify_otp as otp,c.clinic_name,c.area_name as clinic_location,c.google_review_link,
+e.emp_id,e.emp_name,p.gu_id as patient_gu_id, e.gu_id as emp_gu_id,ad.address_id,ad.house_no_and_name,
+ad.street_name,ad.area_name,ad.city
+from {Tbl.tbl_tele_order_master} as a
+left join {Tbl.patients} as p on a.patient_id=p.patient_id
+left join {Tbl.clinic_master} as c on a.clinic_id=c.clinic_id
+left join {Tbl.employee_master} as e on a.delivered_by_id=e.emp_id
+left join {Tbl.delivery_details} as d on a.tele_order_id=d.tele_order_id
+left join {Tbl.address} as ad on a.delivery_address_id = ad.address_id
+WHERE a.is_active = 1
+AND a.tele_order_id = @tele_order_id 
+AND d.delivery_id = @delivery_id
+ORDER BY delivery_id DESC";
+        }
+
 
         #endregion
     }

@@ -1,4 +1,6 @@
 ﻿using chc_pharma_API.Common;
+using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Presentation;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -477,6 +479,7 @@ WHERE a.is_active = 1
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
         public long? bounce_id { get; set; }
+        public long? tele_order_id { get; set; }
         public DateTime? order_datetime { get; set; }
         public DateTime? expected_arrival { get; set; }
         public string order_status { get; set; }
@@ -502,6 +505,7 @@ WHERE a.is_active = 1
         public DateTime? requested_datetime { get; set; }
         public string commitment_status { get; set; }
         public string bounce_status { get; set; }
+        public string tele_order_status { get; set; }
         public string product_provided_type { get; set; }
         public long? clinic_id { get; set; }
         public DateTime? patient_availability_datetime { get; set; }
@@ -533,7 +537,7 @@ WHERE a.is_active = 1
 
         internal static string delivery_details_select()
         {
-            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id,a.bounce_id, a.clinic_id
+            return $@"SELECT a.delivery_id, a.order_id,a.commitment_id,a.bounce_id, a.clinic_id,a.tele_order_id
                     FROM {Tbl.delivery_details} AS a
                     LEFT JOIN {Tbl.orders} AS b
                     ON a.order_id = b.order_id
@@ -541,11 +545,13 @@ WHERE a.is_active = 1
                     ON a.commitment_id= c.commitment_id
                     LEFT JOIN {Tbl.bounce_mast} AS d
                     ON a.bounce_id= d.bounce_id
+                    LEFT JOIN {Tbl.tbl_tele_order_master} AS e
+                    ON a.tele_order_id= e.tele_order_id
                     WHERE a.emp_id = @emp_id
                     AND a.delivery_status <> 'delivered'
-                    AND ((b.order_status = 'confirmed' OR b.order_status = 'shipped') OR (c.commitment_status = 'assigned' OR c.commitment_status = 'shipped') OR (d.bounce_status = 'assigned' OR d.bounce_status = 'shipped'))
+                    AND ((b.order_status = 'confirmed' OR b.order_status = 'shipped') OR (c.commitment_status = 'assigned' OR c.commitment_status = 'shipped') OR (d.bounce_status = 'assigned' OR d.bounce_status = 'shipped') OR (e.tele_order_status = 'assigned' OR e.tele_order_status = 'shipped'))
                     AND a.is_active = 1
-                    AND (b.is_active = 1 OR c.is_active = 1 OR d.is_active = 1);";
+                    AND (b.is_active = 1 OR c.is_active = 1 OR d.is_active = 1 OR e.is_active = 1);";
         }
 
 
@@ -606,6 +612,8 @@ WHERE a.is_active = 1
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
         public long? bounce_id { get; set; }
+        public long? tele_order_id { get; set; }
+        public long? shipped_by { get; set; }
         public string location_latitude { get; set; }
         public string location_longitude { get; set; }
         public int? verify_otp { get; set; }
@@ -614,7 +622,7 @@ WHERE a.is_active = 1
 
         #region Query
 
-        internal static string delivery_details_update()
+        internal static string  delivery_details_update()
         {
             return $@"UPDATE {Tbl.delivery_details}
                     SET start_location = (@location_latitude+', '+@location_longitude),location_latitude = @location_latitude,
@@ -642,6 +650,11 @@ WHERE a.is_active = 1
                     SET bounce_status = 'shipped', shipped_datetime = @shipped_datetime, verify_otp = @verify_otp
                     WHERE bounce_id = @bounce_id;";
         }
+        public static string Update_Tele_Order_Shipped_Query()
+        {
+            return $@"update {Tbl.tbl_tele_order_master} set tele_order_status='{TELE_ORDER_STATUS.shipped.ToString()}',shipped_by=@shipped_by,verify_otp = @verify_otp,
+shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
+        }
 
         #endregion
     }
@@ -654,11 +667,12 @@ WHERE a.is_active = 1
         public long? order_id { get; set; }
         public long? commitment_id { get; set; }
         public long? bounce_id { get; set; }
+        public long? tele_order_id { get; set; }
         public int? verify_otp { get; set; }
         public string order_status { get; set; }
         public int? hold_reason_id { get; set; }
         public string hold_reason { get; set; }
-        public int? delivered_by_id { get; set; }
+        public long? delivered_by_id { get; set; }
         public DateTime? delivery_datetime { get; set; }
         public DateTime? sub_delivery_datetime { get; set; }
         public string product_provided_type { get; set; }
@@ -735,7 +749,21 @@ WHERE a.is_active = 1
             query += "  WHERE bounce_id = @bounce_id;";
             return query;
         }
-
+        internal static string tele_mast_update(EndDeliveryReqDTO obj)
+        {
+            string query = $@"UPDATE {Tbl.tbl_tele_order_master}
+                    SET tele_order_status = @order_status, hold_reason = @hold_reason, delivered_by = @delivered_by_id";
+            if (obj.order_status == "delivered")
+            {
+                query += ", delivered_datetime = @delivery_datetime, hold_datetime = null";
+            }
+            if (obj.order_status == "hold")
+            {
+                query += ", hold_by = @delivered_by_id, hold_datetime = GETDATE()";
+            }
+            query += "  WHERE tele_order_id = @tele_order_id;";
+            return query;
+        }
 
 
         #endregion
@@ -1842,6 +1870,288 @@ public class Rol_Draft_items_ResDTO
     }
 
 }
+
+public class Create_Tele_Order_RequestReqDTO
+{
+    public long? tele_order_id { get; set; }
+    public long? patient_id { get; set; }
+    public string tele_order_status { get; set; }
+    public string patient_ph { get; set; }
+    public long? delivery_address_id { get; set; }
+    public long? requested_by { get; set; }
+    public DateTime? requested_datetime { get; set; }
+    public string? requested_remarks { get; set; }
+    public long? request_pharmacy_by { get; set; }
+    public DateTime? request_pharmacy_datetime { get; set; }
+    public string request_pharmacy_remarks { get; set; }
+    public long? assigned_by { get; set; }
+    public DateTime? assigned_datetime { get; set; }
+    public long? shipped_by { get; set; }
+    public DateTime? shipped_datetime { get; set; }
+    public long? delivered_by { get; set; }
+    public DateTime? delivered_datetime { get; set; }
+    public long? hold_by { get; set; }
+    public DateTime? hold_datetime { get; set; }
+    public string hold_reason { get; set; }
+    public DateTime? cancelled_datetime { get; set; }
+    public long? cancelled_by { get; set; }
+    public string cancel_remarks { get; set; }
+    public string ws_bill_no { get; set; }
+    public DateTime? patient_availability_datetime { get; set; }
+    public long? clinic_id { get; set; }
+    public long? communication_staff_id { get; set; }
+    public long? delivered_by_id { get; set; }
+    public long? delivery_id { get; set; }
+    public long? created_by { get; set; }
+    public string remarks { get; set; }
+    public List<Update_Tele_Order_Items> tele_Order_Items { get; set; }
+    public string delivery_boy_phone_no { get; set; }
+    public string requested_role { get; set; }
+    public string patient_name { get; set; }
+    public string delivery_type { get; set; }
+    public string courier_name { get; set; }
+    public string user_type { get; set; }
+
+
+    public static string Tele_Order_List_GetById_Query()
+    {
+        return $@"select a.tele_order_id,a.patient_id,a.tele_order_status,a.patient_ph,a.delivery_address_id,a.requested_by,a.requested_datetime,
+a.requested_remarks,a.request_pharmacy_by,a.request_pharmacy_datetime,a.request_pharmacy_remarks,a.courier_name,a.delivery_type,
+a.assigned_by,a.assigned_datetime,a.shipped_by,a.shipped_datetime,a.delivered_by,a.deleted_datetime,a.hold_by,a.hold_datetime,a.hold_reason,
+a.cancelled_by,a.cancelled_datetime,a.cancel_remarks,a.ws_bill_no,a.patient_availability_datetime,a.clinic_id,a.communication_staff_id,
+a.delivered_by_id,a.created_by,a.created_datetime, d.delivery_id,p.patient_name,a.requested_role
+FROM {Tbl.tbl_tele_order_master} AS a
+LEFT JOIN {Tbl.delivery_details} AS d 
+ON a.tele_order_id = d.tele_order_id 
+LEFT JOIN {Tbl.patients} AS p ON a.patient_id=p.patient_id WHERE a.tele_order_id = @tele_order_id";
+    }
+    public static string insert_tele_order_request()
+    {
+        return $@"INSERT INTO {Tbl.tbl_tele_order_master} (patient_id,tele_order_status,patient_ph,delivery_address_id,patient_availability_datetime,clinic_id,ws_bill_no,requested_by,
+	requested_datetime,created_by,requested_remarks,requested_role,delivery_type,delivered_by_id,courier_name,shipped_datetime,assigned_datetime,assigned_by,shipped_by,communication_staff_id,request_pharmacy_remarks)
+VALUES (@patient_id,@tele_order_status,@patient_ph,@delivery_address_id,@patient_availability_datetime,@clinic_id,@ws_bill_no,@requested_by,@requested_datetime,@created_by,
+@requested_remarks,@requested_role,@delivery_type,@delivered_by_id,@courier_name,@shipped_datetime,@assigned_datetime,@assigned_by,@shipped_by,@communication_staff_id,@request_pharmacy_remarks);";
+    }
+
+    public static string update_tele_order_request()
+    {
+        return $@"update {Tbl.tbl_tele_order_master} set patient_id=@patient_id,tele_order_status=@tele_order_status,
+patient_ph=@patient_ph,delivery_address_id=@delivery_address_id,patient_availability_datetime=@patient_availability_datetime,
+clinic_id=@clinic_id,communication_staff_id=@communication_staff_id,ws_bill_no=@ws_bill_no,requested_by=@requested_by,requested_remarks=@requested_remarks,request_pharmacy_remarks=@request_pharmacy_remarks,hold_datetime=null,
+delivery_type=@delivery_type,delivered_by_id=@delivered_by_id,courier_name=@courier_name,shipped_datetime=@shipped_datetime,assigned_datetime=@assigned_datetime,assigned_by=@assigned_by,shipped_by=@shipped_by
+ where tele_order_id=@tele_order_id";
+    }
+    public static string Update_Tele_Order_AssignPharmacy_Query()
+    {
+        return $@"update {Tbl.tbl_tele_order_master} set patient_id=@patient_id,tele_order_status=@tele_order_status,
+patient_ph=@patient_ph,delivery_address_id=@delivery_address_id,patient_availability_datetime=@patient_availability_datetime,
+clinic_id=@clinic_id,communication_staff_id=@communication_staff_id,ws_bill_no=@ws_bill_no,request_pharmacy_by=@request_pharmacy_by,request_pharmacy_remarks=@remarks,
+request_pharmacy_datetime=@request_pharmacy_datetime where tele_order_id=@tele_order_id ";
+    }
+    public static string Update_Tele_Order_AssignDelivery_Person_Query() {
+        return $@"update {Tbl.tbl_tele_order_master} set patient_id=@patient_id,tele_order_status=@tele_order_status,
+patient_ph=@patient_ph,delivery_address_id=@delivery_address_id,patient_availability_datetime=@patient_availability_datetime,
+clinic_id=@clinic_id,communication_staff_id=@communication_staff_id,delivered_by_id=@delivered_by_id,ws_bill_no=@ws_bill_no,assigned_by=@assigned_by,
+assigned_datetime=@assigned_datetime,shipped_by=null,shipped_datetime=null,hold_datetime=null,delivery_type=@delivery_type where tele_order_id=@tele_order_id ";
+    }
+
+    public static string Update_Tele_Order_Shipped_Query()
+    {
+        return $@"update {Tbl.tbl_tele_order_master} set tele_order_status=@tele_order_status,shipped_by=@shipped_by,
+shipped_datetime=@shipped_datetime,delivery_type=@delivery_type,courier_name=@courier_name,ws_bill_no=@ws_bill_no where tele_order_id=@tele_order_id ";
+    }
+    public static string Update_Tele_Order_Delivered_Query()
+    {
+        return $@"update {Tbl.tbl_tele_order_master} set tele_order_status=@tele_order_status,
+delivered_datetime=@delivered_datetime where tele_order_id=@tele_order_id  ";
+    }
+    public static string Update_Tele_Order_Cancelled_Query()
+    {
+        return $@"update {Tbl.tbl_tele_order_master} set tele_order_status=@tele_order_status,cancelled_by=@cancelled_by,
+cancelled_datetime=@cancelled_datetime,cancel_remarks=@remarks where tele_order_id=@tele_order_id";
+    }
+    public static string Update_Tele_Order_Hold_Query()
+    {
+        return $@"update  {Tbl.tbl_tele_order_master} set tele_order_status=@tele_order_status,hold_by=@hold_by,
+hold_datetime=@hold_datetime,hold_reason=@hold_reason where tele_order_id=@tele_order_id";
+    }
+    public static string Insert_Delivery_Dtl_Query()
+    {
+        return $@"	insert into {Tbl.delivery_details} (clinic_id, emp_id, tele_order_id, phone_no, delivery_status) values (@clinic_id,@delivered_by_id,@tele_order_id,@delivery_boy_phone_no,@tele_order_status)";
+    }
+    public static string Update_Delivery_Dtl_Query()
+    {
+        return $@"UPDATE {Tbl.delivery_details} 
+SET clinic_id = @clinic_id, emp_id = @delivered_by_id, phone_no = @delivery_boy_phone_no, delivery_status = @tele_order_status
+WHERE delivery_id = @delivery_id AND tele_order_id=@tele_order_id";
+    }
+    public static string Cancel_Delivery_Dtl_Query()
+    {
+        return $@"UPDATE {Tbl.delivery_details} 
+SET  delivery_status = @tele_order_status
+WHERE delivery_id = @delivery_id AND tele_order_id=@tele_order_id";
+    }
+}
+
+public class Update_Tele_Order_Items
+{
+    public long? tele_order_item_id { get; set; }
+    public long? tele_order_id { get; set; }
+    public string? product_code { get; set; }
+    public string product_name { get; set; }
+    public string requested_qty { get; set; }
+    public string given_qty { get; set; }
+    public long? created_by { get; set; }
+
+    public static string Tele_Order_Items_Select_Query()
+    {
+        return $@"select a.tele_order_id,a.tele_order_item_id,a.product_code,
+a.product_name,a.requested_qty,a.given_qty,a.created_datetime
+from {Tbl.tbl_tele_order_items} as a where a.tele_order_id=@tele_order_id and a.is_active=1";
+    }
+
+    public static string insert_tele_order_items()
+    {
+        return $@"INSERT INTO {Tbl.tbl_tele_order_items} (tele_order_id,product_code,product_name,requested_qty,given_qty,created_by)
+VALUES (@tele_order_id,@product_code,@product_name,@requested_qty,@given_qty,@created_by);
+";
+    }
+    public static string Update_Tele_Order_Items_Query()
+    {
+        return $@"update {Tbl.tbl_tele_order_items} set requested_qty=@requested_qty,given_qty=@given_qty where tele_order_item_id=@tele_order_item_id";
+    }
+    public static string Remove_Tele_Items_Query()
+    {
+        return $@"UPDATE {Tbl.tbl_tele_order_items} SET is_active = 0,deleted_by = @userId,deleted_datetime = @deleted_datetime WHERE tele_order_item_id IN @ids";
+    }
+}
+
+public class Tele_Order_Response_ResDTO
+{
+    public long? tele_order_id { get; set; }
+    public long? patient_id { get; set; }
+    public string tele_order_status { get; set; }
+    public string patient_ph { get; set; }
+    public long? delivery_address_id { get; set; }
+    public long? requested_by { get; set; }
+    public DateTime? requested_datetime { get; set; }
+    public string? requested_remarks { get; set; }
+    public long? request_pharmacy_by { get; set; }
+    public DateTime? request_pharmacy_datetime { get; set; }
+    public string request_pharmacy_remarks { get; set; }
+    public long? assigned_by { get; set; }
+    public DateTime? assigned_datetime { get; set; }
+    public long? shipped_by { get; set; }
+    public DateTime? shipped_datetime { get; set; }
+    public long? delivered_by { get; set; }
+    public DateTime? delivered_datetime { get; set; }
+    public long? hold_by { get; set; }
+    public DateTime? hold_datetime { get; set; }
+    public string hold_reason { get; set; }
+    public DateTime? cancelled_datetime { get; set; }
+    public long? cancelled_by { get; set; }
+    public string cancel_remarks { get; set; }
+    public string ws_bill_no { get; set; }
+    public DateTime? patient_availability_datetime { get; set; }
+    public long? clinic_id { get; set; }
+    public long? communication_staff_id { get; set; }
+    public long? delivered_by_id { get; set; }
+    public long? created_by { get; set; }
+    public string requested_emp_name { get; set; }
+    public string requested_pharmacy_emp_name { get; set; }
+    public string assigned_emp_name { get; set; }
+    public string shipped_emp_name { get; set; }
+    public string delivered_emp_name { get; set; }
+    public string cancelled_emp_name { get; set; }
+    public string assigned_delivery_emp_name { get; set; }
+    public string patient_name { get; set; }
+    public string area_name { get; set; }
+    public DateTime? created_datetime { get; set; }
+    public List<Update_Tele_Order_Items> tele_Order_Items { get; set; }
+    public string requested_role { get; set; }
+    public string delivery_type { get; set; }
+    public string courier_name { get; set; }
+    public string start_location { get; set; }
+    public string end_location { get; set; }
+    public string without_otp_reason { get; set; }
+    public string communication_staff_name { get; set; }
+
+
+
+}
+
+public class Get_Tele_Order_ResDTO
+{
+    public long? tele_order_id { get; set; }
+    public long? clinic_id { get; set; }
+    public string patient_ph { get; set; }
+    public string tele_order_status { get; set; }
+    public DateTime? to_date { get; set; }
+    public DateTime? from_date { get; set; }
+    public string orderBy { get; set; } = "DESC";
+    public int? pageNumber { get; set; }
+    public int? pageSize { get; set; }
+    public int? offset => (pageNumber - 1) * pageSize;
+    public string delivery_type { get; set; }
+
+    public static string Tele_Order_Get_Query(Get_Tele_Order_ResDTO obj)
+    {
+        string tablename = $@"{Tbl.tbl_tele_order_master} as a 
+left join {Tbl.employee_master} as req_emp on a.requested_by=req_emp.emp_id
+left join {Tbl.employee_master} as reqPharma_emp on a.request_pharmacy_by=reqPharma_emp.emp_id
+left join {Tbl.employee_master} as assign_emp on a.assigned_by=assign_emp.emp_id
+left join {Tbl.employee_master} as shipped_emp on a.shipped_by=shipped_emp.emp_id
+left join {Tbl.employee_master} as cancel_emp on a.cancelled_by=cancel_emp.emp_id
+left join {Tbl.employee_master} as delivered_emp on a.delivered_by=delivered_emp.emp_id
+left join {Tbl.employee_master} as assign_del on a.delivered_by_id=assign_del.emp_id
+left join {Tbl.employee_master} as commu_staff on a.communication_staff_id=commu_staff.emp_id
+
+
+left join {Tbl.patients} as patient on a.patient_id=patient.patient_id
+left join {Tbl.clinic_master} as clinic on a.clinic_id=clinic.clinic_id";
+
+        string condition = $@"a.is_active = 1
+AND(@tele_order_id IS NULL OR a.tele_order_id = @tele_order_id)
+AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
+AND(@delivery_type IS NULL OR a.delivery_type = @delivery_type)
+AND (@patient_ph IS NULL OR a.patient_ph  LIKE '%'+@patient_ph+'%')
+AND (@tele_order_status IS NULL OR a.tele_order_status = @tele_order_status)
+AND  (@from_date IS NULL OR @to_date IS NULL OR
+(requested_datetime BETWEEN CAST(@from_date AS DATETIME)  AND DATEADD(SECOND, -1, DATEADD(DAY, 1, CAST(@to_date AS DATETIME))) ))";
+
+        return $@"SELECT COUNT(1)  as totalRecord FROM {tablename} WHERE {condition};
+select a.tele_order_id,a.patient_id,a.tele_order_status,a.patient_ph,a.delivery_address_id,a.requested_by,a.requested_datetime,
+a.requested_remarks,a.request_pharmacy_by,a.request_pharmacy_datetime,a.request_pharmacy_remarks,a.requested_role,a.courier_name,a.delivery_type,
+a.assigned_by,a.assigned_datetime,a.shipped_by,a.shipped_datetime,a.delivered_by,a.delivered_datetime,a.hold_by,a.hold_datetime,a.hold_reason,
+a.cancelled_by,a.cancelled_datetime,a.cancel_remarks,a.ws_bill_no,a.patient_availability_datetime,a.clinic_id,a.communication_staff_id,
+a.delivered_by_id,a.created_by,a.created_datetime,req_emp.emp_name as requested_emp_name,reqPharma_emp.emp_name as requested_pharmacy_emp_name,
+assign_emp.emp_name as assigned_emp_name,shipped_emp.emp_name as shipped_emp_name,delivered_emp.emp_name as delivered_emp_name,cancel_emp.emp_name as cancelled_emp_name,
+assign_del.emp_name as assigned_delivery_emp_name,commu_staff.emp_name as communication_staff_name, patient.patient_name,clinic.area_name
+from {tablename}
+where {condition} ORDER BY tele_order_id {obj.orderBy}
+OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY; ";
+    }
+    internal static string delivery_details_select()
+    {
+        return $@"select delivery_id, emp_id, phone_no as delivery_boy_phone_no,without_otp_reason, start_location, CONCAT(location_latitude, ', ', location_longitude) as end_location
+                        from {Tbl.delivery_details}
+                        where tele_order_id  = @tele_order_id;";
+    }
+}
+
+public enum TELE_ORDER_STATUS
+{
+    requested,
+    assigned,
+    shipped,
+    hold,
+    delivered,
+    assignedPharmacy,
+    cancelled
+}
+
+
+
 
 public enum ROL_STATUS
 {
