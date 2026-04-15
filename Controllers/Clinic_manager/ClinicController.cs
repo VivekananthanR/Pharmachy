@@ -187,7 +187,7 @@ namespace chc_pharma_API.Controllers.Clinic_manager
         public async Task<ActionResult<ResponseDTO>> EndDelivery([FromHeader] string Authorization, EndDeliveryReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
-            obj.delivered_by_id = claimResult.id;
+            obj.delivery_boy_id = claimResult.id;
             return await _clinicService.EndDelivery(obj);
         }
         #endregion

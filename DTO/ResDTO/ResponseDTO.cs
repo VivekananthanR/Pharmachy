@@ -12,7 +12,7 @@ namespace chc_pharma_API.DTO.ResDTO
             
         public ResponseDTO(object data) 
         {
-           // Data = CommonFunctions.DataOnLive() ? ResponseEncrypt.EncryptData(data) : data;
+          //  Data = CommonFunctions.DataOnLive() ? ResponseEncrypt.EncryptData(data) : data;
             Data = ResponseEncrypt.EncryptData(data);
         } 
         public ResponseDTO(object data,bool encrpt) 

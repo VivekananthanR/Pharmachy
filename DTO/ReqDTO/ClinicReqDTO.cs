@@ -677,6 +677,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         public DateTime? sub_delivery_datetime { get; set; }
         public string product_provided_type { get; set; }
         public string without_otp_reason { get; set; }
+        public long? delivery_boy_id { get; set; }
 
         #region Query
 
@@ -752,14 +753,14 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         internal static string tele_mast_update(EndDeliveryReqDTO obj)
         {
             string query = $@"UPDATE {Tbl.tbl_tele_order_master}
-                    SET tele_order_status = @order_status, hold_reason = @hold_reason, delivered_by = @delivered_by_id";
+                    SET tele_order_status = @order_status, hold_reason = @hold_reason, delivered_by = @delivery_boy_id";
             if (obj.order_status == "delivered")
             {
                 query += ", delivered_datetime = @delivery_datetime, hold_datetime = null";
             }
             if (obj.order_status == "hold")
             {
-                query += ", hold_by = @delivered_by_id, hold_datetime = GETDATE()";
+                query += ", hold_by = @delivery_boy_id, hold_datetime = GETDATE()";
             }
             query += "  WHERE tele_order_id = @tele_order_id;";
             return query;
