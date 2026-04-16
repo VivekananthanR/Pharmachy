@@ -6,6 +6,7 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
+using DocumentFormat.OpenXml.Office.CustomUI;
 using System.Text.RegularExpressions;
 
 namespace chc_pharma_API.Service.Clinic_manager
@@ -773,6 +774,47 @@ namespace chc_pharma_API.Service.Clinic_manager
                             }
 
                         }
+                        else if (item.tele_order_id != null)
+                        {
+                            query = Create_Tele_Order_RequestReqDTO.Tele_Order_List_GetById_Query();
+                            var data4 = (await _dp.SelectQuery<Create_Tele_Order_RequestReqDTO>(query, new { tele_order_id = item.tele_order_id }, Ecom_db)).FirstOrDefault();
+                            if (data4 != null)
+                            {
+                                item.requested_datetime = data4.requested_datetime;
+                                item.tele_order_status = data4.tele_order_status;
+                                item.patient_name = data4.patient_name;
+                                item.patient_availability_datetime = data4.patient_availability_datetime;
+                                item.phone_no = data4.patient_ph;
+
+                                query = UpcomingDeliveryListResDTO.address_select();
+                                var addressData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { address_id = data4.delivery_address_id }, Ecom_db)).FirstOrDefault();
+                                if (addressData != null)
+                                {
+                                    item.house_no_and_name = addressData.house_no_and_name;
+                                    item.street_name = addressData.street_name;
+                                    item.area_name = addressData.area_name;
+                                    item.city = addressData.city;
+                                    item.postal_code = addressData.postal_code;
+                                    item.location_latitude = addressData.location_latitude;
+                                    item.location_longitude = addressData.location_longitude;
+                                    item.end_address = addressData.house_no_and_name + " " + addressData.street_name + " " + addressData.area_name + " " + addressData.city + " " + addressData.postal_code;
+                                    item.end_location_latitude = addressData.location_latitude;
+                                    item.end_location_longitude = addressData.location_longitude;
+                                    item.address_id = addressData.address_id;
+                                }
+                                item.product_provided_type = "Home Delivery";
+
+                                query = UpcomingDeliveryListResDTO.clinic_master_select();
+                                var fromclinicData = (await _dp.SelectQuery<UpcomingDeliveryListResDTO>(query, new { clinic_id = data4.clinic_id }, Ecom_db)).FirstOrDefault();
+                                if (fromclinicData != null)
+                                {
+                                    item.start_address = fromclinicData.area_name;
+                                    item.start_location_latitude = fromclinicData.location_latitude;
+                                    item.start_location_longitude = fromclinicData.location_longitude;
+                                }
+
+                            }
+                        }
                     }
                 }
 
@@ -882,7 +924,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                     }
                 }
-                else if (obj.bounce_id != null)
+                else    if (obj.bounce_id != null)
                 {
                     var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.bounce_mast_select(), obj, Ecom_db)).FirstOrDefault();
 
@@ -895,6 +937,38 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                     query = StartDeliveryReqDTO.bounce_mast_update();
                     await _dp.Execute(query, obj, Ecom_db);
+                }
+                else if (obj.tele_order_id != null)
+                {
+                    query = StartDeliveryReqDTO.Update_Tele_Order_Shipped_Query();
+                    obj.verify_otp = CommonFunctions.GenerateOtp(4);
+                    obj.shipped_datetime = DateTime.Now;
+                    await _dp.Execute(query, obj, Ecom_db);
+                    query = OrderDetailsMessage.tele_order_mast_select();
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(query, obj, Ecom_db)).FirstOrDefault();
+                    ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
+                    cDC.phone_no = data.phone_no;
+                    cDC.patient_name = data.patient_name;
+                    cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                    cDC.otp = data.otp.ToString();
+                    cDC.order_id = data.tele_order_id.ToString();
+                    await _qikberrychatService.Chc_Dispatch_Confirmation(cDC);
+
+                    #region Push Notification
+
+                    if (data.patient_gu_id != null)
+                    {
+                        notify.Title = "🚚 Tele Order On The Way";
+                        notify.Body = $"🚚 Vanakkam! Your Tele Order #{data.tele_order_id} is on its way! 📦\n" +
+                                      $"Delivery will reach you within 30 minutes.\n" +
+                                      $"🔐 Your Delivery Authentication Code (DAC): {data.otp}\n" +
+                                      $"Thank you! 🙏"; notify.appName = AppName.pharmacyApp;
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
+                    }
+
+                    #endregion
+
                 }
 
                 return new ResponseDTO(true, "Delivery Started");
@@ -929,7 +1003,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                         query = EndDeliveryReqDTO.delivery_details_update(obj);
                         await _dp.Execute(query, obj, Ecom_db);
 
-                        query = EndDeliveryReqDTO.orders_update(obj);
+                        query = EndDeliveryReqDTO.orders_update(obj);   
                         await _dp.Execute(query, obj, Ecom_db);
 
                         var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
@@ -1131,6 +1205,70 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         return new ResponseDTO(false, "Please Enter Valid OTP");
                     }
+                }
+                else if (obj.tele_order_id != null)
+                {
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.tele_order_mast_select(), obj, Ecom_db)).FirstOrDefault();
+
+                    if (obj.order_status == "hold" || (obj.verify_otp == 2222 || obj.verify_otp == data.otp))
+                    {
+                        query = EndDeliveryReqDTO.delivery_details_update(obj);
+                        await _dp.Execute(query, obj, Ecom_db);
+
+
+                        query = EndDeliveryReqDTO.tele_mast_update(obj);
+                        obj.delivery_datetime = DateTime.Now;
+                        await _dp.Execute(query, obj, Ecom_db);
+
+                        if (obj.order_status == "delivered")
+                        {
+                            ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                            cDC.phone_no = data.phone_no;
+                            cDC.patient_name = data.patient_name;
+                            cDC.order_id = data.tele_order_id.ToString();
+                            cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                            cDC.google_review_link = data.google_review_link;
+                            await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                            if (data.patient_gu_id != null)
+                            {
+                                notify.Title = "🎉 Tele Order Product Delivered Successfully!";
+                                notify.Body = $"🎉 Vanakkam! Your Tele Order product #{data.tele_order_id} has been safely delivered at {cDC.delivery_address} 🏠. How did we do? Rate and review us here: {data.google_review_link} ⭐";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = data.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+                            if (data.emp_gu_id != null)
+                            {
+                                notify.Title = "🙏 Tele Product Delivered Complete - Great Job!";
+                                notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering Tele order product #{data.tele_order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
+                                notify.appName = AppName.deliveryApp;
+                                notify.DeviceToken = data.emp_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+
+                            return new ResponseDTO(true, "Thank You for Delivery");
+                        }
+                        else
+                        {
+                            if (data.patient_gu_id != null)
+                            {
+                                notify.Title = "⏸️ Tele Order On Hold - We're Fixing It!";
+                                notify.Body = $"⏸️ Vanakkam! Your Tele order #{data.tele_order_id} is currently on hold 🛑. Don’t worry – our team is on it! Call 74-3003-3003 📞 if you need assistance. 💪";
+                                notify.appName = AppName.pharmacyApp;
+                                notify.DeviceToken = data.patient_gu_id.ToString();
+                                await _firebaseService.SendToDevice(notify);
+                            }
+                            return new ResponseDTO(true, "Delivery Hold");
+                        }
+
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, "Please Enter Valid OTP");
+                    }
+
+
                 }
 
 
@@ -3856,6 +3994,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+     
         public async Task<bool> SentROLEmail(long rol_id, long from_emp_id, long to_emp_id)
         {
             string subject = string.Empty;
@@ -4120,8 +4259,445 @@ namespace chc_pharma_API.Service.Clinic_manager
             return tabletd;
         }
 
+        public async Task<ResponseDTO> Get_Tele_Order_List(Get_Tele_Order_ResDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = Get_Tele_Order_ResDTO.Tele_Order_Get_Query(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, Tele_Order_Response_ResDTO>(query, obj, Ecom_db);
+
+                if (data != null)
+                {
+                    foreach(var item in data)
+                    {
+                        var delivery_dtl = (await _dp.SelectQuery<Tele_Order_Response_ResDTO>(Get_Tele_Order_ResDTO.delivery_details_select(), new { tele_order_id = item.tele_order_id}, Ecom_db)).FirstOrDefault();
+                        if (delivery_dtl != null)
+                        {
+                            item.start_location = delivery_dtl.start_location;
+                            item.end_location = delivery_dtl.end_location;
+                            item.without_otp_reason = delivery_dtl.without_otp_reason;
+                        }
+                        query = Update_Tele_Order_Items.Tele_Order_Items_Select_Query();
+                        item.tele_Order_Items=(await _dp.SelectQuery<Update_Tele_Order_Items>(query,new { tele_order_id=item.tele_order_id },Ecom_db)).ToList();
+                    }
+                    var response = new
+                    {
+                        totalCount = totalCount,
+                        items = data
+                    };
+                    return new ResponseDTO(response);
+                }
+
+            }
+            catch (Exception error)
+            {
+                CommonFunctions.ILoging("", error.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> Update_Tele_Order_Request(Create_Tele_Order_RequestReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                var validation = Tele_Order_Form_Validation(obj);
+                if (!validation.Status)
+                {
+                    return validation;
+                }
+                if (obj.tele_order_id == null)
+                {
+                    if(obj.tele_order_status== TELE_ORDER_STATUS.requested.ToString())
+                    {
+                        obj.requested_datetime = DateTime.Now;
+                        obj.requested_by = obj.created_by;
+
+                        if (obj.delivery_type == "Home Delivery" && obj.requested_role== "pharmacist")
+                        {
+                            if (obj.delivered_by_id == null)
+                            {
+                                return new ResponseDTO(false, "Select Delivery Person");
+                            }
+
+                            obj.assigned_datetime = DateTime.Now;
+                            obj.assigned_by= obj.created_by;
+                            obj.tele_order_status = TELE_ORDER_STATUS.assigned.ToString();
+
+                        }
+                        else  if (obj.delivery_type == "Courier" && obj.requested_role == "pharmacist")
+                        {
+                            if (obj.courier_name == null)
+                            {
+                                return new ResponseDTO(false, "Select Courier Type");
+                            }
+
+                            obj.shipped_datetime = DateTime.Now;
+                            obj.shipped_by = obj.created_by;
+                            obj.tele_order_status = TELE_ORDER_STATUS.shipped.ToString();
+
+
+                        }
+                        if(obj.user_type== "pharmacist")
+                        {
+                            obj.requested_remarks = obj.remarks;
+                        }
+                        else
+                        {
+                            obj.request_pharmacy_remarks = obj.remarks;
+                        }
+
+                        query = Create_Tele_Order_RequestReqDTO.insert_tele_order_request();
+                        obj.tele_order_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+
+                        foreach(var item in obj.tele_Order_Items)
+
+                        {
+                            query = Update_Tele_Order_Items.insert_tele_order_items();
+                            item.tele_order_id = obj.tele_order_id;
+                            item.created_by = obj.created_by;
+                            await _dp.Execute(query, item, Ecom_db);
+                        }
+                        if (obj.delivery_type == "Home Delivery" && obj.requested_role == "pharmacist")
+                        {
+                            obj.delivery_boy_phone_no = (await GetEmployeeObj(obj.delivered_by_id.Value)).phone_no;
+                            query = Create_Tele_Order_RequestReqDTO.Insert_Delivery_Dtl_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
+                        if (obj.delivery_type == "Counter" && obj.user_type == "pharmacist")
+                        {
+                            query = $@"SELECT * FROM {Tbl.clinic_master} WHERE clinic_id=@clinic_id";
+                            var data = (await _dp.SelectQuery<ClinicReqDTO>(query, new { clinic_id = obj.clinic_id }, Ecom_db)).FirstOrDefault();
+                            ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+
+                            cDC.phone_no = obj.patient_ph;
+                            cDC.patient_name = obj.patient_name;
+                            cDC.order_id = obj.tele_order_id.ToString();
+                            cDC.google_review_link = data.google_review_link;
+                      
+                            await _qikberrychatService.Chc_Customer_Product_Readiness(cDC);
+                            
+
+
+                        }
+
+                        return new ResponseDTO(true, "Request Created");
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, "Something went wrong");
+                    }
+
+                }
+                else
+                {
+
+                    query = Create_Tele_Order_RequestReqDTO.Tele_Order_List_GetById_Query();
+
+                    var past_obj = (await _dp.SelectQuery<Create_Tele_Order_RequestReqDTO>(query, new { tele_order_id = obj.tele_order_id }, Ecom_db)).FirstOrDefault();
+
+                    obj.delivery_id = past_obj.delivery_id;
+
+                    if (obj.delivered_by_id !=null)
+                    {
+                        obj.delivery_boy_phone_no = (await GetEmployeeObj(obj.delivered_by_id.Value)).phone_no;
+                    }
+
+                    query= Update_Tele_Order_Items.Tele_Order_Items_Select_Query();
+
+                    past_obj.tele_Order_Items= (await _dp.SelectQuery<Update_Tele_Order_Items>(query, new { tele_order_id = obj.tele_order_id },Ecom_db)).ToList();
+
+                    if (obj.cancelled_datetime != null || obj.delivered_datetime != null)
+                    {
+                        return new ResponseDTO(false, $"Already {obj.tele_order_status}");
+
+                    }
+                    obj.patient_ph = obj.patient_ph ?? past_obj.patient_ph;
+                    obj.delivery_address_id = obj.delivery_address_id ?? past_obj.delivery_address_id;
+                    obj.patient_availability_datetime = obj.patient_availability_datetime ?? past_obj.patient_availability_datetime;
+                    obj.patient_ph = obj.patient_ph ?? past_obj.patient_ph;
+                    if (obj.user_type == "pharmacist" )
+                    {
+                        obj.requested_remarks = obj.remarks ?? past_obj.requested_remarks;
+                        obj.request_pharmacy_remarks = past_obj.request_pharmacy_remarks;
+                    }
+                    else
+                    {
+                        obj.request_pharmacy_remarks = obj.remarks ?? past_obj.request_pharmacy_remarks;
+                        obj.requested_remarks =  past_obj.requested_remarks;
+                    }
+
+                    if (obj.tele_order_status == TELE_ORDER_STATUS.requested.ToString())
+                    {
+                      
+                        obj.requested_by = obj.created_by;
+                        obj.remarks = obj.remarks ?? past_obj.requested_remarks;
+                        obj.tele_order_status = past_obj.tele_order_status;
+                        if(obj.user_type=="crm"&& past_obj.ws_bill_no != null)
+                        {
+                            return new ResponseDTO(false, "Cannot be Update the status");
+                        }
+
+                        if (obj.delivery_type == "Home Delivery" && obj.user_type== "pharmacist")
+                        {
+                            if (past_obj.shipped_datetime != null && past_obj.hold_datetime==null)
+                            {
+                                return new ResponseDTO(false, "Order Already Shipped");
+                            }
+                            obj.assigned_datetime =past_obj.assigned_datetime?? DateTime.Now;
+                            obj.assigned_by = obj.created_by;
+                            obj.tele_order_status = TELE_ORDER_STATUS.assigned.ToString();
+                            obj.courier_name = null;
+                            obj.shipped_datetime = null;
+                            
+                        }
+                        else if (obj.delivery_type == "Courier" && obj.user_type == "pharmacist")
+                        {
+                            obj.shipped_datetime = past_obj.shipped_datetime ?? DateTime.Now;
+                            obj.shipped_by = obj.created_by;
+                            obj.tele_order_status = TELE_ORDER_STATUS.shipped.ToString();
+                            obj.assigned_datetime = null;
+                            obj.delivered_by_id = null;
+
+                        }
+                        else if (obj.delivery_type == "Courier" && obj.user_type == "pharmacist")
+                        {
+                            obj.assigned_datetime = null;
+                            obj.delivered_by_id = null;
+                            obj.courier_name = null;
+                            obj.shipped_datetime = null;
+
+                        }
+
+                            query = Create_Tele_Order_RequestReqDTO.update_tele_order_request();
+
+                        await _dp.Execute(query, obj, Ecom_db);
+
+                        await Update_Tele_Order_Items_Func(past_obj.tele_Order_Items, obj.tele_Order_Items, obj.tele_order_id, obj.created_by);
+                        if (obj.delivery_type == "Home Delivery")
+                        {
+                            if (obj.delivery_id == null)
+                            {
+                                query = Create_Tele_Order_RequestReqDTO.Insert_Delivery_Dtl_Query();
+
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            else
+                            {
+                                query = Create_Tele_Order_RequestReqDTO.Update_Delivery_Dtl_Query();
+
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                        }
+                        else if (obj.delivery_type == "Counter" && obj.user_type == "pharmacist")
+                        {
+                            query = $@"SELECT * FROM {Tbl.clinic_master} WHERE clinic_id=@clinic_id";
+                            var data = (await _dp.SelectQuery<ClinicReqDTO>(query, new { clinic_id = obj.clinic_id }, Ecom_db)).FirstOrDefault();
+                            ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+
+                            cDC.phone_no = past_obj.patient_ph;
+                            cDC.patient_name = past_obj.patient_name;
+                            cDC.order_id = obj.tele_order_id.ToString();
+                            cDC.google_review_link = data.google_review_link;
+                            if (obj.delivery_type == "Counter")
+                            {
+                                await _qikberrychatService.Chc_Customer_Product_Readiness(cDC);
+                            }
+
+
+                        }
+
+                        return new ResponseDTO(true, !string.IsNullOrEmpty(obj.ws_bill_no)? "Request Updated" : "Product Requested");
+
+                    }
+                    //else if (obj.tele_order_status == TELE_ORDER_STATUS.assignedPharmacy.ToString())
+                    //{
+                    //    if (past_obj.assigned_datetime != null)
+                    //    {
+                    //        return new ResponseDTO(false, "Cannot be update");
+                    //    }
+
+                    //    obj.request_pharmacy_datetime = obj.request_pharmacy_datetime ?? past_obj.request_pharmacy_datetime ?? DateTime.Now;
+                    //    obj.request_pharmacy_by = obj.created_by;
+                    //    obj.remarks = obj.remarks ?? past_obj.request_pharmacy_remarks;
+
+                    //    query = Create_Tele_Order_RequestReqDTO.Update_Tele_Order_AssignPharmacy_Query();
+
+                    //    await _dp.Execute(query, obj, Ecom_db);
+
+                    //    await Update_Tele_Order_Items_Func(past_obj.tele_Order_Items, obj.tele_Order_Items, obj.tele_order_id, obj.created_by);
+
+                    //    return new ResponseDTO(true, "Assigned to pharmacy");
+                    //}
+                    //else if (obj.tele_order_status == TELE_ORDER_STATUS.assigned.ToString())
+                    //{
+                    //    if (past_obj.shipped_datetime != null && past_obj.hold_datetime == null)
+                    //    {
+                    //        return new ResponseDTO(false, "Cannot be update");
+                    //    }
+                    //    if (obj.delivery_type != "CHC Delivery")
+                    //    {
+                    //        return new ResponseDTO(false, "Change the status Assigned Courier");
+                    //    }
+
+                    //    obj.assigned_datetime = obj.assigned_datetime ?? past_obj.assigned_datetime ?? DateTime.Now;
+
+                    //    obj.assigned_by = obj.created_by;
+
+                    //    query = Create_Tele_Order_RequestReqDTO.Update_Tele_Order_AssignDelivery_Person_Query();
+
+                    //    await _dp.Execute(query, obj, Ecom_db);
+
+                    //    await Update_Tele_Order_Items_Func(past_obj.tele_Order_Items, obj.tele_Order_Items, obj.tele_order_id, obj.created_by);
+
+                    //    if (obj.delivery_id == null)
+                    //    {
+                    //        query = Create_Tele_Order_RequestReqDTO.Insert_Delivery_Dtl_Query();
+
+                    //        await _dp.Execute(query, obj, Ecom_db);
+                    //    }
+                    //    else
+                    //    {
+                    //        query = Create_Tele_Order_RequestReqDTO.Update_Delivery_Dtl_Query();
+
+                    //        await _dp.Execute(query, obj, Ecom_db);
+                    //    }
+                    //    return new ResponseDTO(true, "Assigned");
+                    //}
+                    else if (obj.tele_order_status == TELE_ORDER_STATUS.cancelled.ToString())
+                    {
+                        obj.cancelled_by = obj.created_by;
+                        obj.cancelled_datetime = DateTime.Now;
+                        query = Create_Tele_Order_RequestReqDTO.Update_Tele_Order_Cancelled_Query();
+                        await _dp.Execute(query, obj, Ecom_db);
+                        if (obj.delivery_id != null)
+                        {
+                            query = Create_Tele_Order_RequestReqDTO.Cancel_Delivery_Dtl_Query();
+                            await _dp.Execute(query, obj, Ecom_db);
+                        }
+                        return new ResponseDTO(true, "Request Cancelled");
+
+                    }
+                    //else if (obj.tele_order_status == TELE_ORDER_STATUS.shipped.ToString())
+                    //{
+                    //    if (obj.delivery_type != "Courier")
+                    //    {
+                    //        return new ResponseDTO(false, "Change the status Assigned");
+                    //    }
+                    //    obj.shipped_datetime = past_obj.shipped_datetime ?? DateTime.Now;
+                    //    query = Create_Tele_Order_RequestReqDTO.Update_Tele_Order_Shipped_Query();
+                    //    await _dp.Execute(query, obj, Ecom_db);
+                    //    await Update_Tele_Order_Items_Func(past_obj.tele_Order_Items, obj.tele_Order_Items, obj.tele_order_id, obj.created_by);
+
+                    //    return new ResponseDTO(true, "Updated Courier");
+
+                    //}
+                    else if (obj.tele_order_status == TELE_ORDER_STATUS.delivered.ToString() && obj.delivery_type != "Home Delivery")
+                    {
+                        if((obj.delivery_type== "Courier" || obj.delivery_type== "Home Delivery") && past_obj.shipped_datetime == null || past_obj.ws_bill_no==null)
+                        {
+                            return new ResponseDTO(false, "Cannot Update the status");
+                        }
+                       
+
+                        obj.delivered_datetime = past_obj.delivered_datetime ?? DateTime.Now;
+                        query = Create_Tele_Order_RequestReqDTO.Update_Tele_Order_Delivered_Query();
+                        await _dp.Execute(query, obj, Ecom_db);
+                      
+                        return new ResponseDTO(true, "Updated Successfully");
+
+                    }
+                    else
+                    {
+                        return new ResponseDTO(false, "Something went wrong");
+                    }
+
+                }
+
+            }
+            catch (Exception error)
+            {
+                CommonFunctions.ILoging("", error.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        private async Task Update_Tele_Order_Items_Func(List<Update_Tele_Order_Items> pastItems, List<Update_Tele_Order_Items> newItems, long? teleOrderId, long? userId)
+        {
+            pastItems ??= new List<Update_Tele_Order_Items>();
+            newItems ??= new List<Update_Tele_Order_Items>();
+
+            var existingIds = pastItems.Where(x => x.tele_order_item_id != null).Select(x => x.tele_order_item_id).ToList();
+
+            var incomingIds = newItems.Where(x => x.tele_order_item_id != null).Select(x => x.tele_order_item_id).ToList();
+
+            var toDelete = existingIds.Except(incomingIds).ToList();
+
+            // 🔴 DELETE removed
+            if (toDelete.Any())
+            {
+
+                await _dp.Execute(Update_Tele_Order_Items.Remove_Tele_Items_Query(),new
+                    {
+                        ids = toDelete,
+                        userId = userId,
+                        deleted_datetime = DateTime.Now
+                    },
+                    Ecom_db
+                );
+            }
+
+
+            // 🟢 INSERT / UPDATE
+            foreach (var item in newItems)
+            {
+                if (item.tele_order_item_id == null)
+                {
+                    item.tele_order_id = teleOrderId;
+                    item.created_by = userId;
+
+                    await _dp.Execute(Update_Tele_Order_Items.insert_tele_order_items(),item,Ecom_db);
+                }
+                else
+                {
+                    await _dp.Execute(Update_Tele_Order_Items.Update_Tele_Order_Items_Query(),item,Ecom_db
+                    );
+                }
+            }
+        }
+
+        private ResponseDTO Tele_Order_Form_Validation(Create_Tele_Order_RequestReqDTO obj)
+        {
+            if (obj == null)
+                return new ResponseDTO(false, "Invalid request");
+
+            // 🔹 Common validations
+            if (obj.patient_id == null || obj.patient_id == 0)
+                return new ResponseDTO(false, "Patient is required");
+
+            if (string.IsNullOrWhiteSpace(obj.tele_order_status))
+                return new ResponseDTO(false, "Tele order status is required");
+
+            if (string.IsNullOrWhiteSpace(obj.patient_ph))
+                return new ResponseDTO(false, "Patient phone number is required");
+
+            if ((obj.delivery_address_id == null || obj.delivery_address_id == 0 )&& obj.delivery_type!= "Counter")
+                return new ResponseDTO(false, "Delivery address is required");
+
+
+            return new ResponseDTO(true, "Valid");
+        }
+
+
 
     }
+
+
 
 
     public class CommitementEmailtemplate

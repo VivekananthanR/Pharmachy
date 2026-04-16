@@ -104,6 +104,10 @@
         public static readonly string rol_mast = "tbl_rol_master";
         public static readonly string rol_items = "tbl_rol_items";
         public static readonly string tbl_rol_items_draft = "tbl_rol_items_draft";
+        public static readonly string tbl_tele_order_master = "tbl_tele_order_master";
+        public static readonly string tbl_tele_order_items = "tbl_tele_order_items";
+
+
 
         public static readonly string combination = "tbl_combination";
         public static readonly string dosage = "tbl_dosage";
