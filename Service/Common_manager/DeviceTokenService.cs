@@ -1,6 +1,7 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
+using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using System.Collections.Concurrent;
 using System.Net.Mail;
 using System.Text.Json;
@@ -384,6 +385,7 @@ namespace chc_pharma_API.Service.Common_manager
     }
     public class DeviceInfo
     {
+        public string userId { get; set; }
         public string token { get; set; }
         public string type { get; set; }
     }

@@ -17,7 +17,7 @@ namespace chc_pharma_API.Service.Common_manager
     {
         private readonly HttpClient _httpClient;
         private readonly string _apiKey;
-        private readonly string _searchQuery;
+        //private readonly string _searchQuery;
         private readonly IMemoryCache _cache;
 
         private readonly string _geocodingUrl = "https://maps.googleapis.com/maps/api/geocode/json";
@@ -33,7 +33,7 @@ namespace chc_pharma_API.Service.Common_manager
         {
             _httpClient = httpClient;
             _apiKey = configuration["GoogleMaps:ApiKey"];
-            _searchQuery = configuration["GoogleMaps:SearchQuery"] ?? "CHC%20Pharmacy";
+            //_searchQuery = configuration["GoogleMaps:SearchQuery"] ?? "CHC Pharmacy";
             _cache = cache; 
         }
 
@@ -159,162 +159,57 @@ namespace chc_pharma_API.Service.Common_manager
         }
 
 
-        //GetBranchPlaceIds
-        public async Task<List<BranchPlaceDTO>> GetBranchPlaceIds()
-        {
-            const string cacheKey = "branch_place_ids";
 
-            if (_cache.TryGetValue(cacheKey, out List<BranchPlaceDTO> cached))
-                return cached;
-
-            await _cacheLock.WaitAsync();
-            try
-            {
-                if (_cache.TryGetValue(cacheKey, out cached))
-                    return cached;
-
-                var list = new List<BranchPlaceDTO>();
-                string? nextPageToken = null;
-
-                do
-                {
-                    //var url = nextPageToken != null
-                    //    ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
-                    //    : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&key={_apiKey}";
-                    var url = nextPageToken != null
-                            ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
-                            : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&location=13.0827,80.2707&radius=2000&type=pharmacy&key={_apiKey}";
-
-                    var json = await _httpClient.GetStringAsync(url);
-                    using var doc = JsonDocument.Parse(json);
-
-                    if (!doc.RootElement.TryGetProperty("status", out var statusEl) || statusEl.GetString() != "OK")
-                        break;
-
-                    if (!doc.RootElement.TryGetProperty("results", out var results))
-                        break;
-
-                    foreach (var item in results.EnumerateArray())
-                    {
-                        var name = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : string.Empty;
-                        var placeId = item.TryGetProperty("place_id", out var placeIdEl) ? placeIdEl.GetString() : string.Empty;
-
-                        if (!name.Contains("CHC Pharmacy", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        if (string.IsNullOrWhiteSpace(placeId)) continue;
-
-                        var rating = item.TryGetProperty("rating", out var ratingEl) ? ratingEl.GetDouble() : (double?)null;
-                        var userTotal = item.TryGetProperty("user_ratings_total", out var totalEl) ? totalEl.GetInt64() : (long?)null;
-
-                        list.Add(new BranchPlaceDTO
-                        {
-                            BranchName = name,
-                            PlaceId = placeId,
-                            rating = rating,
-                            user_ratings_total = userTotal
-                        });
-                    }
-
-                    nextPageToken = doc.RootElement.TryGetProperty("next_page_token", out var token)
-                        ? token.GetString() : null;
-
-                    if (nextPageToken != null)
-                        await Task.Delay(2000);
-
-                } while (nextPageToken != null);
-
-                var finalList = list
-                    .Where(x => !string.IsNullOrWhiteSpace(x.PlaceId))
-                    .GroupBy(x => x.PlaceId)
-                    .Select(g => g.First())
-                    .ToList();
-
-                _cache.Set(cacheKey, finalList, TimeSpan.FromHours(6));
-                return finalList;
-            }
-            catch (Exception ex)
-            {
-                CommonFunctions.ILoging("GetBranchPlaceIds", ex.ToString());
-                return new List<BranchPlaceDTO>();
-            }
-            finally
-            {
-                _cacheLock.Release();
-            }
-        }
 
         public async Task<ResponseDTO> GetAllBranchReviews(GoogleReviewsReqDTO obj)
         {
             try
             {
-                const string reviewsCacheKey = "all_branch_reviews_raw";
+                var allBranches = await GetBranchList(obj);
 
-                if (!_cache.TryGetValue(reviewsCacheKey,
-                    out (List<GoogleReviewDTO> reviews, List<BranchPlaceDTO> branches) cachedData))
+                if (allBranches == null || !allBranches.Any())
+                    return new ResponseDTO(false, "No branches found");
+
+                var tasks = allBranches.Select(async branch =>
                 {
-                    var branches = await GetBranchPlaceIds();
-
-                    var allReviews = new ConcurrentBag<GoogleReviewDTO>();
-
-                    using var semaphore = new SemaphoreSlim(50);
-
-                    var tasks = branches.Select(async branch =>
+                    var reviews = await GetReviewsByPlaceId(branch.PlaceId);
+                    if (reviews != null)
                     {
-                        await semaphore.WaitAsync();
-                        try
+                        foreach (var r in reviews)
                         {
-                            var reviews = await GetReviewsByPlaceId(branch.PlaceId);
-                            foreach (var review in reviews)
-                            {
-                                review.BranchName = branch.BranchName;
-                                review.PlaceId = branch.PlaceId;
-                                allReviews.Add(review);
-                            }
+                            r.BranchName = branch.BranchName;
+                            r.PlaceId = branch.PlaceId;
                         }
-                        finally { semaphore.Release(); }
-                    });
+                    }
+                    return reviews;
+                }).ToList();
 
-                    await Task.WhenAll(tasks);
+                var reviewsResults = await Task.WhenAll(tasks);
 
-                    cachedData = (allReviews.ToList(), branches);
+                var finalReviewsList = reviewsResults.Where(r => r != null).SelectMany(r => r).Where(r => r.Rating == 5 && !string.IsNullOrWhiteSpace(r.Text) && r.Text.Length > 2).ToList();
 
-                    // 30 mins cache
-                    _cache.Set(reviewsCacheKey, cachedData, TimeSpan.FromMinutes(30));
+                var validBranches = allBranches.Where(x => x.rating > 0 && x.user_ratings_total > 0).ToList();
+
+                long totalUsersCount = validBranches.Sum(x => (long)(x.user_ratings_total ?? 0));
+
+                double weightedRating = 0;
+
+                if (totalUsersCount > 0)
+                {
+                    double totalWeight = validBranches.Sum(x => (x.rating ?? 0) * (double)(x.user_ratings_total ?? 0));
+                    weightedRating = totalWeight / totalUsersCount;
                 }
 
-                // Filtering
-                var filteredReviews = cachedData.reviews.AsEnumerable();
+                var query = finalReviewsList.AsEnumerable();
+                bool isDesc = obj.OrderBy?.ToLower() == "desc";
 
-                if (!string.IsNullOrWhiteSpace(obj.BranchName)) filteredReviews = filteredReviews.Where(r => r.BranchName != null && r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase));
-
-                filteredReviews = filteredReviews.Where(r => r.Rating == 5 && !string.IsNullOrWhiteSpace(r.Text) && r.Text.Length > 2);
-
-                // valid time
-                var filteredValidReviews = filteredReviews.Where(r => r.ReviewTime != default);
-
-                IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
+                var ordered = obj.SortColumn switch
                 {
-                    "Rating" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredValidReviews.OrderByDescending(r => r.Rating)
-                        : filteredValidReviews.OrderBy(r => r.Rating),
-
-                    "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
-                        : filteredValidReviews.OrderBy(r => r.ReviewTime.UtcDateTime),
-
-                    // Default = ALWAYS latest first
-                    _ => filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+                    "ReviewTime" => isDesc ? query.OrderByDescending(r => r.ReviewTime) : query.OrderBy(r => r.ReviewTime),
+                    _ => query.OrderByDescending(r => r.ReviewTime)
                 };
 
-                var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize) .Take(obj.PageSize).ToList();
-
-                var validBranches = cachedData.branches.Where(x => x.rating != null && x.user_ratings_total > 0).ToList();
-
-                var totalUsersCount = validBranches.Sum(x => x.user_ratings_total!.Value);
-
-                var weightedRating = totalUsersCount == 0 ? 0 : validBranches.Sum(x => x.rating!.Value * x.user_ratings_total!.Value) / (double)totalUsersCount;
-
+                var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
 
                 return new ResponseDTO(new
                 {
@@ -326,9 +221,56 @@ namespace chc_pharma_API.Service.Common_manager
             catch (Exception ex)
             {
                 CommonFunctions.ILoging("ALL_BRANCH_REVIEWS", ex.ToString());
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                return new ResponseDTO(false, "Error fetching reviews");
             }
         }
+        public async Task<List<BranchPlaceDTO>> GetBranchList(GoogleReviewsReqDTO obj)
+        {
+            try
+            {
+                var branchList = new List<BranchPlaceDTO>();
+                var url = $"{_textsearchurl}?query={Uri.EscapeDataString(string.IsNullOrEmpty(obj.BranchName) ? "CHC Pharmacy" : obj.BranchName)}&type=pharmacy,health,establishment,store&key={_apiKey}";
+                var json = await _httpClient.GetStringAsync(url);
+                var doc = JsonDocument.Parse(json);
+                var root = doc.RootElement;
+
+                var status = root.GetProperty("status").GetString();
+
+                if (status != "OK" && status != "ZERO_RESULTS")
+                    return branchList;
+
+                if (root.TryGetProperty("results", out var results))
+                {
+                    foreach (var item in results.EnumerateArray())
+                    {
+                        var name = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : string.Empty;
+                        var placeId = item.TryGetProperty("place_id", out var placeIdEl) ? placeIdEl.GetString() : string.Empty;
+
+                        var raitng = item.TryGetProperty("rating", out var ratEl) ? ratEl.GetDouble() : 0;
+
+                        var reviewTotal = item.TryGetProperty("user_ratings_total", out var countEl) ? countEl.GetInt32() : 0;
+
+                        branchList.Add(new BranchPlaceDTO
+                        {
+                            BranchName = name,
+                            PlaceId = placeId,
+                            rating = raitng,
+                            user_ratings_total = reviewTotal
+
+                        });
+                    }
+                }
+
+                return branchList;
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("GetBranchList", ex.ToString());
+            }
+
+            return new List<BranchPlaceDTO>();
+        }
+
 
         private async Task<List<GoogleReviewDTO>> GetReviewsByPlaceId(string placeId)
         {
@@ -375,6 +317,222 @@ namespace chc_pharma_API.Service.Common_manager
                 return new List<GoogleReviewDTO>();
             }
         }
+
+        //GetBranchPlaceIds
+
+        //public async Task<List<BranchPlaceDTO>> GetBranchPlaceIds()
+        //{
+        //    const string cacheKey = "branch_place_ids";
+
+        //    if (_cache.TryGetValue(cacheKey, out List<BranchPlaceDTO> cached))
+        //        return cached;
+
+        //    await _cacheLock.WaitAsync();
+        //    try
+        //    {
+        //        if (_cache.TryGetValue(cacheKey, out cached))
+        //            return cached;
+
+        //        var list = new List<BranchPlaceDTO>();
+        //        string? nextPageToken = null;
+
+        //        do
+        //        {
+        //            var url = nextPageToken != null
+        //                    ? $"{_textsearchurl}?pagetoken={nextPageToken}&key={_apiKey}"
+        //                    : $"{_textsearchurl}?query={Uri.EscapeDataString(_searchQuery)}&location=13.0827,80.2707&radius=2000&type=pharmacy&key={_apiKey}";
+
+        //            var json = await _httpClient.GetStringAsync(url);
+        //            using var doc = JsonDocument.Parse(json);
+
+        //            if (!doc.RootElement.TryGetProperty("status", out var statusEl) || statusEl.GetString() != "OK")
+        //                break;
+
+        //            if (!doc.RootElement.TryGetProperty("results", out var results))
+        //                break;
+
+        //            foreach (var item in results.EnumerateArray())
+        //            {
+        //                var name = item.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : string.Empty;
+        //                var placeId = item.TryGetProperty("place_id", out var placeIdEl) ? placeIdEl.GetString() : string.Empty;
+
+        //                if (!name.Contains("CHC Pharmacy", StringComparison.OrdinalIgnoreCase))
+        //                    continue;
+
+        //                if (string.IsNullOrWhiteSpace(placeId)) continue;
+
+        //                var rating = item.TryGetProperty("rating", out var ratingEl) ? ratingEl.GetDouble() : (double?)null;
+        //                var userTotal = item.TryGetProperty("user_ratings_total", out var totalEl) ? totalEl.GetInt64() : (long?)null;
+
+        //                list.Add(new BranchPlaceDTO
+        //                {
+        //                    BranchName = name,
+        //                    PlaceId = placeId,
+        //                    rating = rating,
+        //                    user_ratings_total = userTotal
+        //                });
+        //            }
+
+        //            nextPageToken = doc.RootElement.TryGetProperty("next_page_token", out var token)
+        //                ? token.GetString() : null;
+
+        //            if (nextPageToken != null)
+        //                await Task.Delay(2000);
+
+        //        } while (nextPageToken != null);
+
+        //        var finalList = list
+        //            .Where(x => !string.IsNullOrWhiteSpace(x.PlaceId))
+        //            .GroupBy(x => x.PlaceId)
+        //            .Select(g => g.First())
+        //            .ToList();
+
+        //        _cache.Set(cacheKey, finalList, TimeSpan.FromHours(6));
+        //        return finalList;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging("GetBranchPlaceIds", ex.ToString());
+        //        return new List<BranchPlaceDTO>();
+        //    }
+        //    finally
+        //    {
+        //        _cacheLock.Release();
+        //    }
+        //}
+
+        //public async Task<ResponseDTO> GetAllBranchReviews(GoogleReviewsReqDTO obj)
+        //{
+        //    try
+        //    {
+        //        const string reviewsCacheKey = "all_branch_reviews_raw";
+
+        //        if (!_cache.TryGetValue(reviewsCacheKey,
+        //            out (List<GoogleReviewDTO> reviews, List<BranchPlaceDTO> branches) cachedData))
+        //        {
+        //            var branches = await GetBranchPlaceIds();
+
+        //            var allReviews = new ConcurrentBag<GoogleReviewDTO>();
+
+        //            using var semaphore = new SemaphoreSlim(50);
+
+        //            var tasks = branches.Select(async branch =>
+        //            {
+        //                await semaphore.WaitAsync();
+        //                try
+        //                {
+        //                    var reviews = await GetReviewsByPlaceId(branch.PlaceId);
+        //                    foreach (var review in reviews)
+        //                    {
+        //                        review.BranchName = branch.BranchName;
+        //                        review.PlaceId = branch.PlaceId;
+        //                        allReviews.Add(review);
+        //                    }
+        //                }
+        //                finally { semaphore.Release(); }
+        //            });
+
+        //            await Task.WhenAll(tasks);
+
+        //            cachedData = (allReviews.ToList(), branches);
+
+        //            // 30 mins cache
+        //            _cache.Set(reviewsCacheKey, cachedData, TimeSpan.FromMinutes(30));
+        //        }
+
+        //        // Filtering
+        //        var filteredReviews = cachedData.reviews.AsEnumerable();
+
+        //        if (!string.IsNullOrWhiteSpace(obj.BranchName)) filteredReviews = filteredReviews.Where(r => r.BranchName != null && r.BranchName.Contains(obj.BranchName, StringComparison.OrdinalIgnoreCase));
+
+        //        filteredReviews = filteredReviews.Where(r => r.Rating == 5 && !string.IsNullOrWhiteSpace(r.Text) && r.Text.Length > 2);
+
+        //        // valid time
+        //        var filteredValidReviews = filteredReviews.Where(r => r.ReviewTime != default);
+
+        //        IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
+        //        {
+        //            "Rating" => obj.OrderBy?.ToLower() == "desc"
+        //                ? filteredValidReviews.OrderByDescending(r => r.Rating)
+        //                : filteredValidReviews.OrderBy(r => r.Rating),
+
+        //            "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
+        //                ? filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+        //                : filteredValidReviews.OrderBy(r => r.ReviewTime.UtcDateTime),
+
+        //            // Default = ALWAYS latest first
+        //            _ => filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+        //        };
+
+        //        var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize) .Take(obj.PageSize).ToList();
+
+        //        var validBranches = cachedData.branches.Where(x => x.rating != null && x.user_ratings_total > 0).ToList();
+
+        //        var totalUsersCount = validBranches.Sum(x => x.user_ratings_total!.Value);
+
+        //        var weightedRating = totalUsersCount == 0 ? 0 : validBranches.Sum(x => x.rating!.Value * x.user_ratings_total!.Value) / (double)totalUsersCount;
+
+
+        //        return new ResponseDTO(new
+        //        {
+        //            totalreviewCount = totalUsersCount,
+        //            average_ratings = Math.Round(weightedRating, 1),
+        //            items = pagedData
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging("ALL_BRANCH_REVIEWS", ex.ToString());
+        //        return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+        //    }
+        //}
+
+        //private async Task<List<GoogleReviewDTO>> GetReviewsByPlaceId(string placeId)
+        //{
+        //    if (string.IsNullOrWhiteSpace(placeId))
+        //        return new List<GoogleReviewDTO>();
+
+        //    try
+        //    {
+        //        var url = $"{_placeidurl}?place_id={placeId}&fields=reviews&reviews_sort=newest&key={_apiKey}";
+
+        //        var json = await _httpClient.GetStringAsync(url);
+        //        using var doc = JsonDocument.Parse(json);
+
+        //        if (!doc.RootElement.TryGetProperty("status", out var status) || status.GetString() != "OK")
+        //            return new List<GoogleReviewDTO>();
+
+        //        var result = doc.RootElement.GetProperty("result");
+        //        var reviews = new List<GoogleReviewDTO>();
+
+        //        if (result.TryGetProperty("reviews", out var reviewEl))
+        //        {
+        //            foreach (var r in reviewEl.EnumerateArray())
+        //            {
+        //                var unixTime = r.GetProperty("time").GetInt64();
+        //                var reviewDate = DateTimeOffset.FromUnixTimeSeconds(unixTime);
+
+        //                reviews.Add(new GoogleReviewDTO
+        //                {
+        //                    AuthorName = r.GetProperty("author_name").GetString(),
+        //                    ProfilePhotoUrl = r.TryGetProperty("profile_photo_url", out var photo) ? photo.GetString() : null,
+        //                    Rating = r.GetProperty("rating").GetDouble(),
+        //                    Text = r.GetProperty("text").GetString(),
+        //                    Month = reviewDate.Month,
+        //                    ReviewTime = reviewDate
+        //                });
+        //            }
+        //        }
+
+        //        return reviews;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging("GetReviewsByPlaceId", ex.ToString());
+        //        return new List<GoogleReviewDTO>();
+        //    }
+        //}
+
         public class BranchPlaceDTO
         {
             public string BranchName { get; set; }

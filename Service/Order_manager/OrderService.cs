@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
+using DocumentFormat.OpenXml.Spreadsheet;
 using System.Text.RegularExpressions;
 
 
@@ -21,13 +22,14 @@ namespace chc_pharma_API.Service.Order_manager
         private readonly IHomeService _homeService;
         private readonly IHelperService _helperService;
         private readonly IFirebaseNotificationService _firebaseService;
+        private readonly IDeviceTokenService _deviceTokenService;
 
         private readonly IQikberrychatService _iqberrychatService;
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService, IFirebaseNotificationService firebaseService)
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService, IFirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService    )
         {
             _dp = dp;
             _config = config;
@@ -41,7 +43,8 @@ namespace chc_pharma_API.Service.Order_manager
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _helperService = helperService;
-        }
+            _deviceTokenService = deviceTokenService;
+        }   
 
         public async Task<ResponseDTO> AddUpdateCart(CardReqDTO obj, List<CardReqDTO> objList)
         {
@@ -561,20 +564,61 @@ namespace chc_pharma_API.Service.Order_manager
 
                 try
                 {
-                    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(
-                        OrderDetailsMessage.orders_select(), Obj, Ecom_db)).FirstOrDefault();
 
-                    if (orderDetails?.patient_gu_id != null)
+                    query = OrderDetailsMessage.orders_select();
+                    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(query
+                        , Obj, Ecom_db)).FirstOrDefault();
+
+                    if (orderDetails != null)
                     {
-                      var notify = new DeviceNotificationRequest
+                        if (orderDetails.patient_gu_id != null)
                         {
-                            Title = "✅ Order Placed - We've Got You!",
-                            Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥. Sit back and relax – confirmation coming your way soon! 📱",
-                            appName = AppName.pharmacyApp,
-                            DeviceToken = orderDetails.patient_gu_id.ToString()
-                        };
+                            var notify = new DeviceNotificationRequest
+                            {
+                                Title = "✅ Order Placed - We've Got You!",
+                                Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥.",
+                                appName = AppName.pharmacyApp,
+                                DeviceToken = orderDetails.patient_gu_id.ToString()
+                            };
+                            await _firebaseService.SendToDevice(notify);
+                        }
+                        if (orderDetails.clinic_id > 0)
+                        {
+                            string employeeSql = $@"SELECT CAST(gu_id AS VARCHAR(50)) 
+                            FROM tbl_employee_master 
+                            WHERE clinic_id = @clinic_id AND is_active = 1";
 
-                        await _firebaseService.SendToDevice(notify);
+                            var branchEmployees = await _dp.SelectQuery<string>(employeeSql,
+                                                    new { clinic_id = orderDetails.clinic_id }, Ecom_db);
+
+                            foreach (var empGuidStr in branchEmployees)
+                            {
+                                string userId = empGuidStr.ToLower();
+
+                                var tokenData = await _deviceTokenService.GetTokensForUser(userId, "dashboardWeb");
+
+                                if (tokenData != null && !string.IsNullOrEmpty(tokenData.token))
+                                {
+                                    var dashboardNotify = new DeviceNotificationRequest
+                                    {
+                                        Title = "🔔 New Branch Order Received!",
+                                        Body = $"New order #{Obj.order_id} has been assigned to your clinic.",
+                                        appName = "dashboardWeb",
+                                        DeviceToken = tokenData.token,
+                                        UserId = userId,
+                                        Data = new Dictionary<string, string> {
+                                            { "order_id", Obj.order_id.ToString() },
+                                            { "type", "new_order" }
+                                        }
+                                    };
+                                    await _firebaseService.SendToDevice(dashboardNotify);
+                                }
+                                else
+                                {
+                                    CommonFunctions.ILoging(Obj, $"[Notification Skipped] No Token for User: {userId}");
+                                }
+                            }
+                        }
                     }
                 }
                 catch (Exception ex)

@@ -808,6 +808,7 @@ WHERE a.is_active = 1
         public string area_name { get; set; }
         public string city { get; set; }
         public string postal_code { get; set; }
+        public long clinic_id { get; set; }
         public string clinic_name { get; set; }
         public string clinic_location { get; set; }
         public string google_review_link { get; set; }
@@ -829,7 +830,7 @@ WHERE a.is_active = 1
         internal static string orders_select()
         {
             return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,a.saved_coins,
-            c.postal_code,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
+            c.postal_code,a.clinic_id,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,a.phone_no, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
             ON a.order_id = b.order_id

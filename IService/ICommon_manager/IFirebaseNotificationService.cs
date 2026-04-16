@@ -10,6 +10,7 @@ namespace chc_pharma_API.IService.ICommon_manager
     {
         Task<string> SendMessageAsync(string appType, Message message);
         Task<bool> SendToDevice(DeviceNotificationRequest request);
+        Task<bool> SendToDevices(MultiDeviceNotificationRequest request, string appName);
         Task<ResponseDTO> GetNotificationList(GetDeliveryBoyNotificationListReqDTO obj);
     }
 }

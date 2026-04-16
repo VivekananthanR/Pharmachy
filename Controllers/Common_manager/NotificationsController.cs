@@ -108,6 +108,7 @@ namespace chc_pharma_API.Controllers.Common_manager
     }
     public class DeviceNotificationRequest
     {
+        public string UserId { get; set; }
         public string appName { get; set; }
         public string DeviceToken { get; set; }
         public string Title { get; set; }

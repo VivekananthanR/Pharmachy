@@ -170,12 +170,18 @@ namespace chc_pharma_API.Service.Common_manager
         {
             try
             {
-                var datas = await _deviceTokenService.GetTokensForUser(request.DeviceToken,request.appName);
+                if (request == null || string.IsNullOrWhiteSpace(request.DeviceToken))
+                {
+                    CommonFunctions.ILoging(request, "[FCM ERROR] Invalid request or DeviceToken is NULL");
+                    return false;
+                }
+                //var datas = await _deviceTokenService.GetTokensForUser(request.DeviceToken,request.appName);
 
                 //foreach (var token in datas)
                 //{
 
-                string getTookensForUser = datas.token;
+                string getTookensForUser = request.DeviceToken;
+
                     var result = await SendNotificationToDevice(
                                     getTookensForUser,
                                     request.Title,
@@ -183,11 +189,12 @@ namespace chc_pharma_API.Service.Common_manager
                                     request.Data,
                                     request.appName);
 
-                    string query = $@"INSERT INTO {Tbl.push_notification}
-                                    (to_gu_id, deviceToken, title, body, data, message_id)
-                                    VALUES(@to_gu_id, @deviceToken, @title, @body, @data, @message_id)";
+                string query = $@"INSERT INTO {Tbl.push_notification}
+                        (to_gu_id, deviceToken, title, body, data, message_id)
+                        VALUES(@to_gu_id, @deviceToken, @title, @body, @data, @message_id)";
 
-                    string data = request.Data != null ? CommonFunctions.DictionaryToString(request.Data):null;
+                string data = request.Data != null ? CommonFunctions.DictionaryToString(request.Data):null;
+
                     int changes = await _dp.Execute(query, new { to_gu_id = request.DeviceToken, deviceToken = getTookensForUser, title = request.Title, body = request.Body, data = data, message_id = result }, Ecom_db);
                 //}
                 //string getTookensForUser = ((await _deviceTokenService.GetTokensForUser(request.DeviceToken)).FirstOrDefault()).ToString();
@@ -203,17 +210,39 @@ namespace chc_pharma_API.Service.Common_manager
             }
         }
 
-        //public async Task<bool> SendToDevices(MultiDeviceNotificationRequest request)
+        //public async Task<bool> SendToDevice(DeviceNotificationRequest request)
         //{
-        //    var result = await SendNotificationToDevices(
-        //       request.DeviceTokens,
-        //       request.Title,
-        //       request.Body,
-        //       request.Data);
+        //    try
+        //    {
+        //        // 1. Indha user-ku irukkura ELLA tokens-aiyum list-ah edukkurom
+        //        var tokenList = await _deviceTokenService.GetMultipleTokenForUsers(new List<string> { request.DeviceToken }, request.appName);
 
-        //    return true;
+        //        if (tokenList == null || !tokenList.Any()) return false;
+
+        //        foreach (var tokenData in tokenList)
+        //        {
+        //            if (string.IsNullOrEmpty(tokenData.token)) continue;
+
+        //            // 2. Ovvoru device-kum anupuroom
+        //            var result = await SendNotificationToDevice(
+        //                            tokenData.token,
+        //                            request.Title,
+        //                            request.Body,
+        //                            request.Data,
+        //                            request.appName);
+
+        //            // 3. Database entry for each device
+        //            string query = $@"INSERT INTO {Tbl.push_notification} ...";
+        //            // ... Execute query ...
+        //        }
+        //        return true;
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        CommonFunctions.ILoging("Multi-Send Error", e.ToString());
+        //        return false;
+        //    }
         //}
-
 
         public async Task<ResponseDTO> GetNotificationList(GetDeliveryBoyNotificationListReqDTO obj)
         {
