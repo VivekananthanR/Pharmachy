@@ -73,6 +73,7 @@
         public static readonly string lab_package_test_trans = "tbl_lab_package_test_trans";    
         public static readonly string lab_test_booking = "tbl_lab_test_booking";    
         public static readonly string lab_test_booking_package = "tbl_lab_test_booking_package";    
+        public static readonly string lab_test_booking_individual_test = "tbl_lab_test_booking_individual_test";    
             
 
         public static readonly string lab_test_mast = "tbl_lab_test_mast";  
