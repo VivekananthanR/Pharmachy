@@ -505,6 +505,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class Lab_Test_Booking_ReqDTO
     {
+        bool isSlotBooked { get; set; }
 
         public long? lab_test_booking_id { get; set; }
         public long? lab_test_booking_individual_test_id { get; set; }

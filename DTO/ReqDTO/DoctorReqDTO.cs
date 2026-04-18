@@ -276,26 +276,22 @@ namespace chc_pharma_API.DTO.ReqDTO
         ).value('.', 'NVARCHAR(MAX)'), 1, 3, '') AS available_times
     ) avail
     WHERE a.is_active = 1
-    -- 1. Doctor Name Search
+    AND ( @doctors_id = 0 OR a.doctors_id = @doctors_id ) 
     AND (@doctor_name IS NULL OR @doctor_name = '' OR a.doctor_name LIKE '%' + @doctor_name + '%')
     
-    -- 2. Location Filter (Clinic base panni work aagum)
     AND (ISNULL(@main_city_id, 0) = 0 OR clinic.main_city_id = @main_city_id)
     AND (@area_name IS NULL OR @area_name = '' OR clinic.clinic_area_name LIKE '%' + @area_name + '%')
     
-    -- 3. Specialty Filter (Doctor Specialty)
     AND (ISNULL(@specialty_type_id, 0) = 0 OR EXISTS (
         SELECT 1 FROM {Tbl.doctor_specialty_trans} dst2 
         WHERE dst2.doctors_id = a.doctors_id AND dst2.specialty_type_id = @specialty_type_id
     ))
 
-    -- 4. Specialty Filter (Physio Specialty)
     AND (ISNULL(@physiotherapy_specialty_type_id, 0) = 0 OR EXISTS (
         SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} pt2 
         WHERE pt2.doctors_id = a.doctors_id AND pt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
     ))
 
-    -- 5. Availability & Consult Type (1-Online, 2-Clinic, 7-Both)
     AND EXISTS (
         SELECT 1
         FROM {Tbl.doctor_available} da_check

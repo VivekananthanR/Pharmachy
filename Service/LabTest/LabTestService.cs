@@ -543,8 +543,10 @@ namespace chc_pharma_API.Service.LabTest
                         if (pkgData == null)
                             return new ResponseDTO(false, $"Invalid package selected.");
 
+                        if(pkgData.discount_mrp != pkg.lab_package_amount) return new ResponseDTO(false, "Package price mismatch. Please refresh.");
+
                         pkg.lab_package_amount = pkgData.discount_mrp;
-                        calculatedTotal += (double)pkgData.mrp;
+                        calculatedTotal += (double)pkgData.discount_mrp;
                     }
                 }
                 if(hasTests)
@@ -555,22 +557,23 @@ namespace chc_pharma_API.Service.LabTest
 
                         var testData = (await _dp.SelectQuery<Lab_Package_Mast_ReqDTO>(query, new { lab_test_mast_id = test.lab_test_mast_id }, Ecom_db)).FirstOrDefault();
 
-                        if (testData != null)
-                        {
-                            test.lab_test_amount = (decimal)testData.mrp;
-                            calculatedTotal += (double)testData.mrp;
+                        if (testData == null) return new ResponseDTO(false, $"Invalid Test selected.");
 
-                        }
+                        if (testData.mrp != test.lab_test_amount) return new ResponseDTO(false, "Test price mismatch. Please refresh.");
+                  
+                            test.lab_test_amount = (decimal)testData.mrp;
+                            calculatedTotal += (double)testData.mrp;                       
                     }
                 }
-                // Final Total validation
-                //if (Math.Abs(obj.total_amount - calculatedTotal) > 0.01)
-                //    return new ResponseDTO(false, "Total amount mismatch. Order cannot be placed.");
+                //Final Total validation
+                if (Math.Abs(obj.total_amount - calculatedTotal) > 0.01)
+                    return new ResponseDTO(false, "Total amount mismatch. Order cannot be placed.");
 
                 obj.total_amount = calculatedTotal;
 
                 query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
                 var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
+
                 if (slotTaken > 0)
                     return new ResponseDTO(false, "Selected time slot is already booked.");
 
