@@ -500,10 +500,25 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request.");
 
-                int changed = 0; 
+                int changed = 0;
 
                 if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
+                {
                     obj.booking_datetime = DateTime.Now;
+                }
+                else
+                {
+                    // If time is missing (00:00:00), attach current time
+                    if (obj.booking_datetime.Value.TimeOfDay == TimeSpan.Zero)
+                    {
+                        var now = DateTime.Now;
+                        obj.booking_datetime = obj.booking_datetime.Value
+                                                .AddHours(now.Hour)
+                                                .AddMinutes(now.Minute)
+                                                .AddSeconds(now.Second)
+                                                .AddMilliseconds(now.Millisecond);
+                    }
+                }
 
                 if (obj.consult_type_id <= 0)
                     return new ResponseDTO(false, "consult_type_id is required.");
