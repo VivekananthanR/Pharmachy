@@ -926,69 +926,109 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int consult_type_id { get; set; }
 
         #region Query
-
         internal static string lab_test_timings_select()
         {
             return $@"
-                    ;WITH ClinicData AS
-                    (
-                        SELECT
-                            cm.clinic_id,
-                            cm.clinic_name,
-                            cm.area_name,
-                            cm.city
-                        FROM {Tbl.clinic_master} cm
-                        WHERE cm.is_active = 1
-                          AND @consult_type_id IN (2,4)
-                          AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
-                          AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
-                          AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+            ;WITH ClinicData AS
+            (
+                SELECT
+                    cm.clinic_id,
+                    cm.clinic_name,
+                    cm.area_name,
+                    cm.city
+                FROM {Tbl.clinic_master} cm
+                WHERE cm.is_active = 1
+                  AND @consult_type_id IN (2,4)
+                  AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+                  AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+                  AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
 
-                        UNION ALL
+                UNION ALL
 
-                        SELECT
-                            NULL AS clinic_id,
-                            NULL AS clinic_name,
-                            NULL AS area_name,
-                            NULL AS city
-                        WHERE @consult_type_id IN (1,3)
-                    ),
-                    BookedSlots AS
-                    (
-                        SELECT DISTINCT
-                            lb.consultation_timings_id,
-                            lb.clinic_id
-                        FROM {Tbl.lab_test_booking} lb
-                        WHERE CAST(lb.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
-                          AND lb.consult_type_id = @consult_type_id
-                          AND lb.is_active = 1
-                          AND lb.cancel_datetime IS NULL
-                    )
-                    SELECT
-                        a.consultation_timings_id,
-                        CONVERT(VARCHAR(8), a.consultation_time) AS consultation_time,
-                        cd.clinic_id,
-                        cd.clinic_name,
-                        cd.area_name,
-                        cd.city,
-                        CASE
-                            WHEN EXISTS (
-                                SELECT 1 FROM BookedSlots bs
-                                WHERE bs.consultation_timings_id = a.consultation_timings_id
-                                  AND (
-                                        (cd.clinic_id IS NULL AND bs.clinic_id IS NULL)
-                                     OR (cd.clinic_id IS NOT NULL AND bs.clinic_id = cd.clinic_id)
-                                  )
-                            )
-                            THEN 'Not Available'
-                            ELSE 'Available'
-                        END AS is_available
-                    FROM {Tbl.consultation_timings} a
-                    CROSS JOIN ClinicData cd
-                    WHERE a.is_active = 1
-                      AND a.priority_for_doctor_consulting IS NOT NULL
-                    ORDER BY a.priority_for_doctor_consulting, cd.clinic_name;";
-                        }
+                SELECT
+                    NULL AS clinic_id,
+                    NULL AS clinic_name,
+                    NULL AS area_name,
+                    NULL AS city
+                WHERE @consult_type_id IN (1,3)
+            )
+            SELECT
+                a.consultation_timings_id,
+                CONVERT(VARCHAR(8), a.consultation_time) AS consultation_time,
+                cd.clinic_id,
+                cd.clinic_name,
+                cd.area_name,
+                cd.city,
+                'Available' AS is_available
+            FROM {Tbl.consultation_timings} a
+            CROSS JOIN ClinicData cd
+            WHERE a.is_active = 1
+              AND a.priority_for_doctor_consulting IS NOT NULL
+            ORDER BY cd.clinic_name;";
+        }
+
+        //internal static string lab_test_timings_select()
+        //{
+        //    return $@"
+        //            ;WITH ClinicData AS
+        //            (
+        //                SELECT
+        //                    cm.clinic_id,
+        //                    cm.clinic_name,
+        //                    cm.area_name,
+        //                    cm.city
+        //                FROM {Tbl.clinic_master} cm
+        //                WHERE cm.is_active = 1
+        //                  AND @consult_type_id IN (2,4)
+        //                  AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+        //                  AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+        //                  AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+
+        //                UNION ALL
+
+        //                SELECT
+        //                    NULL AS clinic_id,
+        //                    NULL AS clinic_name,
+        //                    NULL AS area_name,
+        //                    NULL AS city
+        //                WHERE @consult_type_id IN (1,3)
+        //            ),
+        //            BookedSlots AS
+        //            (
+        //                SELECT DISTINCT
+        //                    lb.consultation_timings_id,
+        //                    lb.clinic_id
+        //                FROM {Tbl.lab_test_booking} lb
+        //                WHERE CAST(lb.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+        //                  AND lb.consult_type_id = @consult_type_id
+        //                  AND lb.is_active = 1
+        //                  AND lb.cancel_datetime IS NULL
+        //            )
+        //            SELECT
+        //                a.consultation_timings_id,
+        //                CONVERT(VARCHAR(8), a.consultation_time) AS consultation_time,
+        //                cd.clinic_id,
+        //                cd.clinic_name,
+        //                cd.area_name,
+        //                cd.city,
+        //                CASE
+        //                    WHEN EXISTS (
+        //                        SELECT 1 FROM BookedSlots bs
+        //                        WHERE bs.consultation_timings_id = a.consultation_timings_id
+        //                          AND (
+        //                                (cd.clinic_id IS NULL AND bs.clinic_id IS NULL)
+        //                             OR (cd.clinic_id IS NOT NULL AND bs.clinic_id = cd.clinic_id)
+        //                          )
+        //                    )
+        //                    THEN 'Not Available'
+        //                    ELSE 'Available'
+        //                END AS is_available
+        //            FROM {Tbl.consultation_timings} a
+        //            CROSS JOIN ClinicData cd
+        //            WHERE a.is_active = 1
+        //              AND a.priority_for_doctor_consulting IS NOT NULL
+        //            ORDER BY cd.clinic_name;";
+    //}
         #endregion
     }
     public class GetLabTestAvailableTimingListResDTO

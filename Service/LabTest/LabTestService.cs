@@ -533,15 +533,15 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
                     obj.clinic_id = null;
 
-                if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
-                    return new ResponseDTO(false, "Please select at least one package.");
+                //if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
+                //    return new ResponseDTO(false, "Please select at least one package.");
 
 
                 bool hasPackages = obj.lab_Test_Booking_Packages != null && obj.lab_Test_Booking_Packages.Any();
                 bool hasTests = obj.lab_test_booking_individual_tests != null && obj.lab_test_booking_individual_tests.Any();
 
-                if (!hasPackages && !hasTests)
-                    return new ResponseDTO(false, "Please select at least one package or test.");
+                //if (!hasPackages && !hasTests)
+                //    return new ResponseDTO(false, "Please select at least one package or test.");
 
                 double calculatedTotal = 0;
 
@@ -586,11 +586,11 @@ namespace chc_pharma_API.Service.LabTest
 
                 obj.total_amount = calculatedTotal;
 
-                query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
-                var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
+                //query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
+                //var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
 
-                if (slotTaken > 0)
-                    return new ResponseDTO(false, "Selected time slot is already booked.");
+                //if (slotTaken > 0)
+                //    return new ResponseDTO(false, "Selected time slot is already booked.");
 
                 if (obj.lab_test_booking_id == null || obj.lab_test_booking_id == 0)
                 {
