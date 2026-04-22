@@ -10,8 +10,8 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<(double? lat, double? lng, string error)> GetLatLngFromAddressAsync(string address);
 
         //Review Api
-        //Task<List<BranchPlaceDTO>> GetBranchPlaceIds();
-        Task<List<BranchPlaceDTO>> GetBranchList(GoogleReviewsReqDTO obj);
+        Task<List<BranchPlaceDTO>> GetBranchPlaceIds();
+        //Task<List<BranchPlaceDTO>> GetBranchList(GoogleReviewsReqDTO obj);
         Task<ResponseDTO> GetAllBranchReviews(GoogleReviewsReqDTO req);
 
 
