@@ -2067,6 +2067,24 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-       
+        public async Task<ResponseDTO> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj == null)return new ResponseDTO(false, "Invalid Request");    
+
+                query = AddPartnerDetailsReqDTO.Partner_with_chc_insert();
+
+
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);    
+        }
     }
 }

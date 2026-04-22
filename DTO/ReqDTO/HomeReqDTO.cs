@@ -1077,7 +1077,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
             string condition = $@"
-                                (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+                                 a.ProductName is not null  
+                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
                                 AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
                                 AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
                                 AND (
@@ -1105,7 +1106,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             FROM {Tbl.product} AS a
                             WHERE {condition};
 
-                            SELECT
+                            SELECT DISTINCT
                                 a.*,
                                 (SELECT COUNT(*) FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode) AS subCategoryCount,
                                 (SELECT COUNT(*) FROM {Tbl.product_img}          WHERE ProductCode = a.ProductCode) AS imageCount
@@ -1113,7 +1114,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             LEFT JOIN {Tbl.uom}       AS d ON d.uom_id       = a.uom_id
                             LEFT JOIN {Tbl.sale_unit} AS e ON e.sale_unit_id = a.sale_unit_id
                             LEFT JOIN {Tbl.dosage}    AS f ON f.dosage_id    = a.dosage_id
-                            WHERE {condition}
+                            WHERE {condition} 
                             ORDER BY a.ProductCode ASC";
 
             if (obj.pageSize > 0)
@@ -2203,6 +2204,65 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         #endregion
 
 
+    }
+
+    //Partner With CHC Pharmacy
+    public class AddPartnerDetailsReqDTO
+    {
+        public long partner_with_id { get; set; }
+        public string s1_full_name { get; set; }
+        public string s1_mobile_no { get; set; }
+        public string s1_email_address { get; set; }
+        public string s1_pincode { get; set; }
+        public string s1_city { get; set; }
+        public string s1_state { get; set; }
+        public string s3_professional_background { get; set; }
+        public bool s4_currently_operate_any { get; set; }
+        public string? s4_name_of_clinic { get; set; }
+        public string? s4_specialty { get; set; }
+        public string s5_location_details { get; set; }
+        public string s6_additional_information { get; set; }
+
+        public bool is_verified { get; set; }
+        public long? verified_by { get; set; }
+        public DateTime? verified_datetime{ get; set; }
+        public string verified_remarks { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        public List<types_of_partnership_ReqDTO> types_of_partnership { get; set; }
+
+
+        #region Query
+
+        internal static string Partner_with_chc_insert()
+        {
+            return $@"insert into {Tbl.partner_with}
+                         (s1_full_name, s1_mobile_no, s1_email_address, s1_pincode,s1_city, s1_state,s3_professional_background,s4_currently_operate_any,
+                          s4_name_of_clinic,s4_specialty,s5_location_details,s6_additional_information, is_verified)
+                      values (@partner_with_id,@s1_full_name,@s1_mobile_no, @s1_email_address, @s1_pincode, @s1_city,@s1_state,@s3_professional_background, @s4_currently_operate_any, 
+                               @s4_name_of_clinic, @s4_specialty, @s5_location_details,@s6_additional_information, @is_verified);";
+        }
+
+        internal static string types_of_partnership_trans_insert()
+        {
+            return $@"insert into {Tbl.types_of_partnership_trans}
+                         (partner_with_id, types_of_partnership_id)
+                        values(@partner_with_id, @types_of_partnership_id);";
+        }
+        #endregion
+    }
+    public class types_of_partnership_ReqDTO
+    {
+        public long types_of_partnership_id { get; set; }
+        public string patnership_name { get; set; }
+        public string patnership_desciption { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? deleted_by { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool is_active { get; set; }
     }
 
 }

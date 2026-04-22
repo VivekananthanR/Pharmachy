@@ -58,6 +58,11 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj);
         Task<ResponseDTO> AddUpdateManufacturer(AddUpdateManufacturerResDTO obj);
         Task<ResponseDTO> GetManufacturerList(AddUpdateManufacturerResDTO obj);
+
+        //Partner with chc pharmacy
+        Task<ResponseDTO> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj);
+
+
   
     }
 }

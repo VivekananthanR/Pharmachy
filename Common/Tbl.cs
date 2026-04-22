@@ -124,6 +124,11 @@
         public static readonly string EMR_bill_prescriptions = "tbl_bill_prescriptions";
         public static readonly string EMR_medical_bill = "tbl_medical_bill";
         public static readonly string EMR_clinic_master = "tbl_clinic_master";
+            
+
+        public static readonly string partner_with = "tbl_partner_with";
+        public static readonly string types_of_partnership_trans = "tbl_types_of_partnership_trans";
+        public static readonly string types_of_partnership = "tbl_types_of_partnership";
     }
 
     public class AppName
