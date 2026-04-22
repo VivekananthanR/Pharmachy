@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using DocumentFormat.OpenXml.Presentation;
 using DocumentFormat.OpenXml.Vml;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -82,7 +83,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 FROM {Tbl.lab_test_mast} m
                 WHERE (NULLIF(@search,'') IS NULL OR m.lab_test_name LIKE '%' + @search + '%')
                   AND m.deleted_datetime IS NULL
-                ORDER BY m.lab_test_mast_id DESC
+                ORDER BY m.lab_test_name asc
                 OFFSET (@pageNumber - 1) * @pageSize ROWS
                 FETCH NEXT @pageSize ROWS ONLY;";
         }
@@ -133,6 +134,20 @@ namespace chc_pharma_API.DTO.ReqDTO
               AND deleted_datetime IS NULL
               AND lab_test_mast_id != @lab_test_mast_id
         ) THEN 1 ELSE 0 END AS BIT);";
+        }
+        internal static string lab_package_Select_Test_ById_ForBooking()
+        {
+            return $@"SELECT mrp FROM {Tbl.lab_test_mast} 
+                      WHERE lab_test_mast_id = @lab_test_mast_id 
+                      AND deleted_datetime IS NULL
+                      AND is_active = 1";
+        }
+        internal static string lab_test_booking_packages_test_soft_delete()
+        {
+            return $@"UPDATE {Tbl.lab_test_booking_individual_test}
+                      SET is_active = 0,
+                      deleted_datetime = GETDATE()
+                     WHERE lab_test_booking_individual_test_id = @lab_test_booking_individual_test_id;";
         }
         #endregion
     }
@@ -279,7 +294,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.mrp,
             a.discount_mrp,
             a.is_active
-          ORDER BY a.lab_package_mast_id ASC;";
+          ORDER BY a.lab_package_name ASC;";
         }
         internal static string lab_package_calculate_mrp()
         {
@@ -490,8 +505,10 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class Lab_Test_Booking_ReqDTO
     {
+        bool isSlotBooked { get; set; }
 
         public long? lab_test_booking_id { get; set; }
+        public long? lab_test_booking_individual_test_id { get; set; }
 
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
@@ -499,6 +516,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long consultation_timings_id { get; set; }
         public TimeSpan? consultation_timing { get; set; }  
         public List<Lab_Test_Booking_Package_ReqDTO> lab_Test_Booking_Packages { get; set; }
+        public List<lab_test_booking_individual_test_ReqDTO> lab_test_booking_individual_tests { get; set; }      
 
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
@@ -668,6 +686,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                         Values (@lab_test_booking_id,@lab_package_mast_id,@lab_package_amount,getdate())";
         }
 
+        internal static string lab_test_booking_package_test_insert()
+        {
+            return $@" Insert Into {Tbl.lab_test_booking_individual_test} (lab_test_booking_id, lab_test_mast_id, lab_test_amount, created_datetime)
+                        Values (@lab_test_booking_id,@lab_test_mast_id,@lab_test_amount,getdate())";
+        }
         internal static string lab_test_booking_packages_soft_delete()
         {
             return $@"UPDATE {Tbl.lab_test_booking_package}
@@ -675,6 +698,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                       deleted_datetime = GETDATE()
                      WHERE lab_test_booking_id = @lab_test_booking_id;";
         }
+   
 
         internal static string lab_test_booking_packages_select()
         {
@@ -722,6 +746,20 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public string? lab_package_name { get; set; }
         public string? img_file { get; set; }
+    }   
+    public class lab_test_booking_individual_test_ReqDTO
+    {
+        public long? lab_test_booking_individual_test_id { get; set; }
+        public long? lab_test_booking_id { get; set; }
+        public long lab_test_mast_id { get; set; }
+        public decimal lab_test_amount { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? deleted_datetime { get; set; }
+        public bool is_active { get; set; }
+
+
+        public string? lab_test_name { get; set; }  
+        public string? img_file { get; set; }
     }
 
     public class Lab_Test_Booking_ResDTO
@@ -749,42 +787,53 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string lab_test_booking_trigger_message()
         {
             return $@"
-                    SELECT
-                        a.lab_test_booking_id,
-                        a.patient_id,
-                        b.patient_name,
-                        b.phone_no,
-                        b.gu_id  AS patient_gu_id,
-                        a.booking_datetime,
-                        a.completed_datetime,
-                        a.cancel_datetime,
-                        g.consultation_time,
-                        f.clinic_name,
-                        f.direction_link,
-                        COALESCE(h.house_no_and_name,f.house_no_and_name) AS house_no_and_name,
-                        COALESCE(h.street_name,f.street_name) AS street_name,
-                        COALESCE(h.area_name,f.area_name) AS area_name,
-                        COALESCE(h.city,f.city) AS city,
-                        COALESCE(h.postal_code,f.postal_code) AS postal_code
-                        STUFF((
-                            SELECT ', ' + lp.lab_package_name
-                            FROM   {Tbl.lab_test_booking_package} bp
-                            JOIN   {Tbl.lab_package_mast} lp
-                                ON bp.lab_package_mast_id = lp.lab_package_mast_id
-                            WHERE  bp.lab_test_booking_id = a.lab_test_booking_id
-                              AND  bp.is_active = 1
-                            FOR XML PATH(''), TYPE).value('.','NVARCHAR(MAX)'), 1, 2, ''
-                        ) AS package_names
-                    FROM {Tbl.lab_test_booking} a
-                    LEFT JOIN {Tbl.patients} b  
-                    ON b.patient_id = a.patient_id
-                    LEFT JOIN {Tbl.consultation_timings} g 
-                    ON g.consultation_timings_id = a.consultation_timings_id
-                    LEFT JOIN {Tbl.clinic_master} f  
-                    ON f.clinic_id = a.clinic_id
-                    LEFT JOIN {Tbl.address} h
-                    ON h.address_id = NULLIF(a.address_id, 0)
-                    WHERE a.lab_test_booking_id = @lab_test_booking_id;";
+        SELECT
+            a.lab_test_booking_id,
+            a.patient_id,
+            b.patient_name,
+            b.phone_no,
+            b.gu_id AS patient_gu_id,
+            a.booking_datetime,
+            a.completed_datetime,
+            a.cancel_datetime,
+            g.consultation_time,
+            f.clinic_name,
+            f.direction_link,
+            COALESCE(h.house_no_and_name, f.house_no_and_name) AS house_no_and_name,
+            COALESCE(h.street_name, f.street_name) AS street_name,
+            COALESCE(h.area_name, f.area_name) AS area_name,
+            COALESCE(h.city, f.city) AS city,
+            COALESCE(h.postal_code, f.postal_code) AS postal_code,
+            
+            -- Combined Packages and Individual Tests into one string
+            STUFF((
+                SELECT ', ' + ItemName 
+                FROM (
+                    -- Get Package Names
+                    SELECT lp.lab_package_name AS ItemName
+                    FROM {Tbl.lab_test_booking_package} bp
+                    JOIN {Tbl.lab_package_mast} lp ON bp.lab_package_mast_id = lp.lab_package_mast_id
+                    WHERE bp.lab_test_booking_id = a.lab_test_booking_id 
+                      AND bp.is_active = 1
+
+                    UNION ALL
+
+                    -- Get Individual Test Names
+                    SELECT lt.lab_test_name AS ItemName
+                    FROM lab_test_booking_individual_tests bt
+                    JOIN lab_test_master lt ON bt.lab_test_mast_id = lt.lab_test_mast_id
+                    WHERE bt.lab_test_booking_id = a.lab_test_booking_id 
+                      AND bt.is_active = 1
+                ) AS CombinedItems
+                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, ''
+            ) AS package_names
+
+        FROM {Tbl.lab_test_booking} a
+        LEFT JOIN {Tbl.patients} b ON b.patient_id = a.patient_id
+        LEFT JOIN {Tbl.consultation_timings} g ON g.consultation_timings_id = a.consultation_timings_id
+        LEFT JOIN {Tbl.clinic_master} f ON f.clinic_id = a.clinic_id
+        LEFT JOIN {Tbl.address} h ON h.address_id = NULLIF(a.address_id, 0)
+        WHERE a.lab_test_booking_id = @lab_test_booking_id;";
         }
 
         #endregion
@@ -877,7 +926,6 @@ namespace chc_pharma_API.DTO.ReqDTO
         public int consult_type_id { get; set; }
 
         #region Query
-
         internal static string lab_test_timings_select()
         {
             return $@"
@@ -916,9 +964,71 @@ namespace chc_pharma_API.DTO.ReqDTO
             CROSS JOIN ClinicData cd
             WHERE a.is_active = 1
               AND a.priority_for_doctor_consulting IS NOT NULL
-            ORDER BY a.priority_for_doctor_consulting, cd.clinic_name;";
+            ORDER BY cd.clinic_name;";
         }
 
+        //internal static string lab_test_timings_select()
+        //{
+        //    return $@"
+        //            ;WITH ClinicData AS
+        //            (
+        //                SELECT
+        //                    cm.clinic_id,
+        //                    cm.clinic_name,
+        //                    cm.area_name,
+        //                    cm.city
+        //                FROM {Tbl.clinic_master} cm
+        //                WHERE cm.is_active = 1
+        //                  AND @consult_type_id IN (2,4)
+        //                  AND (@clinic_id IS NULL OR cm.clinic_id = @clinic_id)
+        //                  AND (@area_name IS NULL OR @area_name = '' OR cm.area_name LIKE '%' + @area_name + '%')
+        //                  AND (@main_city IS NULL OR @main_city = '' OR cm.city LIKE '%' + @main_city + '%')
+
+        //                UNION ALL
+
+        //                SELECT
+        //                    NULL AS clinic_id,
+        //                    NULL AS clinic_name,
+        //                    NULL AS area_name,
+        //                    NULL AS city
+        //                WHERE @consult_type_id IN (1,3)
+        //            ),
+        //            BookedSlots AS
+        //            (
+        //                SELECT DISTINCT
+        //                    lb.consultation_timings_id,
+        //                    lb.clinic_id
+        //                FROM {Tbl.lab_test_booking} lb
+        //                WHERE CAST(lb.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
+        //                  AND lb.consult_type_id = @consult_type_id
+        //                  AND lb.is_active = 1
+        //                  AND lb.cancel_datetime IS NULL
+        //            )
+        //            SELECT
+        //                a.consultation_timings_id,
+        //                CONVERT(VARCHAR(8), a.consultation_time) AS consultation_time,
+        //                cd.clinic_id,
+        //                cd.clinic_name,
+        //                cd.area_name,
+        //                cd.city,
+        //                CASE
+        //                    WHEN EXISTS (
+        //                        SELECT 1 FROM BookedSlots bs
+        //                        WHERE bs.consultation_timings_id = a.consultation_timings_id
+        //                          AND (
+        //                                (cd.clinic_id IS NULL AND bs.clinic_id IS NULL)
+        //                             OR (cd.clinic_id IS NOT NULL AND bs.clinic_id = cd.clinic_id)
+        //                          )
+        //                    )
+        //                    THEN 'Not Available'
+        //                    ELSE 'Available'
+        //                END AS is_available
+        //            FROM {Tbl.consultation_timings} a
+        //            CROSS JOIN ClinicData cd
+        //            WHERE a.is_active = 1
+        //              AND a.priority_for_doctor_consulting IS NOT NULL
+        //            ORDER BY cd.clinic_name;";
+    //}
         #endregion
     }
     public class GetLabTestAvailableTimingListResDTO

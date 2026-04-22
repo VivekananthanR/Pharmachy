@@ -500,10 +500,25 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request.");
 
-                int changed = 0; 
+                int changed = 0;
 
                 if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
+                {
                     obj.booking_datetime = DateTime.Now;
+                }
+                else
+                {
+                    // If time is missing (00:00:00), attach current time
+                    if (obj.booking_datetime.Value.TimeOfDay == TimeSpan.Zero)
+                    {
+                        var now = DateTime.Now;
+                        obj.booking_datetime = obj.booking_datetime.Value
+                                                .AddHours(now.Hour)
+                                                .AddMinutes(now.Minute)
+                                                .AddSeconds(now.Second)
+                                                .AddMilliseconds(now.Millisecond);
+                    }
+                }
 
                 if (obj.consult_type_id <= 0)
                     return new ResponseDTO(false, "consult_type_id is required.");
@@ -518,31 +533,64 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
                     obj.clinic_id = null;
 
-                if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
-                    return new ResponseDTO(false, "Please select at least one package.");
+                //if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
+                //    return new ResponseDTO(false, "Please select at least one package.");
+
+
+                bool hasPackages = obj.lab_Test_Booking_Packages != null && obj.lab_Test_Booking_Packages.Any();
+                bool hasTests = obj.lab_test_booking_individual_tests != null && obj.lab_test_booking_individual_tests.Any();
+
+                //if (!hasPackages && !hasTests)
+                //    return new ResponseDTO(false, "Please select at least one package or test.");
 
                 double calculatedTotal = 0;
-                foreach (var pkg in obj.lab_Test_Booking_Packages)
+
+                if (hasPackages)
                 {
-                    query = Lab_Package_Mast_ReqDTO.lab_package_Select_ById_ForBooking();
-                    var pkgData = await _dp.QuerySingle<Lab_Package_Mast_ReqDTO>(
-                        query,
-                        new { lab_package_mast_id = pkg.lab_package_mast_id },
-                        Ecom_db);
+                    foreach (var pkg in obj.lab_Test_Booking_Packages)
+                    {
+                        query = Lab_Package_Mast_ReqDTO.lab_package_Select_ById_ForBooking();
+                        var pkgData = (await _dp.SelectQuery<Lab_Package_Mast_ReqDTO>(
+                                    query,
+                                    new { lab_package_mast_id = pkg.lab_package_mast_id },
+                                    Ecom_db)).FirstOrDefault();
 
-                    if (pkgData == null)
-                        return new ResponseDTO(false, $"Invalid package selected.");
+                        if (pkgData == null)
+                            return new ResponseDTO(false, $"Invalid package selected.");
 
-                    pkg.lab_package_amount = pkgData.discount_mrp; 
-                    calculatedTotal += (double)pkgData.mrp;                
+                        if(pkgData.discount_mrp != pkg.lab_package_amount) return new ResponseDTO(false, "Package price mismatch. Please refresh.");
+
+                        pkg.lab_package_amount = pkgData.discount_mrp;
+                        calculatedTotal += (double)pkgData.discount_mrp;
+                    }
                 }
+                if(hasTests)
+                {
+                    foreach (var test in obj.lab_test_booking_individual_tests)
+                    {
+                        query = Lab_Test_Mast_ReqDTO.lab_package_Select_Test_ById_ForBooking();
+
+                        var testData = (await _dp.SelectQuery<Lab_Package_Mast_ReqDTO>(query, new { lab_test_mast_id = test.lab_test_mast_id }, Ecom_db)).FirstOrDefault();
+
+                        if (testData == null) return new ResponseDTO(false, $"Invalid Test selected.");
+
+                        if (testData.mrp != test.lab_test_amount) return new ResponseDTO(false, "Test price mismatch. Please refresh.");
+                  
+                            test.lab_test_amount = (decimal)testData.mrp;
+                            calculatedTotal += (double)testData.mrp;                       
+                    }
+                }
+                //Final Total validation
+                if (Math.Abs(obj.total_amount - calculatedTotal) > 0.01)
+                    return new ResponseDTO(false, "Total amount mismatch. Order cannot be placed.");
 
                 obj.total_amount = calculatedTotal;
 
-                query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
-                var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
-                if (slotTaken > 0)
-                    return new ResponseDTO(false, "Selected time slot is already booked.");
+                //query = Lab_Test_Booking_ReqDTO.lab_test_slot_exists_check();
+                //var slotTaken = (await _dp.SelectQuery<int>(query, obj, Ecom_db)).FirstOrDefault();
+
+                //if (slotTaken > 0)
+                //    return new ResponseDTO(false, "Selected time slot is already booked.");
 
                 if (obj.lab_test_booking_id == null || obj.lab_test_booking_id == 0)
                 {
@@ -562,12 +610,30 @@ namespace chc_pharma_API.Service.LabTest
                 query = Lab_Test_Booking_ReqDTO.lab_test_booking_packages_soft_delete();
                 await _dp.Execute(query, new { lab_test_booking_id = obj.lab_test_booking_id }, Ecom_db);
 
-                foreach (var data in obj.lab_Test_Booking_Packages)
-                {
-                    data.lab_test_booking_id = obj.lab_test_booking_id;
-                    query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
-                    await _dp.Execute(query, data, Ecom_db);
-                }
+                    if (hasPackages)
+                    {
+                        foreach (var data in obj.lab_Test_Booking_Packages)
+                        {
+                            data.lab_test_booking_id = obj.lab_test_booking_id;
+                            query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
+                            await _dp.Execute(query, data, Ecom_db);
+                        }
+                    }
+
+
+                    query = Lab_Test_Mast_ReqDTO.lab_test_booking_packages_test_soft_delete();
+                    await _dp.Execute(query, new { lab_test_booking_individual_test_id = obj.lab_test_booking_individual_test_id }, Ecom_db);
+
+                    if (hasTests)
+                    {
+                        foreach (var test in obj.lab_test_booking_individual_tests)
+                        {
+                            test.lab_test_booking_id = obj.lab_test_booking_id;
+                            query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_test_insert();
+                            await _dp.Execute(query, test, Ecom_db);
+                        }
+                    }
+
 
                 if (!string.IsNullOrEmpty(obj.transaction_id))
                 {

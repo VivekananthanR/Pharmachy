@@ -73,6 +73,7 @@
         public static readonly string lab_package_test_trans = "tbl_lab_package_test_trans";    
         public static readonly string lab_test_booking = "tbl_lab_test_booking";    
         public static readonly string lab_test_booking_package = "tbl_lab_test_booking_package";    
+        public static readonly string lab_test_booking_individual_test = "tbl_lab_test_booking_individual_test";    
             
 
         public static readonly string lab_test_mast = "tbl_lab_test_mast";  
@@ -123,6 +124,11 @@
         public static readonly string EMR_bill_prescriptions = "tbl_bill_prescriptions";
         public static readonly string EMR_medical_bill = "tbl_medical_bill";
         public static readonly string EMR_clinic_master = "tbl_clinic_master";
+            
+
+        public static readonly string partner_with = "tbl_partner_with";
+        public static readonly string types_of_partnership_trans = "tbl_types_of_partnership_trans";
+        public static readonly string types_of_partnership = "tbl_types_of_partnership";
     }
 
     public class AppName

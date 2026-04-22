@@ -838,6 +838,9 @@ namespace chc_pharma_API.Service.Doctor_manager
                 string query = DoctorReqDTO.doctors_select();
                 var data = (await _dp.SelectQuery<DoctorReqDTO>(query, obj, Ecom_db)).ToList();
 
+                if (data == null || data.Count == 0)
+                    return data;
+
                 if (data != null && data.Count > 0)
                 {
                     foreach (var d in data)

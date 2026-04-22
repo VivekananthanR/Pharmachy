@@ -77,7 +77,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             string query = $@"UPDATE {Tbl.consultation_timings} SET is_active={active} WHERE consultation_timings_id={obj.consultation_timings_id};";
             return query;
         }
-        #endregion
+        #endregion                  
     }
 
     public class AddandUpdateConsultTypeReqDTO
@@ -86,7 +86,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string constult_type { get; set; }
         public bool is_active { get; set; }
 
-        internal static string consult_type_insert()
+        internal static string consult_type_insert()                                                
         {
             string query = $@"INSERT INTO {Tbl.consult_type} (constult_type)
                             VALUES(@Constult_type);";
