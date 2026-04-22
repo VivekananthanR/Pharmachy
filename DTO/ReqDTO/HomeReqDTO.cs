@@ -2243,10 +2243,15 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string Partner_with_chc_insert()
         {
             return $@"insert into {Tbl.partner_with}
-                         (s1_full_name, s1_mobile_no, s1_email_address, s1_pincode,s1_city, s1_state,s3_professional_background,s4_currently_operate_any,
-                          s4_name_of_clinic,s4_specialty,s5_location_details,s6_additional_information, is_verified)
-                      values (@partner_with_id,@s1_full_name,@s1_mobile_no, @s1_email_address, @s1_pincode, @s1_city,@s1_state,@s3_professional_background, @s4_currently_operate_any, 
-                               @s4_name_of_clinic, @s4_specialty, @s5_location_details,@s6_additional_information, @is_verified);";
+                 (s1_full_name, s1_mobile_no, s1_email_address, s1_pincode, s1_city, s1_state,
+                  s3_professional_background, s4_currently_operate_any,
+                  s4_name_of_clinic, s4_specialty, s5_location_details,
+                  s6_additional_information, is_verified)
+              values 
+                 (@s1_full_name, @s1_mobile_no, @s1_email_address, @s1_pincode, @s1_city, @s1_state,
+                  @s3_professional_background, @s4_currently_operate_any,
+                  @s4_name_of_clinic, @s4_specialty, @s5_location_details,
+                  @s6_additional_information, @is_verified);";
         }
 
         internal static string types_of_partnership_trans_insert()
@@ -2257,6 +2262,8 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         }
         #endregion
     }
+
+
     public class types_of_partnership_ReqDTO
     {
         public long types_of_partnership_id { get; set; }
@@ -2267,6 +2274,13 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long? deleted_by { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
+
+        #region Query
+        internal static string Get_Types_Of_Partnership_List()
+        {
+            return $@"Select * from {Tbl.types_of_partnership} where is_active = 1";
+        }
+        #endregion
     }
 
 }

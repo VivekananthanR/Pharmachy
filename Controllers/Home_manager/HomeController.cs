@@ -439,8 +439,21 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #endregion
 
+        #region HttpGet=api/Home/Get_Types_Of_Partnership
 
+        [HttpGet("Get_Types_Of_Partnership")]
+        public async Task<ActionResult<ResponseDTO>> Get_Types_Of_Partnership()
+        {
+            return await _homeService.Get_Types_Of_Partnership();
+        }
+        #endregion
 
-
+        #region HttpPost = api/Home/Add_Partner_With_Chc
+        [HttpPost("Add_Partner_With_Chc")]
+        public async Task<ActionResult<ResponseDTO>> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj)
+        {
+            return await _homeService.Add_Partner_With_Chc(obj);
+        }
+        #endregion
     }
 }

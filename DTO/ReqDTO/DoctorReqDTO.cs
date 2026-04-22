@@ -137,452 +137,451 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE doctors_id =@doctors_id;";
         }
 
+        //internal static string doctors_select()
+        //{
+        //    return $@"
+        //            SET NOCOUNT ON;
+
+        //            SELECT
+        //                CASE 
+        //                    WHEN EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+        //                        WHERE dst_ut.doctors_id = a.doctors_id
+        //                    ) AND EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+        //                        WHERE dt_ut.doctors_id = a.doctors_id
+        //                    ) THEN 'both'
+        //                    WHEN EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+        //                        WHERE dst_ut.doctors_id = a.doctors_id
+        //                    ) THEN 'doctor'
+        //                    WHEN EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+        //                        WHERE dt_ut.doctors_id = a.doctors_id
+        //                    ) THEN 'physiotherapy'
+        //                    ELSE NULL
+        //                END AS user_type,
+
+        //                a.doctors_id,
+
+        //                spec.specialty_type_ids AS specialty_type_ids_str,
+        //                spec.specialty_types,
+
+        //                physio_spec.physiotherapy_specialty_type_ids AS physiotherapy_specialty_type_ids_str,
+        //                physio_spec.physiotherapy_specialty_types,
+
+        //                a.consult_type_id,
+        //                ct.constult_type,
+
+        //                a.gu_id,
+        //                a.doctor_name,
+        //                a.img_name,
+        //                a.date_of_birth,
+        //                a.gender,
+        //                a.experience,
+        //                a.license_number,
+        //                a.qulification,
+        //                a.is_available_at_clinic,
+        //                a.email_id,
+        //                a.phone_no,
+        //                a.emerceny_avail,
+        //                a.house_no_and_name,
+        //                a.street_name,
+        //                a.area_name,
+        //                a.city,
+        //                a.state_id,
+        //                a.country_id,
+        //                a.postal_code,
+        //                a.location_latitude,
+        //                a.location_longitude,
+        //                a.fees,
+        //                a.is_available_on_call,
+        //                a.is_active,
+        //                a.about_description,
+
+        //                lang.languages_ids,
+        //                lang.languages_names,
+
+        //                clinic.clinic_id,
+        //                clinic.clinic_phone_no,
+        //                clinic.clinic_location_latitude,
+        //                clinic.clinic_location_longitude,
+        //                clinic.clinic_house_no_and_name,
+        //                clinic.clinic_street_name,
+        //                clinic.clinic_area_name,
+        //                clinic.clinic_city,
+
+        //                clinic.main_city_id AS main_city_id,
+        //                clinic.main_city    AS main_city
+
+        //            FROM {Tbl.doctors} AS a
+
+        //            LEFT JOIN {Tbl.consult_type} AS ct
+        //                ON ct.consult_type_id = a.consult_type_id
+
+        //             OUTER APPLY (
+        //                SELECT
+        //                    STUFF((
+        //                        SELECT ',' + CAST(dl.languages_id AS VARCHAR(20))
+        //                        FROM {Tbl.doctor_languages} dl
+        //                        WHERE dl.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS languages_ids,
+
+        //                    STUFF((
+        //                        SELECT ', ' + lm.languages_name
+        //                        FROM {Tbl.doctor_languages} dl
+        //                        INNER JOIN {Tbl.languages_mast} lm
+        //                            ON lm.languages_id = dl.languages_id
+        //                        WHERE dl.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS languages_names
+        //            ) lang
+        //            OUTER APPLY (
+        //                SELECT
+        //                    STUFF((
+        //                        SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
+        //                        FROM {Tbl.doctor_specialty_trans} dst
+        //                        WHERE dst.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
+
+        //                    STUFF((
+        //                        SELECT ', ' + b2.specialty_type
+        //                        FROM {Tbl.doctor_specialty_trans} dst
+        //                        INNER JOIN {Tbl.doctors_specialty_type} b2
+        //                            ON b2.specialty_type_id = dst.specialty_type_id
+        //                        WHERE dst.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS specialty_types
+        //            ) spec
+
+        //            OUTER APPLY (
+        //                SELECT
+        //                    STUFF((
+        //                        SELECT ',' + CAST(dt.physiotherapy_specialty_type_id AS VARCHAR(20))
+        //                        FROM {Tbl.doctor_physiotheraphy_trans} dt
+        //                        WHERE dt.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
+
+        //                    STUFF((
+        //                        SELECT ', ' + pt.specialty_type
+        //                        FROM {Tbl.doctor_physiotheraphy_trans} dt
+        //                        INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt
+        //                            ON dt.physiotherapy_specialty_type_id = pt.physiotherapy_specialty_type_id
+        //                        WHERE dt.doctors_id = a.doctors_id
+        //                        FOR XML PATH(''), TYPE
+        //                    ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS physiotherapy_specialty_types
+        //            ) physio_spec
+
+        //            OUTER APPLY (
+        //                SELECT TOP 1
+        //                    cm.clinic_id                                           AS clinic_id,
+        //                    cm.phone_no                                            AS clinic_phone_no,
+        //                    cm.location_latitude                                   AS clinic_location_latitude,
+        //                    cm.location_longitude                                  AS clinic_location_longitude,
+        //                    cm.house_no_and_name                                   AS clinic_house_no_and_name,
+        //                    cm.street_name                                         AS clinic_street_name,
+        //                    cm.area_name                                           AS clinic_area_name,
+        //                    cm.city                                                AS clinic_city,
+        //                    city.city_id                                           AS main_city_id,
+        //                    city.city                                              AS main_city,
+        //                    x.map_type
+        //                FROM (
+        //                    SELECT cd.doctors_id, cd.clinic_id, 'doctor' AS map_type
+        //                    FROM {Tbl.clinic_doctor} cd
+
+        //                    UNION ALL
+
+        //                    SELECT cp.doctors_id, cp.clinic_id, 'physiotherapy' AS map_type
+        //                    FROM {Tbl.clinic_physiotherapy} cp
+        //                    WHERE cp.is_active = 1
+        //                ) x
+        //                INNER JOIN {Tbl.clinic_master} cm
+        //                    ON cm.clinic_id = x.clinic_id
+        //                LEFT JOIN {Tbl.city} city
+        //                    ON city.city_id = cm.main_city_id
+        //                WHERE x.doctors_id = a.doctors_id
+        //                  AND (
+        //                        @User_Type IS NULL OR @User_Type = ''
+        //                        OR (@User_Type = 'doctor'        AND x.map_type = 'doctor')
+        //                        OR (@User_Type = 'physiotherapy' AND x.map_type = 'physiotherapy')
+        //                        OR (@User_Type = 'both')
+        //                      )
+        //                ORDER BY CASE WHEN x.map_type = 'doctor' THEN 0 ELSE 1 END, cm.clinic_id
+        //            ) clinic
+
+        //            WHERE a.is_active = 1
+
+        //            AND (
+        //                @User_Type IS NULL OR @User_Type = ''
+        //                OR (
+        //                    @User_Type = 'doctor'
+        //                    AND EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+        //                        WHERE dst_ut.doctors_id = a.doctors_id
+        //                    )
+        //                )
+        //                OR (
+        //                    @User_Type = 'physiotherapy'
+        //                    AND EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+        //                        WHERE dt_ut.doctors_id = a.doctors_id
+        //                    )
+        //                )
+        //                OR (
+        //                    @User_Type = 'both'
+        //                    AND EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
+        //                        WHERE dst_ut.doctors_id = a.doctors_id
+        //                    )
+        //                    AND EXISTS (
+        //                        SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
+        //                        WHERE dt_ut.doctors_id = a.doctors_id
+        //                    )
+        //                )
+        //            )
+
+        //            AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
+
+        //            AND (@consult_type_id = 0 OR a.consult_type_id = @consult_type_id)
+
+        //            AND (@doctor_name IS NULL OR @doctor_name = ''
+        //                 OR a.doctor_name LIKE '%' + @doctor_name + '%')
+
+        //            AND (@is_available_at_clinic IS NULL
+        //                 OR a.is_available_at_clinic = @is_available_at_clinic)
+
+        //            AND (
+        //                @specialty_type_id IS NULL OR @specialty_type_id = 0
+        //                OR EXISTS (
+        //                    SELECT 1 FROM {Tbl.doctor_specialty_trans} dst2
+        //                    WHERE dst2.doctors_id = a.doctors_id
+        //                      AND dst2.specialty_type_id = @specialty_type_id
+        //                )
+        //            )
+
+        //            AND (
+        //                @specialty_type IS NULL OR @specialty_type = ''
+        //                OR EXISTS (
+        //                    SELECT 1
+        //                    FROM {Tbl.doctor_specialty_trans} dst3
+        //                    INNER JOIN {Tbl.doctors_specialty_type} b3
+        //                        ON b3.specialty_type_id = dst3.specialty_type_id
+        //                    WHERE dst3.doctors_id = a.doctors_id
+        //                      AND b3.specialty_type LIKE '%' + @specialty_type + '%'
+        //                )
+        //            )
+
+        //            AND (
+        //                @physiotherapy_specialty_type_id IS NULL OR @physiotherapy_specialty_type_id = 0
+        //                OR EXISTS (
+        //                    SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt2
+        //                    WHERE dt2.doctors_id = a.doctors_id
+        //                      AND dt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
+        //                )
+        //            )
+
+        //            AND (
+        //                @physiotherapy_specialty_type IS NULL OR @physiotherapy_specialty_type = ''
+        //                OR EXISTS (
+        //                    SELECT 1
+        //                    FROM {Tbl.doctor_physiotheraphy_trans} dt3
+        //                    INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt2
+        //                        ON dt3.physiotherapy_specialty_type_id = pt2.physiotherapy_specialty_type_id
+        //                    WHERE dt3.doctors_id = a.doctors_id
+        //                      AND pt2.specialty_type LIKE '%' + @physiotherapy_specialty_type + '%'
+        //                )
+        //            )
+
+        //            AND (@phone_no IS NULL OR @phone_no = ''
+        //                 OR clinic.clinic_phone_no LIKE '%' + @phone_no + '%')
+
+        //            AND (
+        //                @main_city_id = 0
+        //                OR clinic.main_city_id = @main_city_id
+        //            )
+
+        //            AND (
+        //                @main_city IS NULL OR @main_city = ''
+        //                OR a.city LIKE '%' + @main_city + '%'
+        //                OR clinic.main_city LIKE '%' + @main_city + '%'
+        //            )
+
+        //            AND (
+        //                @area_name IS NULL OR @area_name = ''
+        //                OR clinic.clinic_area_name LIKE '%' + @area_name + '%'
+        //            );
+        //            ";
+        //}
         internal static string doctors_select()
         {
             return $@"
-                    SET NOCOUNT ON;
+        SET NOCOUNT ON;
 
-                    SELECT
-                        CASE 
-                            WHEN EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
-                                WHERE dst_ut.doctors_id = a.doctors_id
-                            ) AND EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
-                                WHERE dt_ut.doctors_id = a.doctors_id
-                            ) THEN 'both'
-                            WHEN EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
-                                WHERE dst_ut.doctors_id = a.doctors_id
-                            ) THEN 'doctor'
-                            WHEN EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
-                                WHERE dt_ut.doctors_id = a.doctors_id
-                            ) THEN 'physiotherapy'
-                            ELSE NULL
-                        END AS user_type,
+        SELECT 
+            CASE 
+                WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut WHERE dst_ut.doctors_id = a.doctors_id) 
+                AND EXISTS (SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut WHERE dt_ut.doctors_id = a.doctors_id)
+                THEN 'both'
+                WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut WHERE dst_ut.doctors_id = a.doctors_id)
+                THEN 'doctor'
+                WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut WHERE dt_ut.doctors_id = a.doctors_id)
+                THEN 'physiotherapy'
+                ELSE NULL 
+            END AS user_type,
+            a.doctors_id,
+            spec.specialty_type_ids AS specialty_type_ids_str,
+            spec.specialty_types,
+            physio_spec.physiotherapy_specialty_type_ids AS physiotherapy_specialty_type_ids_str,
+            physio_spec.physiotherapy_specialty_types,
+            a.consult_type_id,
+            ct.constult_type,
+            a.gu_id,
+            a.doctor_name,
+            a.img_name,
+            a.experience,
+            a.qulification,
+            a.phone_no,
+            a.emerceny_avail,
+            a.house_no_and_name,
+            a.street_name,
+            a.area_name,
+            a.city,
+            a.state_id,
+            a.country_id,
+            a.postal_code,
+            a.location_latitude,
+            a.location_longitude,
+            a.fees,
+            a.about_description,
+            lang.languages_ids,
+            lang.languages_names,
+            clinic.clinic_id,
+            clinic.clinic_phone_no,
+            clinic.clinic_location_latitude,
+            clinic.clinic_location_longitude,
+            clinic.clinic_house_no_and_name,
+            clinic.clinic_street_name,
+            clinic.clinic_area_name,
+            clinic.clinic_city,
+            clinic.main_city_id,
+            clinic.main_city,
+            clinic.clinic_direction_link,
+            avail.available_times
 
-                        a.doctors_id,
+        FROM {Tbl.doctors} AS a
 
-                        spec.specialty_type_ids AS specialty_type_ids_str,
-                        spec.specialty_types,
+        LEFT JOIN {Tbl.consult_type} AS ct
+            ON ct.consult_type_id = a.consult_type_id
 
-                        physio_spec.physiotherapy_specialty_type_ids AS physiotherapy_specialty_type_ids_str,
-                        physio_spec.physiotherapy_specialty_types,
+        OUTER APPLY (
+            SELECT 
+                STUFF((SELECT ',' + CAST(dl.languages_id AS VARCHAR(20))
+                    FROM {Tbl.doctor_languages} dl
+                    WHERE dl.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS languages_ids,
+                STUFF((SELECT ', ' + lm.languages_name
+                    FROM {Tbl.doctor_languages} dl
+                    INNER JOIN {Tbl.languages_mast} lm ON lm.languages_id = dl.languages_id
+                    WHERE dl.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS languages_names
+        ) lang
 
-                        a.consult_type_id,
-                        ct.constult_type,
+        OUTER APPLY (
+            SELECT 
+                STUFF((SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
+                    FROM {Tbl.doctor_specialty_trans} dst
+                    WHERE dst.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
+                STUFF((SELECT ', ' + b2.specialty_type
+                    FROM {Tbl.doctor_specialty_trans} dst
+                    INNER JOIN {Tbl.doctors_specialty_type} b2 ON b2.specialty_type_id = dst.specialty_type_id
+                    WHERE dst.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS specialty_types
+        ) spec
 
-                        a.gu_id,
-                        a.doctor_name,
-                        a.img_name,
-                        a.date_of_birth,
-                        a.gender,
-                        a.experience,
-                        a.license_number,
-                        a.qulification,
-                        a.is_available_at_clinic,
-                        a.email_id,
-                        a.phone_no,
-                        a.emerceny_avail,
-                        a.house_no_and_name,
-                        a.street_name,
-                        a.area_name,
-                        a.city,
-                        a.state_id,
-                        a.country_id,
-                        a.postal_code,
-                        a.location_latitude,
-                        a.location_longitude,
-                        a.fees,
-                        a.is_available_on_call,
-                        a.is_active,
-                        a.about_description,
+        OUTER APPLY (
+            SELECT 
+                STUFF((SELECT ',' + CAST(dt.physiotherapy_specialty_type_id AS VARCHAR(20))
+                    FROM {Tbl.doctor_physiotheraphy_trans} dt
+                    WHERE dt.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
+                STUFF((SELECT ', ' + pt.specialty_type
+                    FROM {Tbl.doctor_physiotheraphy_trans} dt
+                    INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt
+                        ON dt.physiotherapy_specialty_type_id = pt.physiotherapy_specialty_type_id
+                    WHERE dt.doctors_id = a.doctors_id
+                    FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS physiotherapy_specialty_types
+        ) physio_spec
 
-                        lang.languages_ids,
-                        lang.languages_names,
-                        
-                        clinic.clinic_id,
-                        clinic.clinic_phone_no,
-                        clinic.clinic_location_latitude,
-                        clinic.clinic_location_longitude,
-                        clinic.clinic_house_no_and_name,
-                        clinic.clinic_street_name,
-                        clinic.clinic_area_name,
-                        clinic.clinic_city,
+        OUTER APPLY (
+            SELECT TOP 1 
+                cm.clinic_id, cm.phone_no AS clinic_phone_no, cm.location_latitude AS clinic_location_latitude,
+                cm.location_longitude AS clinic_location_longitude, cm.house_no_and_name AS clinic_house_no_and_name,
+                cm.street_name AS clinic_street_name, cm.area_name AS clinic_area_name, cm.city AS clinic_city,
+                cm.direction_link AS clinic_direction_link, city.city_id AS main_city_id, city.city AS main_city, x.map_type
+            FROM (
+                SELECT cd.doctors_id, cd.clinic_id, 'doctor' AS map_type FROM {Tbl.clinic_doctor} cd
+                UNION ALL
+                SELECT cp.doctors_id, cp.clinic_id, 'physiotherapy' AS map_type FROM {Tbl.clinic_physiotherapy} cp WHERE cp.is_active = 1
+            ) x
+            INNER JOIN {Tbl.clinic_master} cm ON cm.clinic_id = x.clinic_id
+            LEFT JOIN {Tbl.city} city ON city.city_id = cm.main_city_id
+            WHERE x.doctors_id = a.doctors_id 
+              AND (@User_Type IS NULL OR @User_Type = '' OR (@User_Type = 'doctor' AND x.map_type = 'doctor') OR (@User_Type = 'physiotherapy' AND x.map_type = 'physiotherapy') OR (@User_Type = 'both'))
+            ORDER BY CASE WHEN x.map_type = 'doctor' THEN 0 ELSE 1 END, cm.clinic_id
+        ) clinic
 
-                        clinic.main_city_id AS main_city_id,
-                        clinic.main_city    AS main_city
+        OUTER APPLY (
+            SELECT STUFF((
+                SELECT ' | ' + d_outer.day_type + ': ' + STUFF((
+                    SELECT ' & ' + 
+                        FORMAT(CAST(MIN(sl.slot_time) AS DATETIME), 'hh:mm tt') + ' - ' +
+                        FORMAT(DATEADD(MINUTE, 30, CAST(MAX(sl.slot_time) AS DATETIME)), 'hh:mm tt')
+                    FROM (
+                        SELECT ctInner.consultation_time AS slot_time,
+                            DATEADD(MINUTE, -30 * ROW_NUMBER() OVER (ORDER BY ctInner.consultation_time), ctInner.consultation_time) AS grp
+                        FROM {Tbl.doctor_day_time} ddtInner
+                        INNER JOIN {Tbl.consultation_timings} ctInner ON ctInner.consultation_timings_id = ddtInner.consultation_timings_id
+                        WHERE ddtInner.available_id = da_outer.available_id AND ddtInner.is_active = 1
+                    ) sl
+                    GROUP BY sl.grp
+                    FOR XML PATH(''), TYPE
+                ).value('.', 'NVARCHAR(MAX)'), 1, 3, '')
+                FROM {Tbl.doctor_available} da_outer
+                INNER JOIN {Tbl.days} d_outer ON d_outer.day_id = da_outer.day_id
+                WHERE da_outer.doctors_id = a.doctors_id AND da_outer.is_active = 1
+                  AND ( @consult_type_id = 0 OR da_outer.consult_type_id = @consult_type_id )
+                FOR XML PATH(''), TYPE
+            ).value('.', 'NVARCHAR(MAX)'), 1, 3, '') AS available_times
+        ) avail
 
-                    FROM {Tbl.doctors} AS a
-
-                    LEFT JOIN {Tbl.consult_type} AS ct
-                        ON ct.consult_type_id = a.consult_type_id
-
-                     OUTER APPLY (
-                        SELECT
-                            STUFF((
-                                SELECT ',' + CAST(dl.languages_id AS VARCHAR(20))
-                                FROM {Tbl.doctor_languages} dl
-                                WHERE dl.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS languages_ids,
-
-                            STUFF((
-                                SELECT ', ' + lm.languages_name
-                                FROM {Tbl.doctor_languages} dl
-                                INNER JOIN {Tbl.languages_mast} lm
-                                    ON lm.languages_id = dl.languages_id
-                                WHERE dl.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS languages_names
-                    ) lang
-                    OUTER APPLY (
-                        SELECT
-                            STUFF((
-                                SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
-                                FROM {Tbl.doctor_specialty_trans} dst
-                                WHERE dst.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
-
-                            STUFF((
-                                SELECT ', ' + b2.specialty_type
-                                FROM {Tbl.doctor_specialty_trans} dst
-                                INNER JOIN {Tbl.doctors_specialty_type} b2
-                                    ON b2.specialty_type_id = dst.specialty_type_id
-                                WHERE dst.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS specialty_types
-                    ) spec
-
-                    OUTER APPLY (
-                        SELECT
-                            STUFF((
-                                SELECT ',' + CAST(dt.physiotherapy_specialty_type_id AS VARCHAR(20))
-                                FROM {Tbl.doctor_physiotheraphy_trans} dt
-                                WHERE dt.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
-
-                            STUFF((
-                                SELECT ', ' + pt.specialty_type
-                                FROM {Tbl.doctor_physiotheraphy_trans} dt
-                                INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt
-                                    ON dt.physiotherapy_specialty_type_id = pt.physiotherapy_specialty_type_id
-                                WHERE dt.doctors_id = a.doctors_id
-                                FOR XML PATH(''), TYPE
-                            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS physiotherapy_specialty_types
-                    ) physio_spec
-
-                    OUTER APPLY (
-                        SELECT TOP 1
-                            cm.clinic_id                                           AS clinic_id,
-                            cm.phone_no                                            AS clinic_phone_no,
-                            cm.location_latitude                                   AS clinic_location_latitude,
-                            cm.location_longitude                                  AS clinic_location_longitude,
-                            cm.house_no_and_name                                   AS clinic_house_no_and_name,
-                            cm.street_name                                         AS clinic_street_name,
-                            cm.area_name                                           AS clinic_area_name,
-                            cm.city                                                AS clinic_city,
-                            city.city_id                                           AS main_city_id,
-                            city.city                                              AS main_city,
-                            x.map_type
-                        FROM (
-                            SELECT cd.doctors_id, cd.clinic_id, 'doctor' AS map_type
-                            FROM {Tbl.clinic_doctor} cd
-
-                            UNION ALL
-
-                            SELECT cp.doctors_id, cp.clinic_id, 'physiotherapy' AS map_type
-                            FROM {Tbl.clinic_physiotherapy} cp
-                            WHERE cp.is_active = 1
-                        ) x
-                        INNER JOIN {Tbl.clinic_master} cm
-                            ON cm.clinic_id = x.clinic_id
-                        LEFT JOIN {Tbl.city} city
-                            ON city.city_id = cm.main_city_id
-                        WHERE x.doctors_id = a.doctors_id
-                          AND (
-                                @User_Type IS NULL OR @User_Type = ''
-                                OR (@User_Type = 'doctor'        AND x.map_type = 'doctor')
-                                OR (@User_Type = 'physiotherapy' AND x.map_type = 'physiotherapy')
-                                OR (@User_Type = 'both')
-                              )
-                        ORDER BY CASE WHEN x.map_type = 'doctor' THEN 0 ELSE 1 END, cm.clinic_id
-                    ) clinic
-
-                    WHERE a.is_active = 1
-
-                    AND (
-                        @User_Type IS NULL OR @User_Type = ''
-                        OR (
-                            @User_Type = 'doctor'
-                            AND EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
-                                WHERE dst_ut.doctors_id = a.doctors_id
-                            )
-                        )
-                        OR (
-                            @User_Type = 'physiotherapy'
-                            AND EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
-                                WHERE dt_ut.doctors_id = a.doctors_id
-                            )
-                        )
-                        OR (
-                            @User_Type = 'both'
-                            AND EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut
-                                WHERE dst_ut.doctors_id = a.doctors_id
-                            )
-                            AND EXISTS (
-                                SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut
-                                WHERE dt_ut.doctors_id = a.doctors_id
-                            )
-                        )
-                    )
-
-                    AND (@doctors_id = 0 OR a.doctors_id = @doctors_id)
-
-                    AND (@consult_type_id = 0 OR a.consult_type_id = @consult_type_id)
-
-                    AND (@doctor_name IS NULL OR @doctor_name = ''
-                         OR a.doctor_name LIKE '%' + @doctor_name + '%')
-
-                    AND (@is_available_at_clinic IS NULL
-                         OR a.is_available_at_clinic = @is_available_at_clinic)
-
-                    AND (
-                        @specialty_type_id IS NULL OR @specialty_type_id = 0
-                        OR EXISTS (
-                            SELECT 1 FROM {Tbl.doctor_specialty_trans} dst2
-                            WHERE dst2.doctors_id = a.doctors_id
-                              AND dst2.specialty_type_id = @specialty_type_id
-                        )
-                    )
-
-                    AND (
-                        @specialty_type IS NULL OR @specialty_type = ''
-                        OR EXISTS (
-                            SELECT 1
-                            FROM {Tbl.doctor_specialty_trans} dst3
-                            INNER JOIN {Tbl.doctors_specialty_type} b3
-                                ON b3.specialty_type_id = dst3.specialty_type_id
-                            WHERE dst3.doctors_id = a.doctors_id
-                              AND b3.specialty_type LIKE '%' + @specialty_type + '%'
-                        )
-                    )
-
-                    AND (
-                        @physiotherapy_specialty_type_id IS NULL OR @physiotherapy_specialty_type_id = 0
-                        OR EXISTS (
-                            SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt2
-                            WHERE dt2.doctors_id = a.doctors_id
-                              AND dt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
-                        )
-                    )
-
-                    AND (
-                        @physiotherapy_specialty_type IS NULL OR @physiotherapy_specialty_type = ''
-                        OR EXISTS (
-                            SELECT 1
-                            FROM {Tbl.doctor_physiotheraphy_trans} dt3
-                            INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt2
-                                ON dt3.physiotherapy_specialty_type_id = pt2.physiotherapy_specialty_type_id
-                            WHERE dt3.doctors_id = a.doctors_id
-                              AND pt2.specialty_type LIKE '%' + @physiotherapy_specialty_type + '%'
-                        )
-                    )
-
-                    AND (@phone_no IS NULL OR @phone_no = ''
-                         OR clinic.clinic_phone_no LIKE '%' + @phone_no + '%')
-
-                    AND (
-                        @main_city_id = 0
-                        OR clinic.main_city_id = @main_city_id
-                    )
-
-                    AND (
-                        @main_city IS NULL OR @main_city = ''
-                        OR a.city LIKE '%' + @main_city + '%'
-                        OR clinic.main_city LIKE '%' + @main_city + '%'
-                    )
-
-                    AND (
-                        @area_name IS NULL OR @area_name = ''
-                        OR clinic.clinic_area_name LIKE '%' + @area_name + '%'
-                    );
-                    ";
+        WHERE a.is_active = 1
+        AND (ISNULL(@consult_type_id, 0) = 0 OR a.consult_type_id = @consult_type_id)
+        AND ( @doctors_id = 0 OR a.doctors_id = @doctors_id )
+        AND (@doctor_name IS NULL OR @doctor_name = '' OR a.doctor_name LIKE '%' + @doctor_name + '%')
+        AND (ISNULL(@main_city_id, 0) = 0 OR clinic.main_city_id = @main_city_id)
+        AND (@area_name IS NULL OR @area_name = '' OR clinic.clinic_area_name LIKE '%' + @area_name + '%')
+        AND (ISNULL(@specialty_type_id, 0) = 0 OR EXISTS (
+            SELECT 1 FROM {Tbl.doctor_specialty_trans} dst2
+            WHERE dst2.doctors_id = a.doctors_id AND dst2.specialty_type_id = @specialty_type_id
+        ))
+        AND (ISNULL(@physiotherapy_specialty_type_id, 0) = 0 OR EXISTS (
+            SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} pt2
+            WHERE pt2.doctors_id = a.doctors_id AND pt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
+        ))
+        AND EXISTS (
+            SELECT 1
+            FROM {Tbl.doctor_available} da_check
+            INNER JOIN {Tbl.doctor_day_time} ddt_check ON ddt_check.available_id = da_check.available_id
+            WHERE da_check.doctors_id = a.doctors_id
+              AND da_check.is_active = 1
+              AND ddt_check.is_active = 1
+              AND ( @consult_type_id = 0 OR da_check.consult_type_id = @consult_type_id )
+        );";
         }
-        //    internal static string doctors_select()
-        //    {
-        //        return $@"    SET NOCOUNT ON;
-        //SELECT 
-        //    CASE 
-        //        WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut WHERE dst_ut.doctors_id = a.doctors_id) 
-        //        AND EXISTS (SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut WHERE dt_ut.doctors_id = a.doctors_id)
-        //        THEN 'both'
-        //        WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_specialty_trans} dst_ut WHERE dst_ut.doctors_id = a.doctors_id)
-        //        THEN 'doctor'
-        //        WHEN EXISTS (SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} dt_ut WHERE dt_ut.doctors_id = a.doctors_id)
-        //        THEN 'physiotherapy'
-        //        ELSE NULL
-        //    END AS user_type,
-        //    a.doctors_id,
-        //    spec.specialty_type_ids AS specialty_type_ids_str,
-        //    spec.specialty_types,
-        //    physio_spec.physiotherapy_specialty_type_ids AS physiotherapy_specialty_type_ids_str,
-        //    physio_spec.physiotherapy_specialty_types,
-        //    a.consult_type_id,
-        //    ct.constult_type,
-        //    a.gu_id,
-        //    a.doctor_name,
-        //    a.img_name,
-        //    a.experience,
-        //    a.qulification,
-        //    a.phone_no,
-        //    a.emerceny_avail,
-        //    a.house_no_and_name,
-        //    a.street_name,
-        //    a.area_name,
-        //    a.city,
-        //    a.state_id,
-        //    a.country_id,
-        //    a.postal_code,
-        //    a.location_latitude,
-        //    a.location_longitude,
-        //    a.fees,
-        //    a.about_description,
-        //    lang.languages_ids,
-        //    lang.languages_names,
-        //    clinic.clinic_id,
-        //    clinic.clinic_phone_no,
-        //    clinic.clinic_location_latitude,
-        //    clinic.clinic_location_longitude,
-        //    clinic.clinic_house_no_and_name,
-        //    clinic.clinic_street_name,
-        //    clinic.clinic_area_name,
-        //    clinic.clinic_city,
-        //    clinic.main_city_id,
-        //    clinic.main_city,
-        //    clinic.clinic_direction_link,
-        //    avail.available_times
-        //FROM {Tbl.doctors} AS a
-        //LEFT JOIN {Tbl.consult_type} AS ct
-        //    ON ct.consult_type_id = a.consult_type_id
-        //OUTER APPLY (
-        //    SELECT
-        //        STUFF((SELECT ',' + CAST(dl.languages_id AS VARCHAR(20))
-        //            FROM {Tbl.doctor_languages} dl
-        //            WHERE dl.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS languages_ids,
-        //        STUFF((SELECT ', ' + lm.languages_name
-        //            FROM {Tbl.doctor_languages} dl
-        //            INNER JOIN {Tbl.languages_mast} lm ON lm.languages_id = dl.languages_id
-        //            WHERE dl.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS languages_names
-        //) lang
-        //OUTER APPLY (
-        //    SELECT
-        //        STUFF((SELECT ',' + CAST(dst.specialty_type_id AS VARCHAR(20))
-        //            FROM {Tbl.doctor_specialty_trans} dst
-        //            WHERE dst.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS specialty_type_ids,
-        //        STUFF((SELECT ', ' + b2.specialty_type
-        //            FROM {Tbl.doctor_specialty_trans} dst
-        //            INNER JOIN {Tbl.doctors_specialty_type} b2 ON b2.specialty_type_id = dst.specialty_type_id
-        //            WHERE dst.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS specialty_types
-        //) spec
-        //OUTER APPLY (
-        //    SELECT
-        //        STUFF((SELECT ',' + CAST(dt.physiotherapy_specialty_type_id AS VARCHAR(20))
-        //            FROM {Tbl.doctor_physiotheraphy_trans} dt
-        //            WHERE dt.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 1, '') AS physiotherapy_specialty_type_ids,
-        //        STUFF((SELECT ', ' + pt.specialty_type
-        //            FROM {Tbl.doctor_physiotheraphy_trans} dt
-        //            INNER JOIN {Tbl.physiotherapy_specialty_type_mast} pt
-        //                ON dt.physiotherapy_specialty_type_id = pt.physiotherapy_specialty_type_id
-        //            WHERE dt.doctors_id = a.doctors_id
-        //            FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS physiotherapy_specialty_types
-        //) physio_spec
-        //OUTER APPLY (
-        //    SELECT TOP 1
-        //        cm.clinic_id, cm.phone_no AS clinic_phone_no, cm.location_latitude AS clinic_location_latitude,
-        //        cm.location_longitude AS clinic_location_longitude, cm.house_no_and_name AS clinic_house_no_and_name,
-        //        cm.street_name AS clinic_street_name, cm.area_name AS clinic_area_name, cm.city AS clinic_city,
-        //        cm.direction_link AS clinic_direction_link, city.city_id AS main_city_id, city.city AS main_city, x.map_type
-        //    FROM (
-        //        SELECT cd.doctors_id, cd.clinic_id, 'doctor' AS map_type FROM {Tbl.clinic_doctor} cd
-        //        UNION ALL
-        //        SELECT cp.doctors_id, cp.clinic_id, 'physiotherapy' AS map_type FROM {Tbl.clinic_physiotherapy} cp WHERE cp.is_active = 1
-        //    ) x
-        //    INNER JOIN {Tbl.clinic_master} cm ON cm.clinic_id = x.clinic_id
-        //    LEFT JOIN {Tbl.city} city ON city.city_id = cm.main_city_id
-        //    WHERE x.doctors_id = a.doctors_id
-        //      AND (@User_Type IS NULL OR @User_Type = '' OR (@User_Type = 'doctor' AND x.map_type = 'doctor') OR (@User_Type = 'physiotherapy' AND x.map_type = 'physiotherapy') OR (@User_Type = 'both'))
-        //    ORDER BY CASE WHEN x.map_type = 'doctor' THEN 0 ELSE 1 END, cm.clinic_id
-        //) clinic
-        //OUTER APPLY (
-        //    SELECT STUFF((
-        //        SELECT ' | ' + d_outer.day_type + ': ' + STUFF((
-        //            SELECT ' & ' + 
-        //                FORMAT(CAST(MIN(sl.slot_time) AS DATETIME), 'hh:mm tt') + ' - ' +
-        //                FORMAT(DATEADD(MINUTE, 30, CAST(MAX(sl.slot_time) AS DATETIME)), 'hh:mm tt')
-        //            FROM (
-        //                SELECT ctInner.consultation_time AS slot_time,
-        //                    DATEADD(MINUTE, -30 * ROW_NUMBER() OVER (ORDER BY ctInner.consultation_time), ctInner.consultation_time) AS grp
-        //                FROM {Tbl.doctor_day_time} ddtInner
-        //                INNER JOIN {Tbl.consultation_timings} ctInner ON ctInner.consultation_timings_id = ddtInner.consultation_timings_id
-        //                WHERE ddtInner.available_id = da_outer.available_id AND ddtInner.is_active = 1
-        //            ) sl
-        //            GROUP BY sl.grp
-        //            FOR XML PATH(''), TYPE
-        //        ).value('.', 'NVARCHAR(MAX)'), 1, 3, '')
-        //        FROM {Tbl.doctor_available} da_outer
-        //        INNER JOIN {Tbl.days} d_outer ON d_outer.day_id = da_outer.day_id
-        //        WHERE da_outer.doctors_id = a.doctors_id AND da_outer.is_active = 1
-        //          AND (
-        //                @consult_type_id = 0 
-        //                OR (@consult_type_id = 7 AND da_outer.consult_type_id IN (1, 2, 7))
-        //                OR da_outer.consult_type_id = @consult_type_id
-        //              )
-        //        FOR XML PATH(''), TYPE
-        //    ).value('.', 'NVARCHAR(MAX)'), 1, 3, '') AS available_times
-        //) avail
-        //WHERE a.is_active = 1
-        //AND ( @doctors_id = 0 OR a.doctors_id = @doctors_id ) 
-        //AND (@doctor_name IS NULL OR @doctor_name = '' OR a.doctor_name LIKE '%' + @doctor_name + '%')
-
-        //AND (ISNULL(@main_city_id, 0) = 0 OR clinic.main_city_id = @main_city_id)
-        //AND (@area_name IS NULL OR @area_name = '' OR clinic.clinic_area_name LIKE '%' + @area_name + '%')
-
-        //AND (ISNULL(@specialty_type_id, 0) = 0 OR EXISTS (
-        //    SELECT 1 FROM {Tbl.doctor_specialty_trans} dst2 
-        //    WHERE dst2.doctors_id = a.doctors_id AND dst2.specialty_type_id = @specialty_type_id
-        //))
-
-        //AND (ISNULL(@physiotherapy_specialty_type_id, 0) = 0 OR EXISTS (
-        //    SELECT 1 FROM {Tbl.doctor_physiotheraphy_trans} pt2 
-        //    WHERE pt2.doctors_id = a.doctors_id AND pt2.physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id
-        //))
-
-        //AND EXISTS (
-        //    SELECT 1
-        //    FROM {Tbl.doctor_available} da_check
-        //    INNER JOIN {Tbl.doctor_day_time} ddt_check ON ddt_check.available_id = da_check.available_id
-        //    WHERE da_check.doctors_id = a.doctors_id
-        //      AND da_check.is_active = 1
-        //      AND ddt_check.is_active = 1
-        //      AND (
-        //            @consult_type_id = 0
-        //            OR (@consult_type_id = 7 AND da_check.consult_type_id IN (1, 2, 7))
-        //            OR da_check.consult_type_id = @consult_type_id
-        //          )
-        //);";
-        //    }
         #endregion
 
     }

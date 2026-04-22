@@ -2077,7 +2077,18 @@ namespace chc_pharma_API.Service.Home_manager
 
                 query = AddPartnerDetailsReqDTO.Partner_with_chc_insert();
 
+                obj.partner_with_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
+                if(obj.types_of_partnership != null && obj.types_of_partnership.Any())
+                {
+                    query = AddPartnerDetailsReqDTO.types_of_partnership_trans_insert();
+
+                    foreach(var type in obj.types_of_partnership)
+                    {
+                        await _dp.Execute(query, new { partner_with_id = obj.partner_with_id, types_of_partnership_id = type.types_of_partnership_id }, Ecom_db);
+                    }
+                }
+                return new ResponseDTO(true, ResponseMessage.Success);
             }
             catch(Exception ex)
             {
@@ -2085,6 +2096,24 @@ namespace chc_pharma_API.Service.Home_manager
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);    
+        }
+
+        public async Task<ResponseDTO> Get_Types_Of_Partnership( )
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = types_of_partnership_ReqDTO.Get_Types_Of_Partnership_List();
+                var result = (await _dp.SelectQuery<types_of_partnership_ReqDTO>(query, connectionString : Ecom_db)).ToList();
+                return new ResponseDTO(result);
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
         }
     }
 }
