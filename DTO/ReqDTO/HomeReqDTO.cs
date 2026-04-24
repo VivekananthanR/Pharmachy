@@ -2231,6 +2231,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long? verified_by { get; set; }
         public DateTime? verified_datetime{ get; set; }
         public string verified_remarks { get; set; }
+        public long created_by { get; set; }
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
         public bool is_active { get; set; }
@@ -2239,19 +2240,23 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
 
 
         #region Query
-
+        internal static string Check_Partner_Already_Exists()
+        {
+            return $@"SELECT TOP 1 partner_with_id FROM {Tbl.partner_with}
+              WHERE created_by = @created_by and is_active = 1";
+        }
         internal static string Partner_with_chc_insert()
         {
             return $@"insert into {Tbl.partner_with}
                  (s1_full_name, s1_mobile_no, s1_email_address, s1_pincode, s1_city, s1_state,
                   s3_professional_background, s4_currently_operate_any,
                   s4_name_of_clinic, s4_specialty, s5_location_details,
-                  s6_additional_information, is_verified)
+                  s6_additional_information, is_verified,created_by)
               values 
                  (@s1_full_name, @s1_mobile_no, @s1_email_address, @s1_pincode, @s1_city, @s1_state,
                   @s3_professional_background, @s4_currently_operate_any,
                   @s4_name_of_clinic, @s4_specialty, @s5_location_details,
-                  @s6_additional_information, @is_verified);";
+                  @s6_additional_information, @is_verified , @created_by);";
         }
 
         internal static string types_of_partnership_trans_insert()

@@ -2073,7 +2073,17 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-                if(obj == null)return new ResponseDTO(false, "Invalid Request");    
+                if(obj == null)return new ResponseDTO(false, "Invalid Request");
+
+                query = AddPartnerDetailsReqDTO.Check_Partner_Already_Exists();
+                var existing = await _dp.SelectQuery<AddPartnerDetailsReqDTO>(
+                                    query,
+                                    new { created_by = obj.created_by },
+                                    Ecom_db);
+
+                if (existing.Any())
+                    return new ResponseDTO(false, "You have already submitted partner details.");
+
 
                 query = AddPartnerDetailsReqDTO.Partner_with_chc_insert();
 
@@ -2098,15 +2108,26 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);    
         }
 
-        public async Task<ResponseDTO> Get_Types_Of_Partnership( )
+        public async Task<ResponseDTO> Get_Types_Of_Partnership(long id)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
-            {
+            {   
+                query = AddPartnerDetailsReqDTO.Check_Partner_Already_Exists();
+                var existing = await _dp.SelectQuery<AddPartnerDetailsReqDTO>(query, new { created_by = id }, Ecom_db);
+
+                if (existing != null && existing.Any())
+                    return new ResponseDTO(false, "You have already submitted partner details.");
+
                 query = types_of_partnership_ReqDTO.Get_Types_Of_Partnership_List();
                 var result = (await _dp.SelectQuery<types_of_partnership_ReqDTO>(query, connectionString : Ecom_db)).ToList();
-                return new ResponseDTO(result);
+
+                return new ResponseDTO(new
+                {
+                    is_already_submitted = existing.Any(),  
+                    types_of_partnership = result
+                });
             }
             catch(Exception ex)
             {

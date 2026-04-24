@@ -61,7 +61,7 @@ namespace chc_pharma_API.IService.IHome_manager
 
         //Partner with chc pharmacy
         Task<ResponseDTO> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj);
-        Task<ResponseDTO> Get_Types_Of_Partnership();      
+        Task<ResponseDTO> Get_Types_Of_Partnership(long id);       
 
 
 

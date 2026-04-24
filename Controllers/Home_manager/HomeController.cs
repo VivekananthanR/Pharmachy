@@ -441,19 +441,23 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpGet=api/Home/Get_Types_Of_Partnership
 
-        [HttpGet("Get_Types_Of_Partnership")]
-        public async Task<ActionResult<ResponseDTO>> Get_Types_Of_Partnership()
+        [HttpGet("Get_Types_Of_Partnership"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> Get_Types_Of_Partnership([FromHeader]string Authorization)
         {
-            return await _homeService.Get_Types_Of_Partnership();
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+
+            return await _homeService.Get_Types_Of_Partnership(tokenClaim.id);
         }
         #endregion
 
-        #region HttpPost = api/Home/Add_Partner_With_Chc
-        [HttpPost("Add_Partner_With_Chc")]
-        public async Task<ActionResult<ResponseDTO>> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj)
-        {
-            return await _homeService.Add_Partner_With_Chc(obj);
-        }
-        #endregion
+            #region HttpPost = api/Home/Add_Partner_With_Chc
+            [HttpPost("Add_Partner_With_Chc"),Authorize]
+            public async Task<ActionResult<ResponseDTO>> Add_Partner_With_Chc([FromHeader] string Authorization, AddPartnerDetailsReqDTO obj)
+            {
+                TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+                obj.created_by = tokenClaim.id;
+                return await _homeService.Add_Partner_With_Chc(obj);
+            }
+            #endregion
     }
 }
