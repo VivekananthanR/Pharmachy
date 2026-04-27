@@ -451,21 +451,23 @@ namespace chc_pharma_API.Service.Common_manager
                 filteredReviews = filteredReviews.Where(r => r.Rating == 5 && !string.IsNullOrWhiteSpace(r.Text) && r.Text.Length > 2);
 
                 // valid time
-                var filteredValidReviews = filteredReviews.Where(r => r.ReviewTime != default);
+                var filteredValidReviews = filteredReviews.Where(r => r.ReviewTime != default).ToList();
 
-                IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
-                {
-                    "Rating" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredValidReviews.OrderByDescending(r => r.Rating)
-                        : filteredValidReviews.OrderBy(r => r.Rating),
+                var ordered = filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime);
 
-                    "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
-                        ? filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
-                        : filteredValidReviews.OrderBy(r => r.ReviewTime.UtcDateTime),
+                //IEnumerable<GoogleReviewDTO> ordered = obj.SortColumn switch
+                //{
+                //    "Rating" => obj.OrderBy?.ToLower() == "desc"
+                //        ? filteredValidReviews.OrderByDescending(r => r.Rating)
+                //        : filteredValidReviews.OrderBy(r => r.Rating),
 
-                    // Default = ALWAYS latest first
-                    _ => filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
-                };
+                //    "ReviewTime" => obj.OrderBy?.ToLower() == "desc"
+                //        ? filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+                //        : filteredValidReviews.OrderBy(r => r.ReviewTime.UtcDateTime),
+
+                //    // Default = ALWAYS latest first
+                //    _ => filteredValidReviews.OrderByDescending(r => r.ReviewTime.UtcDateTime)
+                //};
 
                 var pagedData = ordered.Skip((obj.PageNumber - 1) * obj.PageSize).Take(obj.PageSize).ToList();
 

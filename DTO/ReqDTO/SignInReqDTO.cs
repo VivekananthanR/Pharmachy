@@ -661,4 +661,17 @@ WHERE patient_id = @patient_id;";
         #endregion
     }
 
+    public class PinCodeResponseDTO
+    {
+        public string Status { get; set; }
+        public string Message { get; set; }
+        public List<PostOfficeDTO> PostOffice { get; set; }
+    }
+
+    public class PostOfficeDTO  
+    {
+        public string Pincode { get; set; }
+        public string District { get; set; }
+    }
+
 }

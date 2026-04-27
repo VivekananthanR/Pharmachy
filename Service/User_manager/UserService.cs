@@ -35,11 +35,14 @@ namespace chc_pharma_API.Service.User_manager
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IFirebaseNotificationService _firebaseService;
 
+        private readonly HttpClient _httpClient;
+        private readonly string _pinCode = "https://api.postalpincode.in/pincode/";
+
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public UserService(IHelperService helperService, IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IConsultationService consultationService, IHttpClientFactory httpClientFactory, IFirebaseNotificationService firebaseService)
+        public UserService(IHelperService helperService, IDapperSqlService dp, IConfiguration config, HttpClient httpClient, ITokenService tokenService, IStandardService standardService, IGeocodingService geocodingService, IQikberrychatService qikberrychatService, IClinicService clinicService, IConsultationService consultationService, IHttpClientFactory httpClientFactory, IFirebaseNotificationService firebaseService)
         {
             _dp = dp;
             _config = config;
@@ -51,6 +54,7 @@ namespace chc_pharma_API.Service.User_manager
             _helperService = helperService;
             _firebaseService = firebaseService;
 
+            _httpClient = httpClient;
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _qikberrychatService = qikberrychatService;
@@ -548,6 +552,48 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
 
+        }
+
+
+        public async Task<ResponseDTO> GetPincCode(string pinCode)
+        {
+            ErrorMessage = string.Empty;
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(pinCode))
+                    return new ResponseDTO(false, "Please Enter a Pincode");
+
+                var url = $"{_pinCode}{pinCode}";
+                var response = await _httpClient.GetAsync(url);
+
+                if (!response.IsSuccessStatusCode)
+                    return new ResponseDTO(false, "API call failed");
+
+                var json = await response.Content.ReadAsStringAsync();
+
+                var result = JsonSerializer.Deserialize<List<PinCodeResponseDTO>>(json,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                if (result == null || result.Count == 0 || result[0].Status != "Success" || result[0].PostOffice == null)
+                    return new ResponseDTO(false, "Invalid pincode");
+
+                var data = result[0].PostOffice.Select(x => new PostOfficeDTO
+                {
+                    Pincode = x.Pincode,
+                    District = x.District
+                }).ToList();
+
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("GetPincCode", ex.Message);
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
         }
 
         public async Task<ResponseDTO> GetCountry(string country_name)

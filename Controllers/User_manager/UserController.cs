@@ -144,6 +144,15 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
+        #region HttpGet=api/User/GetPincCode
+
+        [HttpGet("GetPincCode")]
+        public async Task<ActionResult<ResponseDTO>> GetPincCode(string pinCode)
+        {
+            return await _userService.GetPincCode(pinCode);
+        }
+        #endregion
+
         #region HttpGet=api/User/GetCountry?country_name=
         [HttpGet("GetCountry")]
         public async Task<ActionResult<ResponseDTO>> GetCountry(string country_name)
