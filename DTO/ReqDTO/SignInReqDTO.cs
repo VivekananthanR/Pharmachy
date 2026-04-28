@@ -672,6 +672,7 @@ WHERE patient_id = @patient_id;";
     {
         public string Pincode { get; set; }
         public string District { get; set; }
+        public string State { get; set; }   
     }
 
 }

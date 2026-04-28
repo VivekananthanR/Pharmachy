@@ -555,37 +555,43 @@ namespace chc_pharma_API.Service.User_manager
         }
 
 
-        public async Task<ResponseDTO> GetPincCode(string pinCode)
+        public async Task<ResponseDTO> GetPincode(string pinCode)
         {
-            ErrorMessage = string.Empty;
-
             try
             {
                 if (string.IsNullOrWhiteSpace(pinCode))
                     return new ResponseDTO(false, "Please Enter a Pincode");
 
-                var url = $"{_pinCode}{pinCode}";
-                var response = await _httpClient.GetAsync(url);
+                var response = await _httpClient.GetAsync($"{_pinCode}{pinCode}");
 
                 if (!response.IsSuccessStatusCode)
                     return new ResponseDTO(false, "API call failed");
 
                 var json = await response.Content.ReadAsStringAsync();
 
-                var result = JsonSerializer.Deserialize<List<PinCodeResponseDTO>>(json,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                var result = JsonSerializer.Deserialize<List<PinCodeResponseDTO>>(json, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
 
-                if (result == null || result.Count == 0 || result[0].Status != "Success" || result[0].PostOffice == null)
+                var first = result?.FirstOrDefault();
+
+                if (first?.Status != "Success" || first.PostOffice == null || !first.PostOffice.Any())
                     return new ResponseDTO(false, "Invalid pincode");
 
-                var data = result[0].PostOffice.Select(x => new PostOfficeDTO
+                var tnPostOffice = first.PostOffice.FirstOrDefault(po =>
+                        !string.IsNullOrWhiteSpace(po.State) &&
+                        po.State.Trim().Equals("Tamil Nadu", StringComparison.OrdinalIgnoreCase));
+
+                if (tnPostOffice == null)
+                    return new ResponseDTO(false, "Only Valid TN State Pincode");
+
+                var data = new PostOfficeDTO
                 {
-                    Pincode = x.Pincode,
-                    District = x.District
-                }).ToList();
+                    Pincode = tnPostOffice.Pincode,
+                    District = tnPostOffice.District,
+                    State = tnPostOffice.State
+                };
 
                 return new ResponseDTO(data);
             }

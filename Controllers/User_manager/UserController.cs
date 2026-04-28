@@ -144,12 +144,12 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-        #region HttpGet=api/User/GetPincCode
+        #region HttpGet=api/User/GetPincode
 
-        [HttpGet("GetPincCode")]
-        public async Task<ActionResult<ResponseDTO>> GetPincCode(string pinCode)
+        [HttpGet("GetPincode")]
+        public async Task<ActionResult<ResponseDTO>> GetPincode(string pinCode)
         {
-            return await _userService.GetPincCode(pinCode);
+            return await _userService.GetPincode(pinCode);
         }
         #endregion
 

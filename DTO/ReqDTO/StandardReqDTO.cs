@@ -337,47 +337,57 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string related_products_select()
         {
             return $@"  WITH SelectedComb AS (
-                SELECT DISTINCT combination_id
-                FROM {Tbl.product_combinations}
-                WHERE ProductCode = @ProductCode
-            ),
-            ProductMatchComb AS (
-                SELECT DISTINCT pc.ProductCode
-                FROM {Tbl.product_combinations} pc
-                INNER JOIN SelectedComb sc
-                    ON pc.combination_id = sc.combination_id
-            )
-            SELECT TOP 15
-                b.ProductCode,
-                b.ProductName,
-                b.ManufacturerName,
-                b.SalesPrice,
-                b.MRP,
-                b.sale_eligible,
-                c.img_name,
-                STRING_AGG(CAST(pc2.combination_id AS VARCHAR), ',') AS combination_id,
-                STRING_AGG(cb.combination_name, ',') AS combination_name
-            FROM {Tbl.product} b
-            INNER JOIN ProductMatchComb pmc
-                ON b.ProductCode = pmc.ProductCode
-            LEFT JOIN {Tbl.product_img} c
-                ON b.ProductCode = c.ProductCode
-                AND c.priority = 1
-            LEFT JOIN {Tbl.product_combinations} pc2
-                ON b.ProductCode = pc2.ProductCode
-            LEFT JOIN {Tbl.combination} cb
-                ON pc2.combination_id = cb.combination_id
-            WHERE b.is_active = 1
-              AND b.ProductCode <> @ProductCode
-            GROUP BY
-                b.ProductCode,
-                b.ProductName,
-                b.ManufacturerName,
-                b.SalesPrice,
-                b.sale_eligible,
-                b.MRP,
-                c.img_name
-            ORDER BY b.ProductCode DESC;
+                        SELECT combination_id
+                        FROM {Tbl.product_combinations}
+                        WHERE ProductCode = @ProductCode
+                    ),
+                    SelectedCount AS (
+                        SELECT COUNT(*) AS total_count
+                        FROM SelectedComb
+                    ),
+                    ProductMatch AS (
+                        SELECT 
+                            pc.ProductCode,
+                            COUNT(DISTINCT pc.combination_id) AS match_count
+                        FROM {Tbl.product_combinations} pc
+                        INNER JOIN SelectedComb sc
+                            ON pc.combination_id = sc.combination_id
+                        GROUP BY pc.ProductCode
+                    )
+                    SELECT TOP 15
+                        b.ProductCode,
+                        b.ProductName,
+                        b.ManufacturerName,
+                        b.SalesPrice,
+                        b.MRP,
+                        b.sale_eligible,
+                        c.img_name,
+                        STRING_AGG(CAST(pc2.combination_id AS VARCHAR), ',') AS combination_id,
+                        STRING_AGG(cb.combination_name, ',') AS combination_name
+                    FROM {Tbl.product} b
+                    INNER JOIN ProductMatch pm
+                        ON b.ProductCode = pm.ProductCode
+                    CROSS JOIN SelectedCount scount
+                    LEFT JOIN {Tbl.product_img} c
+                        ON b.ProductCode = c.ProductCode
+                        AND c.priority = 1
+                    LEFT JOIN {Tbl.product_combinations} pc2
+                        ON b.ProductCode = pc2.ProductCode
+                    LEFT JOIN {Tbl.combination} cb
+                        ON pc2.combination_id = cb.combination_id
+                    WHERE 
+                        b.is_active = 1
+                        AND b.ProductCode <> @ProductCode
+                        AND pm.match_count = scount.total_count   -- ⭐ KEY CONDITION
+                    GROUP BY
+                        b.ProductCode,
+                        b.ProductName,
+                        b.ManufacturerName,
+                        b.SalesPrice,
+                        b.sale_eligible,
+                        b.MRP,
+                        c.img_name
+                    ORDER BY b.ProductCode DESC;
             ";
         }
         #endregion
