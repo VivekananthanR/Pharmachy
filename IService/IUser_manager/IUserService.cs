@@ -18,10 +18,11 @@ namespace chc_pharma_API.IService.IUser_manager
         Task<ResponseDTO> EditPatientEmail(EditPatientReqDTO obj);
         Task<ResponseDTO> ChangePatientPhoneNo(PatientLoginReqDTO obj, TokenClaim claimResult);
         Task<ResponseDTO> DeleteAccount(DeleteAccountReqDTO obj);
-        Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj);
+        Task<ResponseDTO> EditPatientProfileImg(EditPatientProfileImgReqDTO obj);   
         Task<ResponseDTO> RemoveProfileImg(long patient_id);
         Task<ResponseDTO> AddressType();
         Task<ResponseDTO> AddCountry(AddCountryReqDTO obj);
+        Task<ResponseDTO> GetPincode(string pinCode);   
         Task<ResponseDTO> GetCountry(string country_name);
         Task<ResponseDTO> RemoveCountry(int country_id);
         Task<ResponseDTO> AddState(AddStateReqDTO obj);
