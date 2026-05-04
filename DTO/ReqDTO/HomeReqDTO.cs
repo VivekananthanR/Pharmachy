@@ -1077,7 +1077,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
             string condition = $@"
-                         a.ProductName is not null  AND a.is_active = 1
+                         a.ProductName is not null 
                         AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
                         AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
                         AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
