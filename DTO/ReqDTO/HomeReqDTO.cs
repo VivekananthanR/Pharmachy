@@ -1077,7 +1077,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select(Get_Product_List_Master_ReqDTO obj)
         {
             string condition = $@"
-                         a.ProductName is not null  and a.ProductFullName is not null  
+                         a.ProductName is not null  
                         AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
                         AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
                         AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
@@ -1675,7 +1675,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         description = @description, created_by = @created_by ,is_active = 0, with_prescription = @with_prescription,
                         sale_unit_id = @sale_unit_id, uom_id = @uom_id, dosage_id = @dosage_id, class_name = @class_name, sale_eligible = @sale_eligible,
                         modified_by = @created_by, modified_datetime = GETDATE(), approved_by = NULL,approved_datetime = NULL, remarks = NULL,product_approve_status = @product_approve_status                        
-                        WHERE ProductCode = @ProductCode AND ProductName IS NOT NULL AND ProductFullName IS NOT NULL";
+                        WHERE ProductCode = @ProductCode and ProductName is not null ";
         }
         //internal static string manufacturer_insert()
         //{
