@@ -57,7 +57,7 @@ namespace chc_pharma_API.Common
                 }
                 if (db == "emr")
                 {
-                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB_backup_09Mar; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
+                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_emr; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
                 }
                 else return "";
             }
