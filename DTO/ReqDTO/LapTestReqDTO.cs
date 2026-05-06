@@ -83,7 +83,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 FROM {Tbl.lab_test_mast} m
                 WHERE (NULLIF(@search,'') IS NULL OR m.lab_test_name LIKE '%' + @search + '%')
                   AND m.deleted_datetime IS NULL
-                ORDER BY m.lab_test_name asc
+                ORDER BY m.mrp asc
                 OFFSET (@pageNumber - 1) * @pageSize ROWS
                 FETCH NEXT @pageSize ROWS ONLY;";
         }
@@ -294,7 +294,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.mrp,
             a.discount_mrp,
             a.is_active
-          ORDER BY a.lab_package_name ASC;";
+          ORDER BY a.lab_package_mast_id desc;";
         }
         internal static string lab_package_calculate_mrp()
         {
