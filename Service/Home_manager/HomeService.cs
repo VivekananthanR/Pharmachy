@@ -431,28 +431,31 @@ namespace chc_pharma_API.Service.Home_manager
               AND a.is_active = 1;",
 
 
-
-                    @"SELECT DISTINCT(a.ProductCode) as id, a.ProductName as label, 'Product' as value_type,
-                    (select top 1 img_name from tbl_product_img where ProductCode = a.ProductCode) as img_name,'' as routerLink,
-                    b.sub_category_id as subCategoryID, e.category_id as categoryId
-                    FROM tbl_product AS a
-                    LEFT JOIN tbl_product_sub_category AS b
-                    ON a.ProductCode = b.ProductCode
-                    LEFT JOIN tbl_sub_category AS c
-                    ON b.sub_category_id = c.sub_category_id
-                    LEFT JOIN tbl_sub_category_title AS d
-                    ON c.sub_category_title_id = d.sub_category_title_id
-                    LEFT JOIN tbl_category_menu AS e
-                    ON d.category_id = e.category_id
-                      WHERE  a.is_active = 1
-                    AND e.category_id IS NOT NULL
-                    AND ((a.ProductName LIKE '%' + @label_name + '%')
-                      OR (a.ManufacturerName LIKE '%' + @label_name + '%'));"
+             @"SELECT a.ProductCode as id, 
+                         a.ProductName as label, 
+                         'Product' as value_type,
+                         (SELECT TOP 1 img_name 
+                          FROM tbl_product_img 
+                          WHERE ProductCode = a.ProductCode) as img_name,
+                         '' as routerLink,
+                         (SELECT TOP 1 b2.sub_category_id 
+                          FROM tbl_product_sub_category b2 
+                          WHERE b2.ProductCode = a.ProductCode) as subCategoryID,
+                         (SELECT TOP 1 e2.category_id 
+                          FROM tbl_product_sub_category b3
+                              JOIN tbl_sub_category c2 ON b3.sub_category_id = c2.sub_category_id
+                              JOIN tbl_sub_category_title d2 ON c2.sub_category_title_id = d2.sub_category_title_id
+                              JOIN tbl_category_menu e2 ON d2.category_id = e2.category_id
+                          WHERE b3.ProductCode = a.ProductCode) as categoryId
+                  FROM tbl_product AS a
+                  WHERE a.is_active = 1
+                    AND (a.ProductName LIKE '%' + @label_name + '%'
+                      OR a.ManufacturerName LIKE '%' + @label_name + '%');"
 };
 
                 foreach (var que in query)
                 {
-                    var data = (await _dp.SelectQuery<GlobalSearchResDTO>(que, new { label_name = searchdata }, Ecom_db)).ToList();
+                    var data = (await _dp.SelectQuery<GlobalSearchResDTO>(que, new { label_name = searchdata?.Trim() }, Ecom_db)).ToList();
 
                     if (data.Count > 0)
                     {
