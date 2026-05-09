@@ -13,6 +13,7 @@ namespace chc_pharma_API.IService.ILab_test
         Task<ResponseDTO> AddUpdateLabPackage(Lab_Package_Mast_ReqDTO obj);
         Task<ResponseDTO> UploadLabPackageImg(Lab_Package_Mast_ReqDTO obj);
         Task<ResponseDTO> GetLabPackageList(Lab_Package_Mast_ReqDTO obj);
+        Task<ResponseDTO> Update_Priority_LabPackage_Mast(Update_Priority_LabPackage_Mast_ReqDTO obj);
         Task<ResponseDTO> EditGetLabPackageDetails(long lab_package_mast_id);
         Task<ResponseDTO> GetLabPackageSelectList(string lab_package_name);
 

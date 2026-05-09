@@ -444,6 +444,56 @@ namespace chc_pharma_API.Service.LabTest
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> Update_Priority_LabPackage_Mast(Update_Priority_LabPackage_Mast_ReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if(obj == null || obj.priority_items == null || !obj.priority_items.Any())
+                    return new ResponseDTO(false, ResponseMessage.Required_Field);
+
+                var duplicate_priority = new List<long>();
+                foreach(var item in obj.priority_items)
+                {
+                    if(duplicate_priority.Contains(item.priority))
+                        return new ResponseDTO(false, $"Duplicate priority Not Allowed");
+                    duplicate_priority.Add(item.priority);
+                }
+
+                var duplicate_lab_package_mast_id = new List<long>();
+                foreach(var item in obj.priority_items)
+                {
+                    if(duplicate_lab_package_mast_id.Contains(item.lab_package_mast_id))
+                        return new ResponseDTO(false, $"Duplicate lab_package_mast_id Not Allowed");
+                      duplicate_lab_package_mast_id.Add(item.lab_package_mast_id);
+                }
+
+                query = Update_Priority_LabPackage_Mast_ReqDTO.lab_package_priority_reset();
+
+                await _dp.Execute(query,null, Ecom_db);
+
+                query = Update_Priority_LabPackage_Mast_ReqDTO.lab_package_priority_update();
+
+                foreach (var item in obj.priority_items)
+                {
+                  await _dp.Execute(query, new
+                  {
+                        lab_package_mast_id = item.lab_package_mast_id,
+                        priority = item.priority,
+                        created_by = obj.created_by
+                  } , Ecom_db);
+                }
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully); 
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
         public async Task<ResponseDTO> EditGetLabPackageDetails(long lab_package_mast_id)
         {
             ErrorMessage = string.Empty;
