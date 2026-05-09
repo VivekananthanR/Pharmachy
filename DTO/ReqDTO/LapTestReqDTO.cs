@@ -294,7 +294,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.mrp,
             a.discount_mrp,
             a.is_active
-          ORDER BY a.lab_package_mast_id desc;";
+          ORDER BY a.lab_package_mast_id asc;";
         }
         internal static string lab_package_calculate_mrp()
         {
@@ -351,7 +351,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 FROM {Tbl.lab_package_mast} m
                 WHERE (NULLIF(@search,'') IS NULL OR m.lab_package_name LIKE '%' + @search + '%')
                   AND m.deleted_datetime IS NULL
-                ORDER BY m.lab_package_mast_id DESC
+                ORDER BY m.lab_package_mast_id asc
                 OFFSET (@pageNumber - 1) * @pageSize ROWS
                 FETCH NEXT @pageSize ROWS ONLY;";
         }

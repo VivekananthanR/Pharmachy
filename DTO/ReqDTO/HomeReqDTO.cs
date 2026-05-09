@@ -1437,7 +1437,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select()
         {
             string condition = $@" (@ProductId = 0 OR a.ProductId = @ProductId)
-                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)";
+                                AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)   AND a.ProductName IS NOT NULL  AND a.ProductName != ''  and a.is_active = 1";
 
             return $@"WITH ProductCombination AS (
                             SELECT 
