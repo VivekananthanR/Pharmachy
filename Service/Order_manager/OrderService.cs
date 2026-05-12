@@ -515,6 +515,11 @@ namespace chc_pharma_API.Service.Order_manager
                 {
                     try
                     {
+                        bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
+                        if (alreadyProcessed)
+                        {
+                            return new ResponseDTO(false, "Payment already processed for this transaction.");
+                        }
                         var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
 
                         var paymentReqDTO = new PaymentReqDTO

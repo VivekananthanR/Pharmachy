@@ -84,6 +84,12 @@ namespace chc_pharma_API.DTO.ReqDTO
                     AND (physiotheraphy_bookings_id = 0 OR physiotheraphy_bookings_id = physiotheraphy_bookings_id);";
         }
 
+        internal static string transaction_duplicate()
+        {
+            return $@"SELECT COUNT(1) FROM {Tbl.payment_details} 
+                    WHERE transaction_id = @transaction_id 
+                    AND is_active = 1";
+        }
         #endregion
     }
 }

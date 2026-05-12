@@ -11,5 +11,6 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<List<PaymentReqDTO>> GetPaymentList(PaymentReqDTO obj);
         Task<PaymentReqDTO> GetPaymentObj(PaymentReqDTO obj);
         Task<PaymentDetails> GetPaymentDetailsFromRazorpay(string paymentId);
+        Task<bool> IsTransactionAlreadyProcessed(string transaction_id);    
     }
 }

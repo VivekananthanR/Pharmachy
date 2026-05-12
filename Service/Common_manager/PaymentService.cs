@@ -147,7 +147,23 @@ namespace chc_pharma_API.Service.Common_manager
                 throw new Exception($"Error fetching payment details: {ex.Message}");
             }
         }
-
+        public async Task<bool> IsTransactionAlreadyProcessed(string transaction_id)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                query = PaymentReqDTO.transaction_duplicate();
+                var result  = await _dp.SelectQuery<PaymentReqDTO>(query, new { transaction_id = @transaction_id }, Ecom_db);
+                return result.Any();
+            }
+            catch(Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.Message);
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return false;
+        }
 
     }
 }
