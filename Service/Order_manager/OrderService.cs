@@ -7,6 +7,7 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
+using chc_pharma_API.Service.Common_manager;
 using DocumentFormat.OpenXml.Spreadsheet;
 using System.Text.RegularExpressions;
 
@@ -515,11 +516,11 @@ namespace chc_pharma_API.Service.Order_manager
                 {
                     try
                     {
-                        bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
-                        if (alreadyProcessed)
-                        {
-                            return new ResponseDTO(false, "Payment already processed for this transaction.");
-                        }
+                        //bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
+                        //if (alreadyProcessed)
+                        //{
+                        //    return new ResponseDTO(false, "Payment already processed for this transaction.");
+                        //}
                         var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
 
                         var paymentReqDTO = new PaymentReqDTO
@@ -575,18 +576,15 @@ namespace chc_pharma_API.Service.Order_manager
                         , Obj, Ecom_db)).FirstOrDefault();
 
                     if (orderDetails != null)
-                    {
-                        if (orderDetails.patient_gu_id != null)
-                        {
-                            var notify = new DeviceNotificationRequest
-                            {
-                                Title = "✅ Order Placed - We've Got You!",
-                                Body = $"✅ Vanakkam! Your order #{Obj.order_id} has been successfully placed with CHC Pharmacy 🏥.",
-                                appName = AppName.pharmacyApp,
-                                DeviceToken = orderDetails.patient_gu_id.ToString()
-                            };
-                            await _firebaseService.SendToDevice(notify);
-                        }
+                    {                   
+                        //var msgObj = new ChcPlaceOrderReqDTO
+                        //{
+                        //    phone_no = orderDetails.phone_no,
+                        //    patient_name = orderDetails.patient_name,
+                        //    order_id = orderDetails.order_id.ToString()
+                        //};
+                        //await _iqberrychatService.Chc_Place_Order(msgObj);
+
                         if (orderDetails.clinic_id > 0)
                         {
                             string employeeSql = $@"SELECT CAST(gu_id AS VARCHAR(50)) 

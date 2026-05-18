@@ -1,9 +1,12 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
+using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
+using System.Net;
+using System.Net.Mail;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
@@ -18,9 +21,9 @@ namespace chc_pharma_API.Service.Home_manager
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
-        private readonly IHttpContextAccessor _httpContextAccessor;
-
-        public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IHttpContextAccessor httpContextAccessor)
+        private readonly IHttpContextAccessor _httpContextAccessor;  
+        private readonly IDeviceTokenService _deviceTokenService;
+        public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IHttpContextAccessor httpContextAccessor, IDeviceTokenService deviceTokenService)
         {
             _dp = dp;
             _config = config;
@@ -28,6 +31,7 @@ namespace chc_pharma_API.Service.Home_manager
             EMR_db = CommonFunctions.GetConnectionString("emr");
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _httpContextAccessor = httpContextAccessor;
+            _deviceTokenService = deviceTokenService;
         }
 
         public async Task<ResponseDTO> AddandUpdateCategory(CategoryReqDTO obj)
@@ -435,7 +439,7 @@ namespace chc_pharma_API.Service.Home_manager
                          a.ProductName as label, 
                          'Product' as value_type,
                          (SELECT TOP 1 img_name 
-                          FROM tbl_product_img 
+                    FROM tbl_product_img
                           WHERE ProductCode = a.ProductCode) as img_name,
                          '' as routerLink,
                          (SELECT TOP 1 b2.sub_category_id 
@@ -448,10 +452,91 @@ namespace chc_pharma_API.Service.Home_manager
                               JOIN tbl_category_menu e2 ON d2.category_id = e2.category_id
                           WHERE b3.ProductCode = a.ProductCode) as categoryId
                   FROM tbl_product AS a
-                  WHERE a.is_active = 1
+                WHERE a.is_active = 1
                     AND (a.ProductName LIKE '%' + @label_name + '%'
                       OR a.ManufacturerName LIKE '%' + @label_name + '%');"
-};
+
+
+
+
+ // Define the SQL queries
+            //    var query = new List<string>{
+            //        @"SELECT category_id as id, label_name as label, 'Category' as value_type, img_name, routerLink
+            //          FROM tbl_category_menu
+            //          WHERE label_name LIKE '%' + @label_name + '%' AND is_active = 1;",
+
+            //         @"   SELECT a.sub_category_id as id, a.label_name as label, 'Main_Sub_Category' as value_type, 
+            //           a.img_name, a.routerLink, c.category_id as categoryId, 
+            //           a.sub_category_id as mainCategoryId, 
+            //           a.label_name as mainCategoryName,   
+            //           0 as subCategoryID
+            //    FROM tbl_sub_category as a
+            //        LEFT JOIN tbl_sub_category_title as b ON a.sub_category_title_id = b.sub_category_title_id
+            //        LEFT JOIN tbl_category_menu as c ON b.category_id = c.category_id
+            //    WHERE a.main_sub_category_id IS NULL 
+            //      AND a.label_name LIKE '%' + @label_name + '%' 
+            //      AND a.is_active = 1;",
+
+            //        @"SELECT a.sub_category_id as id, a.label_name as label, 'Sub_Category' as value_type, 
+            //       a.img_name, a.routerLink, d.category_id as categoryId, 
+            //       a.main_sub_category_id as mainCategoryId,
+            //       b.label_name as mainCategoryName,  
+            //       a.sub_category_id as subCategoryID
+            //FROM tbl_sub_category AS a
+            //    LEFT JOIN tbl_sub_category AS b 
+            //        ON a.main_sub_category_id = b.sub_category_id AND a.main_sub_category_id IS NOT NULL
+            //    LEFT JOIN tbl_sub_category_title as c ON b.sub_category_title_id = c.sub_category_title_id
+            //    LEFT JOIN tbl_category_menu as d ON c.category_id = d.category_id
+            //WHERE a.main_sub_category_id IS NOT NULL 
+            //  AND a.label_name LIKE '%' + @label_name + '%' 
+            //  AND a.is_active = 1;",
+
+            //    @"SELECT 
+            //        a.ProductCode AS id, 
+            //        a.ProductName AS label, 
+            //        'Product' AS value_type,
+            //        pi.img_name,
+            //        '' AS routerLink,
+            //        psc.sub_category_id AS subCategoryID,
+            //        COALESCE(sc.main_sub_category_id, psc.sub_category_id) AS mainCategoryId,
+            //        e.category_id AS categoryId
+
+            //    FROM tbl_product AS a
+
+            //    LEFT JOIN (
+            //        SELECT ProductCode, MIN(sub_category_id) AS sub_category_id
+            //        FROM tbl_product_sub_category
+            //        GROUP BY ProductCode
+            //    ) psc ON psc.ProductCode = a.ProductCode
+
+            //    LEFT JOIN tbl_sub_category sc 
+            //        ON sc.sub_category_id = psc.sub_category_id
+
+            //    LEFT JOIN tbl_sub_category_title sct 
+            //        ON sct.sub_category_title_id = COALESCE(
+            //            sc.sub_category_title_id,
+            //            (SELECT sub_category_title_id 
+            //             FROM tbl_sub_category 
+            //             WHERE sub_category_id = sc.main_sub_category_id)
+            //        )
+
+            //    LEFT JOIN tbl_category_menu e 
+            //        ON e.category_id = sct.category_id
+
+            //    LEFT JOIN (
+            //        SELECT ProductCode, MIN(img_name) AS img_name
+            //        FROM tbl_product_img
+            //        GROUP BY ProductCode
+            //    ) pi ON pi.ProductCode = a.ProductCode
+
+            //    WHERE a.is_active = 1
+            //      AND (
+            //        a.ProductName LIKE '%' + @label_name + '%'
+            //        OR a.ManufacturerName LIKE '%' + @label_name + '%'
+            //      );"
+            //    };
+
+                };
 
                 foreach (var que in query)
                 {
@@ -2101,6 +2186,41 @@ namespace chc_pharma_API.Service.Home_manager
                         await _dp.Execute(query, new { partner_with_id = obj.partner_with_id, types_of_partnership_id = type.types_of_partnership_id }, Ecom_db);
                     }
                 }
+                //try
+                //{
+                //    string managerEmail = "rvivekanathan@chcgroup.in"; 
+                //    string mailSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
+
+                //    string pTypes = obj.types_of_partnership != null
+                //                    ? string.Join(", ", obj.types_of_partnership.Select(x => x.patnership_name))
+                //                    : "Not Specified";
+
+                //    string mailBody = $@"
+                //<div style='font-family: Arial; border: 1px solid #eee; padding: 20px; border-radius: 10px;'>
+                //    <h2 style='color: #D33339;'>New Partner Registration</h2>
+                //    <p>Hi Manager, a new partnership request has been received. Details below:</p>
+                //    <hr>
+                //    <table style='width: 100%;'>
+                //        <tr><td><b>Partner Name:</b></td><td>{obj.s1_full_name}</td></tr>
+                //        <tr><td><b>Contact:</b></td><td>{obj.s1_mobile_no} / {obj.s1_email_address}</td></tr>
+                //        <tr><td><b>Location:</b></td><td>{obj.s1_city}, {obj.s1_state} - {obj.s1_pincode}</td></tr>
+                //        <tr><td><b>Professional Background:</b></td><td>{obj.s3_professional_background}</td></tr>
+                //        <tr><td><b>Type of Partnership:</b></td><td>{pTypes}</td></tr>
+                //        <tr><td><b>Currently Operating:</b></td><td>{(obj.s4_currently_operate_any ? "Yes" : "No")}</td></tr>
+                //    </table>
+                //    <br>
+                //    <p><b>Additional Info:</b> {obj.s6_additional_information}</p>
+                //    <hr>
+                //    <p style='font-size: 12px; color: gray;'>This is an automated notification from CHC Pharmacy System.</p>
+                //</div>";
+
+                //    await _deviceTokenService.SendEmail(managerEmail, mailSubject, mailBody, true);
+                //}
+                //catch (Exception mailEx)
+                //{
+                //    CommonFunctions.ILoging("Internal-Mail-Trigger-Error", mailEx.ToString());
+                //}
+
                 return new ResponseDTO(true, ResponseMessage.Success);
             }
             catch(Exception ex)
@@ -2139,5 +2259,289 @@ namespace chc_pharma_API.Service.Home_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> Send_Careers_Application(careers_job_application_ReqDTO obj)
+        {
+            try
+            {
+                if (obj == null) return new ResponseDTO(false, "Invalid Requset");
+
+                var smtpHost = _config["EmailSettings:Host"];
+                var smtpPort = int.Parse(_config["EmailSettings:Port"]);
+                var smtpUser = _config["EmailSettings:Username"];
+                var smtpPass = _config["EmailSettings:Password"];
+                var smtpMail = _config["EmailSettings:HREmail"];
+
+
+                using var client = new SmtpClient(smtpHost, smtpPort)
+                {
+                    Credentials = new NetworkCredential(smtpUser, smtpPass),
+                    EnableSsl = true
+                };
+                    
+                var hr_mail = new MailMessage
+                {
+                    From = new MailAddress(smtpUser, "CHC Pharmacy - Careers"),
+                    Subject = $"New Job Application - {obj.name}",
+                    IsBodyHtml = true,
+                    Body = BuildHREmailBody(obj)
+                };
+
+                hr_mail.To.Add(smtpMail);
+
+                if(obj.resume != null && obj.resume.Length>0)
+                {
+                    var stream = obj.resume.OpenReadStream();
+                    var attachment = new Attachment(stream, obj.resume.FileName, obj.resume.ContentType);
+                    hr_mail.Attachments.Add(attachment);
+                }
+                await client.SendMailAsync(hr_mail);
+
+
+                var user_mail = new MailMessage
+                {
+                    From = new MailAddress(smtpUser, "CHC Pharmacy - Careers"),
+                    Subject = $"Thank You Fro Applying!",
+                    IsBodyHtml = true,
+                    Body = BuildUserConfirmationBody(obj)
+                };
+
+                user_mail.To.Add(obj.email);
+                await client.SendMailAsync(user_mail);
+
+                return new ResponseDTO(true, "Application submitted successfully.");
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        private string BuildHREmailBody(careers_job_application_ReqDTO obj)
+        {
+            return $@"<!DOCTYPE html>
+<html lang=""en"">
+<head>
+    <meta charset=""UTF-8"">
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+    <title>New Job Application Received</title>
+</head>
+<body style=""margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f4f4;"">
+    <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f4f4f4; padding: 20px 0;"">
+        <tr>
+            <td align=""center"">
+                <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                    
+                    <!-- Header with Logo -->
+                    <tr>
+                        <td style=""padding: 30px 30px 20px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
+                            <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy Logo"" width=""180"" style=""display: block; margin: 0 auto;"">
+                            <h2 style=""color: #2c7da0; margin: 15px 0 5px 0;"">New Job Application Received</h2>
+                            <p style=""color: #666666; font-size: 14px;"">Please review the candidate details below</p>
+                        </td>
+                    </tr>
+
+                    <!-- Candidate Details -->
+                    <tr>
+                        <td style=""padding: 30px;"">
+                            <table width=""100%"" cellpadding=""8"" cellspacing=""0"">
+                                <tr>
+                                    <td colspan=""2"" style=""padding-bottom: 15px;"">
+                                        <h3 style=""color: #2c7da0; margin: 0;"">Candidate Information</h3>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td width=""35%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Full Name:</strong>
+                                    </td>
+                                    <td width=""65%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.name}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Email Address:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        <a href=""mailto:{obj.email}"" style=""color: #2c7da0; text-decoration: none;"">{obj.email}</a>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Contact Number:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.contactNo}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Gender:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.gender}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Qualification:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.qualification}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Experience:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.experience}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Current CTC:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.currentCTC}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Current Location:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.currentCTC}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Job Category:</strong>
+                                    </td>
+                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                        {obj.jobCategory}
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style=""vertical-align: top; padding: 12px 8px;"">
+                                        <strong style=""color: #333333;"">Description/Cover Letter:</strong>
+                                    </td>
+                                    <td style=""padding: 12px 8px; color: #555555;"">
+                                        {obj.description}
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <!-- Resume Attachment Note -->
+                            <div style=""background-color: #f8f9fa; padding: 15px; margin-top: 20px; border-radius: 5px; border-left: 4px solid #2c7da0;"">
+                                <strong style=""color: #2c7da0;"">📎 Resume Attached:</strong>
+                                <p style=""margin: 8px 0 0 0; color: #555555; font-size: 13px;"">
+                                    The candidate's resume has been uploaded with this application. Please find the attached file.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <!-- Footer -->
+                    <tr>
+                        <td style=""padding: 20px 30px; background-color: #f8f9fa; border-radius: 0 0 8px 8px; text-align: center;"">
+                            <p style=""margin: 0; color: #888888; font-size: 12px;"">
+                                This is an automated email from CHC Pharmacy Careers Portal.<br>
+                                Please do not reply to this email.
+                            </p>
+                            <p style=""margin: 10px 0 0 0; color: #888888; font-size: 12px;"">
+                                ©2026 CHC Pharmacy. All rights reserved.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>";
+        }
+
+        private string BuildUserConfirmationBody(careers_job_application_ReqDTO obj)
+        {
+            return $@"
+                  <!DOCTYPE html>
+<html lang=""en"">
+<head>
+    <meta charset=""UTF-8"">
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+    <title>Application Confirmation - CHC Pharmacy</title>
+</head>
+<body style=""margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9fc;"">
+    <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f7f9fc; padding: 30px 0;"">
+        <tr>
+            <td align=""center"">
+                <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;"">
+                    
+                    <!-- Simple Header -->
+                    <tr>
+                        <td style=""padding: 35px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
+                            <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy"" width=""150"" style=""display: block; margin: 0 auto;"">
+                            <div style=""margin-top: 20px;"">
+                                <span style=""display: inline-block; background-color: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;"">CONFIRMATION</span>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style=""padding: 30px;"">
+                            <h2 style=""color: #1f2937; margin: 0 0 10px 0;"">Thank You, {obj.name}!</h2>
+                            <p style=""color: #6b7280; line-height: 1.5; margin: 0 0 20px 0;"">Your application for the position of <strong>{obj.jobCategory}</strong> has been successfully submitted.</p>
+
+                            <hr style=""border: none; border-top: 1px solid #e5e7eb; margin: 25px 0;"">
+                            
+                            <h3 style=""color: #1f2937; font-size: 16px; margin: 0 0 15px 0;"">🔍 What happens next?</h3>
+                            <ul style=""margin: 0 0 20px 0; padding-left: 20px; color: #6b7280;"">
+                                <li style=""margin-bottom: 10px;"">Our team will review your application</li>
+                                <li style=""margin-bottom: 10px;"">Shortlisted candidates will be contacted within 5-7 days</li>
+                                <li>Keep an eye on your email for updates</li>
+                            </ul>
+                            
+                            <div style=""background-color: #ecfdf5; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;"">
+                                <p style=""margin: 0; color: #065f46; font-size: 14px;"">
+                                    ⚡ <strong>Quick Tip:</strong> Make sure to check your spam folder for our communications.
+                                </p>
+                            </div>
+                            
+                            <div style=""text-align: center; margin-top: 30px;"">
+                                <a href=""https://chcpharmacy.com/careers"" style=""display: inline-block; background-color: #2c7da0; color: white; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 500;"">View Career Opportunities</a>
+                            </div>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style=""padding: 20px 30px; background-color: #f9fafb; text-align: center; border-top: 1px solid #e5e7eb;"">
+                            <p style=""margin: 0; color: #9ca3af; font-size: 12px;"">
+                                CHC Pharmacy | Building healthier communities together
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>";
+        }
+
     }
 }

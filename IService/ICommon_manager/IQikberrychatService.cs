@@ -7,6 +7,7 @@ namespace chc_pharma_API.IService.ICommon_manager
     {
         Task<ResponseDTO> Chc_Welcom_Message(WelcomeMessageReqDTO obj);
         Task<ResponseDTO> Chc_Otp_For_Logging(ChcOtpForLoggingReqDTO obj);
+        //Task<ResponseDTO> Chc_Place_Order(ChcPlaceOrderReqDTO obj);
         Task<ResponseDTO> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj);
         Task<ResponseDTO> Chc_Dispatch_Confirmation(ChcDispatchConfirmationReqDTO obj);
         Task<ResponseDTO> Chc_Delivery_Confirmation(ChcDeliveryConfirmationReqDTO obj);

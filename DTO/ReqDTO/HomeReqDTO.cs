@@ -2269,23 +2269,41 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
     }
 
 
-    public class types_of_partnership_ReqDTO
-    {
-        public long types_of_partnership_id { get; set; }
-        public string patnership_name { get; set; }
-        public string patnership_desciption { get; set; }
-        public long? created_by { get; set; }
-        public DateTime? created_datetime { get; set; }
-        public long? deleted_by { get; set; }
-        public DateTime? deleted_datetime { get; set; }
-        public bool is_active { get; set; }
-
-        #region Query
-        internal static string Get_Types_Of_Partnership_List()
+        public class types_of_partnership_ReqDTO
         {
-            return $@"Select * from {Tbl.types_of_partnership} where is_active = 1";
+            public long types_of_partnership_id { get; set; }
+            public string patnership_name { get; set; }
+            public string patnership_desciption { get; set; }
+            public long? created_by { get; set; }
+            public DateTime? created_datetime { get; set; }
+            public long? deleted_by { get; set; }
+            public DateTime? deleted_datetime { get; set; }
+            public bool is_active { get; set; }
+
+                #region Query
+                internal static string Get_Types_Of_Partnership_List()
+                {
+                    return $@"Select * from {Tbl.types_of_partnership} where is_active = 1";
+                }
+                #endregion
         }
-        #endregion
+
+
+
+    //Careers 
+    public class careers_job_application_ReqDTO
+    {
+        public string name { get; set; }
+        public string email { get; set; }
+        public string contactNo { get; set; }
+        public string qualification { get; set; }
+        public string experience { get; set; }
+        public string? currentCTC { get; set; }
+        public string gender { get; set; }
+        public string currentLocation { get; set; }
+        public string jobCategory { get; set; }
+        public string? description { get; set; } 
+        public IFormFile resume { get; set; }   
     }
 
 }

@@ -35,6 +35,13 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
+        //#region HttpPost=api/Qikberrychat/Chc_Place_Order
+        //[HttpPost("Chc_Place_Order")]
+        //public async Task<ActionResult<ResponseDTO>> Chc_Place_Order(ChcPlaceOrderReqDTO obj)
+        //{
+        //    return await _qikberrychatService.Chc_Place_Order(obj);
+        //}
+        //#endregion
 
         #region HttpPost=api/Qikberrychat/Chc_Order_Confirmation
         [HttpPost("Chc_Order_Confirmation")]

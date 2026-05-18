@@ -15,7 +15,12 @@
         public int? otp { get; set; }
         public string phone_no { get; set; }
     }
-
+    //public class ChcPlaceOrderReqDTO
+    //{
+    //    public string phone_no { get; set; }
+    //    public string patient_name { get; set; }
+    //    public string order_id { get; set; }
+    //}
     public class ChcOrderConfirmationReqDTO
     {
         public string phone_no { get; set; }

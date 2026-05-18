@@ -458,6 +458,15 @@ namespace chc_pharma_API.Controllers.Home_manager
                 obj.created_by = tokenClaim.id;
                 return await _homeService.Add_Partner_With_Chc(obj);
             }
-            #endregion
+        #endregion
+
+        #region HttpPost=api/Home/Send_Careers_Application
+        [HttpPost("Send_Careers_Application")]
+        public async Task<ActionResult<ResponseDTO>> Send_Careers_Application([FromForm] careers_job_application_ReqDTO obj)
+        {
+            return await _homeService.Send_Careers_Application(obj);
+        }
+
+        #endregion
     }
 }
