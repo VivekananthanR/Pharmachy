@@ -7,8 +7,6 @@ using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
-using chc_pharma_API.Service.Common_manager;
-using DocumentFormat.OpenXml.Spreadsheet;
 using System.Text.RegularExpressions;
 
 
@@ -30,7 +28,7 @@ namespace chc_pharma_API.Service.Order_manager
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService, IFirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService    )
+        public OrderService(IDapperSqlService dp, IConfiguration config, IStandardService standardService, IHomeService homeService, IPaymentService paymentService, IQikberrychatService iqberrychatService, IHelperService helperService, IFirebaseNotificationService firebaseService, IDeviceTokenService deviceTokenService)
         {
             _dp = dp;
             _config = config;
@@ -45,7 +43,7 @@ namespace chc_pharma_API.Service.Order_manager
             Ecom_db = CommonFunctions.GetConnectionString("ecom");
             _helperService = helperService;
             _deviceTokenService = deviceTokenService;
-        }   
+        }
 
         public async Task<ResponseDTO> AddUpdateCart(CardReqDTO obj, List<CardReqDTO> objList)
         {
@@ -394,7 +392,7 @@ namespace chc_pharma_API.Service.Order_manager
 
                         query = ProductReviewImgResDTO.review_image_insert();
 
-                        await _dp.Execute( query,
+                        await _dp.Execute(query,
                             new
                             {
                                 product_review_id = productReviewId,
@@ -404,7 +402,7 @@ namespace chc_pharma_API.Service.Order_manager
                             Ecom_db);
                         ErrorMessage = ResponseMessage.File_Uploaded;
                     }
-                    
+
                 }
 
                 return new ResponseDTO(true, ErrorMessage);
@@ -431,11 +429,11 @@ namespace chc_pharma_API.Service.Order_manager
 
                 query = ProductReviewReqDTO.product_review_get(obj);
 
-                var (totalCount, reviews) = (await _dp.SelectQueryWithCount<long,dynamic>(query, obj, Ecom_db));              
+                var (totalCount, reviews) = (await _dp.SelectQueryWithCount<long, dynamic>(query, obj, Ecom_db));
 
                 query = ProductReviewResDTO.product_review_image_get();
 
-                var images = (await _dp.SelectQuery<ProductReviewImgResDTO>( query,null, Ecom_db)).ToList();
+                var images = (await _dp.SelectQuery<ProductReviewImgResDTO>(query, null, Ecom_db)).ToList();
 
                 foreach (var review in reviews)
                 {
@@ -512,122 +510,141 @@ namespace chc_pharma_API.Service.Order_manager
                     }
                 }
 
-                if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                _ = Task.Run(async () =>
                 {
-                    try
-                    {
-                        //bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
-                        //if (alreadyProcessed)
-                        //{
-                        //    return new ResponseDTO(false, "Payment already processed for this transaction.");
-                        //}
-                        var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+                    var tasks = new List<Task>();
 
-                        var paymentReqDTO = new PaymentReqDTO
-                        {
-                            order_id = Obj.order_id,
-                            patient_id = Obj.patient_id,
-                            payment_method = data?.Method,
-                            payment_datetime = DateTime.Now,
-                            payment_status = "completed",
-                            transaction_id = Obj.transaction_id,
-                            amount = Obj.net_payable
-                        };
+                    if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                        tasks.Add(ProcessPaymentAsync(Obj));
 
-                        await _paymentService.UpdatePayment(paymentReqDTO);
-                    }
-                    catch (Exception ex)
-                    {
-                        CommonFunctions.ILoging(Obj, $"[Payment Failed] order_id={Obj.order_id} | {ex}");
-                    }
-                }
-                if (Obj.used_hw_coins > 0)
-                {
-                    try
-                    {
-                        var ccdObj = new Coins_Credit_DebitReqDTO
-                        {
-                            patient_id = Obj.patient_id,
-                            debited_coins = Obj.used_hw_coins
-                        };
+                    if (Obj.used_hw_coins > 0)
+                        tasks.Add(DeductCoinsAsync(Obj));
 
-                        await _helperService.Coins_Credit_Debit(ccdObj);
-                    }
-                    catch (Exception ex)
-                    {
-                        CommonFunctions.ILoging(Obj, $"[Coins Debit Failed] order_id={Obj.order_id} | {ex}");
-                    }
-                }
+                    tasks.Add(ClearCartSafeAsync(Obj));
 
-                try
-                {
-                    await ClearCartList(Obj.patient_id);
-                }
-                catch (Exception ex)
-                {
-                    CommonFunctions.ILoging(Obj, $"[ClearCart Failed] order_id={Obj.order_id} | {ex}");
-                }
+                    await Task.WhenAll(tasks);
 
-                try
-                {
+                    await SendBranchNotificationsAsync(Obj);
+                });
 
-                    query = OrderDetailsMessage.orders_select();
-                    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(query
-                        , Obj, Ecom_db)).FirstOrDefault();
 
-                    if (orderDetails != null)
-                    {                   
-                        //var msgObj = new ChcPlaceOrderReqDTO
-                        //{
-                        //    phone_no = orderDetails.phone_no,
-                        //    patient_name = orderDetails.patient_name,
-                        //    order_id = orderDetails.order_id.ToString()
-                        //};
-                        //await _iqberrychatService.Chc_Place_Order(msgObj);
+                #region
+                //if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                //{
+                //    try
+                //    {
+                //        //bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
+                //        //if (alreadyProcessed)
+                //        //{
+                //        //    return new ResponseDTO(false, "Payment already processed for this transaction.");
+                //        //}
+                //        var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
 
-                        if (orderDetails.clinic_id > 0)
-                        {
-                            string employeeSql = $@"SELECT CAST(gu_id AS VARCHAR(50)) 
-                            FROM tbl_employee_master 
-                            WHERE clinic_id = @clinic_id AND is_active = 1";
+                //        var paymentReqDTO = new PaymentReqDTO
+                //        {
+                //            order_id = Obj.order_id,
+                //            patient_id = Obj.patient_id,
+                //            payment_method = data?.Method,
+                //            payment_datetime = DateTime.Now,
+                //            payment_status = "completed",
+                //            transaction_id = Obj.transaction_id,
+                //            amount = Obj.net_payable
+                //        };
 
-                            var branchEmployees = await _dp.SelectQuery<string>(employeeSql,
-                                                    new { clinic_id = orderDetails.clinic_id }, Ecom_db);
+                //        await _paymentService.UpdatePayment(paymentReqDTO);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        CommonFunctions.ILoging(Obj, $"[Payment Failed] order_id={Obj.order_id} | {ex}");
+                //    }
+                //}
+                //if (Obj.used_hw_coins > 0)
+                //{
+                //    try
+                //    {
+                //        var ccdObj = new Coins_Credit_DebitReqDTO
+                //        {
+                //            patient_id = Obj.patient_id,
+                //            debited_coins = Obj.used_hw_coins
+                //        };
 
-                            foreach (var empGuidStr in branchEmployees)
-                            {
-                                string userId = empGuidStr.ToLower();
+                //        await _helperService.Coins_Credit_Debit(ccdObj);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        CommonFunctions.ILoging(Obj, $"[Coins Debit Failed] order_id={Obj.order_id} | {ex}");
+                //    }
+                //}
 
-                                var tokenData = await _deviceTokenService.GetTokensForUser(userId, "dashboardWeb");
+                //try
+                //{
+                //    await ClearCartList(Obj.patient_id);
+                //}
+                //catch (Exception ex)
+                //{
+                //    CommonFunctions.ILoging(Obj, $"[ClearCart Failed] order_id={Obj.order_id} | {ex}");
+                //}
 
-                                if (tokenData != null && !string.IsNullOrEmpty(tokenData.token))
-                                {
-                                    var dashboardNotify = new DeviceNotificationRequest
-                                    {
-                                        Title = "🔔 New Branch Order Received!",
-                                        Body = $"New order #{Obj.order_id} has been assigned to your clinic.",
-                                        appName = "dashboardWeb",
-                                        DeviceToken = tokenData.token,
-                                        UserId = userId,
-                                        Data = new Dictionary<string, string> {
-                                            { "order_id", Obj.order_id.ToString() },
-                                            { "type", "new_order" }
-                                        }
-                                    };
-                                    await _firebaseService.SendToDevice(dashboardNotify);
-                                }
-                                else
-                                {
-                                    CommonFunctions.ILoging(Obj, $"[Notification Skipped] No Token for User: {userId}");
-                                }
-                            }
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    CommonFunctions.ILoging(Obj, $"[PushNotification Failed] order_id={Obj.order_id} | {ex}");
-                }
+                //try
+                //{
+
+                //    query = OrderDetailsMessage.orders_select();
+                //    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(query
+                //        , Obj, Ecom_db)).FirstOrDefault();
+
+                //    if (orderDetails != null)
+                //    {
+                //        //var msgObj = new ChcPlaceOrderReqDTO
+                //        //{
+                //        //    phone_no = orderDetails.phone_no,
+                //        //    patient_name = orderDetails.patient_name,
+                //        //    order_id = orderDetails.order_id.ToString()
+                //        //};
+                //        //await _iqberrychatService.Chc_Place_Order(msgObj);
+
+                //        if (orderDetails.clinic_id > 0)
+                //        {
+                //            string employeeSql = $@"SELECT CAST(gu_id AS VARCHAR(50)) 
+                //            FROM tbl_employee_master 
+                //            WHERE clinic_id = @clinic_id AND is_active = 1";
+
+                //            var branchEmployees = await _dp.SelectQuery<string>(employeeSql,
+                //                                    new { clinic_id = orderDetails.clinic_id }, Ecom_db);
+
+                //            var notifyTasks = branchEmployees.Select(async empGuidStr =>
+                //            {
+                //                string userId = empGuidStr.ToLower();
+                //                var tokenData = await _deviceTokenService.GetTokensForUser(userId, "dashboardWeb");
+                //                if (tokenData != null && !string.IsNullOrEmpty(tokenData.token))
+                //                {
+                //                    var dashboardNotify = new DeviceNotificationRequest
+                //                    {
+                //                        Title = "🔔 New Branch Order Received!",
+                //                        Body = $"New order #{Obj.order_id} has been assigned to your clinic.",
+                //                        appName = "dashboardWeb",
+                //                        DeviceToken = tokenData.token,
+                //                        UserId = userId,
+                //                        Data = new Dictionary<string, string> {
+                //                            { "order_id", Obj.order_id.ToString() },
+                //                            { "type", "new_order" }
+                //                        }
+                //                    };
+                //                    await _firebaseService.SendToDevice(dashboardNotify);
+                //                }
+                //                else
+                //                {
+                //                    CommonFunctions.ILoging(Obj, $"[Notification Skipped] No Token for User: {userId}");
+                //                }
+                //            });
+                //            await Task.WhenAll(notifyTasks);
+                //        }
+                //    }
+                //}
+                //catch (Exception ex)
+                //{
+                //    CommonFunctions.ILoging(Obj, $"[PushNotification Failed] order_id={Obj.order_id} | {ex}");
+                //}
+                #endregion
 
                 return new ResponseDTO(true, "Order Placed Successfully");
             }
@@ -638,6 +655,119 @@ namespace chc_pharma_API.Service.Order_manager
             }
 
             return new ResponseDTO(false, ErrorMessage);
+        }
+        private async Task ProcessPaymentAsync(OrderReqDTO Obj)
+        {
+            try
+            {
+                var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+
+                var paymentReqDTO = new PaymentReqDTO
+                {
+                    order_id = Obj.order_id,
+                    patient_id = Obj.patient_id,
+                    payment_method = data?.Method,
+                    payment_datetime = DateTime.Now,
+                    payment_status = "completed",
+                    transaction_id = Obj.transaction_id,
+                    amount = Obj.net_payable
+                };
+
+                await _paymentService.UpdatePayment(paymentReqDTO);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(Obj, $"[Payment Failed] order_id={Obj.order_id} | {ex}");
+            }
+        }
+        private async Task DeductCoinsAsync(OrderReqDTO Obj)
+        {
+            try
+            {
+                var ccdObj = new Coins_Credit_DebitReqDTO
+                {
+                    patient_id = Obj.patient_id,
+                    debited_coins = Obj.used_hw_coins
+                };
+
+                await _helperService.Coins_Credit_Debit(ccdObj);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(Obj, $"[Coins Debit Failed] order_id={Obj.order_id} | {ex}");
+            }
+        }
+
+        private async Task ClearCartSafeAsync(OrderReqDTO Obj)
+        {
+            try
+            {
+                await ClearCartList(Obj.patient_id);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(Obj, $"[ClearCart Failed] order_id={Obj.order_id} | {ex}");
+            }
+        }
+        private async Task SendBranchNotificationsAsync(OrderReqDTO Obj)
+        {
+            try
+            {
+                string query = OrderDetailsMessage.orders_select();
+                var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(query, Obj, Ecom_db))
+                                    .FirstOrDefault();
+
+                if (orderDetails == null || orderDetails.clinic_id <= 0)
+                    return;
+
+                string employeeSql = $@"SELECT CAST(gu_id AS VARCHAR(50)) 
+            FROM tbl_employee_master 
+            WHERE clinic_id = @clinic_id AND is_active = 1";
+
+                var branchEmployees = await _dp.SelectQuery<string>(employeeSql,
+                                        new { clinic_id = orderDetails.clinic_id }, Ecom_db);
+
+                var notifyTasks = branchEmployees.Select(async empGuidStr =>
+                {
+                    try
+                    {
+                        string userId = empGuidStr.ToLower();
+                        var tokenData = await _deviceTokenService.GetTokensForUser(userId, "dashboardWeb");
+
+                        if (tokenData != null && !string.IsNullOrEmpty(tokenData.token))
+                        {
+                            var dashboardNotify = new DeviceNotificationRequest
+                            {
+                                Title = "🔔 New Branch Order Received!",
+                                Body = $"New order #{Obj.order_id} has been assigned to your clinic.",
+                                appName = "dashboardWeb",
+                                DeviceToken = tokenData.token,
+                                UserId = userId,
+                                Data = new Dictionary<string, string>
+                        {
+                            { "order_id", Obj.order_id.ToString() },
+                            { "type",     "new_order"             }
+                        }
+                            };
+                            await _firebaseService.SendToDevice(dashboardNotify);
+                        }
+                        else
+                        {
+                            CommonFunctions.ILoging(Obj, $"[Notification Skipped] No Token for User: {userId}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        CommonFunctions.ILoging(Obj, $"[Notification Error] User={empGuidStr} | {ex.Message}");
+                    }
+                });
+
+                await Task.WhenAll(notifyTasks);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(Obj, $"[PushNotification Failed] order_id={Obj.order_id} | {ex}");
+            }
         }
 
         private async Task<string> SavePrescriptionImg(string base64String, long orderId)

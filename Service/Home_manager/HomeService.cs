@@ -7,7 +7,6 @@ using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
 using System.Net;
 using System.Net.Mail;
-using System.Security.Claims;
 using System.Text.RegularExpressions;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
@@ -21,7 +20,7 @@ namespace chc_pharma_API.Service.Home_manager
         public string ErrorMessage = string.Empty;
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
-        private readonly IHttpContextAccessor _httpContextAccessor;  
+        private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IDeviceTokenService _deviceTokenService;
         public HomeService(IDapperSqlService dp, IConfiguration config, ITokenService tokenService, IHttpContextAccessor httpContextAccessor, IDeviceTokenService deviceTokenService)
         {
@@ -2161,7 +2160,7 @@ namespace chc_pharma_API.Service.Home_manager
             string query = string.Empty;
             try
             {
-                if(obj == null)return new ResponseDTO(false, "Invalid Request");
+                if (obj == null) return new ResponseDTO(false, "Invalid Request");
 
                 query = AddPartnerDetailsReqDTO.Check_Partner_Already_Exists();
                 var existing = await _dp.SelectQuery<AddPartnerDetailsReqDTO>(
@@ -2177,58 +2176,350 @@ namespace chc_pharma_API.Service.Home_manager
 
                 obj.partner_with_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
-                if(obj.types_of_partnership != null && obj.types_of_partnership.Any())
+                string pTypes = "Not Specified";
+
+                if (obj.types_of_partnership != null && obj.types_of_partnership.Any())
                 {
-                    query = AddPartnerDetailsReqDTO.types_of_partnership_trans_insert();
+                    var ids = obj.types_of_partnership.Select(x => x.types_of_partnership_id).ToList();
 
-                    foreach(var type in obj.types_of_partnership)
-                    {
-                        await _dp.Execute(query, new { partner_with_id = obj.partner_with_id, types_of_partnership_id = type.types_of_partnership_id }, Ecom_db);
-                    }
+                    var fetchNamesTask = _dp.SelectQuery<types_of_partnership_ReqDTO>(
+                        $@"SELECT patnership_name FROM {Tbl.types_of_partnership}
+                              WHERE types_of_partnership_id IN @ids",
+                        new { ids }, Ecom_db);
+
+                    var transQuery = AddPartnerDetailsReqDTO.types_of_partnership_trans_insert();
+
+                    var bulkParams = obj.types_of_partnership
+                        .Select(type => new
+                        {
+                            partner_with_id = obj.partner_with_id,
+                            types_of_partnership_id = type.types_of_partnership_id
+                        }).ToList();
+
+                    var insertTask = Task.WhenAll(
+                        bulkParams.Select(p => _dp.Execute(transQuery, p, Ecom_db))
+                    );
+
+
+                    await Task.WhenAll(fetchNamesTask, insertTask);
+
+                    var typeNames = await fetchNamesTask;
+                    pTypes = typeNames != null && typeNames.Any()
+                        ? string.Join(", ", typeNames.Select(x => x.patnership_name))
+                        : "Not Specified";
                 }
-                //try
-                //{
-                //    string managerEmail = "rvivekanathan@chcgroup.in"; 
-                //    string mailSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
 
-                //    string pTypes = obj.types_of_partnership != null
-                //                    ? string.Join(", ", obj.types_of_partnership.Select(x => x.patnership_name))
-                //                    : "Not Specified";
+                string managerEmail = "rvivekanathan@chcgroup.in";//Test
+                //string managerEmail = "kandeepan@chcgroup.in";//Live
+                string managerSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
+                string managerBody = BuildManagerMailBody(obj, pTypes);
 
-                //    string mailBody = $@"
-                //<div style='font-family: Arial; border: 1px solid #eee; padding: 20px; border-radius: 10px;'>
-                //    <h2 style='color: #D33339;'>New Partner Registration</h2>
-                //    <p>Hi Manager, a new partnership request has been received. Details below:</p>
-                //    <hr>
-                //    <table style='width: 100%;'>
-                //        <tr><td><b>Partner Name:</b></td><td>{obj.s1_full_name}</td></tr>
-                //        <tr><td><b>Contact:</b></td><td>{obj.s1_mobile_no} / {obj.s1_email_address}</td></tr>
-                //        <tr><td><b>Location:</b></td><td>{obj.s1_city}, {obj.s1_state} - {obj.s1_pincode}</td></tr>
-                //        <tr><td><b>Professional Background:</b></td><td>{obj.s3_professional_background}</td></tr>
-                //        <tr><td><b>Type of Partnership:</b></td><td>{pTypes}</td></tr>
-                //        <tr><td><b>Currently Operating:</b></td><td>{(obj.s4_currently_operate_any ? "Yes" : "No")}</td></tr>
-                //    </table>
-                //    <br>
-                //    <p><b>Additional Info:</b> {obj.s6_additional_information}</p>
-                //    <hr>
-                //    <p style='font-size: 12px; color: gray;'>This is an automated notification from CHC Pharmacy System.</p>
-                //</div>";
+                string userSubject = "Thank You for Registering as a CHC Partner!";
+                string userBody = BuildUserMailBody(obj, pTypes);
 
-                //    await _deviceTokenService.SendEmail(managerEmail, mailSubject, mailBody, true);
-                //}
-                //catch (Exception mailEx)
-                //{
-                //    CommonFunctions.ILoging("Internal-Mail-Trigger-Error", mailEx.ToString());
-                //}
+                await Task.WhenAll(
+                               _deviceTokenService.SendEmail(managerEmail, managerSubject, managerBody, true),
+                               _deviceTokenService.SendEmail(obj.s1_email_address, userSubject, userBody, true)
+                              );
 
                 return new ResponseDTO(true, ResponseMessage.Success);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
-            return new ResponseDTO(false, ErrorMessage);    
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        private string BuildManagerMailBody(AddPartnerDetailsReqDTO obj, string pTypes)
+        {
+            return $@"
+
+            <div style='font-family:Arial,sans-serif;
+                        border:1px solid #e0e0e0;
+                        padding:20px;
+                        border-radius:12px;
+                        background-color:#f9f9f9;
+                        max-width:650px;
+                        margin:0 auto;'>
+
+                <!-- Header -->
+                <div style='display:flex;
+                            align-items:center;
+                            gap:15px;
+                            border-bottom:2px solid #D33339;
+                            padding-bottom:15px;
+                            margin-bottom:20px;'>
+
+                    <img src='https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg'
+                         alt='CHC Pharmacy Logo'
+                         style='height:55px;width:auto;'>
+
+                    <h2 style='color:#D33339;margin:0;'>
+                        New Partner Registration
+                    </h2>
+                </div>
+
+                <p style='font-size:14px;color:#333;'>
+                    Dear Sir,
+                </p>
+
+                <p style='font-size:14px;color:#333;'>
+                    A new partnership request has been received.
+                </p>
+
+                <table style='width:100%;
+                              border-collapse:collapse;
+                              font-size:14px;
+                              background:#fff;
+                              border-radius:10px;
+                              overflow:hidden;'>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#f3f3f3;
+                                   width:35%;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Partner Name
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {obj.s1_full_name}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#fafafa;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Mobile Number
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {obj.s1_mobile_no}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#f3f3f3;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Email Address
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;
+                                   color:#0066cc;
+                                   word-break:break-word;'>
+                            {obj.s1_email_address}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#fafafa;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Location
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;
+                                   word-break:break-word;'>
+                            {obj.s1_city}, {obj.s1_state} - {obj.s1_pincode}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#f3f3f3;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Types Of Partnership
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {pTypes}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#fafafa;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Professional Background
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {obj.s3_professional_background}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#f3f3f3;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Currently Operating Any Clinic
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {(obj.s4_currently_operate_any
+                                 ? "<span style='color:green;font-weight:bold;'>Yes</span>"
+                                 : "<span style='color:red;font-weight:bold;'>No</span>")}
+                        </td>
+                    </tr>
+
+                    {(string.IsNullOrWhiteSpace(obj.s4_name_of_clinic) ? "" : $@"
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#fafafa;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Clinic Name
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {obj.s4_name_of_clinic}
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#f3f3f3;
+                                   font-weight:bold;
+                                   border-bottom:1px solid #eee;'>
+                            Specialty
+                        </td>
+
+                        <td style='padding:12px;
+                                   border-bottom:1px solid #eee;'>
+                            {obj.s4_specialty}
+                        </td>
+                    </tr>
+                    ")}
+
+                    <tr>
+                        <td style='padding:12px;
+                                   background:#fafafa;
+                                   font-weight:bold;'>
+                            Location Details
+                        </td>
+
+                        <td style='padding:12px;
+                                   word-break:break-word;'>
+                            {obj.s5_location_details}
+                        </td>
+                    </tr>
+
+                </table>
+
+                <div style='background:#fff;
+                            padding:15px;
+                            margin-top:18px;
+                            border-radius:10px;
+                            word-break:break-word;'>
+
+                    <b style='color:#D33339;'>Additional Information</b>
+
+                    <p style='margin-top:10px;
+                              color:#555;
+                              line-height:1.6;'>
+                        {obj.s6_additional_information}
+                    </p>
+                </div>
+
+                <hr style='border:0;
+                           height:1px;
+                           background:#ddd;
+                           margin:25px 0;'>
+
+            </div>";
+        }
+
+        private string BuildUserMailBody(AddPartnerDetailsReqDTO obj, string pTypes)
+        {
+            return $@"
+<div style='font-family: Arial, sans-serif; border: 1px solid #e0e0e0; padding: 20px; border-radius: 12px; background-color: #f9f9f9; max-width: 600px; margin: 0 auto;'>
+    
+    <!-- Header with Logo -->
+    <div style='display: flex; align-items: center; gap: 15px; border-bottom: 2px solid #D33339; padding-bottom: 15px; margin-bottom: 20px;'>
+        <img src='https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg' 
+             alt='CHC Pharmacy Logo' 
+             style='height: 50px; width: auto;'
+             onerror='this.style.display=""none""'>
+        <h2 style='color: #D33339; margin: 0; margin-left:10px'>Thank You for Your Interest!</h2>
+    </div>
+
+    <p style='font-size: 14px; color: #333;'>Dear <b>{obj.s1_full_name}</b>,</p>
+    
+    <p style='font-size: 14px; color: #333;'>Thank you for submitting your partnership request with <b>CHC Pharmacy</b>. We truly appreciate your interest in collaborating with us.</p>
+    
+    <div style='background-color: #e8f5e9; padding: 15px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #4CAF50;'>
+        <p style='margin: 0; font-size: 14px; color: #2e7d32;'>
+            <b>✅ Your registration has been received successfully!</b>
+        </p>
+    </div>
+
+    <h3 style='color: #D33339; font-size: 16px; margin-top: 20px;'>What Happens Next?</h3>
+    
+    <table style='width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0;'>
+        <tr>
+            <td style='padding: 8px 0;'><b>1️⃣ Review Process</b></td>
+            <td style='padding: 8px 0;'>Our team will review your application within 2-3 business days</td>
+        </tr>
+        <tr>
+            <td style='padding: 8px 0;'><b>2️⃣ Verification Call</b></td>
+            <td style='padding: 8px 0;'>We'll contact you at <b>{obj.s1_mobile_no}</b> for verification</td>
+        </tr>
+        <tr>
+            <td style='padding: 8px 0;'><b>3️⃣ Partnership Confirmation</b></td>
+            <td style='padding: 8px 0;'>You'll receive an official partnership agreement via email</td>
+        </tr>
+    </table>
+
+    <div style='background-color: #fff3e0; padding: 12px; border-radius: 8px; margin: 15px 0; border-left: 4px solid #FF9800;'>
+        <b>📌 Your Registration Details Summary:</b><br>
+        <span style='font-size: 13px; color: #555;'>
+        • Partnership Type: {pTypes}<br>
+        • Professional Background: {obj.s3_professional_background}<br>
+        • Location: {obj.s1_city}, {obj.s1_state}
+        </span>
+    </div>
+        <p style='font-size:14px; color:#333; line-height:1.6;'>
+            If you have any questions, please feel free to reach out to our partnership team at 
+    
+            <a href='mailto:chcsupport@chcpharmacy.com'
+               style='color:#D33339; text-decoration:none; font-weight:bold;'>
+                chcsupport@chcpharmacy.com
+            </a>
+
+            or call us at 
+
+            <a href='tel:+917430033003'
+               style='color:#D33339; text-decoration:none; font-weight:bold;'>
+                +91 74-3003-3003
+            </a>.
+        </p>
+    <hr style='border: 0; height: 1px; background: #ddd; margin: 20px 0;'>
+    
+    <p style='font-size: 12px; color: gray; text-align: center;'>
+        Thank you for choosing CHC Pharmacy!<br>
+        <i>Together, let's make healthcare better.</i>
+    </p>
+</div>";
         }
 
         public async Task<ResponseDTO> Get_Types_Of_Partnership(long id)
@@ -2236,7 +2527,7 @@ namespace chc_pharma_API.Service.Home_manager
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
-            {   
+            {
                 query = AddPartnerDetailsReqDTO.Check_Partner_Already_Exists();
                 var existing = await _dp.SelectQuery<AddPartnerDetailsReqDTO>(query, new { created_by = id }, Ecom_db);
 
@@ -2244,15 +2535,15 @@ namespace chc_pharma_API.Service.Home_manager
                     return new ResponseDTO(false, "You have already submitted partner details.");
 
                 query = types_of_partnership_ReqDTO.Get_Types_Of_Partnership_List();
-                var result = (await _dp.SelectQuery<types_of_partnership_ReqDTO>(query, connectionString : Ecom_db)).ToList();
+                var result = (await _dp.SelectQuery<types_of_partnership_ReqDTO>(query, connectionString: Ecom_db)).ToList();
 
                 return new ResponseDTO(new
                 {
-                    is_already_submitted = existing.Any(),  
+                    is_already_submitted = existing.Any(),
                     types_of_partnership = result
                 });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 CommonFunctions.ILoging("", ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
@@ -2278,7 +2569,7 @@ namespace chc_pharma_API.Service.Home_manager
                     Credentials = new NetworkCredential(smtpUser, smtpPass),
                     EnableSsl = true
                 };
-                    
+
                 var hr_mail = new MailMessage
                 {
                     From = new MailAddress(smtpUser, "CHC Pharmacy - Careers"),
@@ -2289,7 +2580,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 hr_mail.To.Add(smtpMail);
 
-                if(obj.resume != null && obj.resume.Length>0)
+                if (obj.resume != null && obj.resume.Length > 0)
                 {
                     var stream = obj.resume.OpenReadStream();
                     var attachment = new Attachment(stream, obj.resume.FileName, obj.resume.ContentType);
@@ -2408,7 +2699,7 @@ namespace chc_pharma_API.Service.Home_manager
                                         {obj.experience}
                                     </td>
                                 </tr>
-                                
+                                {(string.IsNullOrEmpty(obj.currentCTC) ? "" : $@"
                                 <tr>
                                     <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
                                         <strong style=""color: #333333;"">Current CTC:</strong>
@@ -2417,13 +2708,14 @@ namespace chc_pharma_API.Service.Home_manager
                                         {obj.currentCTC}
                                     </td>
                                 </tr>
+                                ")}
                                 
                                 <tr>
                                     <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
                                         <strong style=""color: #333333;"">Current Location:</strong>
                                     </td>
                                     <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.currentCTC}
+                                        {obj.currentLocation}
                                     </td>
                                 </tr>
                                 
@@ -2435,7 +2727,7 @@ namespace chc_pharma_API.Service.Home_manager
                                         {obj.jobCategory}
                                     </td>
                                 </tr>
-                                
+                                {(string.IsNullOrEmpty(obj.description) ? "" : $@"
                                 <tr>
                                     <td style=""vertical-align: top; padding: 12px 8px;"">
                                         <strong style=""color: #333333;"">Description/Cover Letter:</strong>
@@ -2444,6 +2736,7 @@ namespace chc_pharma_API.Service.Home_manager
                                         {obj.description}
                                     </td>
                                 </tr>
+                                ")}
                             </table>
                             
                             <!-- Resume Attachment Note -->
@@ -2454,20 +2747,7 @@ namespace chc_pharma_API.Service.Home_manager
                                 </p>
                             </div>
                         </td>
-                    </tr>
-                    
-                    <!-- Footer -->
-                    <tr>
-                        <td style=""padding: 20px 30px; background-color: #f8f9fa; border-radius: 0 0 8px 8px; text-align: center;"">
-                            <p style=""margin: 0; color: #888888; font-size: 12px;"">
-                                This is an automated email from CHC Pharmacy Careers Portal.<br>
-                                Please do not reply to this email.
-                            </p>
-                            <p style=""margin: 10px 0 0 0; color: #888888; font-size: 12px;"">
-                                ©2026 CHC Pharmacy. All rights reserved.
-                            </p>
-                        </td>
-                    </tr>
+                    </tr>                                 
                 </table>
             </td>
         </tr>
@@ -2496,9 +2776,7 @@ namespace chc_pharma_API.Service.Home_manager
                     <tr>
                         <td style=""padding: 35px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
                             <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy"" width=""150"" style=""display: block; margin: 0 auto;"">
-                            <div style=""margin-top: 20px;"">
-                                <span style=""display: inline-block; background-color: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;"">CONFIRMATION</span>
-                            </div>
+                           
                         </td>
                     </tr>
                     
