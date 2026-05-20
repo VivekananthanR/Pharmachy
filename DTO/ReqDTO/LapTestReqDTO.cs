@@ -1,10 +1,5 @@
 ﻿using chc_pharma_API.Common;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using DocumentFormat.OpenXml.Presentation;
-using DocumentFormat.OpenXml.Vml;
-using Microsoft.AspNetCore.Http.HttpResults;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 using static Dapper.SqlMapper;
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -271,33 +266,34 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string lab_package_select_list()
         {
             return $@"SELECT 
-            a.lab_package_mast_id,
-            a.lab_package_name,
-            a.mrp,
-            a.discount_mrp,
-            a.is_active,    
-            a.priority,
-            MIN(img.img_file) AS lab_package_img,  
-            STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), '|') AS lab_test_ids_str,
-            STRING_AGG(b.lab_test_name, '|') AS lab_test_names_str
-          FROM {Tbl.lab_package_mast} a
-          LEFT JOIN {Tbl.lab_package_test_trans} t
-            ON t.lab_package_mast_id = a.lab_package_mast_id
-          LEFT JOIN {Tbl.lab_test_mast} b
-            ON b.lab_test_mast_id = t.lab_test_mast_id
-          LEFT JOIN {Tbl.lab_package_img} AS img
-            ON img.lab_package_mast_id = a.lab_package_mast_id
-          WHERE (NULLIF(@lab_package_name,'') IS NULL 
-                 OR a.lab_package_name LIKE '%' + @lab_package_name + '%')
-            AND a.is_active = 1
-            AND a.deleted_datetime IS NULL
-          GROUP BY 
-            a.lab_package_mast_id,
-            a.lab_package_name,
-            a.mrp,
-            a.discount_mrp,
-            a.is_active
-          ORDER BY a.priority asc;";
+                a.lab_package_mast_id,
+                a.lab_package_name,
+                a.mrp,
+                a.discount_mrp,
+                a.is_active,    
+                a.priority,
+                MIN(img.img_file) AS lab_package_img,  
+                STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), '|') AS lab_test_ids_str,
+                STRING_AGG(b.lab_test_name, '|') AS lab_test_names_str
+            FROM {Tbl.lab_package_mast} a
+            LEFT JOIN {Tbl.lab_package_test_trans} t
+                ON t.lab_package_mast_id = a.lab_package_mast_id
+            LEFT JOIN {Tbl.lab_test_mast} b
+                ON b.lab_test_mast_id = t.lab_test_mast_id
+            LEFT JOIN {Tbl.lab_package_img} AS img
+                ON img.lab_package_mast_id = a.lab_package_mast_id
+            WHERE (NULLIF(@lab_package_name,'') IS NULL 
+                    OR a.lab_package_name LIKE '%' + @lab_package_name + '%')
+                AND a.is_active = 1
+                AND a.deleted_datetime IS NULL
+            GROUP BY 
+                a.lab_package_mast_id,
+                a.lab_package_name,
+                a.mrp,
+                a.discount_mrp,
+                a.is_active,
+                a.priority
+            ORDER BY a.priority ASC;";
         }
         internal static string lab_package_calculate_mrp()
         {
@@ -430,7 +426,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
-    public class Update_Priority_Item   
+    public class Update_Priority_Item
     {
         public long lab_package_mast_id { get; set; }
         public long priority { get; set; }
@@ -551,9 +547,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
         public long consultation_timings_id { get; set; }
-        public TimeSpan? consultation_timing { get; set; }  
+        public TimeSpan? consultation_timing { get; set; }
         public List<Lab_Test_Booking_Package_ReqDTO> lab_Test_Booking_Packages { get; set; }
-        public List<lab_test_booking_individual_test_ReqDTO> lab_test_booking_individual_tests { get; set; }      
+        public List<lab_test_booking_individual_test_ReqDTO> lab_test_booking_individual_tests { get; set; }
 
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
@@ -735,7 +731,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                       deleted_datetime = GETDATE()
                      WHERE lab_test_booking_id = @lab_test_booking_id;";
         }
-   
+
 
         internal static string lab_test_booking_packages_select()
         {
@@ -764,7 +760,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                       AND a.is_active = 1
                       AND b.is_active = 1;";
         }
-      
+
         #endregion
 
 
@@ -783,7 +779,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public string? lab_package_name { get; set; }
         public string? img_file { get; set; }
-    }   
+    }
     public class lab_test_booking_individual_test_ReqDTO
     {
         public long? lab_test_booking_individual_test_id { get; set; }
@@ -795,7 +791,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool is_active { get; set; }
 
 
-        public string? lab_test_name { get; set; }  
+        public string? lab_test_name { get; set; }
         public string? img_file { get; set; }
     }
 
@@ -1065,7 +1061,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         //            WHERE a.is_active = 1
         //              AND a.priority_for_doctor_consulting IS NOT NULL
         //            ORDER BY cd.clinic_name;";
-    //}
+        //}
         #endregion
     }
     public class GetLabTestAvailableTimingListResDTO
@@ -1141,7 +1137,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             )
                         )";
 
-                            return $@"
+            return $@"
                                     SELECT COUNT(1) AS totalRecord
                                     FROM {Tbl.lab_test_booking} AS a
                                     LEFT JOIN {Tbl.patients} AS b
@@ -1334,12 +1330,12 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? booking_datetime { get; set; }
         public string booking_status { get; set; }
         public string payment_status { get; set; }
-        public decimal? total_amount { get; set; }  
+        public decimal? total_amount { get; set; }
         public string patient_name { get; set; }
         public string phone_no { get; set; }
         public TimeSpan? consultation_time { get; set; }
-        public string? payment_method { get; set; }    
-        public string? transaction_id { get; set; }    
+        public string? payment_method { get; set; }
+        public string? transaction_id { get; set; }
         public string? clinic_name { get; set; }
         public string? direction_link { get; set; }
         public string? house_no_and_name { get; set; }
@@ -1348,7 +1344,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? city { get; set; }
         public string? postal_code { get; set; }
     }
-    public class LabBookingDetailsResDTO2   
+    public class LabBookingDetailsResDTO2
     {
         public long lab_test_booking_id { get; set; }
         public Guid? gu_id { get; set; }
