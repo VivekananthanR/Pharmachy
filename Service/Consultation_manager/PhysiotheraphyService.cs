@@ -6,15 +6,13 @@ using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
-using chc_pharma_API.Service.Common_manager;
 using System.Globalization;
-using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Consultation_manager
 {
     public class PhysiotheraphyService : IPhysiotheraphyService
     {
-            
+
         private readonly IDapperSqlService _dp;
         private readonly IConfiguration _config;
         private readonly ITokenService _tokenService;
@@ -53,7 +51,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (string.IsNullOrWhiteSpace(obj.specialty_type))
                     return new ResponseDTO(false, "Specialty type is required");
 
-                if (obj.home_fee <= 0 || obj.clinic_fee <= 0 || obj.online_fee <= 0 || obj.clinic_fee==null || obj.online_fee == null || obj.home_fee == null )
+                if (obj.home_fee <= 0 || obj.clinic_fee <= 0 || obj.online_fee <= 0 || obj.clinic_fee == null || obj.online_fee == null || obj.home_fee == null)
                     return new ResponseDTO(false, "All fees must be greater than 0");
 
                 if (obj.physiotherapy_specialty_type_id == null || obj.physiotherapy_specialty_type_id == 0)
@@ -93,7 +91,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                     await _dp.Execute(query, obj, Ecom_db);
                     ErrorMessage = ResponseMessage.Updated_Successfully;
                 }
-                if(specialtyId > 0)
+                if (specialtyId > 0)
                 {
                     var existingFee = await _dp.SelectQuery<int>(
                         $@"select count(1) from {Tbl.physiotherapy_specialty_type_trans} where physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id",
@@ -114,7 +112,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                         home_fee = obj.home_fee,
                         clinic_fee = obj.clinic_fee,
                         online_fee = obj.online_fee
-                    },Ecom_db);
+                    }, Ecom_db);
                 }
 
 
@@ -150,7 +148,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                         new
                         {
                             physiotherapy_specialty_type_id = specialtyId,
-                            File_path = newPath.Replace(Directory.GetCurrentDirectory() + "\\", "") 
+                            File_path = newPath.Replace(Directory.GetCurrentDirectory() + "\\", "")
                         },
                         Ecom_db);
 
@@ -176,7 +174,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             {
                 query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_mast_select();
 
-                var data = (await _dp.SelectQuery<dynamic>( 
+                var data = (await _dp.SelectQuery<dynamic>(
                     query,
                     new { specialty_type },
                     Ecom_db
@@ -207,10 +205,10 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.items.Select(x => x.physiotherapy_specialty_type_id).Distinct().Count() != obj.items.Count)
                     return new ResponseDTO(false, "Duplicate specialty type id not allowed");
 
-                 query = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.temp_priority_reset();
+                query = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.temp_priority_reset();
                 string updateQuery = UpdatePhysiotherapySpecialtyTypePriorityReqDTO.priority_update();
 
-         
+
                 await _dp.Execute(query, null, Ecom_db);
 
                 foreach (var item in obj.items)
@@ -232,7 +230,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-        
+
         public async Task<ResponseDTO> GetPhysiotheraphySpecialityType_SP(GetPhysiotheraphySpecialityType_SPReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -484,7 +482,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                     if (res != null)
                     {
                         await Task.Delay(1000);
-                        
+
                         if (obj.physiotheraphy_consult_type_id == 3) //Home
                         {
                             #region Patient
@@ -676,39 +674,73 @@ namespace chc_pharma_API.Service.Consultation_manager
                 if (obj.physiotheraphy_consult_type_id != 3 && obj.physiotheraphy_consult_type_id != 4 && obj.physiotheraphy_consult_type_id != 5)
                     return new ResponseDTO(false, "consult_type_id must be 3 (Home) or 4 (Physio Clinic) or 5 (Physio_online).");
 
-                if(obj.physiotheraphy_consult_type_id == 3)
+                if (obj.physiotheraphy_consult_type_id == 3)
                 {
                     obj.clinic_id = null;
+
                     if (!obj.address_id.HasValue || obj.address_id <= 0)
                         return new ResponseDTO(false, "address_id is required for Home visit.");
                 }
 
-                if (obj.physiotheraphy_consult_type_id == 4 && (!obj.clinic_id.HasValue || obj.clinic_id <= 0))
-                    return new ResponseDTO(false, " clinic_id is required for Physio Clinic.");
+                else if (obj.physiotheraphy_consult_type_id == 4)
+                {
+                    obj.address_id = null;
 
-                if (obj.physiotheraphy_consult_type_id == 5 && (!obj.booking_datetime.HasValue))
-                    return new ResponseDTO(false, "Online Booking Date Is Required");
+                    if (!obj.clinic_id.HasValue || obj.clinic_id <= 0)
+                        return new ResponseDTO(false, "clinic_id is required for Physio Clinic.");
+                }
+
+                else if (obj.physiotheraphy_consult_type_id == 5)
+                {
+                    obj.clinic_id = null;
+                    obj.address_id = null;
+
+                    if (!obj.booking_datetime.HasValue)
+                        return new ResponseDTO(false, "Online Booking Date Is Required");
+                }
+                //if(obj.physiotheraphy_consult_type_id == 3)
+                //{
+                //    obj.clinic_id = null;
+                //    if (!obj.address_id.HasValue || obj.address_id <= 0)
+                //        return new ResponseDTO(false, "address_id is required for Home visit.");
+                //}
+
+                //if (obj.physiotheraphy_consult_type_id == 4 && (!obj.clinic_id.HasValue || obj.clinic_id <= 0))
+                //    return new ResponseDTO(false, " clinic_id is required for Physio Clinic.");
+
+                //if (obj.physiotheraphy_consult_type_id == 5 && (!obj.booking_datetime.HasValue))
+                //    return new ResponseDTO(false, "Online Booking Date Is Required");
 
                 //if (obj.consultation_timings_id <= 0)
                 //    return new ResponseDTO(false, "consultation_timings_id is required.");
 
                 if (obj.physiotherapy_specialty_type_id == 0) return new ResponseDTO(false, "physiotherapy_specialty_type_id is required ");
 
-                if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime)) 
+                if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
                     obj.booking_datetime = DateTime.Now;
 
-                if(obj.physiotheraphy_bookings_id == null || obj.physiotheraphy_bookings_id == 0)
+                if (obj.physiotheraphy_consult_type_id == 3)
+                {
+                    obj.clinic_id = null;
+                }
+                else if (obj.physiotheraphy_consult_type_id == 5)
+                {
+                    obj.clinic_id = null;
+                    obj.address_id = null;
+                }
+
+                if (obj.physiotheraphy_bookings_id == null || obj.physiotheraphy_bookings_id == 0)
                 {
                     qury = PhysiotheraphyBookingReqDTOV2.physio_booking_insert();
                     obj.physiotheraphy_bookings_id = await _dp.ExecuteAndGetId(qury, obj, Ecom_db);
                     changed = obj.physiotheraphy_bookings_id > 0 ? 1 : 0;
-                    
+
                 }
                 else
                 {
                     qury = PhysiotheraphyBookingReqDTOV2.physio_booking_update();
                     changed = await _dp.Execute(qury, obj, Ecom_db);
-                   
+
                 }
                 if (!string.IsNullOrEmpty(obj.transaction_id))
                 {
@@ -815,11 +847,11 @@ namespace chc_pharma_API.Service.Consultation_manager
                                     }
                                 }
                             }
-                            else if(obj.physiotheraphy_consult_type_id ==5) //online
+                            else if (obj.physiotheraphy_consult_type_id == 5) //online
                             {
-                                if(res.phone_no != null && res.phone_no !="" )
+                                if (res.phone_no != null && res.phone_no != "")
                                 {
-                                    ChcOnlineAppointmentsPatientReqDTO phy_online =new  ChcOnlineAppointmentsPatientReqDTO();
+                                    ChcOnlineAppointmentsPatientReqDTO phy_online = new ChcOnlineAppointmentsPatientReqDTO();
                                     phy_online.phone_no = res.phone_no;
                                     phy_online.patient_name = res.patient_name;
                                     phy_online.specility_type = res.specialty_type;
@@ -867,11 +899,11 @@ namespace chc_pharma_API.Service.Consultation_manager
                     }
                     catch (Exception ex)
                     {
-                         CommonFunctions.ILoging(obj, ex.ToString());
+                        CommonFunctions.ILoging(obj, ex.ToString());
                         ErrorMessage = ResponseMessage.Please_Try_Again;
                     }
 
-                    
+
                 });
                 return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.Booked : ResponseMessage.Failed);
 
@@ -893,17 +925,17 @@ namespace chc_pharma_API.Service.Consultation_manager
             try
             {
                 query = BookingDetailesMasterReqDTO.bookingDetailsMasterSelect(obj);
-                var (totalCount,data) = await _dp.SelectQueryWithCount<long, BookingDetailesMasterReqDTO>(query, obj, Ecom_db);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, BookingDetailesMasterReqDTO>(query, obj, Ecom_db);
                 var response = new
                 {
                     totalCount = totalCount,
-                    items = data    
+                    items = data
                 };
-                return new ResponseDTO( response);
+                return new ResponseDTO(response);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                CommonFunctions.ILoging(obj,ex.ToString());
+                CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
             }
             return new ResponseDTO(false, ErrorMessage);
@@ -920,7 +952,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 var result = await _dp.SelectQuery<BookingDetailesMasterReqDTO>(query, new { physiotheraphy_bookings_id = physiotheraphy_bookings_id }, Ecom_db);
                 return new ResponseDTO(result);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 CommonFunctions.ILoging("", ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
@@ -951,7 +983,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                 return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
 
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 CommonFunctions.ILoging(obj, ex.ToString());
                 ErrorMessage = ResponseMessage.Please_Try_Again;
