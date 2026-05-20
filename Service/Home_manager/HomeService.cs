@@ -1458,28 +1458,49 @@ namespace chc_pharma_API.Service.Home_manager
                             }
                         }
 
-                        if (product_img_ids.Count > 0)
+                        //if (product_img_ids.Count > 0)
+                        //{
+                        //    var product_img_id = string.Join(",", product_img_ids);
+                        //    var product_params = new
+                        //    {
+                        //        ProductCode = obj.ProductCode,
+                        //        product_img_id = product_img_id
+                        //    };
+
+                        //    var data = (await _dp.SelectQuery<dynamic>(
+                        //        Add_and_Update_Product_MasterReqDTO.product_img_select(),
+                        //        product_params,
+                        //        Ecom_db)).ToList();
+
+                        //    if (data.Count > 0)
+                        //    {
+                        //        foreach (var item in data)
+                        //        {
+                        //            CommonFunctions.DeleteImage(Path.Combine(Directory.GetCurrentDirectory(), item.img_name));
+                        //        }
+                        //        await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
+                        //    }
+                        //}
+
+                        var product_params = new
                         {
-                            var product_img_id = string.Join(",", product_img_ids);
-                            var product_params = new
-                            {
-                                ProductCode = obj.ProductCode,
-                                product_img_id = product_img_id
-                            };
+                            ProductCode = obj.ProductCode,
+                            product_img_ids = product_img_ids.Any() ? product_img_ids : new List<long> { 0 }
+                        };
 
-                            var data = (await _dp.SelectQuery<dynamic>(
-                                Add_and_Update_Product_MasterReqDTO.product_img_select(),
-                                product_params,
-                                Ecom_db)).ToList();
+                        var data = (await _dp.SelectQuery<dynamic>(Add_and_Update_Product_MasterReqDTO.product_img_select(), product_params, Ecom_db)).ToList();
 
-                            if (data.Count > 0)
+                        if (data.Count > 0)
+                        {
+                            foreach (var item in data)
                             {
-                                foreach (var item in data)
-                                {
-                                    CommonFunctions.DeleteImage(Path.Combine(Directory.GetCurrentDirectory(), item.img_name));
-                                }
-                                await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
+                                var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
+
+                                CommonFunctions.DeleteImage(imagePath);
                             }
+
+                            await _dp.Execute(
+                                Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
                         }
 
                         var newImages = obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList();
