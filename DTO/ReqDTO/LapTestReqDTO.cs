@@ -219,6 +219,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid gu_id { get; set; }
         public string lab_package_name { get; set; }
         public string description { get; set; }
+        public long priority { get; set; }
         public decimal mrp { get; set; }
         public decimal discount_mrp { get; set; }
         public string duration_type { get; set; }
@@ -245,10 +246,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.lab_package_mast}
               (lab_package_name, description, mrp, discount_mrp, 
-               duration_type, start_date, end_date, created_by, created_datetime)
+               duration_type, start_date, end_date, created_by, created_datetime,priority)
               VALUES 
               (@lab_package_name, @description, @mrp, @discount_mrp,
-               @duration_type, @start_date, @end_date, @created_by, GETDATE());";
+               @duration_type, @start_date, @end_date, @created_by, GETDATE(),
+                (select isnull(max(priority),0) + 1 from {Tbl.lab_package_mast} where is_active = 1 ));";
         }
 
         internal static string lab_package_Update()
@@ -274,6 +276,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.mrp,
             a.discount_mrp,
             a.is_active,    
+            a.priority,
             MIN(img.img_file) AS lab_package_img,  
             STRING_AGG(CAST(t.lab_test_mast_id AS NVARCHAR), '|') AS lab_test_ids_str,
             STRING_AGG(b.lab_test_name, '|') AS lab_test_names_str
@@ -294,7 +297,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.mrp,
             a.discount_mrp,
             a.is_active
-          ORDER BY a.lab_package_mast_id asc;";
+          ORDER BY a.priority asc;";
         }
         internal static string lab_package_calculate_mrp()
         {
@@ -343,6 +346,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     m.start_date,
                     m.end_date,
                     m.is_active,
+                    m.priority,
                     m.created_datetime,
                     (SELECT TOP 1 i.img_file 
                      FROM {Tbl.lab_package_img} i 
@@ -351,7 +355,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 FROM {Tbl.lab_package_mast} m
                 WHERE (NULLIF(@search,'') IS NULL OR m.lab_package_name LIKE '%' + @search + '%')
                   AND m.deleted_datetime IS NULL
-                ORDER BY m.lab_package_mast_id asc
+                ORDER BY m.priority asc
                 OFFSET (@pageNumber - 1) * @pageSize ROWS
                 FETCH NEXT @pageSize ROWS ONLY;";
         }
@@ -397,6 +401,39 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
         #endregion
 
+    }
+
+
+    public class Update_Priority_LabPackage_Mast_ReqDTO
+    {
+        public long lab_package_mast_id { get; set; }
+        public long? created_by { get; set; }
+
+        public List<Update_Priority_Item> priority_items { get; set; }
+
+        #region Query
+
+        internal static string lab_package_priority_reset()
+        {
+            return $@"Update {Tbl.lab_package_mast}
+                        Set priority = priority + 1
+                        Where is_active = 1";
+        }
+        internal static string lab_package_priority_update()
+        {
+            return $@"Update {Tbl.lab_package_mast}
+                        Set priority = @priority,
+                        created_by = @created_by,   
+                        created_datetime = GETDATE()
+                        Where lab_package_mast_id = @lab_package_mast_id and is_active = 1";
+        }
+        #endregion
+    }
+
+    public class Update_Priority_Item   
+    {
+        public long lab_package_mast_id { get; set; }
+        public long priority { get; set; }
     }
 
     public class Lab_Package_Mrp_History_ReqDTO

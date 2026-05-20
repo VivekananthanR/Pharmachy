@@ -206,7 +206,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? main_sub_category_id { get; set; }
         public string label_name { get; set; }
         public long product_count { get; set; }
-        public bool is_selected { get; set; } 
+        public bool is_selected { get; set; }
     }
 
     public class MainCategoryFilterDTO
@@ -214,7 +214,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long sub_category_id { get; set; }
         public string label_name { get; set; }
         public long product_count { get; set; }
-        public bool is_selected { get; set; } 
+        public bool is_selected { get; set; }
         public List<SubCategoryFilterDTO> sub_categories { get; set; } = new();
     }
     public class SidebarFilterResDTO
@@ -531,7 +531,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
     }
 
-        public class SubCategoryReqDTO
+    public class SubCategoryReqDTO
     {
         public long sub_category_id { get; set; }
         public long sub_category_title_id { get; set; }
@@ -1018,7 +1018,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string product_approve_status { get; set; }
 
         public long? dosage_id { get; set; }
-        public string dosage_name {get; set;}
+        public string dosage_name { get; set; }
         public string class_name { get; set; }
         public string description { get; set; }
         public long categories_id { get; set; }
@@ -1136,7 +1136,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class SubCategoryResDTO
     {
         public long category_id { get; set; }
-        public long ProductCode  { get; set; }
+        public long ProductCode { get; set; }
         public string category_label_name { get; set; }
         public long main_sub_category_id { get; set; }
         public string main_sub_category_lable_name { get; set; }
@@ -1586,9 +1586,9 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class Add_and_Update_Product_Approve_MasterReqDTO
     {
         public long ProductCode { get; set; }
-        public long? approved_by { get; set; } 
-        public DateTime? approved_datetime { get; set; } 
-        public string remarks { get; set; } 
+        public long? approved_by { get; set; }
+        public DateTime? approved_datetime { get; set; }
+        public string remarks { get; set; }
         public string product_approve_status { get; set; }
         public bool? is_active { get; set; }
 
@@ -1598,7 +1598,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.product} 
                     SET approved_by = @approved_by, approved_datetime = GETDATE(),  remarks = @remarks, product_approve_status = @product_approve_status, is_active = @is_active
-                    WHERE ProductCode = @ProductCode;"; 
+                    WHERE ProductCode = @ProductCode;";
         }
 
         #endregion
@@ -1752,19 +1752,34 @@ namespace chc_pharma_API.DTO.ReqDTO
       );";
         }
 
+        //internal static string product_img_select()
+        //{
+        //    return $@"SELECT img_name 
+        //            FROM {Tbl.product_img}
+        //            WHERE ProductCode = @ProductCode
+        //            AND product_img_id NOT IN(SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
+        //}
         internal static string product_img_select()
         {
-            return $@"SELECT img_name 
-                    FROM {Tbl.product_img}
-                    WHERE ProductCode = @ProductCode
-                    AND product_img_id NOT IN(SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
+            return $@"
+        SELECT img_name
+        FROM {Tbl.product_img}
+        WHERE ProductCode = @ProductCode
+        AND product_img_id NOT IN @product_img_ids";
         }
 
+        //internal static string product_img_delete()
+        //{
+        //    return $@"DELETE {Tbl.product_img}
+        //            WHERE ProductCode = @ProductCode
+        //            AND product_img_id NOT IN (SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
+        //}
         internal static string product_img_delete()
         {
-            return $@"DELETE {Tbl.product_img}
-                    WHERE ProductCode = @ProductCode
-                    AND product_img_id NOT IN (SELECT value FROM STRING_SPLIT(@product_img_id, ','));";
+            return $@"
+        DELETE FROM {Tbl.product_img}
+        WHERE ProductCode = @ProductCode
+        AND product_img_id NOT IN @product_img_ids";
         }
 
         #endregion
@@ -2229,7 +2244,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
 
         public bool is_verified { get; set; }
         public long? verified_by { get; set; }
-        public DateTime? verified_datetime{ get; set; }
+        public DateTime? verified_datetime { get; set; }
         public string verified_remarks { get; set; }
         public long created_by { get; set; }
         public DateTime? created_datetime { get; set; }
@@ -2286,6 +2301,24 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
             return $@"Select * from {Tbl.types_of_partnership} where is_active = 1";
         }
         #endregion
+    }
+
+
+
+    //Careers 
+    public class careers_job_application_ReqDTO
+    {
+        public string name { get; set; }
+        public string email { get; set; }
+        public string contactNo { get; set; }
+        public string qualification { get; set; }
+        public string experience { get; set; }
+        public string? currentCTC { get; set; }
+        public string gender { get; set; }
+        public string currentLocation { get; set; }
+        public string jobCategory { get; set; }
+        public string? description { get; set; }
+        public IFormFile resume { get; set; }
     }
 
 }

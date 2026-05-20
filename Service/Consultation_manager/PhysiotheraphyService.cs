@@ -174,9 +174,9 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
-                query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_with_fee_select();
+                query = AddUpdate_Physiotheraphy_specialty_typeReqDTO.tbl_physiotherapy_specialty_mast_select();
 
-                var data = (await _dp.SelectQuery<dynamic>(
+                var data = (await _dp.SelectQuery<dynamic>( 
                     query,
                     new { specialty_type },
                     Ecom_db

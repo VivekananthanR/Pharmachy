@@ -70,6 +70,16 @@ namespace chc_pharma_API.Controllers.Lab_test
         }
         #endregion
 
+        #region HttpPost = api/LabTest/Update_Priority_LabPackage_Mast
+        [HttpPost("Update_Priority_LabPackage_Mast"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Update_Priority_LabPackage_Mast([FromHeader] string authorization, [FromBody] Update_Priority_LabPackage_Mast_ReqDTO obj)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(authorization);
+            obj.created_by = claimResult.id;
+            return await _labTest.Update_Priority_LabPackage_Mast(obj);
+        }
+
+        #endregion
         #region HttpGet = api/LabTest/EditGetLabPackageDetails
         [HttpGet("EditGetLabPackageDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EditGetLabPackageDetails(long lab_package_mast_id)

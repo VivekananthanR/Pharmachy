@@ -113,7 +113,40 @@ namespace chc_pharma_API.Service.Common_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        //public async Task<ResponseDTO> Chc_Place_Order(ChcPlaceOrderReqDTO obj)
+        //{
+        //    try
+        //    {
+        //        #region Whatsapp API Calling
 
+        //        List<Parameter> parameters = new List<Parameter>();
+        //        parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+        //        parameters.Add(new Parameter { type = "text", text = obj.order_id });
+
+        //        WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+        //        whatsappBasicReqDTO.phone_no = obj.phone_no;
+        //        whatsappBasicReqDTO.template_name = "placed";
+        //        whatsappBasicReqDTO.bodyParameters = parameters;
+        //        await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+        //        #endregion
+
+        //        #region SMS API Calling
+        //        SMSReqDTO sMSReqDTO = new SMSReqDTO();
+        //        sMSReqDTO.to = "+91" + obj.phone_no;
+        //        sMSReqDTO.template_id = ""; 
+        //        sMSReqDTO.message = $"Vanakkam {obj.patient_name}! Your order #{obj.order_id} has been placed successfully with CHC Pharmacy. Call 74-3003-3003 for assistance.";
+
+        //        await SMSMessageCallAPI(sMSReqDTO);
+        //        #endregion
+        //        return new ResponseDTO(true, ResponseMessage.Success);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
         public async Task<ResponseDTO> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj)
         {
             try
