@@ -1,9 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Wordprocessing;
-using Microsoft.AspNetCore.Http.HttpResults;
-using System;
-using System.ComponentModel.DataAnnotations;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -14,7 +9,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? doctor_id { get; set; }
         public long? address_id { get; set; }
         public long? billing_address_id { get; set; }
-        public long? clinic_id {  get; set; }
+        public long? clinic_id { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
         public DateTime? order_datetime { get; set; }
@@ -47,6 +42,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string prescription_img { get; set; }
         public List<OrderItemsReqDTO> orderItemsReqDTOs { get; set; }
 
+        public string? order_from { get; set; }
+
 
         #region Query
 
@@ -55,12 +52,12 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"INSERT INTO {Tbl.orders}
                     ( patient_id, doctor_id, address_id, billing_address_id, clinic_id, phone_no, alt_phone_no, amount, total_Tax_Percentage, total_Tax_Amount,
                     delivery_charges, used_hw_coins, sub_total_amount, net_payable, order_by, order_status, payment_status, distance_km, discount_price,
-                    verify_otp, expected_arrival,prescription_img,saved_coins )
+                    verify_otp, expected_arrival,prescription_img,saved_coins,order_from)
                     VALUES( @patient_id, @doctor_id, @address_id, @billing_address_id, @clinic_id, 
                             @phone_no, @alt_phone_no, @amount, @total_Tax_Percentage, @total_Tax_Amount,
                             @delivery_charges, @used_hw_coins, @sub_total_amount, @net_payable, @order_by, 
                             @order_status, @payment_status, @distance_km, @discount_price,
-                            @verify_otp, DATEADD(MINUTE, 30, GETDATE()), @prescription_img,@saved_coins );";
+                            @verify_otp, DATEADD(MINUTE, 30, GETDATE()), @prescription_img,@saved_coins,@order_from )";
 
         }
 
@@ -100,7 +97,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     canceled_datetime,
                     deleted_datetime,
                     prescription_img,
-                    is_active
+                    is_active,
+                    order_from
                     FROM {Tbl.orders + condition}
                      ORDER BY order_id DESC;";
         }
@@ -221,6 +219,13 @@ WHERE a.is_active = 1
         #endregion
     }
 
+    public class ClinicWpDetailsDTO
+    {
+        public string clinic_name { get; set; }
+        public string phone_no { get; set; }
+        public string alt_phone_no { get; set; }
+        public string area_name { get; set; }
+    }
     public class CardReqDTO
     {
         public long cart_id { get; set; }
@@ -335,7 +340,7 @@ WHERE a.is_active = 1
 
     public class ReviewReqDTO
     {
-        public long review_id { get; set; } 
+        public long review_id { get; set; }
         public long? order_id { get; set; }
         public long? patient_id { get; set; }
         public long? delivery_id { get; set; }
@@ -521,7 +526,7 @@ WHERE a.is_active = 1
 
         public List<ProductReviewImgResDTO> review_product_images { get; set; }
 
-       
+
 
         internal static string product_review_image_get()
         {
@@ -563,7 +568,7 @@ WHERE a.is_active = 1
     )";
         }
 
-      
+
 
 
 
@@ -572,7 +577,7 @@ WHERE a.is_active = 1
 
 
     public class OrderDetailsReqDTO
-        {
+    {
         public long order_id { get; set; }
         public string patient_name { get; set; }
         public string order_status { get; set; }
@@ -623,7 +628,7 @@ WHERE a.is_active = 1
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
                     placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
                     sub_total_amount, delivery_charges, used_hw_coins, net_payable, payment_status,
-                    delivery_id,e.emp_id,e.phone_no as delivery_boy_phone_no,f.location_latitude as delivery_boy_latitude, f.location_longitude as delivery_boy_longitude
+                    delivery_id,e.emp_id,e.phone_no as delivery_boy_phone_no,f.location_latitude as delivery_boy_latitude, f.location_longitude as delivery_boy_longitude,p.transaction_id
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
@@ -634,7 +639,14 @@ WHERE a.is_active = 1
                     LEFT JOIN {Tbl.delivery_details} AS e
                     ON a.order_id = e.order_id
                     LEFT JOIN {Tbl.employee_master} AS f
-					ON e.emp_id = f.emp_id
+					ON e.emp_id = f.emp_id  
+                    LEFT JOIN (
+                        SELECT order_id, MAX(transaction_id) AS transaction_id
+                        FROM tbl_payment_details
+                        WHERE is_active = 1
+                        GROUP BY order_id
+                    ) AS p
+                ON a.order_id = p.order_id
                     where a.is_active = 1 AND a.order_id = @order_id";
         }
 
@@ -663,7 +675,7 @@ WHERE a.is_active = 1
         public DateTime? order_datetime { get; set; }
         public string order_status { get; set; }
         public string payment_status { get; set; }
-        public double? distance_km {  get; set; }
+        public double? distance_km { get; set; }
 
         public DateTime? shipped_datetime { get; set; }
         public DateTime? delivered_datetime { get; set; }
@@ -672,7 +684,7 @@ WHERE a.is_active = 1
 
     public class OrderDetailsResDTO2
     {
-       public long order_id { get; set; }
+        public long order_id { get; set; }
         public DateTime? order_datetime { get; set; }
         public long? patient_id { get; set; }
         public string patient_name { get; set; }
@@ -707,11 +719,12 @@ WHERE a.is_active = 1
         public double? sub_total_amount { get; set; }
         public double? net_payable { get; set; }
         public string payment_status { get; set; }
+        public string transaction_id { get; set; }
         public long? delivery_id { get; set; }
         public long? emp_id { get; set; }
         public string delivery_boy_phone_no { get; set; }
         public string delivery_boy_latitude { get; set; }
-        public string delivery_boy_longitude {  get; set; }
+        public string delivery_boy_longitude { get; set; }
         public string remarks { get; set; }
     }
 
@@ -728,7 +741,7 @@ WHERE a.is_active = 1
         public double effectiveTaxPercentage { get; set; }
         public double tax_amount { get; set; }
         public double taxable_amount { get; set; }
-        public double total_price {  get; set; }
+        public double total_price { get; set; }
         //public bool is_reviewed { get; set; }
     }
 
@@ -778,13 +791,13 @@ WHERE a.is_active = 1
             SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, delivered_datetime = @past_datetime, canceled_datetime = null
             WHERE order_id = @order_id";
         }
-         internal static string orders_update_cancelled()
+        internal static string orders_update_cancelled()
         {
             return $@"UPDATE {Tbl.orders}
             SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, canceled_datetime = @past_datetime
             WHERE order_id = @order_id";
         }
-          internal static string orders_update_remarks()
+        internal static string orders_update_remarks()
         {
             return $@"UPDATE {Tbl.orders}
             SET payment_status = @payment_status, remarks = @remarks
@@ -824,7 +837,7 @@ WHERE a.is_active = 1
         public DateTime? sub_shipped_datetime { get; set; }
         public DateTime? shipped_datetime { get; set; }
         public DateTime? assigned_datetime { get; set; }
-        public DateTime? sub_assigned_datetime{get; set; } 
+        public DateTime? sub_assigned_datetime { get; set; }
         public DateTime? sub_delivery_datetime { get; set; }
 
         #region Query
@@ -965,7 +978,7 @@ ORDER BY delivery_id DESC";
 
     public class GetCheckOutSummaryResDTO
     {
-        public string info_Message { get; set; } 
+        public string info_Message { get; set; }
         public List<CartCheckOutSummery> cartCheckOutSummeries { get; set; }
         public decimal total { get; set; }
         public decimal gst_charges { get; set; }

@@ -4,9 +4,7 @@ using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IConsultation_manager;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace chc_pharma_API.Controllers.Consultation_manager
 {
@@ -37,7 +35,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.GetDaysList();
         }
         #endregion
-        
+
         #region HttpPost=api/Consultation/RemoveDays
         [HttpPost("RemoveDays")]
         public async Task<ActionResult<ResponseDTO>> RemoveDays(AddDaysReqDTO obj)
@@ -93,10 +91,10 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.RemoveConsultType(obj);
         }
         #endregion
-                
+
         #region HttpPost=api/Consultation/BookConsultation
-        [HttpPost("BookConsultation"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> BookConsultation([FromHeader] string Authorization,ConsultationBookingReqDTO obj)
+        [HttpPost("BookConsultation"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> BookConsultation([FromHeader] string Authorization, ConsultationBookingReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.patient_id = claimResult.id;
@@ -108,10 +106,10 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         [HttpPost("GetAgoraToken")]
         public async Task<ActionResult<ResponseDTO>> GetAgoraToken(GetAgoraTokenReqDTO obj)
         {
-            return await _consultationService.GetAgoraToken(obj.channelName,obj.callerType);
+            return await _consultationService.GetAgoraToken(obj.channelName, obj.callerType);
         }
         #endregion
-                        
+
         #region HttpPost=api/Consultation/BookConsultationList
         [HttpPost("BookConsultationList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> BookConsultationList([FromHeader] string Authorization, ConsultationBookingReqDTO obj)
@@ -131,7 +129,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.BookConsultationObj(obj);
         }
         #endregion
-        
+
         #region HttpPost=api/Consultation/UploadPrescriptions
         [HttpPost("UploadPrescriptions"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UploadPrescriptions([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
@@ -160,8 +158,8 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             obj.patient_id = claimResult.id;
             return await _consultationService.UploadPreviousPrescription(obj);
         }
-        #endregion                
-        
+        #endregion
+
         #region HttpPost=api/Consultation/UploadPrescriptionsList
         [HttpPost("UploadPrescriptionsList"), Authorize]
         public async Task<ActionResult<ResponseDTO>> UploadPrescriptionsList([FromHeader] string Authorization, PatientPrescriptionReqDTO obj)
@@ -189,8 +187,8 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         #endregion
 
         #region HttpPost = api/Consultation/UpdatePrescriptionListMaster
-        [HttpPost("UpdatePrescriptionListMaster"),Authorize]
-        public async Task<ResponseDTO> UpdatePrescriptionListMaster([FromHeader] string Authorization,  [FromBody] UpdatePrescriptionListMasterReqDTO obj)
+        [HttpPost("UpdatePrescriptionListMaster"), Authorize]
+        public async Task<ResponseDTO> UpdatePrescriptionListMaster([FromHeader] string Authorization, [FromBody] UpdatePrescriptionListMasterReqDTO obj)
         {
             TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
             obj.canceled_by = tokenClaim.id;
@@ -236,7 +234,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
             return await _consultationService.End_Call_Consultation(obj);
         }
         #endregion
-        
+
         #region HttpPost=api/Consultation/Get_15Mins_Upcomming_AppointmentList
         [HttpPost("Get_15Mins_Upcomming_AppointmentList")]
         public async Task<ActionResult<ResponseDTO>> Get_15Mins_Upcomming_AppointmentList(Get_15Mins_Upcomming_AppointmentListResDTO obj)

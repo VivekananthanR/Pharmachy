@@ -1,10 +1,5 @@
 ﻿using chc_pharma_API.Common;
-using Microsoft.AspNetCore.Components.Web;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Xml.Serialization;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -86,7 +81,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string constult_type { get; set; }
         public bool is_active { get; set; }
 
-        internal static string consult_type_insert()                                                
+        internal static string consult_type_insert()
         {
             string query = $@"INSERT INTO {Tbl.consult_type} (constult_type)
                             VALUES(@Constult_type);";
@@ -371,7 +366,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? img_name { get; set; }
         public long patient_id { get; set; }
         public int consult_type_id { get; set; }
-        public long physiotherapy_specialty_type_id { get; set; }   
+        public long physiotherapy_specialty_type_id { get; set; }
         public long consultation_timings_id { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public DateTime? booking_datetime { get; set; }
@@ -778,15 +773,15 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long? patient_prescription_id { get; set; }
         public long? patient_id { get; set; }
-        public string? ws_bill_no { get; set; }   
+        public string? ws_bill_no { get; set; }
         public string status { get; set; }
         public DateTime? created_datetime { get; set; }
-        public DateTime? canceled_datetime { get; set; }  
-        public DateTime? updated_datetime { get; set; }  
-        public long? clinic_id { get; set; }    
+        public DateTime? canceled_datetime { get; set; }
+        public DateTime? updated_datetime { get; set; }
+        public long? clinic_id { get; set; }
         public string notes { get; set; }
-        public string canceled_reason { get; set; }   
-        public string patient_name { get; set; }        
+        public string canceled_reason { get; set; }
+        public string patient_name { get; set; }
         public string phone_no { get; set; }
         public string email_id { get; set; }
         public long? address_id { get; set; }
@@ -839,7 +834,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
-    public class UpdatePrescriptionListMasterReqDTO 
+    public class UpdatePrescriptionListMasterReqDTO
     {
         public long? patient_prescription_id { get; set; }
         public string status { get; set; }
@@ -851,14 +846,34 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string prescription_status_update()
         {
             return $@"UPDATE {Tbl.patient_prescription} SET
-                    status = @status,
-                    ws_bill_no = @ws_bill_no,
-                    canceled_reason = CASE WHEN @status = 'cancelled' THEN @canceled_reason ELSE canceled_reason END,
-                    canceled_datetime = CASE WHEN @status = 'cancelled' THEN GETDATE() ELSE canceled_datetime END,
-                    canceled_by = CASE WHEN @status = 'canceled' THEN @canceled_by ELSE canceled_by END,
-                    updated_datetime = GETDATE()
-                    WHERE patient_prescription_id = @patient_prescription_id
-                    AND is_active = 1";
+            status = @status,
+            ws_bill_no = @ws_bill_no,
+
+            canceled_reason =
+            CASE
+                WHEN @status = 'cancelled'
+                THEN @canceled_reason
+                ELSE canceled_reason
+            END,
+
+            canceled_datetime =
+            CASE
+                WHEN @status = 'cancelled'
+                THEN GETDATE()
+                ELSE canceled_datetime
+            END,
+
+            canceled_by =
+            CASE
+                WHEN @status = 'cancelled'
+                THEN @canceled_by
+                ELSE canceled_by
+            END,
+
+            updated_datetime = GETDATE()
+
+            WHERE patient_prescription_id = @patient_prescription_id
+            AND is_active = 1";
         }
         #endregion
     }
@@ -870,7 +885,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string notes { get; set; }
         public string status { get; set; }
         public long? clinic_id { get; set; }
-        public string? area_name { get; set; }  
+        public string? area_name { get; set; }
         public long? prescription_img_id { get; set; }
         public string presciption_file { get; set; }
         public string file_name { get; set; }
@@ -911,8 +926,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string patient_prescription_insert()
         {
             return $@"INSERT INTO {Tbl.patient_prescription}
-                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status)
-                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status);";
+                    (patient_id, notes, is_consultation_booking, consultation_bookings_id, status,clinic_id,address_id)
+                    VALUES(@patient_id, @notes, @is_consultation_booking, @consultation_bookings_id, @status, @clinic_id, @address_id);";
         }
 
         internal static string patient_prescription_update()
@@ -1035,11 +1050,11 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
     public class CancelConsultationReqDTO
     {
-        public long? consultation_bookings_id { get; set; }  
-        public long? physiotheraphy_bookings_id { get; set; }  
-        public string cancelled_by { get; set; }  
+        public long? consultation_bookings_id { get; set; }
+        public long? physiotheraphy_bookings_id { get; set; }
+        public string cancelled_by { get; set; }
         public string reason { get; set; }
-        public bool Is_consulation { get; set; }  
+        public bool Is_consulation { get; set; }
         public long BookingId => Is_consulation ? consultation_bookings_id ?? 0 : physiotheraphy_bookings_id ?? 0;
 
         #region Consultation Queries
@@ -1182,8 +1197,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? clinic_id { get; set; }
 
 
-        public string? area_name { get; set; }   
-        public string? main_city { get; set; }   
+        public string? area_name { get; set; }
+        public string? main_city { get; set; }
 
         [Required]
         public int consult_type_id { get; set; }

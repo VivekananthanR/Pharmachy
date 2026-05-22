@@ -24,8 +24,6 @@ using chc_pharma_API.Service.Order_manager;
 using chc_pharma_API.Service.Standard_api;
 using chc_pharma_API.Service.Token;
 using chc_pharma_API.Service.User_manager;
-using FirebaseAdmin;
-using Google.Apis.Auth.OAuth2;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.FileProviders;
@@ -33,7 +31,7 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using System.Text;
 
- var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 

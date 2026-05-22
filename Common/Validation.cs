@@ -1,6 +1,4 @@
-﻿using chc_pharma_API.DTO.ResDTO;
-using chc_pharma_API.DTO.ResDTO.Token;
-using Microsoft.AspNetCore.Mvc;
+﻿using chc_pharma_API.DTO.ResDTO.Token;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.RegularExpressions;
 
@@ -48,16 +46,6 @@ namespace chc_pharma_API.Common
 
             return null;
         }
-        //internal static string FileValidation(IFormFile file)
-        //{
-        //    if (file == null || file.Length == 0)
-        //        return "No file selected";
-
-        //    var extension = Path.GetExtension(file.FileName)?.ToLowerInvariant();
-
-        //    // என்ன வருதுன்னு பாக்க
-        //    return $"DEBUG - FileName: {file.FileName}, Extension: '{extension}', Length: {file.Length}";
-        //}
         #endregion
 
 
