@@ -2230,8 +2230,8 @@ namespace chc_pharma_API.Service.Home_manager
                         : "Not Specified";
                 }
 
-                string managerEmail = "rvivekanathan@chcgroup.in";//Test
-                //string managerEmail = "kandeepan@chcgroup.in";//Live
+                //string managerEmail = "rvivekanathan@chcgroup.in";//Test
+                string managerEmail = "kandeepan@chcgroup.in";//Live
                 string managerSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
                 string managerBody = BuildManagerMailBody(obj, pTypes);
 
@@ -2583,6 +2583,7 @@ namespace chc_pharma_API.Service.Home_manager
                 var smtpUser = _config["EmailSettings:Username"];
                 var smtpPass = _config["EmailSettings:Password"];
                 var smtpMail = _config["EmailSettings:HREmail"];
+                var smtpCCMail = _config["EmailSettings:CCEmail"];
 
 
                 using var client = new SmtpClient(smtpHost, smtpPort)
@@ -2600,6 +2601,11 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
                 hr_mail.To.Add(smtpMail);
+
+                if (!string.IsNullOrWhiteSpace(smtpCCMail))
+                {
+                    hr_mail.CC.Add(smtpCCMail);
+                }
 
                 if (obj.resume != null && obj.resume.Length > 0)
                 {
