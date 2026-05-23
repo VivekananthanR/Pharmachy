@@ -2820,13 +2820,7 @@ namespace chc_pharma_API.Service.Home_manager
                                 <li style=""margin-bottom: 10px;"">Shortlisted candidates will be contacted within 5-7 days</li>
                                 <li>Keep an eye on your email for updates</li>
                             </ul>
-                            
-                            <div style=""background-color: #ecfdf5; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;"">
-                                <p style=""margin: 0; color: #065f46; font-size: 14px;"">
-                                    ⚡ <strong>Quick Tip:</strong> Make sure to check your spam folder for our communications.
-                                </p>
-                            </div>
-                            
+                                                       
                             <div style=""text-align: center; margin-top: 30px;"">
                                 <a href=""https://chcpharmacy.com/careers"" style=""display: inline-block; background-color: #2c7da0; color: white; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 500;"">View Career Opportunities</a>
                             </div>
