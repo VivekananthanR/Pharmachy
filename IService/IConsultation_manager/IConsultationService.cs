@@ -1,6 +1,5 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
-using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IConsultation_manager
 {

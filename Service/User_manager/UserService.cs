@@ -7,16 +7,9 @@ using chc_pharma_API.IService.IClinic_manager;
 using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
-using chc_pharma_API.IService.IOrder_manager;
 using chc_pharma_API.IService.IStandard_api;
 using chc_pharma_API.IService.IToken;
 using chc_pharma_API.IService.IUser_manager;
-using chc_pharma_API.Service.Clinic_manager;
-using chc_pharma_API.Service.Common_manager;
-using Microsoft.AspNetCore.Mvc;
-using Nancy.Json;
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 namespace chc_pharma_API.Service.User_manager
@@ -134,9 +127,9 @@ namespace chc_pharma_API.Service.User_manager
             {
 
                 if (!Validation.IsPhone(obj.phone_no)) return new ResponseDTO(false, ResponseMessage.Invalid_phone_no);
-                if(obj.email_id != null && obj.email_id != "")
+                if (obj.email_id != null && obj.email_id != "")
                 {
-                if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
+                    if (!Validation.IsEmail(obj.email_id)) return new ResponseDTO(false, ResponseMessage.Invalid_email_id);
                 }
 
                 SearchCustomerReqDTO scReqDTO = new SearchCustomerReqDTO();
@@ -237,7 +230,7 @@ namespace chc_pharma_API.Service.User_manager
                     await _dp.Execute(query, connectionString: _config[App.Conn]);
                     return new ResponseDTO(true, ResponseMessage.OTP_sended);
                 }
-                else if(obj.otp != 1111)
+                else if (obj.otp != 1111)
                 {
                     query = VerifyOtpReqDTO.verify_otp_select(obj);
                     var data = (await _dp.SelectQuery<dynamic>(query, connectionString: _config[App.Conn])).FirstOrDefault();
@@ -332,7 +325,7 @@ namespace chc_pharma_API.Service.User_manager
                 notify.Title = "🎉 Welcome to CHC Family!";
                 notify.Body = $"🎉 Vanakkam {obj.patient_name}, and welcome to CHC Pharmacy! Enjoy authentic medicines 💊, daily essentials 🏠, free home delivery 🚚, CHC Coins 💰, and more. Your health journey starts here! ✨\r\n";
                 notify.appName = AppName.pharmacyApp;
-                notify.DeviceToken = patientData.gu_id .ToString();
+                notify.DeviceToken = patientData.gu_id.ToString();
                 await _firebaseService.SendToDevice(notify);
 
                 #endregion
@@ -468,7 +461,7 @@ namespace chc_pharma_API.Service.User_manager
 
                     if (obj.password == data.password)
                     {
-                        
+
                         return new ResponseDTO(data);
                     }
                     else
@@ -562,46 +555,63 @@ namespace chc_pharma_API.Service.User_manager
                 if (string.IsNullOrWhiteSpace(pinCode))
                     return new ResponseDTO(false, "Please Enter a Pincode");
 
-                var response = await _httpClient.GetAsync($"{_pinCode}{pinCode}");
+                var handler = new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback =
+                        HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                };
+
+                using var client = new HttpClient(handler);
+
+                client.Timeout = TimeSpan.FromSeconds(30);
+
+                var response = await client.GetAsync($"{_pinCode}{pinCode}");
 
                 if (!response.IsSuccessStatusCode)
                     return new ResponseDTO(false, "API call failed");
 
                 var json = await response.Content.ReadAsStringAsync();
 
-                var result = JsonSerializer.Deserialize<List<PinCodeResponseDTO>>(json, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+                var result = JsonSerializer.Deserialize<List<PinCodeResponseDTO>>(
+                    json,
+                    new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
 
                 var first = result?.FirstOrDefault();
 
-                if (first?.Status != "Success" || first.PostOffice == null || !first.PostOffice.Any())
+                if (first?.Status != "Success" ||
+                    first.PostOffice == null ||
+                    !first.PostOffice.Any())
+                {
                     return new ResponseDTO(false, "Invalid pincode");
+                }
 
                 var tnPostOffice = first.PostOffice.FirstOrDefault(po =>
-                        !string.IsNullOrWhiteSpace(po.State) &&
-                        po.State.Trim().Equals("Tamil Nadu", StringComparison.OrdinalIgnoreCase));
+                    !string.IsNullOrWhiteSpace(po.State) &&
+                    po.State.Trim().Equals("Tamil Nadu",
+                        StringComparison.OrdinalIgnoreCase));
 
                 if (tnPostOffice == null)
                     return new ResponseDTO(false, "Only Valid TN State Pincode");
 
-                var data = new PostOfficeDTO
+                var responseData = new PostOfficeDTO
                 {
                     Pincode = tnPostOffice.Pincode,
                     District = tnPostOffice.District,
                     State = tnPostOffice.State
                 };
 
-                return new ResponseDTO(data);
+                return new ResponseDTO(responseData);
             }
             catch (Exception ex)
             {
-                CommonFunctions.ILoging("GetPincCode", ex.Message);
-                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+                CommonFunctions.ILoging("GetPincode", ex.ToString());
+
+                return new ResponseDTO(false, ex.Message);
             }
         }
-
         public async Task<ResponseDTO> GetCountry(string country_name)
         {
             ErrorMessage = string.Empty;
@@ -761,7 +771,7 @@ namespace chc_pharma_API.Service.User_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
-      
+
         public async Task<ResponseDTO> GetAddressObj(long patient_id, long address_id)
         {
             ErrorMessage = string.Empty;
@@ -1239,7 +1249,7 @@ namespace chc_pharma_API.Service.User_manager
                 PatientLoginReqDTO obj = new PatientLoginReqDTO();
                 obj.phone_no = claimResult.phone_no;
                 var data = await GetPatientDetails(obj);
-                if(data == null)
+                if (data == null)
                 {
                     return new ResponseDTO(false, "Please Signup or Update Details");
                 }

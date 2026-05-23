@@ -469,6 +469,12 @@ namespace chc_pharma_API.Service.Order_manager
 
             try
             {
+
+                if (string.IsNullOrWhiteSpace(Obj.order_from))
+                {
+                    Obj.order_from = "web";
+                }
+
                 string base64Prescription = Obj.prescription_img;
                 Obj.prescription_img = null;
 

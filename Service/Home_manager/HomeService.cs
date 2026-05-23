@@ -2230,8 +2230,8 @@ namespace chc_pharma_API.Service.Home_manager
                         : "Not Specified";
                 }
 
-                string managerEmail = "rvivekanathan@chcgroup.in";//Test
-                //string managerEmail = "kandeepan@chcgroup.in";//Live
+                //string managerEmail = "rvivekanathan@chcgroup.in";//Test
+                string managerEmail = "kandeepan@chcgroup.in";//Live
                 string managerSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
                 string managerBody = BuildManagerMailBody(obj, pTypes);
 
@@ -2583,6 +2583,7 @@ namespace chc_pharma_API.Service.Home_manager
                 var smtpUser = _config["EmailSettings:Username"];
                 var smtpPass = _config["EmailSettings:Password"];
                 var smtpMail = _config["EmailSettings:HREmail"];
+                var smtpCCMail = _config["EmailSettings:CCEmail"];
 
 
                 using var client = new SmtpClient(smtpHost, smtpPort)
@@ -2600,6 +2601,11 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
                 hr_mail.To.Add(smtpMail);
+
+                if (!string.IsNullOrWhiteSpace(smtpCCMail))
+                {
+                    hr_mail.CC.Add(smtpCCMail);
+                }
 
                 if (obj.resume != null && obj.resume.Length > 0)
                 {
@@ -2814,13 +2820,7 @@ namespace chc_pharma_API.Service.Home_manager
                                 <li style=""margin-bottom: 10px;"">Shortlisted candidates will be contacted within 5-7 days</li>
                                 <li>Keep an eye on your email for updates</li>
                             </ul>
-                            
-                            <div style=""background-color: #ecfdf5; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;"">
-                                <p style=""margin: 0; color: #065f46; font-size: 14px;"">
-                                    ⚡ <strong>Quick Tip:</strong> Make sure to check your spam folder for our communications.
-                                </p>
-                            </div>
-                            
+                                                       
                             <div style=""text-align: center; margin-top: 30px;"">
                                 <a href=""https://chcpharmacy.com/careers"" style=""display: inline-block; background-color: #2c7da0; color: white; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 500;"">View Career Opportunities</a>
                             </div>

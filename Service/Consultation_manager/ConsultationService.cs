@@ -8,7 +8,6 @@ using chc_pharma_API.IService.IConsultation_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
 using System.Globalization;
-using System.Security.Cryptography;
 using App = chc_pharma_API.Common.AppSettingConstantVariables;
 
 namespace chc_pharma_API.Service.Consultation_manager
@@ -203,7 +202,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
-                return new ResponseDTO(await GetConsultTypeArray( doctorType));
+                return new ResponseDTO(await GetConsultTypeArray(doctorType));
             }
             catch (Exception ex)
             {
@@ -352,7 +351,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                         await Task.Delay(1000);
 
-                        if (snapshot.consult_type_id == 1) 
+                        if (snapshot.consult_type_id == 1)
                         {
                             #region Patient
                             if (!string.IsNullOrEmpty(res.phone_no))
@@ -421,7 +420,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                             }
                             #endregion
                         }
-                        else if (snapshot.consult_type_id == 2) 
+                        else if (snapshot.consult_type_id == 2)
                         {
                             #region Patient
                             if (!string.IsNullOrEmpty(res.phone_no))
@@ -496,7 +495,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                             }
                             #endregion
                         }
-                        else if (snapshot.consult_type_id == 3) 
+                        else if (snapshot.consult_type_id == 3)
                         {
                             #region Patient
                             if (!string.IsNullOrEmpty(res.phone_no))
@@ -577,7 +576,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                             }
                             #endregion
                         }
-                        else if (snapshot.consult_type_id == 4) 
+                        else if (snapshot.consult_type_id == 4)
                         {
                             #region Patient
                             if (!string.IsNullOrEmpty(res.phone_no))
@@ -660,7 +659,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 phone_no = res.phone_no,
                                 patient_name = res.patient_name,
                                 amount = snapshot.amount.ToString(),
-                                payment_type = snapshot.payment_method,   
+                                payment_type = snapshot.payment_method,
                             });
                         }
                     }
@@ -1175,14 +1174,14 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                 if (obj.patient_prescription_id == 0)
                 {
-                    query = PatientPrescriptionReqDTO.patient_prescription_insert();
+                    query = PatientPrescription.patient_prescription_insert();
                     obj.patient_prescription_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                 }
-                else
-                {
-                    query = PatientPrescriptionReqDTO.patient_prescription_update();
-                    await _dp.Execute(query, obj, Ecom_db);
-                }
+                //else
+                //{
+                //    query = PatientPrescription.patient_prescription_update();
+                //    await _dp.Execute(query, obj, Ecom_db);
+                //}
 
                 if (obj.patient_prescription_id != 0)
                 {
@@ -1245,14 +1244,14 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                 if (obj.patient_prescription_id == 0)
                 {
-                    query = PatientPrescriptionReqDTO.patient_prescription_insert();
+                    query = PatientPrescription.patient_prescription_insert();
                     obj.patient_prescription_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
                 }
-                else
-                {
-                    query = PatientPrescriptionReqDTO.patient_prescription_update();
-                    await _dp.Execute(query, obj, Ecom_db);
-                }
+                //else
+                //{
+                //    query = PatientPrescription.patient_prescription_update();
+                //    await _dp.Execute(query, obj, Ecom_db);
+                //}
 
                 if (obj.patient_prescription_id != 0)
                 {
@@ -1374,7 +1373,7 @@ namespace chc_pharma_API.Service.Consultation_manager
         }
         public async Task<ResponseDTO> UpdatePrescriptionListMaster(UpdatePrescriptionListMasterReqDTO obj)
         {
-            ErrorMessage = string.Empty;    
+            ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
@@ -1444,7 +1443,7 @@ namespace chc_pharma_API.Service.Consultation_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-     
+
         public async Task<ResponseDTO> CancelConsultation(CancelConsultationReqDTO obj)
         {
             ErrorMessage = string.Empty;
@@ -1456,7 +1455,7 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                 bool isPhysio = !obj.Is_consulation;
 
-                query = isPhysio ? CancelConsultationReqDTO.physio_bookings_update(): CancelConsultationReqDTO.consultation_bookings_update();
+                query = isPhysio ? CancelConsultationReqDTO.physio_bookings_update() : CancelConsultationReqDTO.consultation_bookings_update();
 
                 var updated = await _dp.Execute(query, obj, Ecom_db);
 
@@ -1468,7 +1467,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                         {
                             query = isPhysio ? CancelConsultationReqDTO.physio_bookings_select() : CancelConsultationReqDTO.consultation_bookings_select();
 
-                            var data = (await _dp.SelectQuery<CancelConsultationResDTO>(query, obj, Ecom_db)) .FirstOrDefault();
+                            var data = (await _dp.SelectQuery<CancelConsultationResDTO>(query, obj, Ecom_db)).FirstOrDefault();
 
                             if (data == null) return;
 
