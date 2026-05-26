@@ -2232,6 +2232,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 //string managerEmail = "rvivekanathan@chcgroup.in";//Test
                 string managerEmail = "kandeepan@chcgroup.in";//Live
+                string ccEmail = "panand@chcgroup.in";//Test
                 string managerSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
                 string managerBody = BuildManagerMailBody(obj, pTypes);
 
@@ -2239,7 +2240,7 @@ namespace chc_pharma_API.Service.Home_manager
                 string userBody = BuildUserMailBody(obj, pTypes);
 
                 await Task.WhenAll(
-                               _deviceTokenService.SendEmail(managerEmail, managerSubject, managerBody, true),
+                               _deviceTokenService.SendEmail(managerEmail, managerSubject, managerBody, true, ccEmail),
                                _deviceTokenService.SendEmail(obj.s1_email_address, userSubject, userBody, true)
                               );
 
