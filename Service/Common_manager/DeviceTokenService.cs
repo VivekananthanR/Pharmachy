@@ -1,8 +1,6 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
-using DocumentFormat.OpenXml.Office2010.ExcelAc;
-using System.Collections.Concurrent;
 using System.Net.Mail;
 using System.Text.Json;
 
@@ -10,7 +8,7 @@ namespace chc_pharma_API.Service.Common_manager
 {
     public class DeviceTokenService : IDeviceTokenService
     {
-        public async Task AddToken(string userId, string token, string appName,string? type=null)
+        public async Task AddToken(string userId, string token, string appName, string? type = null)
         {
             try
             {
@@ -18,9 +16,9 @@ namespace chc_pharma_API.Service.Common_manager
                 var data = await ReadDataNew(appName);
 
                 if (!data.ContainsKey(userId))
-                //data[userId] = new List<string>();
+                    //data[userId] = new List<string>();
                     data[userId] = new DeviceInfo();
-                type = (type == null ? "android":type);
+                type = (type == null ? "android" : type);
                 //if (!data[userId].Contains(token))
                 if (data[userId].token != token || data[userId].type != type)
                 {
@@ -231,7 +229,7 @@ namespace chc_pharma_API.Service.Common_manager
     </div>
 </body>
 </html>";
-                await SendEmail("periyasamyhwchc@gmail.com", subject, body,true);
+                await SendEmail("periyasamyhwchc@gmail.com", subject, body, true);
             }
             catch (Exception ex)
             {
@@ -241,18 +239,25 @@ namespace chc_pharma_API.Service.Common_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<bool> SendEmail(string to, string subject, string body, bool? isBodyHtml = true)
+        public async Task<bool> SendEmail(string to, string subject, string body, bool? isBodyHtml = true, string? cc = null)
         {
             try
             {
-                if(to == null || to == "") return false;
+                if (to == null || to == "") return false;
 
                 MailMessage mail = new MailMessage();
+
                 mail.To.Add(to);
+
+                if (!string.IsNullOrWhiteSpace(cc))
+                {
+                    mail.CC.Add(cc);
+                }
+
                 //mail.To.Add("prabakaran@chcgroup.in");
                 mail.Subject = subject;
-                mail.Body = body;                
-                mail.IsBodyHtml = isBodyHtml??false;
+                mail.Body = body;
+                mail.IsBodyHtml = isBodyHtml ?? false;
                 mail.From = new MailAddress("chcsupport@chcpharmacy.com", "Chc Pharmacy");
 
                 SmtpClient smtp = new SmtpClient();
