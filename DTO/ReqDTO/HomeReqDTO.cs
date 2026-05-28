@@ -2321,4 +2321,105 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public IFormFile resume { get; set; }
     }
 
+    public class GetNewsReqDTO
+    {
+        public long? news_id { get; set; }
+        public long? news_batch_id { get; set; }
+        public int pageNumber { get; set; }
+        public int pageSize { get; set; }
+        public int offset => (pageNumber - 1) * pageSize;
+
+    }
+
+    public class AddUpdateNewsReqDTO
+    {
+        public long news_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public string title { get; set; }
+        public string description { get; set; }
+        public string img_name { get; set; }
+        public IFormFile img_file { get; set; }
+        public string reference_url { get; set; }
+        public DateTime? release_date { get; set; }
+        public long news_batch_id { get; set; }
+        public string? batch_name { get; set; }
+        public long created_by { get; set; }
+        public long modified_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? modified_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+
+        internal static string news_insert()
+        {
+            return $@"INSERT INTO {Tbl.news_mast}
+                    (gu_id,title, description, img_name, reference_url, release_date, news_batch_id, created_by)
+                    VALUES(@gu_id,@title, @description, @img_name, @reference_url, @release_date, @news_batch_id, @created_by);";
+        }
+        internal static string news_update()
+        {
+            return $@"UPDATE {Tbl.news_mast}
+                    SET title = @title, description = @description, img_name = @img_name, reference_url = @reference_url, release_date = @release_date,
+                        news_batch_id = @news_batch_id, modified_by = @modified_by,modified_datetime = @modified_datetime
+                    WHERE news_id = @news_id;";
+        }
+        internal static string news_select(GetNewsReqDTO obj)
+        {
+            string condition = "1 = 1";
+
+            if (obj.news_id.HasValue)
+            {
+                condition += " AND n.news_id = @news_id";
+            }
+            if (obj.news_batch_id.HasValue)
+            {
+                condition += " AND n.news_batch_id = @news_batch_id";
+            }
+            return $@"
+                SELECT COUNT(*)
+                FROM {Tbl.news_mast} n
+                WHERE {condition};
+
+                SELECT
+                    n.news_id,
+                    n.gu_id,
+                    n.title,
+                    n.description,
+                    n.img_name,
+                    n.reference_url,
+                    n.release_date,
+                    n.news_batch_id,
+                    nb.batch_name,
+                    n.created_by,
+                    n.modified_by,
+                    n.created_datetime,
+                    n.modified_datetime,
+                    n.is_active
+                FROM {Tbl.news_mast} n
+                LEFT JOIN {Tbl.news_batch} nb 
+                    ON n.news_batch_id = nb.news_batch_id
+                WHERE {condition}
+                ORDER BY n.created_datetime DESC
+                OFFSET @offset ROWS 
+                FETCH NEXT @pageSize ROWS ONLY;";
+        }
+
+        #endregion
+    }
+
+    public class GetNewsBatchResDTO()
+    {
+        public long news_batch_id { get; set; }
+        public string batch_name { get; set; }
+        public bool is_active { get; set; }
+
+        #region Query
+        internal static string GetNewsList()
+        {
+            return $@"select news_batch_id,batch_name,is_active from {Tbl.news_batch} where is_active = 1";
+        }
+        #endregion
+    }
+
 }

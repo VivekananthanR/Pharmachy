@@ -1,6 +1,5 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
-using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.IService.IHome_manager
 {
@@ -30,9 +29,9 @@ namespace chc_pharma_API.IService.IHome_manager
         //Filter
         Task<ResponseDTO> GetSidebarFilter(SidebarFilterReqDTO obj);
         Task<ResponseDTO> FilterProductList(ProductFilterReqDTO obj);
-            
-        Task<ResponseDTO> GlobalSearch(string searchdata);      
-        Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);   
+
+        Task<ResponseDTO> GlobalSearch(string searchdata);
+        Task<ResponseDTO> SearchProductList(SearchProductListReqDTO obj);
         Task<ProductList2ResDTO> GetProductListObj(GetProductListReqDTO obj);
         Task<ResponseDTO> AddUpdateProductImg(List<ProductImgReqDTO> obj);
         Task<List<ProductImgReqDTO>> GetProductImgList(ProductImgReqDTO obj);
@@ -58,14 +57,12 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetSaleUnitList(AddUpdateSaleUnitReqDTO obj);
         Task<ResponseDTO> AddUpdateManufacturer(AddUpdateManufacturerResDTO obj);
         Task<ResponseDTO> GetManufacturerList(AddUpdateManufacturerResDTO obj);
-
-        //Partner with chc pharmacy
         Task<ResponseDTO> Add_Partner_With_Chc(AddPartnerDetailsReqDTO obj);
         Task<ResponseDTO> Get_Types_Of_Partnership(long id);
-
-
-        // Careers 
         Task<ResponseDTO> Send_Careers_Application(careers_job_application_ReqDTO obj);
+        Task<ResponseDTO> AddUpdateNews(AddUpdateNewsReqDTO obj);
+        Task<ResponseDTO> GetNewsList(GetNewsReqDTO obj);
+        Task<ResponseDTO> GetNewsBatchList();
 
     }
 }

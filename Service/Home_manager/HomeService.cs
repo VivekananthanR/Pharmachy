@@ -2116,6 +2116,7 @@ namespace chc_pharma_API.Service.Home_manager
                 {
                     return new ResponseDTO(false, "Manufacturer Name Already Exists");
                 }
+
                 if (obj.manufacturer_id == null || obj.manufacturer_id == 0)
                 {
                     if (string.IsNullOrWhiteSpace(obj.manufacturer_name))
@@ -2841,6 +2842,141 @@ namespace chc_pharma_API.Service.Home_manager
     </table>
 </body>
 </html>";
+        }
+
+
+
+        public async Task<ResponseDTO> AddUpdateNews(AddUpdateNewsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj == null) return new ResponseDTO(false, "Invalid Request");
+
+                if (obj.news_id == 0)
+                {
+                    obj.gu_id = Guid.NewGuid();
+
+                    if (obj.img_file != null && obj.img_file.Length > 0)
+                    {
+                        string validateError = Validation.FileValidation(obj.img_file);
+                        if (!string.IsNullOrEmpty(validateError))
+                            return new ResponseDTO(false, "Invalid file type");
+
+                        var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                        var newFileName = $"{obj.gu_id}{extension}";
+                        var folderPath = CommonFunctions.FolderPath("Img\\News");
+
+                        string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                        if (path == "Image not Uploaded")
+                            return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                        obj.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+                    }
+
+                    query = AddUpdateNewsReqDTO.news_insert();
+                    obj.news_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    return new ResponseDTO(obj.news_id > 0, obj.news_id > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
+                }
+                else
+                {
+                    var oldNews = await _dp.QuerySingle<AddUpdateNewsReqDTO>(
+                        $"SELECT img_name, gu_id FROM {Tbl.news_mast} WHERE news_id = @news_id",
+                        new { obj.news_id },
+                        Ecom_db
+                    );
+
+                    obj.gu_id = oldNews?.gu_id ?? Guid.NewGuid();
+
+                    if (obj.img_file != null && obj.img_file.Length > 0)
+                    {
+                        string validateError = Validation.FileValidation(obj.img_file);
+                        if (!string.IsNullOrEmpty(validateError))
+                            return new ResponseDTO(false, "Invalid file type");
+
+                        if (oldNews != null && !string.IsNullOrEmpty(oldNews.img_name))
+                        {
+                            string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(), oldNews.img_name);
+                            CommonFunctions.DeleteImage(oldFullPath);
+                        }
+
+                        var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
+                        var newFileName = $"{obj.gu_id}{extension}"; // 
+                        var folderPath = CommonFunctions.FolderPath("Img\\News");
+
+                        string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
+                        if (path == "Image not Uploaded")
+                            return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+
+                        obj.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+                    }
+                    else
+                    {
+
+                        obj.img_name = oldNews?.img_name ?? string.Empty;
+                    }
+
+                    obj.modified_by = obj.created_by;
+                    obj.modified_datetime = DateTime.Now;
+                    query = AddUpdateNewsReqDTO.news_update();
+                    var affectedRows = await _dp.Execute(query, obj, Ecom_db);
+                    return new ResponseDTO(affectedRows > 0, affectedRows > 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+        public async Task<ResponseDTO> GetNewsList(GetNewsReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
+
+                query = AddUpdateNewsReqDTO.news_select(obj);
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, AddUpdateNewsReqDTO>(query, obj, Ecom_db);
+
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+        public async Task<ResponseDTO> GetNewsBatchList()
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+
+            try
+            {
+                query = GetNewsBatchResDTO.GetNewsList();
+                var data = (await _dp.SelectQuery<GetNewsBatchResDTO>(query, connectionString: Ecom_db)).ToList();
+                return new ResponseDTO(data);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
         }
 
     }
