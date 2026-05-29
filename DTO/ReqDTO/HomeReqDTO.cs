@@ -2325,6 +2325,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
     {
         public long? news_id { get; set; }
         public long? news_batch_id { get; set; }
+        public bool? is_active { get; set; }
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
         public int offset => (pageNumber - 1) * pageSize;
@@ -2375,6 +2376,10 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
             if (obj.news_batch_id.HasValue)
             {
                 condition += " AND n.news_batch_id = @news_batch_id";
+            }
+            if (obj.is_active.HasValue)
+            {
+                condition += " AND n.is_active = @is_active";
             }
             return $@"
                 SELECT COUNT(*)
