@@ -131,6 +131,7 @@
         public static readonly string types_of_partnership = "tbl_types_of_partnership";
         public static readonly string news_mast = "tbl_news_mast";
         public static readonly string news_batch = "tbl_news_batch";
+        public static readonly string album_img = "tbl_album_img";
     }
 
     public class AppName

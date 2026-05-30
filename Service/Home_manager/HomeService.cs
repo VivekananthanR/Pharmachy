@@ -2867,17 +2867,40 @@ namespace chc_pharma_API.Service.Home_manager
                         var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
                         var newFileName = $"{obj.gu_id}{extension}";
                         var folderPath = CommonFunctions.FolderPath("Img\\News");
-
                         string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
                         if (path == "Image not Uploaded")
                             return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
-
                         obj.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
                     }
 
                     query = AddUpdateNewsReqDTO.news_insert();
                     obj.news_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
-                    return new ResponseDTO(obj.news_id > 0, obj.news_id > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
+                    if (obj.news_id <= 0) return new ResponseDTO(false, ResponseMessage.Failed);
+
+                    if (obj.img_files != null && obj.img_files.Count > 0)
+                    {
+                        foreach (var img in obj.img_files)
+                        {
+                            if (img.img_file != null && img.img_file.Length > 0)
+                            {
+                                img.gu_id = Guid.NewGuid();
+                                var ext = Path.GetExtension(img.img_file.FileName).ToLowerInvariant();
+                                var fileName = $"{img.gu_id}{ext}";
+                                var folderPath = CommonFunctions.FolderPath("Img\\News\\Album");
+                                string path = await CommonFunctions.InsertImage(img.img_file, folderPath, fileName);
+                                if (path != "Image not Uploaded")
+                                {
+                                    img.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+                                    query = AlbumImgResDTO.album_img_insert();
+                                    await _dp.ExecuteAndGetId(query,
+                                        new { news_id = obj.news_id, img_name = img.img_name, gu_id = img.gu_id },
+                                        Ecom_db);
+                                }
+                            }
+                        }
+                    }
+
+                    return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
                 }
                 else
                 {
@@ -2902,9 +2925,8 @@ namespace chc_pharma_API.Service.Home_manager
                         }
 
                         var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                        var newFileName = $"{obj.gu_id}{extension}"; // 
+                        var newFileName = $"{obj.gu_id}{extension}";
                         var folderPath = CommonFunctions.FolderPath("Img\\News");
-
                         string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
                         if (path == "Image not Uploaded")
                             return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
@@ -2913,7 +2935,6 @@ namespace chc_pharma_API.Service.Home_manager
                     }
                     else
                     {
-
                         obj.img_name = oldNews?.img_name ?? string.Empty;
                     }
 
@@ -2921,7 +2942,60 @@ namespace chc_pharma_API.Service.Home_manager
                     obj.modified_datetime = DateTime.Now;
                     query = AddUpdateNewsReqDTO.news_update();
                     var affectedRows = await _dp.Execute(query, obj, Ecom_db);
-                    return new ResponseDTO(affectedRows > 0, affectedRows > 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
+                    if (affectedRows <= 0) return new ResponseDTO(false, ResponseMessage.Failed);
+
+
+                    if (obj.img_files != null && obj.img_files.Count > 0)
+                    {
+                        List<long> albumImgIds = new List<long>();
+
+                        foreach (var img in obj.img_files)
+                        {
+                            if (img.album_img_id != 0)
+                            {
+                                albumImgIds.Add(img.album_img_id);
+                            }
+                            else if (img.img_file != null && img.img_file.Length > 0)
+                            {
+                                img.gu_id = Guid.NewGuid();
+                                var ext = Path.GetExtension(img.img_file.FileName).ToLowerInvariant();
+                                var fileName = $"{img.gu_id}{ext}";
+                                var folderPath = CommonFunctions.FolderPath("Img\\News\\Album");
+                                string path = await CommonFunctions.InsertImage(img.img_file, folderPath, fileName);
+                                if (path != "Image not Uploaded")
+                                {
+                                    img.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+                                    string insertQuery = AlbumImgResDTO.album_img_insert();
+                                    long newId = await _dp.ExecuteAndGetId(insertQuery,
+                                        new { news_id = obj.news_id, img_name = img.img_name, gu_id = img.gu_id }, Ecom_db);
+                                    albumImgIds.Add(newId);
+                                }
+                            }
+                        }
+
+                        var album_params = new
+                        {
+                            news_id = obj.news_id,
+                            album_img_id = albumImgIds.Any() ? albumImgIds : new List<long> { 0 }
+                        };
+
+                        string selectQuery = AlbumImgResDTO.album_list_select();
+                        var toDelete = (await _dp.SelectQuery<dynamic>(selectQuery, album_params, Ecom_db)).ToList();
+
+                        foreach (var item in toDelete)
+                        {
+                            var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
+                            CommonFunctions.DeleteImage(imagePath);
+                        }
+
+                        if (toDelete.Count > 0)
+                        {
+                            string deleteQuery = AlbumImgResDTO.album_img_delete();
+                            await _dp.Execute(deleteQuery, album_params, Ecom_db);
+                        }
+                    }
+
+                    return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
                 }
             }
             catch (Exception ex)
@@ -2942,8 +3016,15 @@ namespace chc_pharma_API.Service.Home_manager
                     return new ResponseDTO(false, "Invalid request");
 
                 query = AddUpdateNewsReqDTO.news_select(obj);
-                var (totalCount, data) = await _dp.SelectQueryWithCount<long, AddUpdateNewsReqDTO>(query, obj, Ecom_db);
+                var (totalCount, data, albumImgs) = await _dp.SelectQuery<long, NewsResDTO, AlbumImgResDTO>(query, obj, Ecom_db);
 
+                var newListData = data.ToList();
+                var albumData = albumImgs.ToList();
+
+                foreach (var news in newListData)
+                {
+                    news.album_image_list = albumData.Where(a => a.news_id == news.news_id).ToList();
+                }
                 var response = new
                 {
                     totalCount = totalCount,

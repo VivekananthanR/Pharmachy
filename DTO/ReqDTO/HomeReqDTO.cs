@@ -2331,6 +2331,58 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public int offset => (pageNumber - 1) * pageSize;
 
     }
+    public class NewsResDTO
+    {
+        public long news_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public string title { get; set; }
+        public string description { get; set; }
+        public string footer { get; set; }
+        public string img_name { get; set; }
+        public string? reference_url { get; set; }
+        public DateTime? release_date { get; set; }
+        public long news_batch_id { get; set; }
+        public string? batch_name { get; set; }
+        public long created_by { get; set; }
+        public long modified_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public DateTime? modified_datetime { get; set; }
+        public bool is_active { get; set; }
+
+        public List<AlbumImgResDTO> album_image_list { get; set; }
+    }
+    public class AlbumImgResDTO
+    {
+        public long album_img_id { get; set; }
+        public long news_id { get; set; }
+        public Guid? gu_id { get; set; }
+        public IFormFile? img_file { get; set; }
+        public string img_name { get; set; }
+
+        #region Query
+        internal static string album_img_insert()
+        {
+            return $@"INSERT INTO {Tbl.album_img}
+            (news_id, img_name, gu_id)
+            VALUES(@news_id, @img_name, @gu_id)";
+        }
+
+        internal static string album_list_select()
+        {
+            return $@"SELECT album_img_id, img_name 
+              FROM {Tbl.album_img}
+              WHERE news_id = @news_id
+              AND album_img_id NOT IN @album_img_id";
+        }
+
+        internal static string album_img_delete()
+        {
+            return $@"DELETE FROM {Tbl.album_img} 
+              WHERE news_id = @news_id
+              AND album_img_id NOT IN @album_img_id";
+        }
+        #endregion
+    }
 
     public class AddUpdateNewsReqDTO
     {
@@ -2338,9 +2390,12 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public Guid? gu_id { get; set; }
         public string title { get; set; }
         public string description { get; set; }
+        public string footer { get; set; }
         public string img_name { get; set; }
-        public IFormFile img_file { get; set; }
-        public string reference_url { get; set; }
+        public IFormFile? img_file { get; set; }
+        public List<AlbumImgResDTO>? img_files { get; set; }
+
+        public string? reference_url { get; set; }
         public DateTime? release_date { get; set; }
         public long news_batch_id { get; set; }
         public string? batch_name { get; set; }
@@ -2355,13 +2410,13 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string news_insert()
         {
             return $@"INSERT INTO {Tbl.news_mast}
-                    (gu_id,title, description, img_name, reference_url, release_date, news_batch_id, created_by)
-                    VALUES(@gu_id,@title, @description, @img_name, @reference_url, @release_date, @news_batch_id, @created_by);";
+                    (gu_id,title, description, img_name, footer,reference_url, release_date, news_batch_id, created_by)
+                    VALUES(@gu_id,@title, @description, @img_name,@footer, @reference_url, @release_date, @news_batch_id, @created_by);";
         }
         internal static string news_update()
         {
             return $@"UPDATE {Tbl.news_mast}
-                    SET title = @title, description = @description, img_name = @img_name, reference_url = @reference_url, release_date = @release_date,
+                    SET title = @title, description = @description, img_name = @img_name,footer =@footer, reference_url = @reference_url, release_date = @release_date,
                         news_batch_id = @news_batch_id, modified_by = @modified_by,modified_datetime = @modified_datetime
                     WHERE news_id = @news_id;";
         }
@@ -2382,7 +2437,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                 condition += " AND n.is_active = @is_active";
             }
             return $@"
-                SELECT COUNT(*)
+                SELECT COUNT(DISTINCT n.news_id) 
                 FROM {Tbl.news_mast} n
                 WHERE {condition};
 
@@ -2391,6 +2446,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                     n.gu_id,
                     n.title,
                     n.description,
+                    n.footer,
                     n.img_name,
                     n.reference_url,
                     n.release_date,
@@ -2403,11 +2459,20 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                     n.is_active
                 FROM {Tbl.news_mast} n
                 LEFT JOIN {Tbl.news_batch} nb 
-                    ON n.news_batch_id = nb.news_batch_id
+                    ON n.news_batch_id = nb.news_batch_id      
                 WHERE {condition}
-                ORDER BY n.created_datetime DESC
+                ORDER BY n.news_id DESC
                 OFFSET @offset ROWS 
-                FETCH NEXT @pageSize ROWS ONLY;";
+                FETCH NEXT @pageSize ROWS ONLY;
+
+                SELECT
+                    ai.album_img_id,
+                    ai.news_id,
+                    ai.img_name
+                FROM {Tbl.album_img} ai
+                INNER JOIN {Tbl.news_mast} n
+                    ON ai.news_id = n.news_id
+                WHERE {condition.Replace("n.news_id", "ai.news_id")}";
         }
 
         #endregion
