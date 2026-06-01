@@ -1,20 +1,18 @@
-﻿using chc_pharma_API.DTO.ResDTO;
-using Nancy;
-using Serilog;
+﻿using Serilog;
 using System.Collections.Specialized;
-using System.IO;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
+using System.Text.RegularExpressions;
 
 
 namespace chc_pharma_API.Common
 {
-    public class    CommonFunctions
+    public class CommonFunctions
     {
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
-               
+
         public static string razorpayKey = DataOnLive() ? "rzp_live_sYeigm4ukYyKxH" : "rzp_test_h2z4HOppJ7PKwQ";
         public static string razorpaySecret = DataOnLive() ? "BgjB1C1hAHHJqOxU1QdxL8VB" : "AD4CztNyEwNGsPbILbNXrYMH";
 
@@ -250,6 +248,60 @@ namespace chc_pharma_API.Common
             return 1;
         }
 
+        public static async Task<string> SaveBase64Image(string base64String, string folderName, Guid? guid = null)
+        {
+            if (string.IsNullOrWhiteSpace(base64String))
+                return string.Empty;
+
+            string extension = ".jpg";
+
+            var mimeToExtensionMap = new Dictionary<string, string>
+                {
+                    { "image/jpeg", ".jpg" },
+                    { "image/jpg",  ".jpg" },
+                    { "image/png",  ".png" },
+                    { "image/gif",  ".gif" },
+                    { "image/webp", ".webp" }
+                };
+
+            var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
+
+            if (match.Success)
+            {
+                string mimeType = match.Groups[1].Value;
+
+                if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                {
+                    extension = ext;
+                }
+
+                base64String = base64String.Substring(match.Value.Length);
+            }
+
+            byte[] imageBytes;
+
+            try
+            {
+                imageBytes = Convert.FromBase64String(base64String);
+            }
+            catch
+            {
+                throw new Exception("Invalid Base64 Image Format");
+            }
+            string fileName = $"{guid}{extension}";
+
+            string folderPath = FolderPath(folderName);
+
+            await checkDirectory(folderPath);
+
+            string filePath = Path.Combine(folderPath, fileName);
+
+            await File.WriteAllBytesAsync(filePath, imageBytes);
+
+
+            return Path.Combine(folderName, fileName);
+        }
+
         public static string DictionaryToString(Dictionary<string, string> dictionary)
         {
             string dictionaryString = "{";
@@ -274,7 +326,7 @@ namespace chc_pharma_API.Common
             {
                 return "Firebase/chc-delivery-deviceTokens.json";
             }
-            else if(appName == AppName.dashboardWeb)
+            else if (appName == AppName.dashboardWeb)
             {
                 return "Firebase/chc-pharmacy-dashboard-deviceTokens.json";
             }

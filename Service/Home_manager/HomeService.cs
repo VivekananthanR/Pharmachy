@@ -2845,157 +2845,101 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
 
-
         public async Task<ResponseDTO> AddUpdateNews(AddUpdateNewsReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-                if (obj == null) return new ResponseDTO(false, "Invalid Request");
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request");
 
+
+                if (!string.IsNullOrWhiteSpace(obj.img_name) && obj.img_name.StartsWith("data:image"))
+                {
+                    if (obj.news_id == 0)
+                    {
+                        obj.gu_id = Guid.NewGuid();
+                    }
+                    obj.img_name = await CommonFunctions.SaveBase64Image(obj.img_name, Path.Combine("Img", "News"), obj.gu_id.Value);
+                }
                 if (obj.news_id == 0)
                 {
-                    obj.gu_id = Guid.NewGuid();
-
-                    if (obj.img_file != null && obj.img_file.Length > 0)
-                    {
-                        string validateError = Validation.FileValidation(obj.img_file);
-                        if (!string.IsNullOrEmpty(validateError))
-                            return new ResponseDTO(false, "Invalid file type");
-
-                        var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                        var newFileName = $"{obj.gu_id}{extension}";
-                        var folderPath = CommonFunctions.FolderPath("Img\\News");
-                        string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
-                        if (path == "Image not Uploaded")
-                            return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
-                        obj.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
-                    }
-
                     query = AddUpdateNewsReqDTO.news_insert();
-                    obj.news_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
-                    if (obj.news_id <= 0) return new ResponseDTO(false, ResponseMessage.Failed);
-
-                    if (obj.img_files != null && obj.img_files.Count > 0)
+                    var newsId = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
+                    if (newsId > 0 && obj.album_img != null && obj.album_img.Count > 0)
                     {
-                        foreach (var img in obj.img_files)
-                        {
-                            if (img.img_file != null && img.img_file.Length > 0)
-                            {
-                                img.gu_id = Guid.NewGuid();
-                                var ext = Path.GetExtension(img.img_file.FileName).ToLowerInvariant();
-                                var fileName = $"{img.gu_id}{ext}";
-                                var folderPath = CommonFunctions.FolderPath("Img\\News\\Album");
-                                string path = await CommonFunctions.InsertImage(img.img_file, folderPath, fileName);
-                                if (path != "Image not Uploaded")
-                                {
-                                    img.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
-                                    query = AlbumImgResDTO.album_img_insert();
-                                    await _dp.ExecuteAndGetId(query,
-                                        new { news_id = obj.news_id, img_name = img.img_name, gu_id = img.gu_id },
-                                        Ecom_db);
-                                }
-                            }
-                        }
+                        await insertImages(obj.album_img, newsId);
                     }
+                    return new ResponseDTO(newsId > 0, newsId > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
+                }
+                else if (obj.is_active.HasValue && obj.news_id > 0)
+                {
+                    obj.modified_datetime = DateTime.Now;
+                    query = AddUpdateNewsReqDTO.news_active_inactive();
+                    var changed = await _dp.Execute(query, obj, Ecom_db);
 
-                    return new ResponseDTO(true, ResponseMessage.Saved_Successfully);
+                    return new ResponseDTO(changed > 0,
+                        changed > 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
                 }
                 else
                 {
-                    var oldNews = await _dp.QuerySingle<AddUpdateNewsReqDTO>(
-                        $"SELECT img_name, gu_id FROM {Tbl.news_mast} WHERE news_id = @news_id",
-                        new { obj.news_id },
-                        Ecom_db
-                    );
-
-                    obj.gu_id = oldNews?.gu_id ?? Guid.NewGuid();
-
-                    if (obj.img_file != null && obj.img_file.Length > 0)
-                    {
-                        string validateError = Validation.FileValidation(obj.img_file);
-                        if (!string.IsNullOrEmpty(validateError))
-                            return new ResponseDTO(false, "Invalid file type");
-
-                        if (oldNews != null && !string.IsNullOrEmpty(oldNews.img_name))
-                        {
-                            string oldFullPath = Path.Combine(Directory.GetCurrentDirectory(), oldNews.img_name);
-                            CommonFunctions.DeleteImage(oldFullPath);
-                        }
-
-                        var extension = Path.GetExtension(obj.img_file.FileName).ToLowerInvariant();
-                        var newFileName = $"{obj.gu_id}{extension}";
-                        var folderPath = CommonFunctions.FolderPath("Img\\News");
-                        string path = await CommonFunctions.InsertImage(obj.img_file, folderPath, newFileName);
-                        if (path == "Image not Uploaded")
-                            return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
-
-                        obj.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
-                    }
-                    else
-                    {
-                        obj.img_name = oldNews?.img_name ?? string.Empty;
-                    }
-
                     obj.modified_by = obj.created_by;
                     obj.modified_datetime = DateTime.Now;
-                    query = AddUpdateNewsReqDTO.news_update();
-                    var affectedRows = await _dp.Execute(query, obj, Ecom_db);
-                    if (affectedRows <= 0) return new ResponseDTO(false, ResponseMessage.Failed);
 
-
-                    if (obj.img_files != null && obj.img_files.Count > 0)
+                    if (!string.IsNullOrWhiteSpace(obj.img_name) && obj.img_name.StartsWith("data:image"))
                     {
-                        List<long> albumImgIds = new List<long>();
+                        // Old image fetch
+                        var oldImg = await _dp.QuerySingle<string>(
+                            $"SELECT img_name FROM {Tbl.news_mast} WHERE news_id = @news_id",
+                            new { obj.news_id }, Ecom_db
+                        );
 
-                        foreach (var img in obj.img_files)
-                        {
-                            if (img.album_img_id != 0)
-                            {
-                                albumImgIds.Add(img.album_img_id);
-                            }
-                            else if (img.img_file != null && img.img_file.Length > 0)
-                            {
-                                img.gu_id = Guid.NewGuid();
-                                var ext = Path.GetExtension(img.img_file.FileName).ToLowerInvariant();
-                                var fileName = $"{img.gu_id}{ext}";
-                                var folderPath = CommonFunctions.FolderPath("Img\\News\\Album");
-                                string path = await CommonFunctions.InsertImage(img.img_file, folderPath, fileName);
-                                if (path != "Image not Uploaded")
-                                {
-                                    img.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
-                                    string insertQuery = AlbumImgResDTO.album_img_insert();
-                                    long newId = await _dp.ExecuteAndGetId(insertQuery,
-                                        new { news_id = obj.news_id, img_name = img.img_name, gu_id = img.gu_id }, Ecom_db);
-                                    albumImgIds.Add(newId);
-                                }
-                            }
-                        }
+                        // New image save
+                        obj.img_name = await CommonFunctions.SaveBase64Image(obj.img_name, Path.Combine("Img", "News"), obj.gu_id);
 
-                        var album_params = new
-                        {
-                            news_id = obj.news_id,
-                            album_img_id = albumImgIds.Any() ? albumImgIds : new List<long> { 0 }
-                        };
-
-                        string selectQuery = AlbumImgResDTO.album_list_select();
-                        var toDelete = (await _dp.SelectQuery<dynamic>(selectQuery, album_params, Ecom_db)).ToList();
-
-                        foreach (var item in toDelete)
-                        {
-                            var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
-                            CommonFunctions.DeleteImage(imagePath);
-                        }
-
-                        if (toDelete.Count > 0)
-                        {
-                            string deleteQuery = AlbumImgResDTO.album_img_delete();
-                            await _dp.Execute(deleteQuery, album_params, Ecom_db);
-                        }
+                        // DB update with img
+                        query = AddUpdateNewsReqDTO.news_update();
                     }
 
-                    return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
+                    // ✅ if/else வெளியே — ஒரே தடவை execute
+                    var changed = await _dp.Execute(query, obj, Ecom_db);
+
+                    // ✅ Old image delete — DB success ஆனப்புறம்
+                    if (changed > 0 && !string.IsNullOrWhiteSpace(obj.img_name))
+                    {
+                        var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "Resources", obj.img_name);
+                        CommonFunctions.DeleteImage(oldFilePath);
+                    }
+
+                    if (obj.album_img != null)
+                    {
+                        var keepIds = obj.album_img
+                            .Where(x => x.album_img_id > 0)
+                            .Select(x => x.album_img_id)
+                            .ToList();
+
+                        if (!keepIds.Any()) keepIds.Add(0);
+
+                        var idList = string.Join(",", keepIds);
+
+                        await _dp.Execute(
+                            $"DELETE FROM {Tbl.album_img} WHERE news_id = @news_id AND album_img_id NOT IN ({idList})",
+                            new { news_id = obj.news_id },
+                            Ecom_db
+                        );
+
+                        var newImages = obj.album_img
+                            .Where(x => x.album_img_id == 0 && !string.IsNullOrWhiteSpace(x.img_name)
+                                                             && x.img_name.StartsWith("data:image"))
+                            .ToList();
+
+                        if (newImages.Any())
+                            await insertImages(newImages, obj.news_id);
+                    }
+
+                    return new ResponseDTO(changed >= 0,
+                        changed >= 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
                 }
             }
             catch (Exception ex)
@@ -3006,6 +2950,124 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<bool> insertImages(List<AlbumImgResDTO> albumImgResDTOs, long news_id)
+        {
+            List<AlbumImgResDTO> pir_list = new List<AlbumImgResDTO>();
+            for (int i = 0; i < albumImgResDTOs.Count; i++)
+            {
+                var albumImg = albumImgResDTOs[i];
+
+                if (string.IsNullOrWhiteSpace(albumImg.img_name))
+                {
+                    Console.WriteLine($"⚠️ Skipping image for News_id {news_id}: Empty or Null Base64 String");
+                    continue;
+                }
+
+                string base64String = albumImg.img_name;
+
+                string mimeType = "image/jpeg";
+                string fileExtension = ".jpg";
+
+                var match = Regex.Match(base64String, @"^data:(image\/[a-zA-Z0-9.+-]+);base64,");
+                if (match.Success)
+                {
+                    mimeType = match.Groups[1].Value;
+                    base64String = base64String.Substring(match.Value.Length); // Remove prefix
+                }
+
+                // Map MIME type to file extension
+                var mimeToExtensionMap = new Dictionary<string, string>
+                                {
+                                    { "image/png", ".png" },
+                                    { "image/jpeg", ".jpg" },
+                                    { "image/jpg", ".jpg" },
+                                    { "image/gif", ".gif" },
+                                    { "image/webp", ".webp" },
+                                    { "image/svg+xml", ".svg" }
+                                };
+
+                if (mimeToExtensionMap.TryGetValue(mimeType, out string ext))
+                {
+                    fileExtension = ext;
+                }
+
+                byte[] imageBytes;
+
+                try
+                {
+                    imageBytes = Convert.FromBase64String(base64String);
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine($"❌ Invalid Base64 format for ProductCode {news_id}: {ex.Message}");
+                    continue; // Skip this entry
+                }
+
+                // Convert Byte Array to Stream (without using 'using' to keep the stream open)
+                var stream = new MemoryStream(imageBytes);
+
+                // Create IFormFile from MemoryStream
+                IFormFile imageFile = new FormFile(stream, 0, imageBytes.Length, "file", $"NewsAlbumImg_{news_id}_{i + 1}{fileExtension}")
+                {
+                    Headers = new HeaderDictionary(),
+                    ContentType = mimeType
+                };
+
+                AlbumImgResDTO albumImgResDTO = new AlbumImgResDTO
+                {
+                    album_img_id = 0,
+                    news_id = news_id,
+                    gu_id = Guid.NewGuid(),
+                    img_file = imageFile // Assign the dynamic IFormFile object
+                };
+
+                pir_list.Add(albumImgResDTO);
+            }
+
+            await AddUpdateAlbumImg(pir_list);
+
+            return true;
+        }
+
+
+        public async Task<ResponseDTO> AddUpdateAlbumImg(List<AlbumImgResDTO> obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                int changed = 0;
+                foreach (var item in obj)
+                {
+                    if (Validation.FileValidation(item.img_file) != null)
+                    {
+                        return new ResponseDTO(false, Validation.FileValidation(item.img_file));
+                    }
+                    if (item.album_img_id == 0)
+                    {
+                        item.gu_id = Guid.NewGuid();
+                        query = AlbumImgResDTO.album_img_insert();
+                        item.album_img_id = await _dp.ExecuteAndGetId(query, item, Ecom_db);
+                    }
+                    var extension = Path.GetExtension(item.img_file.FileName).ToLowerInvariant();
+                    var newFileName = $"{item.gu_id}{extension}";
+                    var folderPath = CommonFunctions.FolderPath("Img\\News\\Album");
+                    string path = await CommonFunctions.InsertImage(item.img_file, folderPath, newFileName);
+                    if (path == "Image not Uploaded") return new ResponseDTO(false, ResponseMessage.File_Not_Uploaded);
+                    item.img_name = path.Replace(Directory.GetCurrentDirectory() + "\\", "");
+                    query = AlbumImgResDTO.album_img_update();
+                    changed = await _dp.Execute(query, item, Ecom_db);
+                }
+                return new ResponseDTO(changed > 0, changed > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(ErrorMessage);
+        }
         public async Task<ResponseDTO> GetNewsList(GetNewsReqDTO obj)
         {
             ErrorMessage = string.Empty;

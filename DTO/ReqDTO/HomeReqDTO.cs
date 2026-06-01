@@ -2356,8 +2356,8 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long album_img_id { get; set; }
         public long news_id { get; set; }
         public Guid? gu_id { get; set; }
-        public IFormFile? img_file { get; set; }
         public string img_name { get; set; }
+        public IFormFile? img_file { get; set; }
 
         #region Query
         internal static string album_img_insert()
@@ -2367,20 +2367,13 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
             VALUES(@news_id, @img_name, @gu_id)";
         }
 
-        internal static string album_list_select()
+        internal static string album_img_update()
         {
-            return $@"SELECT album_img_id, img_name 
-              FROM {Tbl.album_img}
-              WHERE news_id = @news_id
-              AND album_img_id NOT IN @album_img_id";
+            return $@"UPDATE {Tbl.album_img}
+                        SET img_name=@img_name
+                        WHERE album_img_id=@album_img_id;";
         }
 
-        internal static string album_img_delete()
-        {
-            return $@"DELETE FROM {Tbl.album_img} 
-              WHERE news_id = @news_id
-              AND album_img_id NOT IN @album_img_id";
-        }
         #endregion
     }
 
@@ -2391,11 +2384,9 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public string title { get; set; }
         public string description { get; set; }
         public string footer { get; set; }
-        public string img_name { get; set; }
-        public IFormFile? img_file { get; set; }
-        public List<AlbumImgResDTO>? img_files { get; set; }
-
-        public string? reference_url { get; set; }
+        public string? img_name { get; set; }
+        public List<AlbumImgResDTO>? album_img { get; set; }
+        public string reference_url { get; set; }
         public DateTime? release_date { get; set; }
         public long news_batch_id { get; set; }
         public string? batch_name { get; set; }
@@ -2403,7 +2394,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long modified_by { get; set; }
         public DateTime? created_datetime { get; set; }
         public DateTime? modified_datetime { get; set; }
-        public bool is_active { get; set; }
+        public bool? is_active { get; set; }
 
         #region Query
 
@@ -2419,6 +2410,12 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                     SET title = @title, description = @description, img_name = @img_name,footer =@footer, reference_url = @reference_url, release_date = @release_date,
                         news_batch_id = @news_batch_id, modified_by = @modified_by,modified_datetime = @modified_datetime
                     WHERE news_id = @news_id;";
+        }
+        internal static string news_active_inactive()
+        {
+            return $@"UPDATE {Tbl.news_mast}
+              SET is_active = @is_active
+              WHERE news_id = @news_id";
         }
         internal static string news_select(GetNewsReqDTO obj)
         {
@@ -2474,6 +2471,8 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                     ON ai.news_id = n.news_id
                 WHERE {condition.Replace("n.news_id", "ai.news_id")}";
         }
+
+
 
         #endregion
     }

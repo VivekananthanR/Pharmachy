@@ -471,7 +471,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpPost = api/Home/AddUpdateNews
         [HttpPost("AddUpdateNews"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> AddUpdateNews([FromHeader] string Authorization, [FromForm] AddUpdateNewsReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> AddUpdateNews([FromHeader] string Authorization, AddUpdateNewsReqDTO obj)
         {
             TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
             obj.created_by = tokenClaim.id;
