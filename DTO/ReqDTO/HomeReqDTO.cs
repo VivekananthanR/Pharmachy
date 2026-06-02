@@ -1108,7 +1108,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
                     SELECT * FROM (
                         SELECT
-                            a.*,
+                            a.*,d.uom_name,f.dosage_name,
                             (SELECT COUNT(*) FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode) AS subCategoryCount,
                             (SELECT COUNT(*) FROM {Tbl.product_img}          WHERE ProductCode = a.ProductCode) AS imageCount,
                             ROW_NUMBER() OVER (PARTITION BY a.ProductCode ORDER BY a.ProductCode) AS rn
