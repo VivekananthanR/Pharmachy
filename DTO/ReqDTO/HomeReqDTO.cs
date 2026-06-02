@@ -2329,6 +2329,8 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public int pageNumber { get; set; }
         public int pageSize { get; set; }
         public int offset => (pageNumber - 1) * pageSize;
+        public string? sortColumn { get; set; }
+        public string? orderBy { get; set; }
 
     }
     public class NewsResDTO
@@ -2444,6 +2446,17 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
             {
                 condition += " AND n.is_active = @is_active";
             }
+
+            string sortColumn = obj.sortColumn?.ToLower() switch
+            {
+                "news_id" => "n.news_id",
+                "release_date" => "n.release_date",
+                "title" => "n.title",
+                _ => "n.news_id"
+            };
+
+            string orderBy = obj.orderBy?.ToUpper() == "ASC" ? "ASC" : "DESC";
+
             return $@"
                 SELECT COUNT(DISTINCT n.news_id) 
                 FROM {Tbl.news_mast} n
@@ -2470,7 +2483,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                 LEFT JOIN {Tbl.news_batch} nb 
                     ON n.news_batch_id = nb.news_batch_id      
                 WHERE {condition}
-                ORDER BY n.release_date ASC
+                ORDER BY {sortColumn} {orderBy}
                 OFFSET @offset ROWS 
                 FETCH NEXT @pageSize ROWS ONLY;
 
