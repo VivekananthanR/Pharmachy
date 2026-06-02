@@ -2336,6 +2336,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long news_id { get; set; }
         public Guid? gu_id { get; set; }
         public string title { get; set; }
+        public string card_title { get; set; }
         public string description { get; set; }
         public string footer { get; set; }
         public string img_name { get; set; }
@@ -2373,6 +2374,20 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                         SET img_name=@img_name
                         WHERE album_img_id=@album_img_id;";
         }
+        internal static string album_img_select()
+        {
+            return $@"SELECT album_img_id, news_id, img_name
+              FROM {Tbl.album_img}
+              WHERE news_id = @news_id
+              AND album_img_id NOT IN @album_img_ids";
+        }
+
+        internal static string album_img_delete()
+        {
+            return $@"DELETE FROM {Tbl.album_img}
+              WHERE news_id = @news_id
+              AND album_img_id NOT IN @album_img_ids";
+        }
 
         #endregion
     }
@@ -2382,6 +2397,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         public long news_id { get; set; }
         public Guid? gu_id { get; set; }
         public string title { get; set; }
+        public string card_title { get; set; }
         public string description { get; set; }
         public string footer { get; set; }
         public string? img_name { get; set; }
@@ -2401,22 +2417,17 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
         internal static string news_insert()
         {
             return $@"INSERT INTO {Tbl.news_mast}
-                    (gu_id,title, description, img_name, footer,reference_url, release_date, news_batch_id, created_by)
-                    VALUES(@gu_id,@title, @description, @img_name,@footer, @reference_url, @release_date, @news_batch_id, @created_by);";
+                    (gu_id,title,card_title, description, img_name, footer,reference_url, release_date, news_batch_id, created_by)
+                    VALUES(@gu_id,@title,@card_title, @description, @img_name,@footer, @reference_url, @release_date, @news_batch_id, @created_by);";
         }
         internal static string news_update()
         {
             return $@"UPDATE {Tbl.news_mast}
-                    SET title = @title, description = @description, img_name = @img_name,footer =@footer, reference_url = @reference_url, release_date = @release_date,
-                        news_batch_id = @news_batch_id, modified_by = @modified_by,modified_datetime = @modified_datetime
+                    SET title = @title, card_title = @card_title, description = @description, img_name = @img_name,footer =@footer, reference_url = @reference_url, release_date = @release_date,
+                        news_batch_id = @news_batch_id, modified_by = @modified_by,modified_datetime = @modified_datetime, is_active =@is_active
                     WHERE news_id = @news_id;";
         }
-        internal static string news_active_inactive()
-        {
-            return $@"UPDATE {Tbl.news_mast}
-              SET is_active = @is_active
-              WHERE news_id = @news_id";
-        }
+
         internal static string news_select(GetNewsReqDTO obj)
         {
             string condition = "1 = 1";
@@ -2442,6 +2453,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                     n.news_id,
                     n.gu_id,
                     n.title,
+                    n.card_title,
                     n.description,
                     n.footer,
                     n.img_name,
@@ -2458,7 +2470,7 @@ a.sutures_charges_id, a.sutures_charges_fee, a.total_amount, a.balance_amount, a
                 LEFT JOIN {Tbl.news_batch} nb 
                     ON n.news_batch_id = nb.news_batch_id      
                 WHERE {condition}
-                ORDER BY n.news_id DESC
+                ORDER BY n.release_date ASC
                 OFFSET @offset ROWS 
                 FETCH NEXT @pageSize ROWS ONLY;
 

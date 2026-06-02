@@ -299,7 +299,7 @@ namespace chc_pharma_API.Common
             await File.WriteAllBytesAsync(filePath, imageBytes);
 
 
-            return Path.Combine(folderName, fileName);
+            return Path.Combine("Resources", folderName, fileName);
         }
 
         public static string DictionaryToString(Dictionary<string, string> dictionary)

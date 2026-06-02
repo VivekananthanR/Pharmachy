@@ -1458,29 +1458,6 @@ namespace chc_pharma_API.Service.Home_manager
                             }
                         }
 
-                        //if (product_img_ids.Count > 0)
-                        //{
-                        //    var product_img_id = string.Join(",", product_img_ids);
-                        //    var product_params = new
-                        //    {
-                        //        ProductCode = obj.ProductCode,
-                        //        product_img_id = product_img_id
-                        //    };
-
-                        //    var data = (await _dp.SelectQuery<dynamic>(
-                        //        Add_and_Update_Product_MasterReqDTO.product_img_select(),
-                        //        product_params,
-                        //        Ecom_db)).ToList();
-
-                        //    if (data.Count > 0)
-                        //    {
-                        //        foreach (var item in data)
-                        //        {
-                        //            CommonFunctions.DeleteImage(Path.Combine(Directory.GetCurrentDirectory(), item.img_name));
-                        //        }
-                        //        await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
-                        //    }
-                        //}
 
                         var product_params = new
                         {
@@ -2854,14 +2831,12 @@ namespace chc_pharma_API.Service.Home_manager
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request");
 
-
-                if (!string.IsNullOrWhiteSpace(obj.img_name) && obj.img_name.StartsWith("data:image"))
+                if (obj.news_id == 0 && !string.IsNullOrWhiteSpace(obj.img_name)
+                             && obj.img_name.StartsWith("data:image"))
                 {
-                    if (obj.news_id == 0)
-                    {
-                        obj.gu_id = Guid.NewGuid();
-                    }
-                    obj.img_name = await CommonFunctions.SaveBase64Image(obj.img_name, Path.Combine("Img", "News"), obj.gu_id.Value);
+                    obj.gu_id = Guid.NewGuid();
+                    obj.img_name = await CommonFunctions.SaveBase64Image(
+                        obj.img_name, Path.Combine("Img", "News"), obj.gu_id.Value);
                 }
                 if (obj.news_id == 0)
                 {
@@ -2871,76 +2846,90 @@ namespace chc_pharma_API.Service.Home_manager
                     {
                         await insertImages(obj.album_img, newsId);
                     }
-                    return new ResponseDTO(newsId > 0, newsId > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
-                }
-                else if (obj.is_active.HasValue && obj.news_id > 0)
-                {
-                    obj.modified_datetime = DateTime.Now;
-                    query = AddUpdateNewsReqDTO.news_active_inactive();
-                    var changed = await _dp.Execute(query, obj, Ecom_db);
-
-                    return new ResponseDTO(changed > 0,
-                        changed > 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
+                    return new ResponseDTO(newsId > 0,
+                        newsId > 0 ? ResponseMessage.Saved_Successfully : ResponseMessage.Failed);
                 }
                 else
                 {
+                    if (!string.IsNullOrWhiteSpace(obj.img_name) && obj.img_name.StartsWith("data:image"))
+                    {
+
+                        var existingNews = (await _dp.SelectQuery<AddUpdateNewsReqDTO>(
+                            $"SELECT img_name,gu_id FROM {Tbl.news_mast} WHERE news_id = @news_id",
+                            new { obj.news_id }, Ecom_db)).FirstOrDefault();
+
+                        if (existingNews != null && !string.IsNullOrWhiteSpace(existingNews.img_name))
+                        {
+                            var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), existingNews.img_name);
+                            CommonFunctions.DeleteImage(oldFilePath);
+                        }
+                        if (obj.gu_id == null || obj.gu_id == Guid.Empty)
+                        {
+                            obj.gu_id = existingNews?.gu_id ?? Guid.NewGuid();
+                        }
+
+                        obj.img_name = await CommonFunctions.SaveBase64Image(
+                            obj.img_name, Path.Combine("Img", "News"), obj.gu_id);
+                    }
+
                     obj.modified_by = obj.created_by;
                     obj.modified_datetime = DateTime.Now;
 
-                    if (!string.IsNullOrWhiteSpace(obj.img_name) && obj.img_name.StartsWith("data:image"))
-                    {
-                        // Old image fetch
-                        var oldImg = await _dp.QuerySingle<string>(
-                            $"SELECT img_name FROM {Tbl.news_mast} WHERE news_id = @news_id",
-                            new { obj.news_id }, Ecom_db
-                        );
-
-                        // New image save
-                        obj.img_name = await CommonFunctions.SaveBase64Image(obj.img_name, Path.Combine("Img", "News"), obj.gu_id);
-
-                        // DB update with img
-                        query = AddUpdateNewsReqDTO.news_update();
-                    }
-
-                    // ✅ if/else வெளியே — ஒரே தடவை execute
+                    query = AddUpdateNewsReqDTO.news_update();
                     var changed = await _dp.Execute(query, obj, Ecom_db);
 
-                    // ✅ Old image delete — DB success ஆனப்புறம்
-                    if (changed > 0 && !string.IsNullOrWhiteSpace(obj.img_name))
+                    if (obj.album_img != null && obj.album_img.Count > 0)
                     {
-                        var oldFilePath = Path.Combine(Directory.GetCurrentDirectory(), "Resources", obj.img_name);
-                        CommonFunctions.DeleteImage(oldFilePath);
-                    }
+                        List<long> album_img_ids = new List<long>();
 
-                    if (obj.album_img != null)
-                    {
-                        var keepIds = obj.album_img
-                            .Where(x => x.album_img_id > 0)
-                            .Select(x => x.album_img_id)
-                            .ToList();
+                        foreach (var img in obj.album_img)
+                        {
+                            if (img.album_img_id != 0)
+                            {
+                                if (!string.IsNullOrWhiteSpace(img.img_name)
+                                    && img.img_name.StartsWith("data:image"))
+                                {
+                                    await _dp.Execute(
+                                        AlbumImgResDTO.album_img_update(),
+                                        new { album_img_id = img.album_img_id, img_name = img.img_name },
+                                        Ecom_db);
+                                }
+                                album_img_ids.Add(img.album_img_id);
+                            }
+                        }
 
-                        if (!keepIds.Any()) keepIds.Add(0);
+                        var album_params = new
+                        {
+                            news_id = obj.news_id,
+                            album_img_ids = album_img_ids.Any() ? album_img_ids : new List<long> { 0 }
+                        };
 
-                        var idList = string.Join(",", keepIds);
+                        var removedImages = (await _dp.SelectQuery<dynamic>(
+                            AlbumImgResDTO.album_img_select(), album_params, Ecom_db)).ToList();
 
-                        await _dp.Execute(
-                            $"DELETE FROM {Tbl.album_img} WHERE news_id = @news_id AND album_img_id NOT IN ({idList})",
-                            new { news_id = obj.news_id },
-                            Ecom_db
-                        );
+                        if (removedImages.Count > 0)
+                        {
+                            foreach (var item in removedImages)
+                            {
+                                var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
+                                CommonFunctions.DeleteImage(imagePath);
+                            }
 
-                        var newImages = obj.album_img
-                            .Where(x => x.album_img_id == 0 && !string.IsNullOrWhiteSpace(x.img_name)
-                                                             && x.img_name.StartsWith("data:image"))
-                            .ToList();
+                            await _dp.Execute(
+                                AlbumImgResDTO.album_img_delete(), album_params, Ecom_db);
+                        }
 
-                        if (newImages.Any())
+                        var newImages = obj.album_img.Where(x => x.album_img_id == 0).ToList();
+                        if (newImages.Count > 0)
+                        {
                             await insertImages(newImages, obj.news_id);
+                        }
                     }
 
                     return new ResponseDTO(changed >= 0,
                         changed >= 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
                 }
+
             }
             catch (Exception ex)
             {
