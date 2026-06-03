@@ -27,7 +27,7 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.AddandUpdateCategory(obj);
         }
         #endregion
-                
+
 
         #region HttpPost=api/Home/UploadImgCategory
         [HttpPost("UploadImgCategory")]
@@ -125,7 +125,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-         #region HttpPost=api/Home/Get_Sub_Category_Master
+        #region HttpPost=api/Home/Get_Sub_Category_Master
         [HttpPost("Get_Sub_Category_Master")]
         public async Task<ActionResult<ResponseDTO>> Get_Sub_Category_Master(Get_Sub_Category_MasterReqDTO obj)
         {
@@ -141,7 +141,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-        
+
         #region HttpPost=api/Home/GetProductList
         [HttpPost("GetProductList")]
         public async Task<ActionResult<ResponseDTO>> GetProductList([FromBody] GetProductListReqDTO obj)
@@ -163,7 +163,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         #region HttpPost=api/Home/Get_Recent_View_Product
         [Authorize]
         [HttpPost("Get_Recent_View_Product")]
-        public async Task<ActionResult<ResponseDTO>> Get_Recent_View_Product ([FromBody] RecentlyViewedReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> Get_Recent_View_Product([FromBody] RecentlyViewedReqDTO obj)
         {
             return await _homeService.Get_Recent_View_Product(obj);
         }
@@ -175,7 +175,7 @@ namespace chc_pharma_API.Controllers.Home_manager
         [HttpGet("GetBuyItAgainProducts")]
         public async Task<ActionResult<ResponseDTO>> GetBuyItAgainProducts()
         {
-            
+
             return await _homeService.GetBuyItAgainProducts();
         }
 
@@ -189,9 +189,9 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.GlobalSearch(searchdata);
         }
         #endregion
-        
 
-        
+
+
         #region HttpPost=api/Home/SearchProductList
         [HttpPost("SearchProductList")]
         public async Task<ActionResult<ResponseDTO>> SearchProductList(SearchProductListReqDTO obj)
@@ -210,7 +210,7 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpPost=api/Home/FilterProductList 
         [HttpPost("FilterProductList")]
-        public async Task<ActionResult<ResponseDTO>> FilterProductList( ProductFilterReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> FilterProductList(ProductFilterReqDTO obj)
         {
             return await _homeService.FilterProductList(obj);
         }
@@ -252,10 +252,10 @@ namespace chc_pharma_API.Controllers.Home_manager
             return await _homeService.RemoveSettings(obj);
         }
         #endregion
-        
+
         #region HttpPost=api/Home/Add_and_Update_Product_Master
         [HttpPost("Add_and_Update_Product_Master"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Master([FromHeader] string Authorization,Add_and_Update_Product_MasterReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> Add_and_Update_Product_Master([FromHeader] string Authorization, Add_and_Update_Product_MasterReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             obj.created_by = claimResult.id;
@@ -441,8 +441,8 @@ namespace chc_pharma_API.Controllers.Home_manager
 
         #region HttpGet=api/Home/Get_Types_Of_Partnership
 
-        [HttpGet("Get_Types_Of_Partnership"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> Get_Types_Of_Partnership([FromHeader]string Authorization)
+        [HttpGet("Get_Types_Of_Partnership"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Get_Types_Of_Partnership([FromHeader] string Authorization)
         {
             TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
 
@@ -450,14 +450,14 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
         #endregion
 
-            #region HttpPost = api/Home/Add_Partner_With_Chc
-            [HttpPost("Add_Partner_With_Chc"),Authorize]
-            public async Task<ActionResult<ResponseDTO>> Add_Partner_With_Chc([FromHeader] string Authorization, AddPartnerDetailsReqDTO obj)
-            {
-                TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
-                obj.created_by = tokenClaim.id;
-                return await _homeService.Add_Partner_With_Chc(obj);
-            }
+        #region HttpPost = api/Home/Add_Partner_With_Chc
+        [HttpPost("Add_Partner_With_Chc"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Add_Partner_With_Chc([FromHeader] string Authorization, AddPartnerDetailsReqDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.created_by = tokenClaim.id;
+            return await _homeService.Add_Partner_With_Chc(obj);
+        }
         #endregion
 
         #region HttpPost=api/Home/Send_Careers_Application
@@ -468,5 +468,32 @@ namespace chc_pharma_API.Controllers.Home_manager
         }
 
         #endregion
+
+        #region HttpPost = api/Home/AddUpdateNews
+        [HttpPost("AddUpdateNews"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> AddUpdateNews([FromHeader] string Authorization, AddUpdateNewsReqDTO obj)
+        {
+            TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
+            obj.created_by = tokenClaim.id;
+            return await _homeService.AddUpdateNews(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/GetNewsList
+        [HttpPost("GetNewsList")]
+        public async Task<ActionResult<ResponseDTO>> GetNewsList(GetNewsReqDTO obj)
+        {
+            return await _homeService.GetNewsList(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/GetNewsBatchList
+        [HttpGet("GetNewsBatchList")]
+        public async Task<ActionResult<ResponseDTO>> GetNewsBatchList()
+        {
+            return await _homeService.GetNewsBatchList();
+        }
+        #endregion
+
     }
 }

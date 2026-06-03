@@ -4,7 +4,7 @@
     {
         public static readonly string payment_details = "tbl_payment_details";
 
-        public static readonly string patients= "tbl_patients";
+        public static readonly string patients = "tbl_patients";
         public static readonly string otp_verification = "tbl_otp_verification";
         public static readonly string address_type = "tbl_address_type";
         public static readonly string address = "tbl_address";
@@ -12,15 +12,15 @@
         public static readonly string state = "tbl_state";
 
         public static readonly string doctors = "tbl_doctors";
-        public static readonly string doctor_languages = "tbl_doctor_languages";    
+        public static readonly string doctor_languages = "tbl_doctor_languages";
         public static readonly string languages_mast = "tbl_languages_mast";
         public static readonly string doctor_specialty_trans = "tbl_doctor_specialty_trans";
         public static readonly string doctors_specialty_type = "tbl_doctors_specialty_type";
         public static readonly string doctor_available = "tbl_doctor_available";
         public static readonly string doctor_day_time = "tbl_doctor_day_time";
         public static readonly string doctors_available_tranc = "tbl_doctors_available_tranc";
-        public static readonly string days = "tbl_days";    
-            
+        public static readonly string days = "tbl_days";
+
         //Physiotherapy
         public static readonly string physiotherapy_specialty_type_mast = "tbl_physiotherapy_specialty_type_mast";
         public static readonly string physiotherapy_specialty_type_trans = "tbl_physiotherapy_specialty_type_trans";
@@ -30,9 +30,9 @@
         public static readonly string physiotheraphy_booking = "tbl_physiotheraphy_booking";
         public static readonly string physiotherapy_day_time = "tbl_physiotherapy_day_time";
         public static readonly string clinic_physiotherapy = "tbl_clinic_physiotherapy";
-            
+
         public static readonly string consultation_timings = "tbl_consultation_timings";
-        public static readonly string consult_type = "tbl_consult_type";    
+        public static readonly string consult_type = "tbl_consult_type";
 
         public static readonly string patient_prescription = "tbl_patient_prescription";
         public static readonly string prescription_img = "tbl_prescription_img";
@@ -70,15 +70,15 @@
         public static readonly string lab_package_mast = "tbl_lab_package_mast";
         public static readonly string lab_package_mrp_history = "tbl_lab_package_mrp_history";
         public static readonly string lab_package_img = "tbl_lab_package_img";
-        public static readonly string lab_package_test_trans = "tbl_lab_package_test_trans";    
-        public static readonly string lab_test_booking = "tbl_lab_test_booking";    
-        public static readonly string lab_test_booking_package = "tbl_lab_test_booking_package";    
-        public static readonly string lab_test_booking_individual_test = "tbl_lab_test_booking_individual_test";    
-            
+        public static readonly string lab_package_test_trans = "tbl_lab_package_test_trans";
+        public static readonly string lab_test_booking = "tbl_lab_test_booking";
+        public static readonly string lab_test_booking_package = "tbl_lab_test_booking_package";
+        public static readonly string lab_test_booking_individual_test = "tbl_lab_test_booking_individual_test";
 
-        public static readonly string lab_test_mast = "tbl_lab_test_mast";  
+
+        public static readonly string lab_test_mast = "tbl_lab_test_mast";
         public static readonly string lab_test_mrp_history = "tbl_lab_test_mrp_history";
-        public static readonly string lab_test_mast_img = "tbl_lab_test_mast_img";  
+        public static readonly string lab_test_mast_img = "tbl_lab_test_mast_img";
 
         public static readonly string settings_legal = "tbl_settings_legal";
         public static readonly string discount_mast = "tbl_discount_mast";
@@ -124,11 +124,14 @@
         public static readonly string EMR_bill_prescriptions = "tbl_bill_prescriptions";
         public static readonly string EMR_medical_bill = "tbl_medical_bill";
         public static readonly string EMR_clinic_master = "tbl_clinic_master";
-            
+
 
         public static readonly string partner_with = "tbl_partner_with";
         public static readonly string types_of_partnership_trans = "tbl_types_of_partnership_trans";
         public static readonly string types_of_partnership = "tbl_types_of_partnership";
+        public static readonly string news_mast = "tbl_news_mast";
+        public static readonly string news_batch = "tbl_news_batch";
+        public static readonly string album_img = "tbl_album_img";
     }
 
     public class AppName
