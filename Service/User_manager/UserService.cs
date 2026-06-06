@@ -215,6 +215,7 @@ namespace chc_pharma_API.Service.User_manager
 
                     //For the Playstore console Demo Login purpuse we use common number
                     if (obj.phone_no == "8056661324") obj.otp = 123456;
+
                     #region send Otp to sms and email
                     if (obj.phone_no != "8056661324")
                     {

@@ -2878,7 +2878,7 @@ namespace chc_pharma_API.Service.Home_manager
                     query = AddUpdateNewsReqDTO.news_update();
                     var changed = await _dp.Execute(query, obj, Ecom_db);
 
-                    if (obj.album_img != null && obj.album_img.Count > 0)
+                    if (obj.album_img != null)
                     {
                         List<long> album_img_ids = new List<long>();
 
