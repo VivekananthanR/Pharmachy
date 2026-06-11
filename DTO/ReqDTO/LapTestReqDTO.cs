@@ -245,7 +245,7 @@ namespace chc_pharma_API.DTO.ReqDTO
               VALUES 
               (@lab_package_name, @description, @mrp, @discount_mrp,
                @duration_type, @start_date, @end_date, @created_by, GETDATE(),
-                (select isnull(max(priority),0) + 1 from {Tbl.lab_package_mast} where is_active = 1 ));";
+                (select is null(max(priority),0) + 1 from {Tbl.lab_package_mast} where is_active = 1 ));";
         }
 
         internal static string lab_package_Update()
@@ -581,6 +581,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? area_name { get; set; }
         public string? city { get; set; }
         public string? postal_code { get; set; }
+        public string? order_from { get; set; }
 
 
 
@@ -600,7 +601,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                            total_amount,
                            clinic_id,
                            address_id,
-                           created_datetime
+                           created_datetime,
+                           order_from
                        )
                        VALUES
                        (
@@ -613,7 +615,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                            @total_amount,
                            @clinic_id,
                            @address_id,
-                           GETDATE()             
+                           GETDATE() ,
+                           @order_from
                        )";
         }
 
@@ -670,6 +673,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.completed_datetime,
                         a.cancel_datetime,
                         a.booking_status,
+                        a.order_from,
                         a.payment_status AS booking_payment_status,
                         a.total_amount,
                         a.clinic_id,

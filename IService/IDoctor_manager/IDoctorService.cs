@@ -7,13 +7,17 @@ namespace chc_pharma_API.IService.IDoctor_manager
     {
         Task<ResponseDTO> AddSpecialityType(AddSpecialityTypeReqDTO obj);
         //Task<ResponseDTO> UploadImgSpecialityType(UploadImgReqDTO obj);
-        Task<ResponseDTO> GetSpecialityType(string specialty_type); 
+        Task<ResponseDTO> GetSpecialityType(string specialty_type);
         Task<ResponseDTO> GetSpecialityType_SP(GetSpecialityType_SPReqDTO obj);
         //priority update 
         Task<ResponseDTO> UpdateDoctorSpecialtyTypePriority(UpdateDoctorSpecialtyTypePriorityReqDTO obj);
         Task<ResponseDTO> RemoveSpecialityType(long speciality_type_id);
 
-        Task<ResponseDTO> GetLanguagesMaster();
+        Task<ResponseDTO> AddUpdateLanguages(AddUpdateLanguagesReqDTO obj);
+        Task<ResponseDTO> GetLanguagesMaster(int languages_id);
+        Task<List<AddUpdateLanguagesReqDTO>> LanguagesGetList(int languages_id);
+        Task<ResponseDTO> UpdatePriorityLanguages(AddUpdateLanguagesReqDTO obj);
+
         Task<ResponseDTO> AddUpdateDoctor(DoctorReqDTO obj);
         Task<ResponseDTO> SaveDoctorLanguages(long doctors_id, List<int> languages);
 
