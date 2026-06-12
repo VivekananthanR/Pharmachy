@@ -668,6 +668,10 @@ namespace chc_pharma_API.Service.Consultation_manager
             try
             {
                 if (obj == null) return new ResponseDTO(false, "Invalid request.");
+                if (string.IsNullOrEmpty(obj.order_from))
+                {
+                    obj.order_from = "web";
+                }
                 DeviceNotificationRequest notify = new DeviceNotificationRequest();
                 int changed = 0;
 

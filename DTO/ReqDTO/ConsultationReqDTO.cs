@@ -373,6 +373,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? completed_datetime { get; set; }
         public DateTime? cancel_datetime { get; set; }
         public string booking_status { get; set; }
+        public string? order_from { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
         public bool is_active { get; set; }
@@ -400,9 +401,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.consultation_bookings}
             (doctors_id, patient_id, consult_type_id, consultation_timings_id,
-            booking_datetime, booking_status, payment_status, amount, clinic_id)
+            booking_datetime, booking_status, payment_status, amount, clinic_id,order_from)
             VALUES(@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
-            @booking_datetime, @booking_status, @booking_payment_status, @amount, @clinic_id);";
+            @booking_datetime, @booking_status, @booking_payment_status, @amount, @clinic_id,@order_from);";
         }
 
         internal static string consultation_bookings_update()
@@ -433,6 +434,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 a.completed_datetime,
                 a.cancel_datetime,
                 a.booking_status,
+                a.order_from,
 
                 a.payment_status AS booking_payment_status,
                 b.payment_method,
@@ -475,11 +477,11 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"INSERT INTO {Tbl.physiotheraphy_booking}
         (doctors_id, patient_id, consult_type_id, consultation_timings_id,
         booking_datetime, booking_status, payment_status, amount, clinic_id,
-        address_id)
+        address_id,order_from)
         VALUES
         (@doctors_id, @patient_id, @consult_type_id, @consultation_timings_id,
         @booking_datetime, @booking_status, @booking_payment_status, @amount, @clinic_id,
-        @address_id);";
+        @address_id,@order_from);";
         }
 
         internal static string physiotheraphy_bookings_update()
@@ -511,6 +513,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                 a.completed_datetime,
                 a.cancel_datetime,
                 a.booking_status,
+                a.order_from,
 
                 a.payment_status AS booking_payment_status,
                 b.payment_method,

@@ -1,8 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using DocumentFormat.OpenXml.Drawing;
-using FirebaseAdmin.Messaging;
-using System.Numerics;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -11,7 +7,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
-    public class AddUpdate_Physiotheraphy_specialty_typeReqDTO 
+    public class AddUpdate_Physiotheraphy_specialty_typeReqDTO
     {
         public long? physiotherapy_specialty_type_id { get; set; }
 
@@ -45,7 +41,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
 
-           return $@" INSERT INTO { Tbl.physiotherapy_specialty_type_mast}
+            return $@" INSERT INTO {Tbl.physiotherapy_specialty_type_mast}
             (
                 gu_id,
                 specialty_type,
@@ -61,7 +57,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         @is_active,
                         GETDATE(),
                         @created_by,
-                        ISNULL((SELECT MAX(priority) + 1 FROM { Tbl.physiotherapy_specialty_type_mast}), 1)
+                        ISNULL((SELECT MAX(priority) + 1 FROM {Tbl.physiotherapy_specialty_type_mast}), 1)
                     );
 
             SELECT CAST(SCOPE_IDENTITY() AS BIGINT); ";
@@ -141,7 +137,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         WHERE physiotherapy_specialty_type_id = @physiotherapy_specialty_type_id";
         }
 
-        public static string tbl_physiotherapy_specialty_with_fee_select()  
+        public static string tbl_physiotherapy_specialty_with_fee_select()
         {
             return $@"
         SELECT 
@@ -183,7 +179,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             AND (@specialty_type IS NULL OR @specialty_type = '' 
                                  OR dst.specialty_type LIKE '%' + @specialty_type + '%')";
 
-                                        string query = $@"
+            string query = $@"
                             SELECT COUNT(1) AS totalRecord 
                             FROM {Tbl.physiotherapy_specialty_type_mast} dst
                             WHERE {condition};
@@ -197,9 +193,9 @@ namespace chc_pharma_API.DTO.ReqDTO
                             WHERE {condition}
                             ORDER BY dst.priority, dst.physiotherapy_specialty_type_id";
 
-                    return query += (obj.pageSize == 0)
-                        ? ";"
-                        : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
+            return query += (obj.pageSize == 0)
+                ? ";"
+                : " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
         }
 
         #endregion
@@ -247,14 +243,14 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class GetAvailableDoctorPhysiotheraphyReqDTO
     {
         public long doctors_id { get; set; }
-        public long physiotherapy_specialty_type_id { get; set; }   
+        public long physiotherapy_specialty_type_id { get; set; }
         public string doctor_name { get; set; }
         public string specialty_type { get; set; }
         public bool? is_available_at_clinic { get; set; }
         public string phone_no { get; set; }
         public long main_city_id { get; set; }
         public string main_city { get; set; }
-        public bool? is_available_on_call { get; set; } 
+        public bool? is_available_on_call { get; set; }
         public bool? is_active { get; set; }
 
 
@@ -281,9 +277,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
-    public class GetAvailableDoctorPhysiotheraphyResDTO 
+    public class GetAvailableDoctorPhysiotheraphyResDTO
     {
-        public long doctors_id { get; set; }    
+        public long doctors_id { get; set; }
         public string doctor_name { get; set; }
         public bool is_available_at_clinic { get; set; }
         public bool is_available_on_call { get; set; }
@@ -301,7 +297,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string img_name { get; set; }
         public long patient_id { get; set; }
         public int physiotheraphy_consult_type_id { get; set; }
-        public long physiotherapy_day_time_id { get; set; } 
+        public long physiotherapy_day_time_id { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
@@ -457,7 +453,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public TimeSpan? consultation_timing { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? completed_datetime { get; set; }
-        public DateTime? cancel_datetime { get; set;  }
+        public DateTime? cancel_datetime { get; set; }
         public string booking_status { get; set; }
         public double amount { get; set; }
         public DateTime? created_datetime { get; set; }
@@ -465,7 +461,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? clinic_id { get; set; }
         public long? address_id { get; set; }
         public long? cancelled_by { get; set; }
-        public string? reason{get; set; }
+        public string? reason { get; set; }
 
         public string? booking_payment_status { get; set; }
         public string? payment_method { get; set; }
@@ -478,6 +474,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? area_name { get; set; }
         public string? city { get; set; }
         public string? postal_code { get; set; }
+        public string? order_from { get; set; }
 
 
 
@@ -485,8 +482,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string physio_booking_insert()
         {
             return $@" insert into {Tbl.physiotheraphy_booking}
-                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id)
-                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id)";
+                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id,order_from)
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from)";
         }
 
         internal static string physio_booking_update()
@@ -521,7 +518,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string postal_code { get; set; }
 
         #region Query
-        internal static string physio_booking_trigger_message() 
+        internal static string physio_booking_trigger_message()
         {
             return $@" SELECT a.patient_id,
                     b.patient_name,
@@ -557,11 +554,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
-    public class GetPhysiotheraphyCurrentAvailableListReqDTO    
+    public class GetPhysiotheraphyCurrentAvailableListReqDTO
     {
         public int consult_type_id { get; set; }
         public long doctors_id { get; set; }
-        public int? day_id { get; set; }    
+        public int? day_id { get; set; }
         public long? available_id { get; set; }
         public long? clinic_id { get; set; }
 
@@ -594,10 +591,10 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
     }
-        
+
     public class UpdatePhysiotheraphyAvailableTimeReqDTO
     {
-        public long? physiotheraphy_day_time_id {  get; set; }
+        public long? physiotheraphy_day_time_id { get; set; }
         public long? doctors_id { get; set; }
         public long? clinic_id { get; set; }
         public int? day_id { get; set; }
@@ -628,7 +625,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     (doctors_id, consultation_timings_id,  clinic_id)
                     VALUES(@available_id, @consultation_timings_id, @clinic_id)";
         }
-            
+
         internal static string doctor_available_insert()
         {
             return $@"INSERT INTO {Tbl.doctor_available}
@@ -670,7 +667,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long physiotheraphy_bookings_id { get; set; }
         public long? patient_id { get; set; }
         public string patient_name { get; set; }
-        public string phone_no   { get; set; }
+        public string phone_no { get; set; }
         public long consult_type_id { get; set; }
         public long? clinic_id { get; set; }
         public long? address_id { get; set; }
@@ -683,16 +680,16 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string postal_code { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
-        public string cancelled_by { get; set; }   
-        public long cancelled_by_id { get; set; }       
-        public string reason { get; set; } 
-        public string servicer_name { get; set; }  
+        public string cancelled_by { get; set; }
+        public long cancelled_by_id { get; set; }
+        public string reason { get; set; }
+        public string servicer_name { get; set; }
         public DateTime? from_date { get; set; }
         public DateTime? to_date { get; set; }
-        public DateTime? booking_datetime { get; set; } 
-        public DateTime? assigned_datetime { get; set; } 
-        public DateTime? completed_datetime { get; set; } 
-        public DateTime? cancel_datetime { get; set; } 
+        public DateTime? booking_datetime { get; set; }
+        public DateTime? assigned_datetime { get; set; }
+        public DateTime? completed_datetime { get; set; }
+        public DateTime? cancel_datetime { get; set; }
         public string booking_status { get; set; }//all,assigned,booking,cancelled,completed
         public string payment_status { get; set; }//pending,completed,cancelled
         public double amount { get; set; }
@@ -726,7 +723,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         where {conditon};
 
 
-                    select a.physiotheraphy_bookings_id,a.patient_id,a.consult_type_id,a.booking_status,a.booking_datetime,
+                    select a.physiotheraphy_bookings_id,a.patient_id,a.consult_type_id,a.booking_status,a.booking_datetime,a.order_from,
                             a.payment_status,a.clinic_id,a.amount,c.patient_name,c.phone_no,d.area_name,c.patient_name,c.phone_no
 
                              from {Tbl.physiotheraphy_booking} as a
@@ -743,7 +740,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string GetbookingDetailsMasterSelect()
         {
-            return $@"select a.physiotheraphy_bookings_id,a.booking_datetime,a.assigned_datetime,a.completed_datetime,a.patient_id,c.patient_name,c.phone_no,
+            return $@"select a.physiotheraphy_bookings_id,a.order_from,a.booking_datetime,a.assigned_datetime,a.completed_datetime,a.patient_id,c.patient_name,c.phone_no,
                              a.cancel_datetime,a.physiotherapy_specialty_type_id,e.specialty_type,a.address_id,a.consult_type_id,a.clinic_id,
                              a.amount,a.servicer_name,a.booking_status,a.payment_status,a.reason,
                              COALESCE(f.address_name, d.clinic_name) AS address_name,

@@ -1,6 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using DocumentFormat.OpenXml.Bibliography;
-using DocumentFormat.OpenXml.Presentation;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -26,6 +24,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string city { get; set; }
         public long state_id { get; set; }
         public string state_name { get; set; }
+        public string clinic_times { get; set; }
         public int country_id { get; set; }
         public string postal_code { get; set; }
         public long? main_city_id { get; set; }
@@ -73,7 +72,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 					b.city as main_city,
                     clinic_type,
                     a.is_active,
-                    a.clinic_img
+                    a.clinic_img,
+                    a.clinic_times
                     FROM {Tbl.clinic_master} as a
 					left join {Tbl.city} as b
 					on a.main_city_id = b.city_id
@@ -98,9 +98,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.clinic_master}
                     (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id, cin, dl_no, fssai_no,opening_date,
-                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, clinic_type, google_review_link,clinic_img)
+                    house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, clinic_type, google_review_link,clinic_img,clinic_times)
                     VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id, @cin, @dl_no, @fssai_no, @opening_date,
-                    @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link,@clinic_type, @google_review_link, @clinic_img);";
+                    @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link,@clinic_type, @google_review_link, @clinic_img, @clinic_times);";
         }
 
         internal static string clinic_master_update()
@@ -109,7 +109,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude, opening_date = @opening_date,
                     location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id, cin = @cin, dl_no = @dl_no, fssai_no = @fssai_no,
                     house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
-                    country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link, clinic_type = @clinic_type,clinic_img = @clinic_img
+                    country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link, clinic_type = @clinic_type,clinic_img = @clinic_img,clinic_times = @clinic_times
                     WHERE clinic_id = @clinic_id";
         }
 
@@ -319,7 +319,7 @@ created_by,
         }
 
         internal static string master_category_MainTab_Insert()
-        {   
+        {
             return $@"INSERT INTO {Tbl.master_category} 
                 (label_name, router_link, created_by, created_datetime,
                  is_active, priority, permissions_category, main_category_id)
@@ -368,7 +368,7 @@ created_by,
 
         internal static string temp_priority_reset()
         {
-           return $@"
+            return $@"
             UPDATE {Tbl.master_category}
             SET priority = priority + 30
             WHERE is_active = 1;";
@@ -622,7 +622,7 @@ WHERE a.is_active = 1
 
         #region Query
 
-        internal static string  delivery_details_update()
+        internal static string delivery_details_update()
         {
             return $@"UPDATE {Tbl.delivery_details}
                     SET start_location = (@location_latitude+', '+@location_longitude),location_latitude = @location_latitude,
@@ -1466,7 +1466,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         public string wanted_qty { get; set; }
         public string product_type { get; set; }
         public string physical_stock { get; set; }
-        public string re_order_qty { get; set; }        
+        public string re_order_qty { get; set; }
         public string approval_status { get; set; }
         public string availability { get; set; }
         public long? supplier_id { get; set; }
@@ -1949,7 +1949,8 @@ patient_ph=@patient_ph,delivery_address_id=@delivery_address_id,patient_availabi
 clinic_id=@clinic_id,communication_staff_id=@communication_staff_id,ws_bill_no=@ws_bill_no,request_pharmacy_by=@request_pharmacy_by,request_pharmacy_remarks=@remarks,
 request_pharmacy_datetime=@request_pharmacy_datetime where tele_order_id=@tele_order_id ";
     }
-    public static string Update_Tele_Order_AssignDelivery_Person_Query() {
+    public static string Update_Tele_Order_AssignDelivery_Person_Query()
+    {
         return $@"update {Tbl.tbl_tele_order_master} set patient_id=@patient_id,tele_order_status=@tele_order_status,
 patient_ph=@patient_ph,delivery_address_id=@delivery_address_id,patient_availability_datetime=@patient_availability_datetime,
 clinic_id=@clinic_id,communication_staff_id=@communication_staff_id,delivered_by_id=@delivered_by_id,ws_bill_no=@ws_bill_no,assigned_by=@assigned_by,

@@ -258,6 +258,10 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+                if (string.IsNullOrEmpty(obj.order_from))
+                {
+                    obj.order_from = "web";
+                }
                 int changed = 0;
 
                 if (obj.clinic_id == null || obj.clinic_id == 0)

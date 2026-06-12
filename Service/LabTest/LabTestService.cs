@@ -58,7 +58,7 @@ namespace chc_pharma_API.Service.LabTest
                     return new ResponseDTO(false, ErrorMessage);
                 }
 
-                obj.lab_test_name = obj.lab_test_name.Trim(); 
+                obj.lab_test_name = obj.lab_test_name.Trim();
 
                 if (obj.mrp <= 0)
                 {
@@ -450,41 +450,41 @@ namespace chc_pharma_API.Service.LabTest
             string query = string.Empty;
             try
             {
-                if(obj == null || obj.priority_items == null || !obj.priority_items.Any())
+                if (obj == null || obj.priority_items == null || !obj.priority_items.Any())
                     return new ResponseDTO(false, ResponseMessage.Required_Field);
 
                 var duplicate_priority = new List<long>();
-                foreach(var item in obj.priority_items)
+                foreach (var item in obj.priority_items)
                 {
-                    if(duplicate_priority.Contains(item.priority))
+                    if (duplicate_priority.Contains(item.priority))
                         return new ResponseDTO(false, $"Duplicate priority Not Allowed");
                     duplicate_priority.Add(item.priority);
                 }
 
                 var duplicate_lab_package_mast_id = new List<long>();
-                foreach(var item in obj.priority_items)
+                foreach (var item in obj.priority_items)
                 {
-                    if(duplicate_lab_package_mast_id.Contains(item.lab_package_mast_id))
+                    if (duplicate_lab_package_mast_id.Contains(item.lab_package_mast_id))
                         return new ResponseDTO(false, $"Duplicate lab_package_mast_id Not Allowed");
-                      duplicate_lab_package_mast_id.Add(item.lab_package_mast_id);
+                    duplicate_lab_package_mast_id.Add(item.lab_package_mast_id);
                 }
 
                 query = Update_Priority_LabPackage_Mast_ReqDTO.lab_package_priority_reset();
 
-                await _dp.Execute(query,null, Ecom_db);
+                await _dp.Execute(query, null, Ecom_db);
 
                 query = Update_Priority_LabPackage_Mast_ReqDTO.lab_package_priority_update();
 
                 foreach (var item in obj.priority_items)
                 {
-                  await _dp.Execute(query, new
-                  {
+                    await _dp.Execute(query, new
+                    {
                         lab_package_mast_id = item.lab_package_mast_id,
                         priority = item.priority,
                         created_by = obj.created_by
-                  } , Ecom_db);
+                    }, Ecom_db);
                 }
-                return new ResponseDTO(true, ResponseMessage.Updated_Successfully); 
+                return new ResponseDTO(true, ResponseMessage.Updated_Successfully);
             }
             catch (Exception ex)
             {
@@ -550,6 +550,11 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj == null)
                     return new ResponseDTO(false, "Invalid request.");
 
+                if (string.IsNullOrWhiteSpace(obj.order_from))
+                {
+                    obj.order_from = "web";
+                }
+
                 int changed = 0;
 
                 if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
@@ -608,13 +613,13 @@ namespace chc_pharma_API.Service.LabTest
                         if (pkgData == null)
                             return new ResponseDTO(false, $"Invalid package selected.");
 
-                        if(pkgData.discount_mrp != pkg.lab_package_amount) return new ResponseDTO(false, "Package price mismatch. Please refresh.");
+                        if (pkgData.discount_mrp != pkg.lab_package_amount) return new ResponseDTO(false, "Package price mismatch. Please refresh.");
 
                         pkg.lab_package_amount = pkgData.discount_mrp;
                         calculatedTotal += (double)pkgData.discount_mrp;
                     }
                 }
-                if(hasTests)
+                if (hasTests)
                 {
                     foreach (var test in obj.lab_test_booking_individual_tests)
                     {
@@ -625,9 +630,9 @@ namespace chc_pharma_API.Service.LabTest
                         if (testData == null) return new ResponseDTO(false, $"Invalid Test selected.");
 
                         if (testData.mrp != test.lab_test_amount) return new ResponseDTO(false, "Test price mismatch. Please refresh.");
-                  
-                            test.lab_test_amount = (decimal)testData.mrp;
-                            calculatedTotal += (double)testData.mrp;                       
+
+                        test.lab_test_amount = (decimal)testData.mrp;
+                        calculatedTotal += (double)testData.mrp;
                     }
                 }
                 //Final Total validation
@@ -660,29 +665,29 @@ namespace chc_pharma_API.Service.LabTest
                 query = Lab_Test_Booking_ReqDTO.lab_test_booking_packages_soft_delete();
                 await _dp.Execute(query, new { lab_test_booking_id = obj.lab_test_booking_id }, Ecom_db);
 
-                    if (hasPackages)
+                if (hasPackages)
+                {
+                    foreach (var data in obj.lab_Test_Booking_Packages)
                     {
-                        foreach (var data in obj.lab_Test_Booking_Packages)
-                        {
-                            data.lab_test_booking_id = obj.lab_test_booking_id;
-                            query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
-                            await _dp.Execute(query, data, Ecom_db);
-                        }
+                        data.lab_test_booking_id = obj.lab_test_booking_id;
+                        query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_insert();
+                        await _dp.Execute(query, data, Ecom_db);
                     }
+                }
 
 
-                    query = Lab_Test_Mast_ReqDTO.lab_test_booking_packages_test_soft_delete();
-                    await _dp.Execute(query, new { lab_test_booking_individual_test_id = obj.lab_test_booking_individual_test_id }, Ecom_db);
+                query = Lab_Test_Mast_ReqDTO.lab_test_booking_packages_test_soft_delete();
+                await _dp.Execute(query, new { lab_test_booking_individual_test_id = obj.lab_test_booking_individual_test_id }, Ecom_db);
 
-                    if (hasTests)
+                if (hasTests)
+                {
+                    foreach (var test in obj.lab_test_booking_individual_tests)
                     {
-                        foreach (var test in obj.lab_test_booking_individual_tests)
-                        {
-                            test.lab_test_booking_id = obj.lab_test_booking_id;
-                            query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_test_insert();
-                            await _dp.Execute(query, test, Ecom_db);
-                        }
+                        test.lab_test_booking_id = obj.lab_test_booking_id;
+                        query = Lab_Test_Booking_ReqDTO.lab_test_booking_package_test_insert();
+                        await _dp.Execute(query, test, Ecom_db);
                     }
+                }
 
 
                 if (!string.IsNullOrEmpty(obj.transaction_id))
@@ -1002,7 +1007,7 @@ namespace chc_pharma_API.Service.LabTest
                     return new ResponseDTO(false, "consultation_timings_id is required.");
 
                 if (obj.booking_datetime == null || obj.booking_datetime == default(DateTime))
-                    return new ResponseDTO(false, "booking_datetime is required.");  
+                    return new ResponseDTO(false, "booking_datetime is required.");
 
                 var updated = await _dp.Execute(
                                 RescheduleLabTestReqDTO.lab_test_booking_reschedule_update(),
@@ -1199,7 +1204,7 @@ namespace chc_pharma_API.Service.LabTest
                         obj.lab_test_booking_id,
                         obj.booking_payment_status,
                         obj.remarks,
-                        img_base64 = fileName   
+                        img_base64 = fileName
                     }, Ecom_db);
 
                     // Push

@@ -1,7 +1,5 @@
 ﻿using chc_pharma_API.Common;
-using Microsoft.VisualBasic;
 using System.ComponentModel.DataAnnotations;
-using System.Runtime.Intrinsics.Arm;
 
 
 namespace chc_pharma_API.DTO.ReqDTO
@@ -29,8 +27,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string? physiotherapy_specialty_type_ids_str { get; set; }
         public string? physiotherapy_specialty_types { get; set; }
 
-        public List<DoctorSpecialtyFeeDTO>? doctor_specialties_fees { get; set; } 
-        public List<PhysiotherapySpecialtyFeeDTO>? physiotherapy_specialties_fees { get; set; } 
+        public List<DoctorSpecialtyFeeDTO>? doctor_specialties_fees { get; set; }
+        public List<PhysiotherapySpecialtyFeeDTO>? physiotherapy_specialties_fees { get; set; }
 
 
         public Guid gu_id { get; set; }
@@ -45,10 +43,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool? is_available_on_call { get; set; }
         public string email_id { get; set; }
         public string? phone_no { get; set; }
+        public string? doctor_times { get; set; }
 
         public List<int> languages { get; set; }
-        public string? languages_ids { get; set; } 
-        public string? languages_names { get; set; } 
+        public string? languages_ids { get; set; }
+        public string? languages_names { get; set; }
 
         public string? about_description { get; set; }
 
@@ -57,7 +56,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string constult_type { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
-        public string? area_name { get; set; }  
+        public string? area_name { get; set; }
         public string city { get; set; }
         public long? state_id { get; set; }
         public int? country_id { get; set; }
@@ -74,7 +73,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string clinic_city { get; set; }
         public long? main_city_id { get; set; }
         public string? main_city { get; set; }
-        public string clinic_direction_link { get; set; }   
+        public string clinic_direction_link { get; set; }
         public string? available_times { get; set; }
         public DateTime? created_datetime { get; set; }
         public DateTime? deleted_datetime { get; set; }
@@ -122,9 +121,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"INSERT INTO {Tbl.doctors}
                 (doctor_name,consult_type_id, img_name, date_of_birth, gender, experience, license_number, qulification, is_available_at_clinic, is_available_on_call, email_id,
-                phone_no, emerceny_avail, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees,about_description)
+                phone_no, emerceny_avail, house_no_and_name, street_name, area_name, city, state_id, country_id, postal_code, fees,about_description,doctor_times)
                 VALUES( @doctor_name,@consult_type_id, @img_name, @date_of_birth, @gender, @experience, @license_number, @qulification, @is_available_at_clinic, @is_available_on_call, @email_id,
-                @phone_no, @emerceny_avail, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees,@about_description)";
+                @phone_no, @emerceny_avail, @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @fees,@about_description,@doctor_times)";
         }
 
         internal static string doctors_update()
@@ -133,7 +132,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     SET doctor_name = @doctor_name,consult_type_id=@consult_type_id, img_name = @img_name, date_of_birth = @date_of_birth,
                     gender = @gender, experience = @experience, license_number = @license_number, qulification = @qulification, is_available_at_clinic = @is_available_at_clinic, email_id = @email_id,
                     phone_no = @phone_no, emerceny_avail = @emerceny_avail, house_no_and_name = @house_no_and_name, is_available_on_call = @is_available_on_call,
-                    street_name = @street_name,about_description =@about_description, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
+                    street_name = @street_name,about_description =@about_description,doctor_times =@doctor_times, area_name = @area_name, city = @city, state_id = @state_id, country_id = @country_id, postal_code = @postal_code, fees = @fees
                     WHERE doctors_id =@doctors_id;";
         }
 
@@ -456,6 +455,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.location_longitude,
             a.fees,
             a.about_description,
+            a.doctor_times,
             lang.languages_ids,
             lang.languages_names,
             clinic.clinic_id,
@@ -586,21 +586,67 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     }
 
+    public class AddUpdateLanguagesReqDTO
+    {
+        public int languages_id { get; set; }
+        public string languages_name { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public bool is_active { get; set; }
+        public int priority { get; set; }
+        public List<PriorityItemDTO>? priority_items { get; set; }
+
+        internal static string select_Languages()
+        {
+            return $@"SELECT languages_id, languages_name, is_active, priority
+          FROM {Tbl.languages_mast} 
+          WHERE is_active = 1 and @languages_id = 0 or languages_id = @languages_id  
+          order by priority asc ";
+        }
+        internal static string insert_languages()
+        {
+            return $@"INSERT INTO {Tbl.languages_mast} (languages_name, created_datetime, is_active, priority)
+                  VALUES (@languages_name, getdate(), @is_active, (SELECT ISNULL(MAX(priority), 0) + 1 from {Tbl.languages_mast}))";
+        }
+
+        internal static string update_languages()
+        {
+            return $@"UPDATE {Tbl.languages_mast} 
+                      SET
+                        languages_name   = @languages_name,
+                        is_active        = @is_active
+                      WHERE languages_id = @languages_id";
+        }
+        internal static string priority_reset()
+        {
+            return $@"
+            UPDATE {Tbl.languages_mast}
+            SET priority = priority + 1
+            WHERE is_active = 1;";
+        }
+
+        internal static string update_priority()
+        {
+            return $@"UPDATE {Tbl.languages_mast} 
+              SET priority = @priority 
+              WHERE languages_id = @languages_id";
+        }
+    }
+    public class PriorityItemDTO
+    {
+        public int languages_id { get; set; }
+        public int priority { get; set; }
+    }
+
     public class doctor_languages_ReqDTO
     {
         public long doctor_languages_id { get; set; }
         public long doctors_id { get; set; }
         public int languages_id { get; set; }
-        public string? languages_name { get; set; }  
+        public string? languages_name { get; set; }
         public bool? is_active { get; set; }
 
         #region Query
-        internal static string Get_Languages_list()
-        {
-            return $@"SELECT languages_id, languages_name, is_active
-              FROM {Tbl.languages_mast} 
-              WHERE is_active = 1";
-        }
+
 
         internal static string Doctor_languages_insert()
         {
@@ -699,14 +745,14 @@ namespace chc_pharma_API.DTO.ReqDTO
 
 
     public class PhysiotherapySpecialtyFeeDTO
-    {   
+    {
         public long doctor_physiotheraphy_trans_id { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public string? specialty_type { get; set; }
         public decimal? clinic_fee { get; set; }
-        public decimal? home_fee { get; set; }  
+        public decimal? home_fee { get; set; }
 
-      
+
         internal static string HardDeletePhyTransQuery()
         {
             return $@"
@@ -714,7 +760,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         WHERE doctors_id = @doctors_id;";
         }
 
-        
+
         internal static string InsertPhyTransWithFeesQuery()
         {
             return $@"
@@ -724,7 +770,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         SELECT CAST(SCOPE_IDENTITY() AS BIGINT);";
         }
 
-      
+
         internal static string GetDoctorPhysiotherapySpecialtiesWithFeesQuery()
         {
             return $@"
@@ -893,7 +939,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     (physiotherapy_available_id, consultation_timings_id)
                     VALUES(@physiotherapy_available_id, @consultation_timings_id)";
         }
-            
+
         internal static string doctor_day_time_update()
         {
             return $@"UPDATE {Tbl.doctor_day_time}
@@ -943,7 +989,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? specialty_type_id { get; set; }
         public Guid gu_id { get; set; }
 
-        public string specialty_type { get; set; }  
+        public string specialty_type { get; set; }
 
         public long? priority { get; set; }
 
@@ -1008,7 +1054,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         }
 
         public static string tbl_doctors_specialty_type_img_insert()
-        {   
+        {
             return $@"UPDATE {Tbl.doctors_specialty_type}
                     SET img_name = @File_path
                     WHERE  specialty_type_id = @specialty_type_id";
@@ -1324,6 +1370,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string qulification { get; set; }
         public double? experience { get; set; }
         public string phone_no { get; set; }
+        public string doctor_times { get; set; }
         public string? email_id { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
@@ -1334,7 +1381,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string postal_code { get; set; }
 
         public List<int>? languages { get; set; }
-       
+
         public string? about_description { get; set; }
         public string img_name { get; set; }
         public bool is_available_at_clinic { get; set; }
@@ -1373,6 +1420,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         a.is_available_on_call,
                         a.emerceny_avail,
                         a.is_active,
+                        a.doctor_times,
                         a.consult_type_id
                     FROM {Tbl.doctors} AS a
                     WHERE a.doctors_id = @doctor_id;
@@ -1582,7 +1630,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string doctor_available_update()
         {
-           return $@"UPDATE {Tbl.doctor_available} 
+            return $@"UPDATE {Tbl.doctor_available} 
            SET is_active = 1
            WHERE available_id = @available_id";
         }
@@ -1642,7 +1690,7 @@ namespace chc_pharma_API.DTO.ReqDTO
               OR (physiotherapy_available_id = @physiotherapy_available_id 
                   AND consultation_timings_id = @consultation_timings_id)";
         }
-           
+
 
         internal static string physio_day_time_insert()
         {
@@ -1666,7 +1714,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         #region Shared Queries
         internal static string days_select()
         {
-           return $@"SELECT day_type 
+            return $@"SELECT day_type 
            FROM {Tbl.days} 
            WHERE day_id = @day_id";
         }
@@ -1880,14 +1928,14 @@ namespace chc_pharma_API.DTO.ReqDTO
                     AND CAST(a.booking_datetime AS DATE) = CAST(@booking_datetime AS DATE)
                     AND a.booking_status = 'booking'";
         }
-        
+
         #endregion
 
     }
 
     public class GetPastAppointmentListReqDTO
     {
-        public long doctors_id{ get; set; }
+        public long doctors_id { get; set; }
         public int? consult_type_id { get; set; }
         public string patient_name { get; set; }
         public DateTime? from_date { get; set; }
