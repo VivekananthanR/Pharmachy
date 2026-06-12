@@ -1,4 +1,5 @@
 ﻿using chc_pharma_API.Common;
+using Nancy.Json.Simple;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -991,6 +992,35 @@ ORDER BY delivery_id DESC";
 
     }
 
+
+    public class Delivery_chargesResDTO
+    {
+        public long? delivery_charges_id { get; set; }
+        public double from_kms { get; set; }
+        public double to_kms { get; set; }
+        public double free_delivery_applicable_above { get; set; }
+        public double min_order_value { get; set; }
+        public double delivery_charge { get; set; }
+        public long? created_by { get; set; }
+        public DateTime? created_datetime { get; set; }
+        public long? modified_by { get; set; }
+        public DateTime? modified_datetime { get; set; }
+        public bool? is_active { get;set;  }
+
+
+        #region Query
+        internal static string tbl_delivery_charges_select()
+        {
+            return $@"SELECT delivery_charges_id, from_kms, to_kms, free_delivery_applicable_above, min_order_value, delivery_charge, created_by, created_datetime, modified_by, modified_datetime, is_active
+                    FROM {Tbl.tbl_delivery_charges}
+                    WHERE (from_kms <= @total_distance AND to_kms > @total_distance);";
+        }
+
+
+        #endregion
+
+
+    }
 
 
 }

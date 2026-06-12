@@ -62,6 +62,7 @@
         public static readonly string review = "tbl_review";
         public static readonly string product_order_review = "tbl_product_order_review";
         public static readonly string product_reivew_img = "tbl_product_review_img";
+        public static readonly string tbl_delivery_charges = "tbl_delivery_charges";
 
 
         public static readonly string consultation_bookings = "tbl_consultation_bookings";

@@ -1139,6 +1139,55 @@ namespace chc_pharma_API.Service.Order_manager
                 // Delivery charges default
                 resObj.delivery_charges = 0;
 
+                query = Delivery_chargesResDTO.tbl_delivery_charges_select();
+                var deliveryChargesList = (await _dp.SelectQuery<Delivery_chargesResDTO>(query,new { total_distance = obj.km_in_distance }, connectionString: Ecom_db)).FirstOrDefault();
+                if(deliveryChargesList != null)
+                {
+                    if (Convert.ToDouble(resObj.total) < deliveryChargesList.min_order_value)
+                    {
+                        resObj.info_Message = $@"Order Must be place above {deliveryChargesList.min_order_value}";
+                    }
+                    else if (Convert.ToDouble(resObj.total) >= deliveryChargesList.min_order_value && Convert.ToDouble(resObj.total) < deliveryChargesList.free_delivery_applicable_above)
+                    {
+                        resObj.delivery_charges = Convert.ToDecimal(deliveryChargesList.delivery_charge);
+                        resObj.info_Message = $@"Place the order above {deliveryChargesList.free_delivery_applicable_above} get free delivery";
+                    }
+                    else
+                    {
+                        resObj.delivery_charges = 0;
+                    }
+                }
+                else
+                {
+                    resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
+                }
+
+                //if (deliveryChargesList.Any())
+                //{
+                //    foreach(var item in deliveryChargesList)
+                //    {
+                //        if(obj.km_in_distance >= item.from_kms  && item.to_kms == 0)
+                //        {
+                //            resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
+                //        }
+                //        else if(obj.km_in_distance >= item.from_kms && obj.km_in_distance < item.to_kms)
+                //        {
+                //            if(Convert.ToDouble(resObj.total) < item.min_order_value)
+                //            {
+                //                resObj.info_Message = $@"Order Must be place above {item.min_order_value} above";
+                //            }
+                //            else if(Convert.ToDouble(resObj.total) >= item.min_order_value && Convert.ToDouble(resObj.total) < item.free_delivery_applicable_above)
+                //            {
+                //                resObj.delivery_charges = Convert.ToDecimal(item.delivery_charge);
+                //            }
+                //            else
+                //            {
+                //                resObj.delivery_charges = 0;
+                //            }
+                //        }                        
+                //    }
+                //}
+
                 // Apply CHC coins if used
                 if (obj.is_used_chc_coins == true)
                 {
@@ -1159,11 +1208,7 @@ namespace chc_pharma_API.Service.Order_manager
                 // Calculate final totals
                 resObj.sub_total = Math.Round(resObj.total + resObj.delivery_charges - resObj.chc_coins, 2);
 
-                if (obj.km_in_distance > 10)
-                {
-                    resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
-                }
-                else
+                if (resObj.info_Message == null || resObj.info_Message.Contains("Place the order above"))
                 {
                     resObj.grand_total = Math.Round(resObj.sub_total);
                 }
