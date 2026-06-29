@@ -1,5 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using Nancy.Json.Simple;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -653,13 +652,26 @@ WHERE a.is_active = 1
 
         internal static string order_items_select()
         {
-            return $@"SELECT order_item_id, a.ProductCode,b.ProductName,b.ProductFullName, quantity, a.mrp, a.centralSalesTax, a.localSalesTax, a.effectiveTaxPercentage,
-                    a.tax_amount,a.taxable_amount,a.total_price
-                    FROM {Tbl.order_items} AS a
-                    LEFT JOIN {Tbl.product} AS b
-                    ON a.ProductCode = b.ProductCode
+            return $@"
+                    SELECT
+                        a.order_item_id,
+                        a.ProductCode,
+                        b.ProductName,
+                        b.ProductFullName,
+                        a.quantity,
+                        a.mrp,
+                        a.centralSalesTax,
+                        a.localSalesTax,
+                        a.effectiveTaxPercentage,
+                        a.tax_amount,
+                        a.taxable_amount,
+                        a.total_price
+                    FROM {Tbl.order_items} a
+                    LEFT JOIN {Tbl.product} b
+                        ON a.ProductCode = b.ProductCode
+                       AND ISNULL(b.ProductFullName,'') <> ''
                     WHERE a.is_active = 1
-                    AND a.order_id = @order_id;";
+                      AND a.order_id = @order_id";
         }
 
     }
@@ -935,13 +947,43 @@ ORDER BY delivery_id DESC";
 
         #region Query
 
+        //internal static string cart_select()
+        //{
+        //    return $@"SELECT a.ProductCode,  b.ProductName, b.DepartmentName, a.quantity, b.MRP, (b.MRP * a.quantity) as total_Amount
+        //            FROM {Tbl.cart} AS a
+        //            LEFT JOIN {Tbl.product} AS b
+        //            ON a.ProductCode = b.ProductCode AND b.is_active = 1
+        //            WHERE a.patient_id = @patient_id";
+        //}
         internal static string cart_select()
         {
-            return $@"SELECT a.ProductCode,  b.ProductName, b.DepartmentName, a.quantity, b.MRP, (b.MRP * a.quantity) as total_Amount
+            return $@"
+                    SELECT
+                        a.ProductCode,
+                        b.ProductName,
+                        b.DepartmentName,
+                        a.quantity,
+                        b.MRP,
+                        (b.MRP * a.quantity) AS total_Amount
                     FROM {Tbl.cart} AS a
-                    LEFT JOIN {Tbl.product} AS b
-                    ON a.ProductCode = b.ProductCode AND b.is_active = 1
-                    WHERE a.patient_id = @patient_id";
+                    LEFT JOIN
+                    (
+                        SELECT
+                            ProductCode,
+                            ProductName,
+                            DepartmentName,
+                            MRP,
+                            ROW_NUMBER() OVER
+                            (
+                                PARTITION BY ProductCode
+                                ORDER BY ProductId DESC
+                            ) AS rn
+                        FROM {Tbl.product}
+                        WHERE is_active = 1
+                    ) AS b
+                        ON a.ProductCode = b.ProductCode
+                       AND b.rn = 1
+                    WHERE a.patient_id = @patient_id;";
         }
 
         internal static string discount_mast_select()
@@ -1005,7 +1047,7 @@ ORDER BY delivery_id DESC";
         public DateTime? created_datetime { get; set; }
         public long? modified_by { get; set; }
         public DateTime? modified_datetime { get; set; }
-        public bool? is_active { get;set;  }
+        public bool? is_active { get; set; }
 
 
         #region Query

@@ -1140,8 +1140,8 @@ namespace chc_pharma_API.Service.Order_manager
                 resObj.delivery_charges = 0;
 
                 query = Delivery_chargesResDTO.tbl_delivery_charges_select();
-                var deliveryChargesList = (await _dp.SelectQuery<Delivery_chargesResDTO>(query,new { total_distance = obj.km_in_distance }, connectionString: Ecom_db)).FirstOrDefault();
-                if(deliveryChargesList != null)
+                var deliveryChargesList = (await _dp.SelectQuery<Delivery_chargesResDTO>(query, new { total_distance = obj.km_in_distance }, connectionString: Ecom_db)).FirstOrDefault();
+                if (deliveryChargesList != null)
                 {
                     if (Convert.ToDouble(resObj.total) < deliveryChargesList.min_order_value)
                     {
