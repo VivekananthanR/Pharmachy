@@ -481,7 +481,7 @@ namespace chc_pharma_API.Service.Order_manager
                 Obj.verify_otp = CommonFunctions.GenerateOtp(4);
 
                 query = OrderReqDTO.orders_insert();
-                Obj.order_id = Convert.ToInt64(await _dp.ExecuteAndGetId(query, Obj, Ecom_db));
+                Obj.order_id = await _dp.ExecuteAndGetId(query, Obj, Ecom_db);
 
                 if (Obj.order_id <= 0)
                     return new ResponseDTO(false, "Failed to create order.");
@@ -531,6 +531,11 @@ namespace chc_pharma_API.Service.Order_manager
                     await Task.WhenAll(tasks);
 
                     await SendBranchNotificationsAsync(Obj);
+
+                    await SendOrderMessageToPatient(Obj);
+
+                    await SendOrderMessageToClinic(Obj);
+
                 });
 
 
@@ -662,11 +667,89 @@ namespace chc_pharma_API.Service.Order_manager
 
             return new ResponseDTO(false, ErrorMessage);
         }
+        private async Task SendOrderMessageToClinic(OrderReqDTO obj)
+        {
+            try
+            {
+                if (obj.order_id == null)
+                {
+                    CommonFunctions.ILoging(obj, $"[SendOrderMessageToClinic] obj is null");
+                    return;
+                }
+                if (obj.order_id != null && obj.order_id <= 0)
+                {
+
+                    string query = OrderClinicMessageDTO.OrderClinicMessageSelect();
+                    var data = (await _dp.SelectQuery<OrderClinicMessageDTO>(query, new { order_id = obj.order_id }, Ecom_db)).FirstOrDefault();
+                    if (data == null || string.IsNullOrWhiteSpace(data.wp_number)) return;
+                    var msgObj = new ClinicOrderMessageReqDTO
+                    {
+                        phone_no = data.wp_number,
+                        clinic_name = data.clinic_name,
+                        area_name = data.area_name,
+                        order_id = data.order_id
+                    };
+
+                    await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj);
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, $"[ThankYou Message to Clinic Failed] order_id={obj.order_id} | {ex}");
+            }
+        }
+
+        private async Task SendOrderMessageToPatient(OrderReqDTO obj)
+        {
+            try
+            {
+                if (obj.order_id == null)
+                {
+                    CommonFunctions.ILoging(obj, $"[SendOrderMessageToPatient] obj is null");
+                    return;
+                }
+                if (obj.order_id != null && obj.order_id <= 0)
+                {
+                    string query = OrderDetailsMessage.orders_select();
+
+                    var orderDetails = (await _dp.SelectQuery<OrderDetailsMessage>(query, obj, Ecom_db)).FirstOrDefault();
+
+                    if (orderDetails == null) return;
+
+                    if (orderDetails != null)
+                    {
+                        var msgObj = new ChcPlaceOrderPatientReqDTO
+                        {
+                            phone_no = orderDetails.phone_no,
+                            patient_name = orderDetails.patient_name,
+                            order_id = orderDetails.order_id
+                        };
+                        await _iqberrychatService.Chc_Place_Order_To_Patient(msgObj);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, $"[ThankYou Message Failed] order_id={obj.order_id} | {ex}");
+            }
+        }
         private async Task ProcessPaymentAsync(OrderReqDTO Obj)
         {
             try
             {
+                if (!CommonFunctions.DataOnLive())
+                {
+                    throw new Exception("Payment verification is not allowed in Local environment.");
+                }
+
                 var data = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+
+                if (data == null)
+                    throw new Exception("Payment details not found.");
+
+                if (!string.Equals(data.Status, "captured", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception($"Payment is not completed. Current Status : {data.Status}");
+
 
                 var paymentReqDTO = new PaymentReqDTO
                 {
@@ -675,7 +758,7 @@ namespace chc_pharma_API.Service.Order_manager
                     payment_method = data?.Method,
                     payment_datetime = DateTime.Now,
                     payment_status = "completed",
-                    transaction_id = Obj.transaction_id,
+                    transaction_id = data.Id,
                     amount = Obj.net_payable
                 };
 
@@ -920,13 +1003,30 @@ namespace chc_pharma_API.Service.Order_manager
                     query = UpdateOrderDetailsReqDTO.orders_update_confirmation();
                     await _dp.Execute(query, obj, Ecom_db);
 
-                    #region Sms and Whatsapp message
+                    #region Sms and Whatsapp message To Patient 
                     ChcOrderConfirmationReqDTO cOC = new ChcOrderConfirmationReqDTO();
                     cOC.phone_no = data.phone_no;
                     cOC.patient_name = data.patient_name;
                     cOC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
                     cOC.order_id = data.order_id.ToString();
                     await _iqberrychatService.Chc_Order_Confirmation(cOC);
+
+                    #endregion
+
+                    #region sms and message to delivery boy
+
+                    DeliveryBoyOrderReqDTO dto = new DeliveryBoyOrderReqDTO
+                    {
+                        phone_no = data.emp_phone_no,
+                        delivery_boy_name = data.emp_name,
+                        patient_name = data.patient_name,
+                        order_id = data.order_id,
+                        clinic_name = data.clinic_name,
+                        clinic_location = data.clinic_location
+                    };
+
+                    await _iqberrychatService.DeliveryBoy_Order_Assigned(dto);
+
                     #endregion
 
                     #region Push Notification

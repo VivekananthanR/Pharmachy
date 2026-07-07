@@ -1,7 +1,6 @@
 ﻿using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.ICommon_manager;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace chc_pharma_API.Controllers.Common_manager
@@ -9,7 +8,7 @@ namespace chc_pharma_API.Controllers.Common_manager
     [Route("api/[controller]")]
     [ApiController]
     public class QikberrychatController : ControllerBase
-   {
+    {
 
         private readonly IQikberrychatService _qikberrychatService;
 
@@ -35,19 +34,35 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
-        //#region HttpPost=api/Qikberrychat/Chc_Place_Order
-        //[HttpPost("Chc_Place_Order")]
-        //public async Task<ActionResult<ResponseDTO>> Chc_Place_Order(ChcPlaceOrderReqDTO obj)
-        //{
-        //    return await _qikberrychatService.Chc_Place_Order(obj);
-        //}
-        //#endregion
+        #region HttpPost=api/Qikberrychat/Chc_Place_Order_To_Patient
+        [HttpPost("Chc_Place_Order_To_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Place_Order_To_Patient(ChcPlaceOrderPatientReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Place_Order_To_Patient(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/Chc_Place_Order_To_Clinic
+        [HttpPost("Chc_Place_Order_To_Clinic")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Place_Order_To_Clinic(ClinicOrderMessageReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Place_Order_To_Clinic(obj);
+        }
+        #endregion
 
         #region HttpPost=api/Qikberrychat/Chc_Order_Confirmation
         [HttpPost("Chc_Order_Confirmation")]
         public async Task<ActionResult<ResponseDTO>> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj)
         {
             return await _qikberrychatService.Chc_Order_Confirmation(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/DeliveryBoy_Order_Assigned
+        [HttpPost("DeliveryBoy_Order_Assigned")]
+        public async Task<ActionResult<ResponseDTO>> DeliveryBoy_Order_Assigned(DeliveryBoyOrderReqDTO obj)
+        {
+            return await _qikberrychatService.DeliveryBoy_Order_Assigned(obj);
         }
         #endregion
 
@@ -94,7 +109,7 @@ namespace chc_pharma_API.Controllers.Common_manager
             return await _qikberrychatService.Chc_Online_Appointments_Patient(obj);
         }
         #endregion
-        
+
 
         #region HttpPost=api/Qikberrychat/Chc_Clinic_Appointments_Patient
         [HttpPost("Chc_Clinic_Appointments_Patient")]
@@ -113,7 +128,7 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
-        
+
         #region HttpPost=api/Qikberrychat/Chc_Clinic_Appointments_Doctor
         [HttpPost("Chc_Clinic_Appointments_Doctor")]
         public async Task<ActionResult<ResponseDTO>> Chc_Clinic_Appointments_Doctor(ChcClinicAppointmentsDoctorReqDTO obj)
@@ -140,7 +155,7 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
-        
+
         #region HttpPost=api/Qikberrychat/Chc_Reminder_Online_Appointment_Doctor
         [HttpPost("Chc_Reminder_Online_Appointment_Doctor")]
         public async Task<ActionResult<ResponseDTO>> Chc_Reminder_Online_Appointment_Doctor(ChcReminderOnlineAppointmentDoctorReqDTO obj)
@@ -168,7 +183,7 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
-        
+
 
         #region HttpPost=api/Qikberrychat/Chc_Appointment_Canceled_To_Doctor
         [HttpPost("Chc_Appointment_Canceled_To_Doctor")]

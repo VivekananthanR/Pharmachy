@@ -26,8 +26,6 @@ namespace chc_pharma_API.Service.LabTest
         public string EMR_db = CommonFunctions.GetConnectionString("emr");
         public string Ecom_db = CommonFunctions.GetConnectionString("ecom");
 
-        private readonly string _appId = "1d05a3640a8b434c95bf912e20e8d6cc";
-        private readonly string _appCertificate = "8415628d4da64344a57ee30199fd9b8f";
 
         public LabTestService(IDapperSqlService dapper, IConfiguration config, ITokenService tokenService,
               IPaymentService paymentService, IQikberrychatService qikberrychatService, ICallsService callsService,

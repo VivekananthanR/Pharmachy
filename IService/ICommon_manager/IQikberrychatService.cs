@@ -7,8 +7,10 @@ namespace chc_pharma_API.IService.ICommon_manager
     {
         Task<ResponseDTO> Chc_Welcom_Message(WelcomeMessageReqDTO obj);
         Task<ResponseDTO> Chc_Otp_For_Logging(ChcOtpForLoggingReqDTO obj);
-        //Task<ResponseDTO> Chc_Place_Order(ChcPlaceOrderReqDTO obj);
+        Task<ResponseDTO> Chc_Place_Order_To_Patient(ChcPlaceOrderPatientReqDTO obj);
+        Task<ResponseDTO> Chc_Place_Order_To_Clinic(ClinicOrderMessageReqDTO obj);
         Task<ResponseDTO> Chc_Order_Confirmation(ChcOrderConfirmationReqDTO obj);
+        Task<ResponseDTO> DeliveryBoy_Order_Assigned(DeliveryBoyOrderReqDTO obj);
         Task<ResponseDTO> Chc_Dispatch_Confirmation(ChcDispatchConfirmationReqDTO obj);
         Task<ResponseDTO> Chc_Delivery_Confirmation(ChcDeliveryConfirmationReqDTO obj);
         Task<ResponseDTO> Chc_Customer_Product_Readiness(ChcDeliveryConfirmationReqDTO obj);
@@ -20,10 +22,16 @@ namespace chc_pharma_API.IService.ICommon_manager
         //Home visit
         Task<ResponseDTO> Chc_HomeVisit_Appointments_Patient(ChcHomeVisitAppointmentsPatientReqDTO obj);
         Task<ResponseDTO> Chc_HomeVisit_Appointments_Doctor(ChcHomeVisitAppointmentsDoctorReqDTO obj);
+
         Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Online_Appointment_Patient(ChcReminderClinicAppointmentPatientReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Online_Appointment_Doctor(ChcReminderOnlineAppointmentDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Reminder_Clinic_Appointment_Doctor(ChcReminderClinicAppointmentDoctorReqDTO obj);
+
+        //Home visit 
+        //Task<ResponseDTO> Chc_Reminder_HomeVisit_Appointment_Patient(ChcReminderHomeVisitAppointmentPatientReqDTO obj);
+        //Task<ResponseDTO> Chc_Reminder_HomeVisit_Appointment_Doctor(ChcReminderHomeVisitAppointmentDoctorReqDTO obj);
+
         Task<ResponseDTO> Chc_Appointment_Canceled_To_Patient(ChcAppointmentCanceledToPatientReqDTO obj);
         Task<ResponseDTO> Chc_Appointment_Canceled_To_Doctor(ChcAppointmentCanceledToDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Coin_Credit(Chc_Coin_CreditReqDTO obj);

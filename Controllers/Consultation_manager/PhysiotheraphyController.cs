@@ -3,7 +3,6 @@ using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IConsultation_manager;
-using chc_pharma_API.Service.Consultation_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -111,7 +110,7 @@ namespace chc_pharma_API.Controllers.Consultation_manager
 
         #region HttpPost = api/Physiotherapy/BookingDetailesMaster
         [HttpPost("BookingDetailesMaster"), Authorize]
-        public async Task<ResponseDTO> BookingDetailesMaster([FromHeader] string Authorization,BookingDetailesMasterReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> BookingDetailesMaster([FromHeader] string Authorization, BookingDetailesMasterReqDTO obj)
         {
             TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
             obj.patient_id = tokenClaim.id;
@@ -121,16 +120,16 @@ namespace chc_pharma_API.Controllers.Consultation_manager
 
 
         #region HttpGet =api/Physiotheraphy/GetBookingDetailesMaster?physiotheraphy_bookings_id=
-        [HttpGet("GetBookingDetailesMaster"),Authorize]
-        public async Task<ResponseDTO> GetBookingDetailesMaster(long physiotheraphy_bookings_id)
+        [HttpGet("GetBookingDetailesMaster"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetBookingDetailesMaster(long physiotheraphy_bookings_id)
         {
             return await _physiotheraphyService.GetBookingDetailesMaster(physiotheraphy_bookings_id);
         }
         #endregion
 
         #region HttpPost = api/Physiotheraphy/UpdateBookingDetailesMaster
-        [HttpPost("UpdateBookingDetailesMaster"),Authorize]
-        public async Task<ResponseDTO> UpdateBookingDetailesMaster([FromHeader] string Authorization, BookingDetailesMasterReqDTO obj)
+        [HttpPost("UpdateBookingDetailesMaster"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> UpdateBookingDetailesMaster([FromHeader] string Authorization, BookingDetailesMasterReqDTO obj)
         {
             TokenClaim tokenClaim = Validation.ClaimValues(Authorization);
             obj.patient_id = tokenClaim.id;
