@@ -2272,7 +2272,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 int index = 1;
                                 foreach (var emp_details in deliveryDetails)
                                 {
-                                    if (item.sub_assigned_datetime!=null && item.sub_dispatch_mode== "CHC Delivery" && index==1)
+                                    if (item.sub_assigned_datetime!=null && (item.sub_dispatch_mode== "CHC Delivery"|| item.sub_dispatch_mode==null) && index==1)
                                     {
                                         item.sub_delivery_id = emp_details.delivery_id;
                                         item.sub_emp_id = emp_details.emp_id;
@@ -2285,7 +2285,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         item.sub_start_location = emp_details.start_location;
                                         item.sub_end_location = emp_details.end_location;
                                     }
-                                    else if (item.assigned_datetime != null && item.dispatch_mode == "CHC Delivery")
+                                    else if (item.assigned_datetime != null && (item.dispatch_mode == "CHC Delivery" || item.dispatch_mode == null))
                                     {
                                         //if (index == 1 )
                                         //{
