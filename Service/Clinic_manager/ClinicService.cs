@@ -1893,6 +1893,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 if (pastCommitment.assigned_datetime == null)
                                 {
                                     if (pastCommitment.commitment_status != "delivered") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in delivered status");
+                                    if (pastCommitment.courier_type != null) return new ResponseDTO(false, "You cannot assign. Its already courier");
 
                                     obj.assigned_by = obj.created_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1943,6 +1944,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 if (pastCommitment.sub_assigned_datetime == null)
                                 {
                                     if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in received status");
+                                    if (pastCommitment.sub_courier_type != null) return new ResponseDTO(false, "You cannot assign. Its already courier");
 
                                     obj.sub_assigned_by = obj.created_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -2050,33 +2052,83 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "shipped")
                     {
-                        if (pastCommitment.shipped_datetime == null)
+                        if (obj.dispatch_mode == "CHC Delivery")
                         {
-                            if (pastCommitment.commitment_status != "assigned") return new ResponseDTO(false, "You cannot update the status to Shipped, as it is not in Assigned status");
+                            if (pastCommitment.shipped_datetime == null)
+                            {
+                                if (pastCommitment.commitment_status != "assigned") return new ResponseDTO(false, "You cannot update the status to Shipped, as it is not in Assigned status");
 
-                            obj.shipped_datetime = DateTime.Now;
-                            query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
-                            await _dp.Execute(query, obj, Ecom_db);
+                                obj.shipped_datetime = DateTime.Now;
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
+                                await _dp.Execute(query, obj, Ecom_db);
 
-                            obj.delivery_id = pastCommitment.delivery_id;
-                            query = Create_Commitment_RequestReqDTO.delivery_details_update();
-                            await _dp.Execute(query, obj, Ecom_db);
+                                obj.delivery_id = pastCommitment.delivery_id;
+                                query = Create_Commitment_RequestReqDTO.delivery_details_update();
+                                await _dp.Execute(query, obj, Ecom_db);
 
-                            return new ResponseDTO(true, "Request Updated");
+                                return new ResponseDTO(true, "Request Updated");
 
-                        }
-                        else if (pastCommitment.shipped_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
-                        {
-
+                            }
                         }
                         else
                         {
+                            if(obj.sub_delivery_datetime==null && pastCommitment.sub_delivery_datetime != null)
+                            {
+                                return new ResponseDTO(false, "Already Reached Pharmacy");
+                            }
+                            if (pastCommitment.product_provided_type == "Counter to Home delivery" && pastCommitment.sub_delivery_datetime==null && pastCommitment.shipped_datetime==null)
+                            {
+                                obj.sub_assigned_datetime = pastCommitment.sub_assigned_datetime != null ? pastCommitment.sub_assigned_datetime : DateTime.Now;
+                                obj.sub_shipped_datetime = pastCommitment.sub_shipped_datetime != null ? pastCommitment.sub_shipped_datetime : DateTime.Now;
+                                query = Create_Commitment_RequestReqDTO.update_sub_courier_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            else
+                            {
+                                obj.assigned_datetime = pastCommitment.assigned_datetime!=null ? pastCommitment.assigned_datetime : DateTime.Now;
+                                obj.shipped_datetime = pastCommitment.shipped_datetime != null ? pastCommitment.shipped_datetime : DateTime.Now;
+
+                                query = Create_Commitment_RequestReqDTO.update_courier_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            return new ResponseDTO(true, "Request Updated");
+
 
                         }
                     }
                     else if (obj.commitment_status == "delivered")
                     {
+                        if (obj.dispatch_mode == "Courier")
+                        {
+                            if (pastCommitment.product_provided_type == "Counter to Home delivery" && pastCommitment.shipped_datetime == null && pastCommitment.sub_shipped_datetime!=null) 
+                            {
+                        
+                                query = Create_Commitment_RequestReqDTO.update_reached_pharmacy_delivery();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            else
+                            {
+                                query = Create_Commitment_RequestReqDTO.update_reached_customer_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
+                                ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                                cDC.phone_no = data.phone_no;
+                                cDC.patient_name = data.patient_name;
+                                cDC.order_id = data.commitment_id.ToString();
+                                cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                                cDC.google_review_link = data.google_review_link;
+                                if (data.product_provided_type == "Counter Pickup")
+                                {
+                                    await _qikberrychatService.Chc_Customer_Product_Readiness(cDC);
+                                }
+                                else
+                                {
+                                    await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+                                }
+                            }
+                        }
 
+                        return new ResponseDTO { Status=true,Message= "Updated successfuly" };
 
                     }
                     else if (obj.commitment_status == "hold")
@@ -2215,12 +2267,12 @@ namespace chc_pharma_API.Service.Clinic_manager
                         var deliveryDetails = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(query, new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
                         if (deliveryDetails.Count > 0)
                         {
-                            if (item.product_provided_type == "Counter to Home delivery")
+                            if (item.product_provided_type == "Counter to Home delivery" && deliveryDetails.Count>0)
                             {
                                 int index = 1;
                                 foreach (var emp_details in deliveryDetails)
                                 {
-                                    if (item.sub_assigned_datetime != null && item.assigned_datetime == null)
+                                    if (item.sub_assigned_datetime!=null && item.sub_dispatch_mode== "CHC Delivery" && index==1)
                                     {
                                         item.sub_delivery_id = emp_details.delivery_id;
                                         item.sub_emp_id = emp_details.emp_id;
@@ -2233,25 +2285,25 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         item.sub_start_location = emp_details.start_location;
                                         item.sub_end_location = emp_details.end_location;
                                     }
-                                    else if (item.sub_assigned_datetime != null && item.assigned_datetime != null)
+                                    else if (item.assigned_datetime != null && item.dispatch_mode == "CHC Delivery")
                                     {
-                                        if (index == 1)
-                                        {
-                                            item.sub_delivery_id = emp_details.delivery_id;
-                                            item.sub_emp_id = emp_details.emp_id;
-                                            item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
-                                            item.sub_start_location = emp_details.start_location;
-                                            item.sub_end_location = emp_details.end_location;
-                                        }
-                                        else
-                                        {
+                                        //if (index == 1 )
+                                        //{
+                                        //    item.sub_delivery_id = emp_details.delivery_id;
+                                        //    item.sub_emp_id = emp_details.emp_id;
+                                        //    item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                        //    item.sub_start_location = emp_details.start_location;
+                                        //    item.sub_end_location = emp_details.end_location;
+                                        //}
+                                        //else
+                                        //{
                                             item.delivery_id = emp_details.delivery_id;
                                             item.emp_id = emp_details.emp_id;
                                             item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
                                             item.start_location = emp_details.start_location;
                                             item.end_location = emp_details.end_location;
                                             item.without_otp_reason = emp_details.without_otp_reason;
-                                        }
+                                        //}
                                     }
                                     index++;
                                 }

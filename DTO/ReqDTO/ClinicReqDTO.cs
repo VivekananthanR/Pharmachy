@@ -855,6 +855,10 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         public long? main_commitment_id { get; set; }
         public DateTime? patient_recived_datetime { get; set; }
         public string without_otp_reason { get; set; }
+        public string courier_type { get; set; }
+        public string sub_courier_type { get; set;}
+        public string dispatch_mode { get; set; }
+        public string sub_dispatch_mode { get; set; }
         public List<Commitment_Request_Item_ResDTO> commitment_items { get; set; }
 
 
@@ -868,7 +872,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
                     a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
                     a.commitment_status, a.remarks, a.created_by,  a.delivered_by_id, a.hold_reason_id ,  a.hold_reason, a.verify_otp, a.commitment_type , a.patient_recived_datetime,
                      a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime, a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.received_clinic_id,
-                    b.patient_name, b.gu_id as patient_gu_id,
+                    b.patient_name, b.gu_id as patient_gu_id,a.courier_type,a.sub_courier_type,a.sub_dispatch_mode,a.dispatch_mode,
                     c.delivery_id,
                     c.emp_id, c.phone_no as delivery_boy_phone_no,
                     d.clinic_name, d.area_name
@@ -1021,7 +1025,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         internal static string commitment_mast_assigned_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,dispatch_mode = @dispatch_mode,
                     received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
                     shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, assigned_by = @assigned_by, assigned_datetime = @assigned_datetime
@@ -1031,7 +1035,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
         internal static string commitment_mast_sub_assigned_update()
         {
             return $@"UPDATE {Tbl.commitment_mast}
-                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,
+                    SET patient_id = @patient_id, address_id = @address_id, phone_no = @phone_no, remarks = @remarks, commitment_status = @commitment_status,sub_dispatch_mode = @dispatch_mode,
                     received_datetime = @received_datetime, customer_communication_id = @customer_communication_id, communication_staff_id = @communication_staff_id,
                     communication_datetime = @communication_datetime, patient_availability_datetime = @patient_availability_datetime, product_provided_type = @product_provided_type,
                     shipped_datetime = null, hold_datetime = null, cancelled_datetime = null,  hold_reason_id = null, verify_otp = null, sub_assigned_by = @sub_assigned_by, sub_assigned_datetime = @sub_assigned_datetime
@@ -1051,6 +1055,45 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
             return $@"UPDATE {Tbl.delivery_details}
                     SET clinic_id = @clinic_id, emp_id = @emp_id, phone_no = @phone_no, delivery_status = @commitment_status, canceled_datetime = @cancelled_datetime
                     WHERE commitment_id = @commitment_id;";
+        }
+
+        internal static string update_sub_courier_query()
+        {
+            return $@"UPDATE tbl_commitment_mast
+                    SET
+                    sub_dispatch_mode = @dispatch_mode,
+                    sub_courier_type = @courier_type,
+                    sub_shipped_datetime =@sub_shipped_datetime,
+                    sub_assigned_datetime = @sub_assigned_datetime,
+                    sub_assigned_by = @created_by,
+                    commitment_status=@commitment_status
+                    WHERE commitment_id = @commitment_id;";
+        }
+
+        internal static string update_courier_query()
+        {
+            return $@"UPDATE tbl_commitment_mast
+                    SET
+                 dispatch_mode = @dispatch_mode,
+                 courier_type = @courier_type,
+                 assigned_by = @created_by,
+                assigned_datetime = @assigned_datetime,
+                 shipped_datetime = @shipped_datetime,
+                commitment_status=@commitment_status
+                WHERE commitment_id = @commitment_id;";
+        }
+        internal static string update_reached_pharmacy_delivery()
+        {
+            return $@"
+        UPDATE tbl_commitment_mast
+        SET
+            commitment_status = @commitment_status,
+            sub_delivery_datetime = GETDATE()
+        WHERE commitment_id = @commitment_id;";
+        }
+        internal static string update_reached_customer_query()
+        {
+            return $@"UPDATE tbl_commitment_mast SET  commitment_status=@commitment_status,delivery_datetime=GETDATE()	 WHERE commitment_id=@commitment_id;";
         }
 
         #endregion
@@ -1110,7 +1153,14 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
             string condition = $@" a.is_active = 1
                             AND (@commitment_id IS NULL OR a.commitment_id = @commitment_id)
                             AND (@clinic_id IS NULL OR a.clinic_id = @clinic_id)
-                            AND (@phone_no IS NULL OR a.phone_no LIKE '%'+@phone_no+'%')
+                            
+AND (
+    @phone_no IS NULL
+    OR LTRIM(RTRIM(@phone_no)) = ''
+    OR a.phone_no LIKE @phone_no + '%'
+    OR CAST(a.commitment_id AS NVARCHAR(20)) LIKE @phone_no + '%'
+    OR b.patient_name LIKE @phone_no + '%'
+)
                             AND (@product_provided_type IS NULL OR a.product_provided_type = @product_provided_type)
                             AND (@from_date IS NULL OR a.requested_datetime >= CAST(@from_date AS DATETIME))
                             AND (@to_date IS NULL OR a.requested_datetime < DATEADD(DAY, 1, CAST(@to_date AS DATETIME)))
@@ -1193,7 +1243,7 @@ shipped_datetime=@shipped_datetime where tele_order_id=@tele_order_id ";
                            a.customer_communication_id, a.communication_staff_id, a.communication_datetime, a.product_provided_type, a.patient_availability_datetime,
                            a.requested_remarks, a.approval_remarks, a.ordered_remarks, a.crm_remarks, a.recived_remarks, a.patient_recived_datetime,
                            a.commitment_status, a.remarks, a.created_by, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.verify_otp, a.sub_assigned_by, a.sub_assigned_datetime, a.sub_shipped_datetime, a.sub_delivery_datetime,
-                           b.patient_name,                    
+                           b.patient_name, a.courier_type,a.sub_courier_type,a.sub_dispatch_mode,a.dispatch_mode,                   
                            d.clinic_name, d.area_name
                        FROM {tableName}
                        WHERE {condition}

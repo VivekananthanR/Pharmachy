@@ -5,6 +5,7 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IHome_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace chc_pharma_API.Controllers.Home_manager
 {
@@ -156,6 +157,24 @@ namespace chc_pharma_API.Controllers.Home_manager
         public async Task<ActionResult<ResponseDTO>> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
         {
             return await _homeService.Get_Product_List_Master(obj);
+        }
+        #endregion
+
+        #region HttpGet=api/Home/Get_Product_Excel_Format
+        [HttpGet("Get_Product_Excel_Format")]
+        public async Task<IActionResult> Get_Product_Excel_Format()
+        {
+            var file = await _homeService.Get_Product_Excel_Format();
+            return File(  file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Product_List.xlsx");
+        }
+        #endregion
+
+        #region  HttpPost=api/Home/Bulk_Update_Product_Mrp
+        [HttpPost("Bulk_Update_Product_Mrp"),Authorize]
+        public async Task<ActionResult<ResponseDTO>> Bulk_Update_Product_Mrp([FromHeader] string Authorization,IFormFile file)
+        {
+            TokenClaim claimResult = Validation.ClaimValues(Authorization);
+            return await _homeService.Bulk_Update_Product_Mrp(file, claimResult.id);
         }
         #endregion
 
