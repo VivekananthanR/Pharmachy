@@ -44,7 +44,7 @@ namespace chc_pharma_API.Controllers.Common_manager
 
         #region HttpPost=api/Qikberrychat/Chc_Place_Order_To_Clinic
         [HttpPost("Chc_Place_Order_To_Clinic")]
-        public async Task<ActionResult<ResponseDTO>> Chc_Place_Order_To_Clinic(ClinicOrderMessageReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> Chc_Place_Order_To_Clinic(ChcPlaceOrderPatientReqDTO obj)
         {
             return await _qikberrychatService.Chc_Place_Order_To_Clinic(obj);
         }
@@ -137,6 +137,38 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
+        #region HttpPost=api/Qikberrychat/Chc_Physio_Clinic_Appointments_Doctor
+        [HttpPost("Chc_Physio_Clinic_Appointments_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Physio_Clinic_Appointments_Doctor(ChcPhysioCliniAppoinmentDoctorReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/Chc_Physio_Online_Appointments_Doctor
+        [HttpPost("Chc_Physio_Online_Appointments_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Physio_Online_Appointments_Doctor(ChcPhysioCliniAppoinmentDoctorReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Physio_Online_Appointments_Doctor(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/Chc_Physio_Home_Appoinment_Doctor
+        [HttpPost("Chc_Physio_Home_Appoinment_Doctor")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Physio_Home_Appoinment_Doctor(ChcPhysioHomeAppoinmentDoctorDTO obj)
+        {
+            return await _qikberrychatService.Chc_Physio_Home_Appoinment_Doctor(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/Chc_Physio_Home_Appoinment_Patient
+        [HttpPost("Chc_Physio_Home_Appoinment_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Physio_Home_Appoinment_Patient(ChcPhysioCliniAppoinmentDoctorReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Physio_Home_Appoinment_Patient(obj);
+        }
+        #endregion
+
 
         #region HttpPost=api/Qikberrychat/Chc_Reminder_Online_Appointment_Patient
         [HttpPost("Chc_Reminder_Online_Appointment_Patient")]
@@ -219,6 +251,32 @@ namespace chc_pharma_API.Controllers.Common_manager
         public async Task<ActionResult<ResponseDTO>> Chc_Coins_Redemption(Chc_Coins_RedemptionReqDTO obj)
         {
             return await _qikberrychatService.Chc_Coins_Redemption(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/CHC_Prescription_Upload_To_Clinic
+        [HttpPost("CHC_Prescription_Upload_To_Clinic")]
+        public async Task<ActionResult<ResponseDTO>> CHC_Prescription_Upload_To_Clinic(Chc_Prescrioption_ReqDTO obj)
+        {
+            return await _qikberrychatService.CHC_Prescription_Upload_To_Clinic(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Lab_Test_Appoinment_To_Clinic
+        [HttpPost("Chc_Lab_Test_Appoinment_To_Clinic")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Lab_Test_Appoinment_To_Clinic(Chc_Clinic_Lab_AppoinmentReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Lab_Test_Appoinment_To_Clinic(obj);
+        }
+        #endregion
+
+
+        #region HttpPost=api/Qikberrychat/Chc_Lab_Test_Appoinment_To_Home
+        [HttpPost("Chc_Lab_Test_Appoinment_To_Home")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Lab_Test_Appoinment_To_Home(Chc_Clinic_Lab_AppoinmentReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Lab_Test_Appoinment_To_Home(obj);
         }
         #endregion
 

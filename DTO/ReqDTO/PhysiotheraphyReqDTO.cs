@@ -483,7 +483,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@" insert into {Tbl.physiotheraphy_booking}
                         (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id,order_from,doctors_id)
-                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from,2)";
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from,3)";
         }
 
         internal static string physio_booking_update()

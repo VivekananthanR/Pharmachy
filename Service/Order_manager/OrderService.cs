@@ -676,18 +676,19 @@ namespace chc_pharma_API.Service.Order_manager
                     CommonFunctions.ILoging(obj, $"[SendOrderMessageToClinic] obj is null");
                     return;
                 }
-                if (obj.order_id != null && obj.order_id <= 0)
+                if (obj.order_id != null && obj.order_id >= 0)
                 {
 
-                    string query = OrderClinicMessageDTO.OrderClinicMessageSelect();
-                    var data = (await _dp.SelectQuery<OrderClinicMessageDTO>(query, new { order_id = obj.order_id }, Ecom_db)).FirstOrDefault();
+                    string query = OrderDetailsMessage.orders_select();
+                    var data = (await _dp.SelectQuery<OrderDetailsMessage>(query, new { order_id = obj.order_id }, Ecom_db)).FirstOrDefault();
                     if (data == null || string.IsNullOrWhiteSpace(data.wp_number)) return;
-                    var msgObj = new ClinicOrderMessageReqDTO
+                    var msgObj = new ChcPlaceOrderPatientReqDTO
                     {
-                        phone_no = data.wp_number,
-                        clinic_name = data.clinic_name,
-                        area_name = data.area_name,
-                        order_id = data.order_id
+                        wp_number = data.wp_number,
+                        order_date = data.order_datetime,
+                        order_id = data.order_id,
+                        patient_name = data.patient_name,
+                        phone_no = data.phone_no
                     };
 
                     await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj);
@@ -708,7 +709,7 @@ namespace chc_pharma_API.Service.Order_manager
                     CommonFunctions.ILoging(obj, $"[SendOrderMessageToPatient] obj is null");
                     return;
                 }
-                if (obj.order_id != null && obj.order_id <= 0)
+                if (obj.order_id != null && obj.order_id >= 0)
                 {
                     string query = OrderDetailsMessage.orders_select();
 
@@ -722,7 +723,7 @@ namespace chc_pharma_API.Service.Order_manager
                         {
                             phone_no = orderDetails.phone_no,
                             patient_name = orderDetails.patient_name,
-                            order_id = orderDetails.order_id
+                            order_id = orderDetails.order_id,
                         };
                         await _iqberrychatService.Chc_Place_Order_To_Patient(msgObj);
                     }
@@ -1020,9 +1021,15 @@ namespace chc_pharma_API.Service.Order_manager
                         phone_no = data.emp_phone_no,
                         delivery_boy_name = data.emp_name,
                         patient_name = data.patient_name,
+                        patient_number = data.phone_no,
+                        house_no_and_name = data.house_no_and_name,
+                        street_name = data.street_name,
+                        area_name = data.area_name,
+                        city = data.city,
+                        postal_code = data.postal_code,
                         order_id = data.order_id,
-                        clinic_name = data.clinic_name,
-                        clinic_location = data.clinic_location
+                        clinic_location = data.clinic_location,
+
                     };
 
                     await _iqberrychatService.DeliveryBoy_Order_Assigned(dto);
@@ -1072,6 +1079,7 @@ namespace chc_pharma_API.Service.Order_manager
                     await _dp.Execute(query, obj, Ecom_db);
 
                     #region Sms and Whatsapp message
+
                     ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
                     cDC.phone_no = data.phone_no;
                     cDC.patient_name = data.patient_name;

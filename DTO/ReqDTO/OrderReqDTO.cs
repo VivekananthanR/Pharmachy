@@ -219,31 +219,6 @@ WHERE a.is_active = 1
         #endregion
     }
 
-    public class OrderClinicMessageDTO
-    {
-        public long order_id { get; set; }
-        public long clinic_id { get; set; }
-        public string clinic_name { get; set; }
-        public string area_name { get; set; }
-        public string wp_number { get; set; }
-
-        #region Query
-        internal static string OrderClinicMessageSelect()
-        {
-            return $@"
-                    SELECT
-                        o.order_id,
-                        o.clinic_id,
-                        c.clinic_name,
-                        c.area_name,
-                        c.wp_number
-                    FROM {Tbl.orders} o
-                    INNER JOIN {Tbl.clinic_master} c
-                        ON o.clinic_id = c.clinic_id
-                    WHERE o.order_id = @order_id";
-        }
-        #endregion
-    }
 
     public class CardReqDTO
     {
@@ -848,6 +823,7 @@ WHERE a.is_active = 1
         public int otp { get; set; }
         public long patient_id { get; set; }
         public string patient_name { get; set; }
+        public DateTime? order_datetime { get; set; }
         public long address_id { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
@@ -857,6 +833,7 @@ WHERE a.is_active = 1
         public long clinic_id { get; set; }
         public string clinic_name { get; set; }
         public string clinic_location { get; set; }
+        public string wp_number { get; set; }
         public string google_review_link { get; set; }
         public long? emp_id { get; set; }
         public string emp_phone_no { get; set; }
@@ -877,7 +854,8 @@ WHERE a.is_active = 1
         internal static string orders_select()
         {
             return $@"SELECT a.order_id, a.patient_id, d.patient_name, c.address_id, c.house_no_and_name,c.street_name,c.area_name,c.city,a.verify_otp as otp, a.net_payable,a.saved_coins,
-            c.postal_code,a.clinic_id,f.clinic_name,f.area_name as clinic_location, f.google_review_link,e.emp_id,e.emp_name,e.phone_no as emp_phone_no,a.phone_no, d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
+            c.postal_code,a.clinic_id,f.clinic_name,f.area_name as clinic_location,f.wp_number, f.google_review_link,e.emp_id,e.emp_name,e.phone_no as emp_phone_no,a.phone_no, a.order_datetime,
+            d.gu_id as patient_gu_id, e.gu_id as emp_gu_id
              FROM {Tbl.orders} AS a
             LEFT JOIN {Tbl.delivery_details} AS b
             ON a.order_id = b.order_id
@@ -939,19 +917,19 @@ WHERE a.is_active = 1
         internal static string tele_order_mast_select()
         {
             return $@"select a.tele_order_id,a.patient_id,a.patient_ph as phone_no,a.shipped_datetime,a.assigned_datetime,
-p.patient_name,a.verify_otp as otp,c.clinic_name,c.area_name as clinic_location,c.google_review_link,
-e.emp_id,e.emp_name,p.gu_id as patient_gu_id, e.gu_id as emp_gu_id,ad.address_id,ad.house_no_and_name,
-ad.street_name,ad.area_name,ad.city
-from {Tbl.tbl_tele_order_master} as a
-left join {Tbl.patients} as p on a.patient_id=p.patient_id
-left join {Tbl.clinic_master} as c on a.clinic_id=c.clinic_id
-left join {Tbl.employee_master} as e on a.delivered_by_id=e.emp_id
-left join {Tbl.delivery_details} as d on a.tele_order_id=d.tele_order_id
-left join {Tbl.address} as ad on a.delivery_address_id = ad.address_id
-WHERE a.is_active = 1
-AND a.tele_order_id = @tele_order_id 
-AND d.delivery_id = @delivery_id
-ORDER BY delivery_id DESC";
+                p.patient_name,a.verify_otp as otp,c.clinic_name,c.area_name as clinic_location,c.google_review_link,
+                e.emp_id,e.emp_name,p.gu_id as patient_gu_id, e.gu_id as emp_gu_id,ad.address_id,ad.house_no_and_name,
+                ad.street_name,ad.area_name,ad.city
+                from {Tbl.tbl_tele_order_master} as a
+                left join {Tbl.patients} as p on a.patient_id=p.patient_id
+                left join {Tbl.clinic_master} as c on a.clinic_id=c.clinic_id
+                left join {Tbl.employee_master} as e on a.delivered_by_id=e.emp_id
+                left join {Tbl.delivery_details} as d on a.tele_order_id=d.tele_order_id
+                left join {Tbl.address} as ad on a.delivery_address_id = ad.address_id
+                WHERE a.is_active = 1
+                AND a.tele_order_id = @tele_order_id 
+                AND d.delivery_id = @delivery_id
+                ORDER BY delivery_id DESC";
         }
 
 

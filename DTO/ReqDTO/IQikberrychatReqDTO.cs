@@ -17,18 +17,20 @@
     }
     public class ChcPlaceOrderPatientReqDTO
     {
-        public string phone_no { get; set; }
+        public string? phone_no { get; set; }
+        public string? wp_number { get; set; }
         public string patient_name { get; set; }
         public long order_id { get; set; }
+        public DateTime? order_date { get; set; }
     }
 
-    public class ClinicOrderMessageReqDTO
-    {
-        public string phone_no { get; set; }
-        public string clinic_name { get; set; }
-        public string area_name { get; set; }
-        public long order_id { get; set; }
-    }
+    //public class ClinicOrderMessageReqDTO
+    //{
+    //    public string phone_no { get; set; }
+    //    public string clinic_name { get; set; }
+    //    public string area_name { get; set; }
+    //    public long order_id { get; set; }
+    //}
 
 
     public class ChcOrderConfirmationReqDTO
@@ -43,8 +45,14 @@
         public string phone_no { get; set; }
         public string delivery_boy_name { get; set; }
         public string patient_name { get; set; }
+        public string patient_number { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+
         public long order_id { get; set; }
-        public string clinic_name { get; set; }
         public string clinic_location { get; set; }
     }
 
@@ -145,6 +153,34 @@
         public string? landmark { get; set; }
     }
 
+    public class ChcPhysioHomeAppoinmentDoctorDTO
+    {
+        public string phone_no { get; set; }
+        public string doctor_name { get; set; }
+        public string patient_name { get; set; }
+        public DateTime? booking_date { get; set; }
+        public DateTime? booking_time { get; set; }
+        public string? app_link { get; set; }
+        public string? house_no_and_name { get; set; }
+        public string? street_name { get; set; }
+        public string? area_name { get; set; }
+        public string? city { get; set; }
+        public string? postal_code { get; set; }
+    }
+
+    public class ChcPhysioCliniAppoinmentDoctorReqDTO
+    {
+        public string phone_no { get; set; }
+        public string doctor_name { get; set; }
+        public string? doctor_number { get; set; }
+        public string patient_name { get; set; }
+        public DateTime? booking_date { get; set; }
+        public DateTime? booking_time { get; set; }
+        public string? app_link { get; set; }
+        public string? direction_link { get; set; }
+
+    }
+
 
     public class ChcReminderClinicAppointmentPatientReqDTO
     {
@@ -219,6 +255,32 @@
         public string total_balance { get; set; }
     }
 
+
+    public class Chc_Prescrioption_ReqDTO
+    {
+        public string patient_name { get; set; }
+        public string patient_number { get; set; }
+        public DateTime? upload_datetime { get; set; }
+
+        public string wb_number { get; set; }
+    }
+
+    public class Chc_Clinic_Lab_AppoinmentReqDTO
+    {
+        public string clinic_name { get; set; }
+        public string wb_number { get; set; }
+        public string patient_name { get; set; }
+        public string patient_number { get; set; }
+        public string? lab_test_name { get; set; }
+        public DateTime? lab_test_date { get; set; }
+        public DateTime? lab_test_time { get; set; }
+        public string house_no_and_name { get; set; }
+        public string street_name { get; set; }
+        public string area_name { get; set; }
+        public string city { get; set; }
+        public string postal_code { get; set; }
+
+    }
 
 
     // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse);

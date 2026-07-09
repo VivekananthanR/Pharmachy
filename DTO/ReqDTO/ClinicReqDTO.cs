@@ -17,6 +17,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string location_longitude { get; set; }
         public string phone_no { get; set; }
         public string alt_phone_no { get; set; }
+        public string wp_number { get; set; }
         public string email_id { get; set; }
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
@@ -54,6 +55,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                     location_longitude,
                     phone_no,
                     alt_phone_no,
+                    wp_number,
                     email_id,
                     house_no_and_name,
                     street_name,
@@ -97,9 +99,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string clinic_master_insert()
         {
             return $@"INSERT INTO {Tbl.clinic_master}
-                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no, email_id, cin, dl_no, fssai_no,opening_date,
+                    (clinic_name, gst_no, incharge_emp_id, location_latitude, location_longitude, phone_no, alt_phone_no,wp_number, email_id, cin, dl_no, fssai_no,opening_date,
                     house_no_and_name, street_name, area_name, city, state_id, country_id,	postal_code, main_city_id, direction_link, clinic_type, google_review_link,clinic_img,clinic_times)
-                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @email_id, @cin, @dl_no, @fssai_no, @opening_date,
+                    VALUES(@clinic_name, @gst_no, @incharge_emp_id, @location_latitude, @location_longitude, @phone_no, @alt_phone_no, @wp_number, @email_id, @cin, @dl_no, @fssai_no, @opening_date,
                     @house_no_and_name, @street_name, @area_name, @city, @state_id, @country_id, @postal_code, @main_city_id, @direction_link,@clinic_type, @google_review_link, @clinic_img, @clinic_times);";
         }
 
@@ -107,7 +109,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.clinic_master}
                     SET clinic_name = @clinic_name, gst_no = @gst_no, incharge_emp_id = @incharge_emp_id, location_latitude = @location_latitude, opening_date = @opening_date,
-                    location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, email_id = @email_id, cin = @cin, dl_no = @dl_no, fssai_no = @fssai_no,
+                    location_longitude = @location_longitude, phone_no = @phone_no, alt_phone_no = @alt_phone_no, wp_number = @wp_number, email_id = @email_id, cin = @cin, dl_no = @dl_no, fssai_no = @fssai_no,
                     house_no_and_name = @house_no_and_name, street_name = @street_name, area_name = @area_name, city = @city, state_id = @state_id, 
                     country_id = @country_id, postal_code = @postal_code, main_city_id = @main_city_id, direction_link = @direction_link, google_review_link = @google_review_link, clinic_type = @clinic_type,clinic_img = @clinic_img,clinic_times = @clinic_times
                     WHERE clinic_id = @clinic_id";
