@@ -1613,8 +1613,8 @@ AND (
         public List<Rol_Draft_items_ResDTO> rol_draft_items { get; set; }
         public static string rol_mast_insert()
         {
-            return $@"insert into  {Tbl.rol_mast} (rol_status,requested_datetime,requested_by,created_by,product_type,clinic_id) 
-              values (@rol_status,@requested_datetime,@requested_by,@created_by,@product_type,@clinic_id)";
+            return $@"insert into  {Tbl.rol_mast} (rol_status,requested_datetime,requested_by,created_by,product_type,clinic_id,order_type) 
+              values (@rol_status,@requested_datetime,@requested_by,@created_by,@product_type,@clinic_id,@order_type)";
         }
     }
 
@@ -1647,6 +1647,7 @@ AND (
         public int? is_active { get; set; }
         public string remarks { get; set; }
         public long? clinic_id { get; set; }
+        public string order_type { get; set; }
         public List<Rol_Update_Item_ResDTO>? rol_items { get; set; }
         public List<Rol_Draft_items_ResDTO>? rol_draft_items { get; set; }
         public static string Rol_Mast_List_Get_Query()
@@ -1754,6 +1755,7 @@ cancelled_datetime,cancelled_by,cancel_remarks,created_datetime from {Tbl.rol_ma
         public int? pageNumber { get; set; }
         public int? pageSize { get; set; }
         public int? offset => (pageNumber - 1) * pageSize;
+        public string order_type { get; set; }
 
         public static string Rol_List_Get_Query(Get_Rol_Request_ListReqDTO obj)
         {
@@ -1765,7 +1767,7 @@ cancelled_datetime,cancelled_by,cancel_remarks,created_datetime from {Tbl.rol_ma
                                 OR @to_date IS NULL
                                 OR a.created_datetime >= CAST(@from_date AS DATE)
                                 AND a.created_datetime < DATEADD(DAY, 1, CAST(@to_date AS DATE))
-                                 ) AND a.is_active=1";
+                                 ) AND a.is_active=1 AND a.order_type=@order_type";
 
             string tablename = $@"{Tbl.rol_mast} AS a
 LEFT JOIN {Tbl.employee_master} AS u  ON a.uploaded_by = u.emp_id 
@@ -1834,6 +1836,7 @@ a.received_qty,a.received_datetime from tbl_rol_items as a where rol_id=@rol_id 
         public string approved_emp_name { get; set; }
         public string ordered_emp_name { get; set; }
         public string received_emp_name { get; set; }
+        public string order_type { get; set; }
         public List<Get_RolItem_Request_ListResDTO>? rol_items { get; set; }
         public List<Rol_Draft_items_ResDTO>? rol_draft_items { get; set; }
 
