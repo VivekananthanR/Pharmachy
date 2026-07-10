@@ -3801,7 +3801,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2,obj.order_type);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3,obj.order_type);
                     }
                     if (FMGC_list.Count > 0)
                     {
@@ -3824,7 +3824,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2, obj.order_type);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3, obj.order_type);
                     }
                     if (Surgical_list.Count > 0)
                     {
@@ -3847,7 +3847,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2, obj.order_type);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3, obj.order_type);
                     }
 
                     return new ResponseDTO(true, $"Requested Successfully" +
@@ -3899,7 +3899,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 await _dp.Execute(query, item, Ecom_db);
                             }
 
-                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30 : 11) : 2,obj.order_type);
+                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30 : 11) : 3,obj.order_type);
 
                             return new ResponseDTO(true, "Request Approved");
                         }
@@ -4071,7 +4071,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your {(order_type=="ROL"?"ROL":"Special Intent")} Request #{rolObj.rol_id} Has Been Submitted";
+                            subject = $"Confirmation: Your {(order_type=="ROL"?"ROL": "Special Indent")} Request #{rolObj.rol_id} Has Been Submitted";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -4079,7 +4079,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = $"This email confirms that your {(order_type == "ROL" ? "ROL" : "Special Intent")}  request has been successfully submitted and is awaiting approval.";
+                            emailObj.start_desctiption = $"This email confirms that your {(order_type == "ROL" ? "ROL" : "Special Indent")}  request has been successfully submitted and is awaiting approval.";
                             emailObj.end_desctiption = "You will be notified once an update is available. You can also check the status of your request at any time by logging into the dashboard.";
                             emailObj.order_type = order_type;
 
@@ -4093,7 +4093,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New {(order_type == "ROL" ? "ROL" : "Special Intent")} Request #{rolObj.rol_id} Awaits Your Approval";
+                            subject = $"Action Required: New {(order_type == "ROL" ? "ROL" : "Special Indent")} Request #{rolObj.rol_id} Awaits Your Approval";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -4101,7 +4101,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = $"A new {(order_type == "ROL" ? "ROL" : "Special Intent")}  request requires your review and approval.";
+                            emailObj.start_desctiption = $"A new {(order_type == "ROL" ? "ROL" : "Special Indent")}  request requires your review and approval.";
                             emailObj.end_desctiption = "Please log in to the dashboard to review the full details and take the necessary action.";
                             emailObj.order_type = order_type;
 
@@ -4118,7 +4118,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: {(order_type == "ROL" ? "ROL" : "Special Intent")} #{rolObj.rol_id} is Approved and Ready for Order";
+                            subject = $"Action Required: {(order_type == "ROL" ? "ROL" : "Special Indent")} #{rolObj.rol_id} is Approved and Ready for Order";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -4127,7 +4127,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
                             emailObj.approved_datetime = rolObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = $"The following {(order_type == "ROL" ? "ROL" : "Special Intent")}  request has been approved and is now ready for you to process the order.";
+                            emailObj.start_desctiption = $"The following {(order_type == "ROL" ? "ROL" : "Special Indent")}  request has been approved and is now ready for you to process the order.";
                             emailObj.end_desctiption = "Please log in to the dashboard to view the details and proceed with ordering.";
                             emailObj.order_type = order_type;
 
