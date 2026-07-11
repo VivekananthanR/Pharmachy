@@ -13,8 +13,8 @@ namespace chc_pharma_API.Common
         public static string EMR = "emr";
         public static string ECOM = "ecommerce";
 
-        public static string razorpayKey = DataOnLive() ? "rzp_live_" : "rzp_test_";
-        public static string razorpaySecret = DataOnLive() ? "1Hef" : "AD4H";
+        public static string razorpayKey = DataOnLive() ? "rzp_live_sYeigm4ukYyKxH" : "rzp_test_h2z4HOppJ7PKwQ";
+        public static string razorpaySecret = DataOnLive() ? "BgjB1C1hAHHJqOxU1QdxL8VB" : "AD4CztNyEwNGsPbILbNXrYMH";
 
         public static string app_link_android = "https://play.google.com/store/apps/details?id=com.openai.chatgpt";
 

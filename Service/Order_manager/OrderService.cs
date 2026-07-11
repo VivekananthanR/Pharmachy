@@ -1118,13 +1118,17 @@ namespace chc_pharma_API.Service.Order_manager
                     await _dp.Execute(query, obj, Ecom_db);
 
                     #region Sms and Whatsapp message
+
                     ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
-                    cDC.phone_no = data.phone_no;
-                    cDC.patient_name = data.patient_name;
-                    cDC.order_id = data.order_id.ToString();
-                    cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name + " " + data.city + " " + data.postal_code;
-                    cDC.google_review_link = data.google_review_link;
-                    await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
+
+                    //cDC.phone_no = data.phone_no;
+                    //cDC.patient_name = data.patient_name;
+                    //cDC.order_id = data.order_id.ToString();
+                    //cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name + " " + data.city + " " + data.postal_code;
+                    //cDC.google_review_link = data.google_review_link;
+
+                    //await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
+
                     #endregion
 
                     #region Push Notification

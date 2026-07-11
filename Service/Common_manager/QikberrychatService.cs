@@ -349,6 +349,7 @@ namespace chc_pharma_API.Service.Common_manager
                 whatsappBasicReqDTO.bodyParameters = parameters;
 
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+
                 #endregion
 
 
@@ -756,8 +757,8 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = address });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd:MM:yyyy", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -785,8 +786,8 @@ namespace chc_pharma_API.Service.Common_manager
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd:MM:yyyy", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -813,8 +814,8 @@ namespace chc_pharma_API.Service.Common_manager
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd:MM:yyyy", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -841,8 +842,8 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_number });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd:MM:yyyy", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = "+91" + "74-3004-3004" });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -1299,7 +1300,7 @@ namespace chc_pharma_API.Service.Common_manager
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
-                parameters.Add(new Parameter { type = "text", text = obj.upload_datetime?.ToString("yyyy-MM-dd HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.upload_datetime?.ToString("dd-MM-yyyy hh:mm tt", CultureInfo.InvariantCulture) });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
 
@@ -1332,8 +1333,8 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_name });
-                parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.wb_number;
@@ -1373,8 +1374,8 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.patient_name });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_name });
-                parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
-                parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("HH:mm tt", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = address });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();

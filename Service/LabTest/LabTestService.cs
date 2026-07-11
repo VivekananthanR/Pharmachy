@@ -217,6 +217,42 @@ namespace chc_pharma_API.Service.LabTest
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+
+        public async Task<ResponseDTO> GetLabTestList(Lab_Test_Mast_ReqDTO obj)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+
+            try
+            {
+
+                if (obj == null)
+                    return new ResponseDTO(false, "Invalid request.");
+
+                query = Lab_Test_Mast_ReqDTO.lab_test_select_list(obj);
+
+                var (totalCount, data) = await _dp.SelectQueryWithCount<long, Lab_Test_Mast_ResDTO>(query, obj, Ecom_db);
+
+                var response = new
+                {
+                    totalCount = totalCount,
+                    items = data
+                };
+
+
+                return new ResponseDTO(response);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging("", ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+
+            return new ResponseDTO(false, ErrorMessage);
+        }
+
+
+
         public async Task<ResponseDTO> EditGetLabTestDetails(long lab_test_mast_id)
         {
             ErrorMessage = string.Empty;
@@ -520,6 +556,7 @@ namespace chc_pharma_API.Service.LabTest
             return new ResponseDTO(false, ErrorMessage);
         }
 
+
         public async Task<ResponseDTO> GetLabPackageSelectList(string lab_package_name)
         {
             ErrorMessage = string.Empty;
@@ -579,12 +616,16 @@ namespace chc_pharma_API.Service.LabTest
                 if (obj.consultation_timings_id <= 0)
                     return new ResponseDTO(false, "consultation_timings_id is required.");
 
-                if ((obj.consult_type_id == 2 || obj.consult_type_id == 4) &&
+                if ((obj.consult_type_id == 3) &&
+                    (!obj.clinic_id.HasValue || obj.clinic_id <= 0))
+                    return new ResponseDTO(false, "clinic_id is required for Home");
+
+                if ((obj.consult_type_id == 2) &&
                     (!obj.clinic_id.HasValue || obj.clinic_id <= 0))
                     return new ResponseDTO(false, "clinic_id is required for Clinic / Physio_Clinic.");
 
-                if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
-                    obj.clinic_id = null;
+                //if (obj.consult_type_id == 1 || obj.consult_type_id == 3)
+                //    obj.clinic_id = null;
 
                 //if (obj.lab_Test_Booking_Packages == null || !obj.lab_Test_Booking_Packages.Any())
                 //    return new ResponseDTO(false, "Please select at least one package.");
@@ -734,83 +775,42 @@ namespace chc_pharma_API.Service.LabTest
 
                         if (snapshot.consult_type_id == 2)
                         {
-                            if (!string.IsNullOrEmpty(res.phone_no))
+                            #region Doctor 
+                            if (!string.IsNullOrEmpty(res.wp_number))
                             {
-                                var lcp = new ChcOnlineAppointmentsPatientReqDTO
+                                Chc_Clinic_Lab_AppoinmentReqDTO cla = new Chc_Clinic_Lab_AppoinmentReqDTO
                                 {
-                                    phone_no = res.phone_no,
+                                    wb_number = res.wp_number,
+                                    clinic_name = res.area_name,
                                     patient_name = res.patient_name,
-                                    package_name = res.package_names,
-                                    booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
-                                    booking_time = DateTime.Today
-                                        .Add(res.consultation_time ?? TimeSpan.Zero)
-                                        .ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    google_location = res.direction_link,
+                                    patient_number = res.phone_no,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+
                                 };
-
-                                await _iqberrychatService.Chc_Clinic_Appointments_Patient(lcp);
-
-                                if (res.patient_gu_id != null)
-                                {
-                                    await Task.Delay(3000);
-                                    await _firebaseService.SendToDevice(new DeviceNotificationRequest
-                                    {
-                                        Title = "🧪 Lab Test Appointment Booked!",
-                                        Body = $"📅 Vanakkam! Your CHC Lab Test Clinic appointment ({res.package_names}) is confirmed for {lcp.booking_date} at {lcp.booking_time} 🏥. All details are available in your CHC Pharmacy App! 📱✨",
-                                        appName = AppName.pharmacyApp,
-                                        DeviceToken = res.patient_gu_id.ToString(),
-                                        Data = new Dictionary<string, string>
-                                        {
-                                            { "Booking Date",    lcp.booking_date },
-                                            { "Booking Time",    lcp.booking_time },
-                                            { "Packages",        res.package_names },
-                                            { "Mode",            "Clinic" },
-                                            { "Clinic Location", res.direction_link },
-                                        },
-                                    });
-                                }
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Clinic(cla);
                             }
+                            #endregion
                         }
                         else if (snapshot.consult_type_id == 3)
                         {
-                            if (!string.IsNullOrEmpty(res.phone_no))
+                            Chc_Clinic_Lab_AppoinmentReqDTO hla = new Chc_Clinic_Lab_AppoinmentReqDTO
                             {
-                                var lhp = new ChcHomeVisitAppointmentsPatientReqDTO
-                                {
-                                    phone_no = res.phone_no,
-                                    patient_name = res.patient_name,
-                                    package_name = res.package_names,
-                                    booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
-                                    booking_time = DateTime.Today
-                                        .Add(res.consultation_time ?? TimeSpan.Zero)
-                                        .ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    house_no_and_name = res.house_no_and_name,
-                                    street_name = res.street_name,
-                                    city = res.city,
-                                    postal_code = res.postal_code,
-                                };
-
-                                await _iqberrychatService.Chc_HomeVisit_Appointments_Patient(lhp);
-
-                                if (res.patient_gu_id != null)
-                                {
-                                    await _firebaseService.SendToDevice(new DeviceNotificationRequest
-                                    {
-                                        Title = "🏠 Lab Test Home Collection Booked!",
-                                        Body = $"🏠 Vanakkam! Your CHC Lab Test Home Collection ({res.package_names}) is confirmed for {lhp.booking_date} at {lhp.booking_time}. All details are available in your CHC Pharmacy App! 📱✨",
-                                        appName = AppName.pharmacyApp,
-                                        DeviceToken = res.patient_gu_id.ToString(),
-                                        Data = new Dictionary<string, string>
-                                        {
-                                            { "Booking Date", lhp.booking_date },
-                                            { "Booking Time", lhp.booking_time },
-                                            { "Packages",     res.package_names },
-                                            { "Mode",         "Home Collection" },
-                                            { "Address",      $"{res.house_no_and_name}, {res.city} - {res.postal_code}" },
-                                        },
-                                    });
-                                }
-                            }
+                                wb_number = res.wp_number,
+                                clinic_name = res.area_name,
+                                patient_name = res.patient_name,
+                                patient_number = res.phone_no,
+                                lab_test_name = res.package_names,
+                                lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                house_no_and_name = res.house_no_and_name,
+                                street_name = res.street_name,
+                                area_name = res.area_name,
+                                city = res.city,
+                                postal_code = res.postal_code
+                            };
+                            await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Home(hla);
                         }
 
                         if (!string.IsNullOrEmpty(snapshot.transaction_id) &&

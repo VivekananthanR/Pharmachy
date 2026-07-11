@@ -1065,6 +1065,32 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+
+    public class SmsSendPatientPrescription
+    {
+        public string wp_number { get; set; }
+
+        public string patient_name { get; set; }
+        public string patient_phone_number { get; set; }
+        public DateTime? patient_created_datetime { get; set; }
+
+
+        internal static string send_sms_patient_prescription()
+        {
+            return $@"
+                    SELECT
+                        cm.wp_number,
+                        p.patient_name,
+                        p.phone_no AS patient_phone_number,
+                        p.created_datetime AS patient_created_datetime
+                    FROM {Tbl.patient_prescription} pp
+                    LEFT JOIN {Tbl.clinic_master} cm
+                        ON pp.clinic_id = cm.clinic_id
+                    LEFT JOIN {Tbl.patients} p
+                        ON p.patient_id = pp.patient_id
+                    WHERE pp.patient_prescription_id = @patient_prescription_id;";
+        }
+    }
     public class PrescriptionImgReqDTO
     {
         public long prescription_img_id { get; set; }

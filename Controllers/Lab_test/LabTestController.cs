@@ -3,7 +3,6 @@ using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.ILab_test;
-using chc_pharma_API.Service.LabTest;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -40,6 +39,14 @@ namespace chc_pharma_API.Controllers.Lab_test
 
         #endregion
 
+        #region HttpPost = api/LabTest/GetLabTestList
+        [HttpPost("GetLabTestList")]
+        public async Task<ActionResult<ResponseDTO>> GetLabTestList([FromBody] Lab_Test_Mast_ReqDTO obj)
+        {
+            return await _labTest.GetLabTestList(obj);
+        }
+        #endregion
+
         #region HttpGet = api/LabTest/EditGetLabTestDetails
         [HttpGet("EditGetLabTestDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> EditGetLabTestDetails(long lab_test_mast_id)
@@ -49,7 +56,7 @@ namespace chc_pharma_API.Controllers.Lab_test
         }
 
         #endregion
-    
+
 
         #region HttpPost = api/LabTest/AddUpdateLabPackage
         [HttpPost("AddUpdateLabPackage"), Authorize]
@@ -92,7 +99,7 @@ namespace chc_pharma_API.Controllers.Lab_test
         [HttpGet("GetLabPackageSelectList")]
         public async Task<ActionResult<ResponseDTO>> GetLabPackageSelectList(string lab_package_name)
         {
-            return await _labTest.GetLabPackageSelectList(lab_package_name);    
+            return await _labTest.GetLabPackageSelectList(lab_package_name);
         }
         #endregion
 
@@ -128,7 +135,7 @@ namespace chc_pharma_API.Controllers.Lab_test
         [HttpPost("RescheduleLabTestByPatient"), Authorize]
         public async Task<ActionResult<ResponseDTO>> RescheduleLabTestByPatient(RescheduleLabTestReqDTO obj)
         {
-           return await _labTest.RescheduleLabTestByPatient(obj);
+            return await _labTest.RescheduleLabTestByPatient(obj);
         }
         #endregion
 
@@ -146,7 +153,7 @@ namespace chc_pharma_API.Controllers.Lab_test
         #region HttpPost = api/LabTest/LabBookingDetails
         [HttpPost("LabBookingDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> LabBookingDetails([FromBody] LabBookingDetailsReqDTO obj)
-        { 
+        {
             return await _labTest.LabBookingDetails(obj);
         }
         #endregion
@@ -162,7 +169,7 @@ namespace chc_pharma_API.Controllers.Lab_test
 
         #region HttpPost = api/LabTest/UpdateLabBookingDetails
         [HttpPost("UpdateLabBookingDetails"), Authorize]
-        public async Task<ActionResult<ResponseDTO>> UpdateLabBookingDetails([FromHeader] string authorization,[FromBody] UpdateLabBookingDetailsReqDTO obj)
+        public async Task<ActionResult<ResponseDTO>> UpdateLabBookingDetails([FromHeader] string authorization, [FromBody] UpdateLabBookingDetailsReqDTO obj)
         {
             TokenClaim claimResult = Validation.ClaimValues(authorization);
             obj.emp_id = claimResult.id;

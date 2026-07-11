@@ -1005,6 +1005,9 @@ namespace chc_pharma_API.Service.Consultation_manager
             string query = string.Empty;
             try
             {
+
+                if (obj.clinic_id == 0 || obj.clinic_id == null) return new ResponseDTO(false, "Clinic Id is Required");
+
                 if (Validation.FileValidation(obj.file) != null)
                 {
                     return new ResponseDTO(false, Validation.FileValidation(obj.file));
@@ -1039,10 +1042,6 @@ namespace chc_pharma_API.Service.Consultation_manager
                     query = PrescriptionImgReqDTO.prescription_img_insert();
                     obj.prescription_img_id = await _dp.ExecuteAndGetId(query, obj, Ecom_db);
 
-                    if (Validation.FileValidation(obj.file) != null)
-                    {
-                        return new ResponseDTO(false, Validation.FileValidation(obj.file));
-                    }
 
                     var extension = Path.GetExtension(obj.file.FileName).ToLowerInvariant();
                     var newFileName = obj.patient_prescription_id + "_" + obj.prescription_img_id + extension;
@@ -1056,6 +1055,27 @@ namespace chc_pharma_API.Service.Consultation_manager
 
                     query = PrescriptionImgReqDTO.file_update();
                     await _dp.Execute(query, obj, Ecom_db);
+
+                    #region sms Message
+
+                    query = SmsSendPatientPrescription.send_sms_patient_prescription();
+
+                    var res = (await _dp.SelectQuery<SmsSendPatientPrescription>(query, new { patient_prescription_id = obj.patient_prescription_id }, Ecom_db)).FirstOrDefault();
+
+                    if (res != null)
+                    {
+                        Chc_Prescrioption_ReqDTO dto = new Chc_Prescrioption_ReqDTO
+                        {
+                            wb_number = res.wp_number,
+                            patient_name = res.patient_name,
+                            patient_number = res.patient_phone_number,
+                            upload_datetime = res.patient_created_datetime,
+                        };
+                        await _iqberrychatService.CHC_Prescription_Upload_To_Clinic(dto);
+                    }
+
+                    #endregion
+
                     return new ResponseDTO(true, ResponseMessage.File_Uploaded);
 
                 }

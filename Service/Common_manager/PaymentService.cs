@@ -129,7 +129,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 // Make the API call to Razorpay
                 HttpResponseMessage response = await _httpClient.GetAsync(url);
-                Console.WriteLine(response);
+
                 response.EnsureSuccessStatusCode(); // Throws an exception if not successful
 
                 // Parse the response content into PaymentDetails object

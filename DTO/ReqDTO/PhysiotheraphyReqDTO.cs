@@ -447,6 +447,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? physiotheraphy_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
+        public long? doctors_id { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public int physiotheraphy_consult_type_id { get; set; }//consult_type_id
         public long? consultation_timings_id { get; set; }
@@ -483,7 +484,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@" insert into {Tbl.physiotheraphy_booking}
                         (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id,order_from,doctors_id)
-                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from,3)";
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from,@doctors_id)";
         }
 
         internal static string physio_booking_update()
@@ -517,8 +518,11 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string doctor_name { get; set; }
         public string doctor_phone_no { get; set; }
 
+        public long? address_id { get; set; }
+
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
+        public string area_name { get; set; }
         public string city { get; set; }
         public string postal_code { get; set; }
 
@@ -541,11 +545,19 @@ namespace chc_pharma_API.DTO.ReqDTO
                     dts.gu_id as doctor_gu_id,
                     dts.doctors_id ,
                     dts.doctor_name ,
-                    dts.phone_no as doctor_phone_no
+                    dts.phone_no as doctor_phone_no,
+                    ads.house_no_and_name,
+                    ads.street_name, 
+                    ads.area_name,
+                    ads.city,
+                    ads.postal_code
 
                     FROM {Tbl.physiotheraphy_booking} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
+
+                    LEFT JOIN {Tbl.address} AS ads
+                    ON a.address_id = ads.address_id
 
                     LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS d
                     ON a.physiotherapy_specialty_type_id = d.physiotherapy_specialty_type_id
