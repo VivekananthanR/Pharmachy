@@ -2210,7 +2210,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 //string managerEmail = "rvivekanathan@chcgroup.in";//Test
                 string managerEmail = "kandeepan@chcgroup.in";//Live
-                string ccEmail = "panand@chcgroup.in";//Test
+                string ccEmail = "panand@chcgroup.in";
                 string managerSubject = $"New Partner Alert: {obj.s1_full_name} from {obj.s1_city}";
                 string managerBody = BuildManagerMailBody(obj, pTypes);
 
@@ -2557,12 +2557,12 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 if (obj == null) return new ResponseDTO(false, "Invalid Requset");
 
-                var smtpHost = _config["EmailSettings:Host"];
-                var smtpPort = int.Parse(_config["EmailSettings:Port"]);
-                var smtpUser = _config["EmailSettings:Username"];
-                var smtpPass = _config["EmailSettings:Password"];
-                var smtpMail = _config["EmailSettings:HREmail"];
-                var smtpCCMail = _config["EmailSettings:CCEmail"];
+                var smtpHost = _config["CareersEmailSettings:Host"];
+                var smtpPort = int.Parse(_config["CareersEmailSettings:Port"]);
+                var smtpUser = _config["CareersEmailSettings:Username"];
+                var smtpPass = _config["CareersEmailSettings:Password"];
+                var smtpMail = _config["CareersEmailSettings:HREmail"];
+                var smtpCCMail = _config["CareersEmailSettings:CCEmail"];
 
 
                 using var client = new SmtpClient(smtpHost, smtpPort)
@@ -2621,204 +2621,203 @@ namespace chc_pharma_API.Service.Home_manager
         private string BuildHREmailBody(careers_job_application_ReqDTO obj)
         {
             return $@"<!DOCTYPE html>
-<html lang=""en"">
-<head>
-    <meta charset=""UTF-8"">
-    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-    <title>New Job Application Received</title>
-</head>
-<body style=""margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f4f4;"">
-    <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f4f4f4; padding: 20px 0;"">
-        <tr>
-            <td align=""center"">
-                <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
+                        <html lang=""en"">
+                        <head>
+                            <meta charset=""UTF-8"">
+                            <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+                            <title>New Job Application Received</title>
+                        </head>
+                        <body style=""margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background-color: #f4f4f4;"">
+                            <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f4f4f4; padding: 20px 0;"">
+                                <tr>
+                                    <td align=""center"">
+                                        <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"">
                     
-                    <!-- Header with Logo -->
-                    <tr>
-                        <td style=""padding: 30px 30px 20px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
-                            <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy Logo"" width=""180"" style=""display: block; margin: 0 auto;"">
-                            <h2 style=""color: #2c7da0; margin: 15px 0 5px 0;"">New Job Application Received</h2>
-                            <p style=""color: #666666; font-size: 14px;"">Please review the candidate details below</p>
-                        </td>
-                    </tr>
+                                            <!-- Header with Logo -->
+                                            <tr>
+                                                <td style=""padding: 30px 30px 20px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
+                                                    <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy Logo"" width=""180"" style=""display: block; margin: 0 auto;"">
+                                                    <h2 style=""color: #2c7da0; margin: 15px 0 5px 0;"">New Job Application Received</h2>
+                                                    <p style=""color: #666666; font-size: 14px;"">Please review the candidate details below</p>
+                                                </td>
+                                            </tr>
 
-                    <!-- Candidate Details -->
-                    <tr>
-                        <td style=""padding: 30px;"">
-                            <table width=""100%"" cellpadding=""8"" cellspacing=""0"">
-                                <tr>
-                                    <td colspan=""2"" style=""padding-bottom: 15px;"">
-                                        <h3 style=""color: #2c7da0; margin: 0;"">Candidate Information</h3>
-                                    </td>
-                                </tr>
+                                            <!-- Candidate Details -->
+                                            <tr>
+                                                <td style=""padding: 30px;"">
+                                                    <table width=""100%"" cellpadding=""8"" cellspacing=""0"">
+                                                        <tr>
+                                                            <td colspan=""2"" style=""padding-bottom: 15px;"">
+                                                                <h3 style=""color: #2c7da0; margin: 0;"">Candidate Information</h3>
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td width=""35%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Full Name:</strong>
-                                    </td>
-                                    <td width=""65%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.name}
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td width=""35%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Full Name:</strong>
+                                                            </td>
+                                                            <td width=""65%"" style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.name}
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Email Address:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        <a href=""mailto:{obj.email}"" style=""color: #2c7da0; text-decoration: none;"">{obj.email}</a>
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Email Address:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                <a href=""mailto:{obj.email}"" style=""color: #2c7da0; text-decoration: none;"">{obj.email}</a>
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Contact Number:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.contactNo}
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Contact Number:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.contactNo}
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Gender:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.gender}
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Gender:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.gender}
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Qualification:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.qualification}
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Qualification:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.qualification}
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Experience:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.experience}
-                                    </td>
-                                </tr>
-                                {(string.IsNullOrEmpty(obj.currentCTC) ? "" : $@"
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Current CTC:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.currentCTC}
-                                    </td>
-                                </tr>
-                                ")}
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Experience:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.experience}
+                                                            </td>
+                                                        </tr>
+                                                        {(string.IsNullOrEmpty(obj.currentCTC) ? "" : $@"
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Current CTC:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.currentCTC}
+                                                            </td>
+                                                        </tr>
+                                                        ")}
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Current Location:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.currentLocation}
-                                    </td>
-                                </tr>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Current Location:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.currentLocation}
+                                                            </td>
+                                                        </tr>
                                 
-                                <tr>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Job Category:</strong>
-                                    </td>
-                                    <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
-                                        {obj.jobCategory}
-                                    </td>
-                                </tr>
-                                {(string.IsNullOrEmpty(obj.description) ? "" : $@"
-                                <tr>
-                                    <td style=""vertical-align: top; padding: 12px 8px;"">
-                                        <strong style=""color: #333333;"">Description/Cover Letter:</strong>
-                                    </td>
-                                    <td style=""padding: 12px 8px; color: #555555;"">
-                                        {obj.description}
-                                    </td>
-                                </tr>
-                                ")}
-                            </table>
+                                                        <tr>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Job Category:</strong>
+                                                            </td>
+                                                            <td style=""border-bottom: 1px solid #eeeeee; padding: 12px 8px; color: #555555;"">
+                                                                {obj.jobCategory}
+                                                            </td>
+                                                        </tr>
+                                                        {(string.IsNullOrEmpty(obj.description) ? "" : $@"
+                                                        <tr>
+                                                            <td style=""vertical-align: top; padding: 12px 8px;"">
+                                                                <strong style=""color: #333333;"">Description/Cover Letter:</strong>
+                                                            </td>
+                                                            <td style=""padding: 12px 8px; color: #555555;"">
+                                                                {obj.description}
+                                                            </td>
+                                                        </tr>
+                                                        ")}
+                                                    </table>
                             
-                            <!-- Resume Attachment Note -->
-                            <div style=""background-color: #f8f9fa; padding: 15px; margin-top: 20px; border-radius: 5px; border-left: 4px solid #2c7da0;"">
-                                <strong style=""color: #2c7da0;"">📎 Resume Attached:</strong>
-                                <p style=""margin: 8px 0 0 0; color: #555555; font-size: 13px;"">
-                                    The candidate's resume has been uploaded with this application. Please find the attached file.
-                                </p>
-                            </div>
-                        </td>
-                    </tr>                                 
-                </table>
-            </td>
-        </tr>
-    </table>
-</body>
-</html>";
+                                                    <!-- Resume Attachment Note -->
+                                                    <div style=""background-color: #f8f9fa; padding: 15px; margin-top: 20px; border-radius: 5px; border-left: 4px solid #2c7da0;"">
+                                                        <strong style=""color: #2c7da0;"">📎 Resume Attached:</strong>
+                                                        <p style=""margin: 8px 0 0 0; color: #555555; font-size: 13px;"">
+                                                            The candidate's resume has been uploaded with this application. Please find the attached file.
+                                                        </p>
+                                                    </div>
+                                                </td>
+                                            </tr>                                 
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </body>
+                        </html>";
         }
 
         private string BuildUserConfirmationBody(careers_job_application_ReqDTO obj)
         {
-            return $@"
-                  <!DOCTYPE html>
-<html lang=""en"">
-<head>
-    <meta charset=""UTF-8"">
-    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-    <title>Application Confirmation - CHC Pharmacy</title>
-</head>
-<body style=""margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9fc;"">
-    <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f7f9fc; padding: 30px 0;"">
-        <tr>
-            <td align=""center"">
-                <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;"">
+            return $@" <!DOCTYPE html>
+                            <html lang=""en"">
+                            <head>
+                                <meta charset=""UTF-8"">
+                                <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
+                                <title>Application Confirmation - CHC Pharmacy</title>
+                            </head>
+                            <body style=""margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9fc;"">
+                                <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #f7f9fc; padding: 30px 0;"">
+                                    <tr>
+                                        <td align=""center"">
+                                            <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;"">
                     
-                    <!-- Simple Header -->
-                    <tr>
-                        <td style=""padding: 35px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
-                            <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy"" width=""150"" style=""display: block; margin: 0 auto;"">
+                                                <!-- Simple Header -->
+                                                <tr>
+                                                    <td style=""padding: 35px 30px; text-align: center; border-bottom: 3px solid #2c7da0;"">
+                                                        <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" alt=""CHC Pharmacy"" width=""150"" style=""display: block; margin: 0 auto;"">
                            
-                        </td>
-                    </tr>
+                                                    </td>
+                                                </tr>
                     
-                    <tr>
-                        <td style=""padding: 30px;"">
-                            <h2 style=""color: #1f2937; margin: 0 0 10px 0;"">Thank You, {obj.name}!</h2>
-                            <p style=""color: #6b7280; line-height: 1.5; margin: 0 0 20px 0;"">Your application for the position of <strong>{obj.jobCategory}</strong> has been successfully submitted.</p>
+                                                <tr>
+                                                    <td style=""padding: 30px;"">
+                                                        <h2 style=""color: #1f2937; margin: 0 0 10px 0;"">Thank You, {obj.name}!</h2>
+                                                        <p style=""color: #6b7280; line-height: 1.5; margin: 0 0 20px 0;"">Your application for the position of <strong>{obj.jobCategory}</strong> has been successfully submitted.</p>
 
-                            <hr style=""border: none; border-top: 1px solid #e5e7eb; margin: 25px 0;"">
+                                                        <hr style=""border: none; border-top: 1px solid #e5e7eb; margin: 25px 0;"">
                             
-                            <h3 style=""color: #1f2937; font-size: 16px; margin: 0 0 15px 0;"">🔍 What happens next?</h3>
-                            <ul style=""margin: 0 0 20px 0; padding-left: 20px; color: #6b7280;"">
-                                <li style=""margin-bottom: 10px;"">Our team will review your application</li>
-                                <li style=""margin-bottom: 10px;"">Shortlisted candidates will be contacted within 5-7 days</li>
-                                <li>Keep an eye on your email for updates</li>
-                            </ul>
+                                                        <h3 style=""color: #1f2937; font-size: 16px; margin: 0 0 15px 0;"">🔍 What happens next?</h3>
+                                                        <ul style=""margin: 0 0 20px 0; padding-left: 20px; color: #6b7280;"">
+                                                            <li style=""margin-bottom: 10px;"">Our team will review your application</li>
+                                                            <li style=""margin-bottom: 10px;"">Shortlisted candidates will be contacted within 5-7 days</li>
+                                                            <li>Keep an eye on your email for updates</li>
+                                                        </ul>
                                                        
-                            <div style=""text-align: center; margin-top: 30px;"">
-                                <a href=""https://chcpharmacy.com/careers"" style=""display: inline-block; background-color: #2c7da0; color: white; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 500;"">View Career Opportunities</a>
-                            </div>
-                        </td>
-                    </tr>
+                                                        <div style=""text-align: center; margin-top: 30px;"">
+                                                            <a href=""https://chcpharmacy.com/careers"" style=""display: inline-block; background-color: #2c7da0; color: white; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-weight: 500;"">View Career Opportunities</a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
                     
-                    <tr>
-                        <td style=""padding: 20px 30px; background-color: #f9fafb; text-align: center; border-top: 1px solid #e5e7eb;"">
-                            <p style=""margin: 0; color: #9ca3af; font-size: 12px;"">
-                                CHC Pharmacy | Building healthier communities together
-                            </p>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-</body>
-</html>";
+                                                <tr>
+                                                    <td style=""padding: 20px 30px; background-color: #f9fafb; text-align: center; border-top: 1px solid #e5e7eb;"">
+                                                        <p style=""margin: 0; color: #9ca3af; font-size: 12px;"">
+                                                            CHC Pharmacy | Building healthier communities together
+                                                        </p>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </body>
+                            </html>";
         }
 
 
@@ -2878,7 +2877,7 @@ namespace chc_pharma_API.Service.Home_manager
                     query = AddUpdateNewsReqDTO.news_update();
                     var changed = await _dp.Execute(query, obj, Ecom_db);
 
-                    if (obj.album_img != null )
+                    if (obj.album_img != null)
                     {
                         List<long> album_img_ids = new List<long>();
 

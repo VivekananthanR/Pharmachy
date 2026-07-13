@@ -907,6 +907,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         phone_no = res.doctor_phone_no,
                                         doctor_name = res.doctor_name,
                                         patient_name = res.patient_name,
+                                        area_name = res.clinic_area_name,
                                         booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
                                         booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
                                         app_link = AppName.doctor_app_link_android,
@@ -930,6 +931,7 @@ namespace chc_pharma_API.Service.Consultation_manager
                                                 { "Mode",            "Clinic" },
                                                 { "Patient Name",    res.patient_name },
                                                 { "Clinic Location", res.direction_link },
+                                                { "Clinic Location", res.area_name },
                                             }
                                         });
                                     }

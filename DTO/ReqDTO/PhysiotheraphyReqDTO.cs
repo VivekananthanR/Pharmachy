@@ -512,6 +512,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public TimeSpan? consultation_time { get; set; }
         public long? physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
+        public long? clinic_id { get; set; }
+        public string clinic_area_name { get; set; }
         public string direction_link { get; set; }
 
         public long doctors_id { get; set; }
@@ -541,6 +543,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     ct.consultation_time,
                     g.physiotherapy_day_time_id,
                     f.direction_link,
+                    f.clinic_id,
+                    f.area_name as clinic_area_name ,
                     b.gu_id as patient_gu_id,
                     dts.gu_id as doctor_gu_id,
                     dts.doctors_id ,

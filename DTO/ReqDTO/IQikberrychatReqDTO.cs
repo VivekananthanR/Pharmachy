@@ -177,6 +177,7 @@
         public DateTime? booking_date { get; set; }
         public DateTime? booking_time { get; set; }
         public string? app_link { get; set; }
+        public string? area_name { get; set; }
         public string? direction_link { get; set; }
 
     }
