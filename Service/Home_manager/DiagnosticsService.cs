@@ -320,84 +320,109 @@ namespace chc_pharma_API.Service.Home_manager
                         <head>
                             <meta charset=""UTF-8"">
                             <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
-                            <title>Home Diagnostics Booking</title>
                         </head>
-                        <body style=""margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;background-color:#f4f4f4;"">
-                            <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""background-color:#f4f4f4;padding:20px 0;"">
-                                <tr>
-                                    <td align=""center"">
-                                        <table width=""600"" cellpadding=""0"" cellspacing=""0"" style=""background:#ffffff;border-radius:8px;"">
 
-                                            <tr>
-                                                <td style=""padding:30px;text-align:center;border-bottom:3px solid #2c7da0;"">
-                                                    <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg"" width=""180"" />
-                                                    <h2 style=""color:#2c7da0;"">New Home Diagnostics Booking</h2>
-                                                    <p>A new home diagnostics booking has been received.</p>
-                                                </td>
-                                            </tr>
+                        <body style=""margin:0;padding:0;background:#f4f6f9;font-family:Arial,Helvetica,sans-serif;"">
 
-                                            <tr>
-                                                <td style=""padding:30px;"">
-                                                    <table width=""100%"" cellpadding=""8"" cellspacing=""0"">
+                        <table width=""100%"" cellpadding=""0"" cellspacing=""0"" style=""padding:30px 0;background:#f4f6f9;"">
+                        <tr>
+                        <td align=""center"">
 
-                                                        <tr>
-                                                            <td width=""35%"" style=""border-bottom:1px solid #eee;"">
-                                                                <strong>Patient Name</strong>
-                                                            </td>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                {obj.patient_name}
-                                                            </td>
-                                                        </tr>
+                        <table width=""650"" cellpadding=""0"" cellspacing=""0"" style=""background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);"">
 
-                                                         <tr>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                <strong>Test Name</strong>
-                                                            </td>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                {obj.title}
-                                                            </td>
-                                                        </tr>
-                                                       <tr>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                <strong>Consultation Date & Time</strong>
-                                                            </td>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                {obj.booking_datetime.ToString("dd-MM-yyyy")} {DateTime.Today.Add(obj.consultation_time).ToString("hh:mm tt")}
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                <strong>Phone Number</strong>
-                                                            </td>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                {obj.patient_phone_no}
-                                                            </td>
-                                                        </tr>
+                            <!-- Header -->
+                            <tr>
+                                <td style=""padding:30px;text-align:center;background:#ffffff;border-bottom:2px solid #d32f2f;"">
 
-                                                        <tr>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                <strong>City</strong>
-                                                            </td>
-                                                            <td style=""border-bottom:1px solid #eee;"">
-                                                                {obj.city}
-                                                            </td>
-                                                        </tr>
+                                    <img src=""https://chcpharmacy.com/assets/images/logos/Pharmacy_logo.svg""
+                                         width=""180"" />
 
+                                    <h2 style=""margin:20px 0 8px;color:#d32f2f;"">
+                                        🏥 Home Diagnostics Booking
+                                    </h2>
+                                </td>
+                            </tr>
 
-                                                    </table>
-                                                </td>
-                                            </tr>
+                            <!-- Greeting -->
+                            <tr>
+                                <td style=""padding:30px;"">
 
-                                            <tr>
-                                                <td style=""padding:20px;background:#2c7da0;color:#fff;text-align:center;font-size:13px;"">
-                                                    CHC Pharmacy - Home Diagnostics Booking Notification
-                                                </td>
-                                            </tr>
+                                    <p style=""margin:0;font-size:16px;color:#333;"">
+                                        Dear Sir/Mam,
+                                    </p>
 
-                                        </table>
-                                    </td>
-                                </tr>
-                            </table>
+                                    <p style=""margin:18px 0 25px;color:#555;line-height:24px;font-size:15px;"">
+                                        A new Home Diagnostics booking has been received through the
+                                        <strong>CHC Pharmacy</strong> website.
+                                        Please review the booking details below.
+                                    </p>
+
+                                    <!-- Details -->
+                                    <table width=""100%"" cellpadding=""10"" cellspacing=""0""
+                                           style=""border:1px solid #e5e5e5;border-collapse:collapse;"">
+
+                                        <tr style=""background:#eef4fb;"">
+                                            <th colspan=""2""
+                                                style=""padding:15px;font-size:18px;color:#d32f2f;text-align:center;"">
+                                                Booking Details
+                                            </th>
+                                        </tr>
+
+                                        <tr>
+                                            <td width=""35%"" style=""border:1px solid #e5e5e5;""><strong>Patient Name</strong></td>
+                                            <td style=""border:1px solid #e5e5e5;"">{obj.patient_name}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style=""border:1px solid #e5e5e5;""><strong>Test Name</strong></td>
+                                            <td style=""border:1px solid #e5e5e5;"">{obj.title}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style=""border:1px solid #e5e5e5;""><strong>Consultation Date & Time</strong></td>
+                                            <td style=""border:1px solid #e5e5e5;"">
+                                                {obj.booking_datetime:dd-MM-yyyy} {obj.booking_datetime.Date.Add(obj.consultation_time):hh:mm tt}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style=""border:1px solid #e5e5e5;""><strong>Phone Number</strong></td>
+                                            <td style=""border:1px solid #e5e5e5;"">{obj.patient_phone_no}</td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style=""border:1px solid #e5e5e5;""><strong>City</strong></td>
+                                            <td style=""border:1px solid #e5e5e5;"">{obj.city}</td>
+                                        </tr>
+
+                                    </table>
+
+                                    <p style=""margin-top:30px;color:#555;"">
+                                        Kindly process this booking at the earliest.
+                                    </p>
+
+                                    <p style=""margin-top:25px;"">
+                                        Warm regards,<br/>
+                                        <strong>CHC Pharmacy Team</strong>
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                            <!-- Footer -->
+                            <tr>
+                                <td style=""background:#f3f6fa;padding:25px;text-align:center;font-size:13px;color:#666;"">
+                                    © 2026 CHC Pharmacy. All Rights Reserved.<br/><br/>
+                                    This is an automated notification. Please do not reply to this email.
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        </td>
+                        </tr>
+                        </table>
+
                         </body>
                         </html>";
         }

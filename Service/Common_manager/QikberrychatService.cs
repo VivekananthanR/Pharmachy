@@ -789,7 +789,7 @@ namespace chc_pharma_API.Service.Common_manager
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
-                parameters.Add(new Parameter { type = "text", text = obj.area_name });
+                //parameters.Add(new Parameter { type = "text", text = obj.area_name });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
