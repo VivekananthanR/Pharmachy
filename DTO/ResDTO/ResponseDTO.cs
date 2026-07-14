@@ -20,6 +20,13 @@ namespace chc_pharma_API.DTO.ResDTO
             Data = data;
         }
 
+
+        public ResponseDTO(bool status, string message, object data) : this(data)
+        {
+            Status = status;
+            Message = message;
+        }
+
         public ResponseDTO(bool status, string message)
         {
             Status = status;

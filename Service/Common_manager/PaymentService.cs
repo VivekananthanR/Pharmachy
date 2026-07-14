@@ -1,14 +1,10 @@
 ﻿using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
-using chc_pharma_API.IService.IConsultation_manager;
-using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.ICommon_manager;
+using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IToken;
-using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SharpCompress;
-using System.Net.Http;
 using System.Text;
 
 namespace chc_pharma_API.Service.Common_manager
@@ -59,7 +55,7 @@ namespace chc_pharma_API.Service.Common_manager
                 else query = PaymentReqDTO.payment_details_update();
 
                 int changed = await _dp.Execute(query, obj, Ecom_db);
-                return changed > 0 ? true:false;
+                return changed > 0 ? true : false;
             }
             catch (Exception ex)
             {
@@ -89,9 +85,9 @@ namespace chc_pharma_API.Service.Common_manager
         }
 
         public async Task<List<PaymentReqDTO>> GetPaymentList(PaymentReqDTO obj)
-        {            
+        {
             try
-            {                
+            {
                 var data = (await _dp.SelectQuery<PaymentReqDTO>(PaymentReqDTO.payment_details_select(), obj, Ecom_db)).ToList();
                 return data;
             }
@@ -104,10 +100,10 @@ namespace chc_pharma_API.Service.Common_manager
         }
 
         public async Task<PaymentReqDTO> GetPaymentObj(PaymentReqDTO obj)
-        {            
+        {
             try
             {
-                return(await GetPaymentList(obj)).FirstOrDefault();
+                return (await GetPaymentList(obj)).FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -133,6 +129,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 // Make the API call to Razorpay
                 HttpResponseMessage response = await _httpClient.GetAsync(url);
+
                 response.EnsureSuccessStatusCode(); // Throws an exception if not successful
 
                 // Parse the response content into PaymentDetails object
@@ -154,10 +151,10 @@ namespace chc_pharma_API.Service.Common_manager
             try
             {
                 query = PaymentReqDTO.transaction_duplicate();
-                var result  = await _dp.SelectQuery<PaymentReqDTO>(query, new { transaction_id = @transaction_id }, Ecom_db);
+                var result = await _dp.SelectQuery<PaymentReqDTO>(query, new { transaction_id = @transaction_id }, Ecom_db);
                 return result.Any();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 CommonFunctions.ILoging("", ex.Message);
                 ErrorMessage = ResponseMessage.Please_Try_Again;

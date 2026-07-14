@@ -444,9 +444,10 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
     public class PhysiotheraphyBookingReqDTOV2
     {
-        public long physiotheraphy_bookings_id { get; set; }
+        public long? physiotheraphy_bookings_id { get; set; }
         public Guid gu_id { get; set; }
         public long patient_id { get; set; }
+        public long? doctors_id { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public int physiotheraphy_consult_type_id { get; set; }//consult_type_id
         public long? consultation_timings_id { get; set; }
@@ -482,8 +483,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string physio_booking_insert()
         {
             return $@" insert into {Tbl.physiotheraphy_booking}
-                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id,order_from)
-                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from)";
+                        (patient_id,physiotherapy_specialty_type_id,consult_type_id,consultation_timings_id,booking_datetime,booking_status,payment_status,amount,clinic_id,address_id,order_from,doctors_id)
+                       values(@patient_id,@physiotherapy_specialty_type_id,@physiotheraphy_consult_type_id,@consultation_timings_id,@booking_datetime,@booking_status,@booking_payment_status,@amount,@clinic_id,@address_id,@order_from,@doctors_id)";
         }
 
         internal static string physio_booking_update()
@@ -502,54 +503,84 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class PhysiotheraphyBookingResDTOV2
     {
         public long physiotheraphy_bookings_id { get; set; }
-        public Guid gu_id { get; set; }
+        public Guid? patient_gu_id { get; set; }
+        public Guid? doctor_gu_id { get; set; }
         public string patient_name { get; set; }
-        public string phone_no { get; set; }
+        public string patient_phone_no { get; set; }
         public DateTime? booking_datetime { get; set; }
         public long? consultation_timings_id { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public long? physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
+        public long? clinic_id { get; set; }
+        public string clinic_area_name { get; set; }
         public string direction_link { get; set; }
+
+        public long doctors_id { get; set; }
+        public string doctor_name { get; set; }
+        public string doctor_phone_no { get; set; }
+
+        public long? address_id { get; set; }
 
         public string house_no_and_name { get; set; }
         public string street_name { get; set; }
+        public string area_name { get; set; }
         public string city { get; set; }
         public string postal_code { get; set; }
 
         #region Query
         internal static string physio_booking_trigger_message()
         {
-            return $@" SELECT a.patient_id,
+            return $@" SELECT
+                    a.physiotheraphy_bookings_id,
+                    b.patient_id,
                     b.patient_name,
-                    b.phone_no,
-                    a.doctors_id,
+                    b.phone_no as patient_phone_no,
                     d.physiotherapy_specialty_type_id,
                     d.specialty_type,
                     a.booking_datetime,
                     a.consultation_timings_id,
+                    ct.consultation_time,
                     g.physiotherapy_day_time_id,
-                    g.day_id,
                     f.direction_link,
-                    b.gu_id as patient_gu_id, c.gu_id as doc_gu_id
+                    f.clinic_id,
+                    f.area_name as clinic_area_name ,
+                    b.gu_id as patient_gu_id,
+                    dts.gu_id as doctor_gu_id,
+                    dts.doctors_id ,
+                    dts.doctor_name ,
+                    dts.phone_no as doctor_phone_no,
+                    ads.house_no_and_name,
+                    ads.street_name, 
+                    ads.area_name,
+                    ads.city,
+                    ads.postal_code
 
                     FROM {Tbl.physiotheraphy_booking} AS a
                     LEFT JOIN {Tbl.patients} AS b
                     ON a.patient_id = b.patient_id
 
+                    LEFT JOIN {Tbl.address} AS ads
+                    ON a.address_id = ads.address_id
+
                     LEFT JOIN {Tbl.physiotherapy_specialty_type_mast} AS d
                     ON a.physiotherapy_specialty_type_id = d.physiotherapy_specialty_type_id
 
-                    LEFT JOIN {Tbl.clinic_doctor} AS e
-                    ON c.doctors_id = e.doctors_id
+                    LEFT JOIN {Tbl.doctors} AS dts
+                    ON dts.doctors_id  = a.doctors_id 
+
 
                     LEFT JOIN {Tbl.clinic_master} AS f
-                    ON e.clinic_id = f.clinic_id
+                    ON a.clinic_id = f.clinic_id
 
                     LEFT JOIN {Tbl.physiotherapy_day_time} AS g
                     ON a.consultation_timings_id = g.consultation_timings_id
 
-                    WHERE physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
+                    LEFT JOIN {Tbl.consultation_timings} AS ct
+                    ON ct.consultation_timings_id = a.consultation_timings_id
+
+
+                    WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
         }
         #endregion
     }
@@ -680,6 +711,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string postal_code { get; set; }
         public long physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan? consultation_time { get; set; }
         public string cancelled_by { get; set; }
         public long cancelled_by_id { get; set; }
         public string reason { get; set; }
@@ -748,7 +781,9 @@ namespace chc_pharma_API.DTO.ReqDTO
                              COALESCE(f.street_name, d.street_name) AS street_name,
                              COALESCE(f.area_name, d.area_name) AS area_name,
                              COALESCE(f.city, d.city) AS city,
-                             COALESCE(f.postal_code, d.postal_code) AS postal_code   
+                             COALESCE(f.postal_code, d.postal_code) AS postal_code ,
+                             ct.consultation_timings_id,
+                             ct.consultation_time
 
                              from {Tbl.physiotheraphy_booking}  a
                              left join {Tbl.consult_type}  b
@@ -761,6 +796,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                              on e.physiotherapy_specialty_type_id = a.physiotherapy_specialty_type_id
                              left join {Tbl.address} f
                              on f.address_id = a.address_id
+                             left join {Tbl.consultation_timings} as ct 
+                             on ct.consultation_timings_id = a.consultation_timings_id
                              where a.is_active = 1 and a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id";
         }
 

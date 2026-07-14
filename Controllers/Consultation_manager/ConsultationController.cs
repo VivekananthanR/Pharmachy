@@ -219,6 +219,23 @@ namespace chc_pharma_API.Controllers.Consultation_manager
         }
         #endregion
 
+        #region HttpPost=api/Consultation/ConsulationBookingDetails
+        [HttpPost("ConsulationBookingDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> ConsulationBookingDetails(ConsultationBookingDetailsReqDTO obj)
+        {
+            return await _consultationService.ConsulationBookingDetails(obj);
+        }
+        #endregion
+
+
+        #region HttpGet =api/Consultation/GetConsultationBookingDetails?consultation_bookings_id=
+        [HttpGet("GetConsultationBookingDetails"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> GetConsultationBookingDetails(long consultation_bookings_id)
+        {
+            return await _consultationService.GetConsultationBookingDetails(consultation_bookings_id);
+        }
+        #endregion
+
         #region HttpPost=api/Consultation/GetDoctorAvailableTimeingList
         [HttpPost("GetDoctorAvailableTimeingList")]
         public async Task<ActionResult<ResponseDTO>> GetDoctorAvailableTimeingList(GetDoctorAvailableTimeingListReqDTO obj)

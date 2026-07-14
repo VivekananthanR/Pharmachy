@@ -91,6 +91,7 @@ builder.Services.AddScoped<IFirebaseNotificationService, FirebaseNotificationSer
 builder.Services.AddScoped<ICallsService, CallsService>();
 builder.Services.AddScoped<IHelperService, HelperService>();
 builder.Services.AddScoped<ILabTestService, LabTestService>();
+builder.Services.AddScoped<IReminderService, ReminderService>();
 #endregion
 
 builder.Services.AddMemoryCache();

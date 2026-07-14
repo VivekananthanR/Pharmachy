@@ -33,10 +33,20 @@ namespace chc_pharma_API.Service.Common_manager
             {
                 try
                 {
+                    //using (var scope = _serviceProvider.CreateScope())
+                    //{
+                    //var standardService = scope.ServiceProvider.GetRequiredService<IConsultationService>();
+                    //await standardService.Consultation_Reminding_Schedular();
+
                     using (var scope = _serviceProvider.CreateScope())
                     {
-                        var standardService = scope.ServiceProvider.GetRequiredService<IConsultationService>();
-                        await standardService.Consultation_Reminding_Schedular();
+                        var consultationService = scope.ServiceProvider.GetRequiredService<IConsultationService>();
+                        var physiotherapyService = scope.ServiceProvider.GetRequiredService<IPhysiotheraphyService>();
+
+                        await Task.WhenAll(
+                            consultationService.Consultation_Reminding_Schedular(),
+                            physiotherapyService.Physiotherapy_Reminding_Schedular()
+                        );
                     }
 
                 }

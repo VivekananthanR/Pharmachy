@@ -1,6 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -120,7 +118,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long home_diagnostics_id { get; set; }
         public long patient_id { get; set; }
         public long consultation_timings_id { get; set; }
-        public TimeSpan consultdation_time {  get; set; }
+        public TimeSpan consultdation_time { get; set; }
         public string booking_status { get; set; }
         public DateTime? booking_datetime { get; set; }
         public DateTime? canceled_datetime { get; set; }
@@ -164,8 +162,51 @@ namespace chc_pharma_API.DTO.ReqDTO
                     WHERE diagnostics_booking_id = @diagnostics_booking_id;";
         }
 
+        internal static string select_diagnostics_booking_details()
+        {
+            return $@"
+                    select a.diagnostics_booking_id , a.home_diagnostics_id,a.patient_id,a.consultation_timings_id,a.booking_datetime ,
+                    b.title,c.patient_name,c.phone_no as patient_phone_no,d.city,e.consultation_time,a.booking_datetime
+                    from {Tbl.home_diagnostics_booking} as a
+                    left join {Tbl.home_diagnostics} as b
+                    on a.home_diagnostics_id = b.home_diagnostics_id
+                    left join {Tbl.patients} as c
+                    on c.patient_id = a.patient_id
+                    left join {Tbl.address} as d
+                    on d.patient_id  = c.patient_id
+                    left join {Tbl.consultation_timings} as e
+                    on e.consultation_timings_id = a.consultation_timings_id
+                    left join {Tbl.address_type} as f
+                    on f.address_type_id = d.address_type_id
+                    where a.diagnostics_booking_id = @diagnostics_booking_id and d.is_primary = 1";
+        }
+
         #endregion
     }
 
+    public class DiagnosticsBookingResDTO
+    {
+        public long diagnostics_booking_id { get; set; }
+        public long home_diagnostics_id { get; set; }
+        public string title { get; set; }
+        public long patient_id { get; set; }
+        public string patient_name { get; set; }
+        public string patient_phone_no { get; set; }
+        public long address_id { get; set; }
+        public string city { get; set; }
+        public long consultation_timings_id { get; set; }
+        public TimeSpan consultation_time { get; set; }
+        public DateTime booking_datetime { get; set; }
+
+
+    }
+    public class DiagnosticsBookingNotificationDTO
+    {
+        public string mobile { get; set; }
+        public string fullName { get; set; }
+        public string option { get; set; }
+
+
+    }
 
 }

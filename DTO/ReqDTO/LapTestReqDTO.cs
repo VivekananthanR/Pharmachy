@@ -82,6 +82,32 @@ namespace chc_pharma_API.DTO.ReqDTO
                 OFFSET (@pageNumber - 1) * @pageSize ROWS
                 FETCH NEXT @pageSize ROWS ONLY;";
         }
+        internal static string lab_test_select_list(Lab_Test_Mast_ReqDTO obj)
+        {
+            return $@"
+                SELECT COUNT(1)
+                FROM {Tbl.lab_test_mast} m
+                WHERE (NULLIF(@search,'') IS NULL OR m.lab_test_name LIKE '%' + @search + '%')
+                  AND m.deleted_datetime IS NULL and m.is_active =1;
+
+                SELECT
+                    m.lab_test_mast_id,
+                    m.gu_id,
+                    m.lab_test_name,
+                    m.mrp,
+                    m.is_active,
+                    m.created_datetime,
+                    (SELECT TOP 1 i.img_file 
+                     FROM {Tbl.lab_test_mast_img} i 
+                     WHERE i.lab_test_mast_id = m.lab_test_mast_id 
+                     ORDER BY i.priority ASC) AS img_file
+                FROM {Tbl.lab_test_mast} m
+                WHERE (NULLIF(@search,'') IS NULL OR m.lab_test_name LIKE '%' + @search + '%')
+                  AND m.deleted_datetime IS NULL and m.is_active = 1
+                ORDER BY m.mrp asc
+                OFFSET @offset ROWS
+                FETCH NEXT @pageSize ROWS ONLY;";
+        }
         internal static string lab_test_mast_Select_ById()
         {
             return $@"SELECT
@@ -137,6 +163,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                       AND deleted_datetime IS NULL
                       AND is_active = 1";
         }
+
         internal static string lab_test_booking_packages_test_soft_delete()
         {
             return $@"UPDATE {Tbl.lab_test_booking_individual_test}
@@ -811,7 +838,9 @@ namespace chc_pharma_API.DTO.ReqDTO
         public DateTime? cancel_datetime { get; set; }
         public TimeSpan? consultation_time { get; set; }
         public string? package_names { get; set; }
+        public long? clinic_id { get; set; }
         public string? clinic_name { get; set; }
+        public string? wp_number { get; set; }
         public string? direction_link { get; set; }
         public string? house_no_and_name { get; set; }
         public string? street_name { get; set; }
@@ -835,6 +864,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.cancel_datetime,
             g.consultation_time,
             f.clinic_name,
+            f.wp_number,
             f.direction_link,
             COALESCE(h.house_no_and_name, f.house_no_and_name) AS house_no_and_name,
             COALESCE(h.street_name, f.street_name) AS street_name,
@@ -842,28 +872,31 @@ namespace chc_pharma_API.DTO.ReqDTO
             COALESCE(h.city, f.city) AS city,
             COALESCE(h.postal_code, f.postal_code) AS postal_code,
             
-            -- Combined Packages and Individual Tests into one string
             STUFF((
-                SELECT ', ' + ItemName 
-                FROM (
-                    -- Get Package Names
+                SELECT ', ' + ItemName
+                FROM
+                (
+                    -- Package Names
                     SELECT lp.lab_package_name AS ItemName
                     FROM {Tbl.lab_test_booking_package} bp
-                    JOIN {Tbl.lab_package_mast} lp ON bp.lab_package_mast_id = lp.lab_package_mast_id
-                    WHERE bp.lab_test_booking_id = a.lab_test_booking_id 
+                    INNER JOIN {Tbl.lab_package_mast} lp
+                        ON bp.lab_package_mast_id = lp.lab_package_mast_id
+                    WHERE bp.lab_test_booking_id = a.lab_test_booking_id
                       AND bp.is_active = 1
 
-                    UNION ALL
+                    UNION
 
-                    -- Get Individual Test Names
+                    -- Individual Test Names
                     SELECT lt.lab_test_name AS ItemName
-                    FROM lab_test_booking_individual_tests bt
-                    JOIN lab_test_master lt ON bt.lab_test_mast_id = lt.lab_test_mast_id
-                    WHERE bt.lab_test_booking_id = a.lab_test_booking_id 
+                    FROM {Tbl.lab_test_booking_individual_test} bt
+                    INNER JOIN {Tbl.lab_test_mast} lt
+                        ON bt.lab_test_mast_id = lt.lab_test_mast_id
+                    WHERE bt.lab_test_booking_id = a.lab_test_booking_id
                       AND bt.is_active = 1
+
                 ) AS CombinedItems
-                FOR XML PATH(''), TYPE).value('.', 'NVARCHAR(MAX)'), 1, 2, ''
-            ) AS package_names
+                FOR XML PATH(''), TYPE
+            ).value('.', 'NVARCHAR(MAX)'), 1, 2, '') AS package_names
 
         FROM {Tbl.lab_test_booking} a
         LEFT JOIN {Tbl.patients} b ON b.patient_id = a.patient_id
