@@ -2212,6 +2212,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "customer received")
                     {
+                        if (pastCommitment.delivery_datetime == null)
+                        {
+                            return new ResponseDTO(false, "First confirm product reached pharmacy");
+                        }
                         if (pastCommitment.patient_recived_datetime == null)
                         {
                             obj.patient_recived_datetime = DateTime.Now;
