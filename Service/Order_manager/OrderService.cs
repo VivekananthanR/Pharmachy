@@ -978,6 +978,16 @@ namespace chc_pharma_API.Service.Order_manager
             try
             {
 
+                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+
+                query = OrderDetailsReqDTO.orders_select();
+                var past_data = (await _dp.SelectQuery<OrderDetailsResDTO2>(query, new { order_id = obj.order_id }, Ecom_db)).FirstOrDefault();
+
+                if (past_data.order_status == "delivered" || past_data.order_status== "cancelled")
+                {
+                    return new ResponseDTO { Status = false, Message = $"Its Already {past_data.order_status}" };
+                }
+
                 if (obj.clinic_id == null || obj.clinic_id == 0) obj.clinic_id = null;
                 DeviceNotificationRequest notify = new DeviceNotificationRequest();
 
@@ -996,11 +1006,20 @@ namespace chc_pharma_API.Service.Order_manager
                     }
                 }
 
-                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.orders_select(), obj, Ecom_db)).FirstOrDefault();
+                
 
                 obj.past_datetime = obj.past_datetime == null ? DateTime.Now : obj.past_datetime;
                 if (obj.order_status == "confirmed")
                 {
+                    if(past_data.order_status== "shipped")
+                    {
+                        return new ResponseDTO { Status = false, Message = "Cannot update the status is already shipped" };
+                    }
+                    if(past_data.delivery_type== "Courier")
+                    {
+                        return new ResponseDTO { Status = false, Message = "Cannot update status" };
+                    }
+
                     query = UpdateOrderDetailsReqDTO.orders_update_confirmation();
                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1075,6 +1094,10 @@ namespace chc_pharma_API.Service.Order_manager
                 }
                 else if (obj.order_status == "shipped")
                 {
+                    if(obj.delivery_type!= "Courier")
+                    {
+                        obj.courier_type = null;
+                    }
                     query = UpdateOrderDetailsReqDTO.orders_update_shipped();
                     await _dp.Execute(query, obj, Ecom_db);
 
@@ -1094,10 +1117,25 @@ namespace chc_pharma_API.Service.Order_manager
 
                     if (data.patient_gu_id != null)
                     {
-                        notify.Title = "🚚 On The Way - Almost There!";
-                        notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
-                        notify.appName = AppName.pharmacyApp;
-                        notify.Data = new Dictionary<string, string>
+                        #region Sms and Whatsapp message
+                        ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
+                        cDC.phone_no = data.phone_no;
+                        cDC.patient_name = data.patient_name;
+                        cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
+                        cDC.otp = data.otp.ToString();
+                        cDC.order_id = data.order_id.ToString();
+                        await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
+
+                        #endregion
+
+                        #region Push Notification
+
+                        if (data.patient_gu_id != null)
+                        {
+                            notify.Title = "🚚 On The Way - Almost There!";
+                            notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
+                            notify.appName = AppName.pharmacyApp;
+                            notify.Data = new Dictionary<string, string>
                                                     {
                                                         { "Order Id", cDC.order_id },
                                                         { "Delivery Boy Name", data.emp_name },
@@ -1105,11 +1143,12 @@ namespace chc_pharma_API.Service.Order_manager
                                                         { "Authentication Code (DAC)", data.otp.ToString() },
                                                         { "Delivery By", cDC.deliveryed_by }
                                                     };
-                        notify.DeviceToken = data.patient_gu_id.ToString();
-                        await _firebaseService.SendToDevice(notify);
-                    }
+                            notify.DeviceToken = data.patient_gu_id.ToString();
+                            await _firebaseService.SendToDevice(notify);
+                        }
 
-                    #endregion
+                        #endregion
+                    }
 
                 }
                 else if (obj.order_status == "delivered")
@@ -1130,10 +1169,18 @@ namespace chc_pharma_API.Service.Order_manager
                     //await _iqberrychatService.Chc_Delivery_Confirmation(cDC);
 
                     #endregion
+                    Coins_Credit_DebitReqDTO ccdObj = new Coins_Credit_DebitReqDTO();
+                    ccdObj.patient_id = data.patient_id;
+                    if (data.saved_coins != null && data.saved_coins != 0)
+                    {
+                        ccdObj.credited_coins = data.saved_coins.Value;
 
+                        await _helperService.Coins_Credit_Debit(ccdObj);
+
+                    }
                     #region Push Notification
 
-                    if (data.emp_gu_id != null)
+                    if (data.emp_gu_id != null && obj.delivery_type== "Home Delivery")
                     {
                         notify.Title = "🙏 Delivery Complete - Great Job!";
                         notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering order #{data.order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";

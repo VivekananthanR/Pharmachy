@@ -5,6 +5,7 @@ using chc_pharma_API.IService.ICommon_manager;
 using chc_pharma_API.IService.IDapper;
 using chc_pharma_API.IService.IHome_manager;
 using chc_pharma_API.IService.IToken;
+using ClosedXML.Excel;
 using System.Net;
 using System.Net.Mail;
 using System.Text.RegularExpressions;
@@ -709,7 +710,196 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<byte[]> Get_Product_Excel_Format()
+        {
+            try
+            {
+                string query = ProductExcelDTO.Select_Excel_Query();
 
+                var data = (await _dp.SelectQuery<ProductExcelDTO>(  query,  new { },  Ecom_db )).ToList();
+
+                using var workbook = new XLWorkbook();
+
+                var worksheet = workbook.Worksheets.Add("Products");
+
+               // worksheet.Cell(1, 1).Value = "ProductId";
+                worksheet.Cell(1, 1).Value = "ProductCode";
+                worksheet.Cell(1, 2).Value = "ProductName";
+                worksheet.Cell(1, 3).Value = "MRP";
+
+                int row = 2;
+
+                foreach (var item in data)
+                {
+                  //  worksheet.Cell(row, 1).Value = item.ProductId;
+                    worksheet.Cell(row, 1).Value = item.ProductCode;
+                    worksheet.Cell(row, 2).Value = item.ProductName;
+                    worksheet.Cell(row, 3).Value = item.MRP;
+
+                    row++;
+                }
+                // Make header bold
+                worksheet.Row(1).Style.Font.Bold = true;
+
+                // Auto fit columns
+                worksheet.Columns().AdjustToContents();
+
+                // Lock all cells
+                worksheet.Cells().Style.Protection.Locked = true;
+
+                // Unlock only MRP column
+                worksheet.Range(2, 3, row - 1, 3).Style.Protection.Locked = false;
+
+                // Protect worksheet
+                worksheet.Protect();
+                using var stream = new MemoryStream();
+
+                workbook.SaveAs(stream);
+
+                return stream.ToArray();
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(new { }, ex.ToString());
+                throw;
+            }
+        }
+
+        public async Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file,long user_id)
+        {
+            string query;
+            try
+            {
+                if (file == null || file.Length == 0)
+                    return new ResponseDTO(false, "Please select an Excel file.");
+
+                using var stream = new MemoryStream();
+                await file.CopyToAsync(stream);
+
+                using var workbook = new XLWorkbook(stream);
+                var worksheet = workbook.Worksheet(1);
+
+                if (worksheet == null)
+                    return new ResponseDTO(false, "Worksheet not found.");
+
+                string[] expectedHeaders =
+          {
+    "ProductCode",
+    "ProductName",
+    "MRP"
+};
+
+                // Validate Header Count
+                if (worksheet.Row(1).CellsUsed().Count() != expectedHeaders.Length)
+                    return new ResponseDTO(false, "Invalid Excel template.");
+
+                // Validate Header Names
+                for (int i = 0; i < expectedHeaders.Length; i++)
+                {
+                    string actualHeader = worksheet.Cell(1, i + 1).GetString().Trim();
+
+                    if (!actualHeader.Equals(expectedHeaders[i], StringComparison.OrdinalIgnoreCase))
+                    {
+                        return new ResponseDTO(false,
+                            $"Column {i + 1} should be '{expectedHeaders[i]}'. Found '{actualHeader}'.");
+                    }
+                }
+
+                var rows = worksheet.RowsUsed().Skip(1);
+
+                List<ProductMRPUpdateDTO> updateList = new();
+
+                foreach (var row in rows)
+                {
+                    if (row.IsEmpty())
+                        continue;
+
+                    int rowNo = row.RowNumber();
+
+                    string productCodeText = row.Cell(1).GetString().Trim();
+                    string productName = row.Cell(2).GetString().Trim();
+                    string mrpText = row.Cell(3).GetString().Trim();
+
+                    // Required Validation
+
+                   ;
+
+                    if (string.IsNullOrWhiteSpace(productCodeText))
+                        return new ResponseDTO(false, $"ProductCode is required at row {rowNo}.");
+
+                    if (string.IsNullOrWhiteSpace(productName))
+                        return new ResponseDTO(false, $"ProductName is required at row {rowNo}.");
+
+                    if (string.IsNullOrWhiteSpace(mrpText))
+                        return new ResponseDTO(false, $"MRP is required at row {rowNo}.");
+
+                    // Validate ProductCode
+
+                    if (!long.TryParse(productCodeText, out long productCode))
+                        return new ResponseDTO(false, $"Invalid ProductCode at row {rowNo}.");
+
+                    // Validate MRP
+
+                    if (!decimal.TryParse(mrpText, out decimal mrp))
+                        return new ResponseDTO(false, $"Invalid MRP at row {rowNo}.");
+
+                    if (mrp <= 0)
+                        return new ResponseDTO(false, $"MRP should be greater than 0 at row {rowNo}.");
+
+                    // Check Product Exists
+
+                    bool isExists = await Check_Product(productCode);
+
+                    if (!isExists)
+                    {
+                        return new ResponseDTO(false,
+                            $"ProductCode '{productCode}' not found at row {rowNo}.");
+                    }
+
+                    // Store for Update
+
+                    updateList.Add(new ProductMRPUpdateDTO
+                    {
+                        ProductCode = productCode,
+                        MRP = mrp
+                    });
+                }
+
+                if (updateList.Count == 0)
+                    return new ResponseDTO(false, "No records found.");
+
+                query = ProductMRPUpdateDTO.Update_Mrp_Query();
+
+                foreach (var item in updateList)
+                {
+                    await _dp.Execute(query, item, Ecom_db);
+                }
+
+                query = $@"INSERT INTO tbl_product_mrp_log (updated_product,created_by) VALUES (@updated_product,@created_by)";
+                await _dp.Execute(query, new { updated_product = updateList.Count, created_by= user_id }, Ecom_db);
+
+                return new ResponseDTO(true, "MRP Updated Successfully.");
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(new { }, ex.ToString());
+                return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
+            }
+        }
+        public async Task<bool> Check_Product( long productCode)
+        {
+            string query = $@" SELECT ProductId FROM {Tbl.product} WHERE ProductCode=@ProductCode";
+
+            var data=   (await _dp.SelectQuery<Get_Product_List_Master_ResDTO>(query, new {  ProductCode = productCode }, Ecom_db)).ToList();
+            if (data.Count > 0)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
         //Recently Added Products STORE / UPDATE
         public async Task<ResponseDTO> Get_Recent_View_Product(RecentlyViewedReqDTO obj)
         {

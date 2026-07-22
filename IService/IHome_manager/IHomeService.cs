@@ -21,6 +21,8 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> RemoveSubCategory(SubCategoryReqDTO obj);
         Task<ResponseDTO> GetProductList(GetProductListReqDTO obj);
         Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj);
+        Task<byte[]> Get_Product_Excel_Format();
+        Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file,long user_id);
         //Recent-Views
         Task<ResponseDTO> Get_Recent_View_Product(RecentlyViewedReqDTO obj);
         //buy-it-again 

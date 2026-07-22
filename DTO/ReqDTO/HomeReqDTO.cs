@@ -1492,7 +1492,34 @@ namespace chc_pharma_API.DTO.ReqDTO
         #endregion
     }
 
+    public class ProductExcelDTO
+    {
+        public long ProductId { get; set; }
+        public string ProductCode { get; set; }
+        public string ProductName { get; set; }
+        public decimal MRP { get; set; }
+        public string product_approve_status { get; set; }
 
+        #region query
+        public static string Select_Excel_Query()
+        {
+            return $@"select ProductId,ProductCode,ProductName,MRP,product_approve_status from {Tbl.product} where ProductName is not null and product_approve_status='Product live'";
+        }
+      
+        #endregion
+    }
+    public class ProductMRPUpdateDTO
+    {
+        public long ProductCode { get; set; }
+        public decimal MRP { get; set; }
+
+        #region query
+        public static string Update_Mrp_Query()
+        {
+            return $@"update {Tbl.product} set MRP=@MRP where ProductCode=@ProductCode;";
+        }
+        #endregion
+    }
     public class ProductImgReqDTO
     {
         public long product_img_id { get; set; }

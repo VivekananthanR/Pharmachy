@@ -1893,6 +1893,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 if (pastCommitment.assigned_datetime == null)
                                 {
                                     if (pastCommitment.commitment_status != "delivered") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in delivered status");
+                                    if (pastCommitment.courier_type != null) return new ResponseDTO(false, "You cannot assign. Its already courier");
 
                                     obj.assigned_by = obj.created_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -1943,6 +1944,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 if (pastCommitment.sub_assigned_datetime == null)
                                 {
                                     if (pastCommitment.commitment_status != "received") return new ResponseDTO(false, "You cannot update the status to Assigned, as it is not in received status");
+                                    if (pastCommitment.sub_courier_type != null) return new ResponseDTO(false, "You cannot assign. Its already courier");
 
                                     obj.sub_assigned_by = obj.created_by;
                                     obj.requested_datetime = pastCommitment.requested_datetime;
@@ -2050,33 +2052,83 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "shipped")
                     {
-                        if (pastCommitment.shipped_datetime == null)
+                        if (obj.dispatch_mode == "CHC Delivery")
                         {
-                            if (pastCommitment.commitment_status != "assigned") return new ResponseDTO(false, "You cannot update the status to Shipped, as it is not in Assigned status");
+                            if (pastCommitment.shipped_datetime == null)
+                            {
+                                if (pastCommitment.commitment_status != "assigned") return new ResponseDTO(false, "You cannot update the status to Shipped, as it is not in Assigned status");
 
-                            obj.shipped_datetime = DateTime.Now;
-                            query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
-                            await _dp.Execute(query, obj, Ecom_db);
+                                obj.shipped_datetime = DateTime.Now;
+                                query = Create_Commitment_RequestReqDTO.commitment_mast_received_update();
+                                await _dp.Execute(query, obj, Ecom_db);
 
-                            obj.delivery_id = pastCommitment.delivery_id;
-                            query = Create_Commitment_RequestReqDTO.delivery_details_update();
-                            await _dp.Execute(query, obj, Ecom_db);
+                                obj.delivery_id = pastCommitment.delivery_id;
+                                query = Create_Commitment_RequestReqDTO.delivery_details_update();
+                                await _dp.Execute(query, obj, Ecom_db);
 
-                            return new ResponseDTO(true, "Request Updated");
+                                return new ResponseDTO(true, "Request Updated");
 
-                        }
-                        else if (pastCommitment.shipped_datetime != null && pastCommitment.commitment_status == obj.commitment_status)
-                        {
-
+                            }
                         }
                         else
                         {
+                            if(obj.sub_delivery_datetime==null && pastCommitment.sub_delivery_datetime != null)
+                            {
+                                return new ResponseDTO(false, "Already Reached Pharmacy");
+                            }
+                            if (pastCommitment.product_provided_type == "Counter to Home delivery" && pastCommitment.sub_delivery_datetime==null && pastCommitment.shipped_datetime==null)
+                            {
+                                obj.sub_assigned_datetime = pastCommitment.sub_assigned_datetime != null ? pastCommitment.sub_assigned_datetime : DateTime.Now;
+                                obj.sub_shipped_datetime = pastCommitment.sub_shipped_datetime != null ? pastCommitment.sub_shipped_datetime : DateTime.Now;
+                                query = Create_Commitment_RequestReqDTO.update_sub_courier_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            else
+                            {
+                                obj.assigned_datetime = pastCommitment.assigned_datetime!=null ? pastCommitment.assigned_datetime : DateTime.Now;
+                                obj.shipped_datetime = pastCommitment.shipped_datetime != null ? pastCommitment.shipped_datetime : DateTime.Now;
+
+                                query = Create_Commitment_RequestReqDTO.update_courier_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            return new ResponseDTO(true, "Request Updated");
+
 
                         }
                     }
                     else if (obj.commitment_status == "delivered")
                     {
+                        if (obj.dispatch_mode == "Courier")
+                        {
+                            if (pastCommitment.product_provided_type == "Counter to Home delivery" && pastCommitment.shipped_datetime == null && pastCommitment.sub_shipped_datetime!=null) 
+                            {
+                        
+                                query = Create_Commitment_RequestReqDTO.update_reached_pharmacy_delivery();
+                                await _dp.Execute(query, obj, Ecom_db);
+                            }
+                            else
+                            {
+                                query = Create_Commitment_RequestReqDTO.update_reached_customer_query();
+                                await _dp.Execute(query, obj, Ecom_db);
+                                var data = (await _dp.SelectQuery<OrderDetailsMessage>(OrderDetailsMessage.commitment_mast_select(), obj, Ecom_db)).FirstOrDefault();
+                                ChcDeliveryConfirmationReqDTO cDC = new ChcDeliveryConfirmationReqDTO();
+                                cDC.phone_no = data.phone_no;
+                                cDC.patient_name = data.patient_name;
+                                cDC.order_id = data.commitment_id.ToString();
+                                cDC.delivery_address = data.house_no_and_name + " " + data.street_name + " " + data.area_name;
+                                cDC.google_review_link = data.google_review_link;
+                                if (data.product_provided_type == "Counter Pickup")
+                                {
+                                    await _qikberrychatService.Chc_Customer_Product_Readiness(cDC);
+                                }
+                                else
+                                {
+                                    await _qikberrychatService.Chc_Delivery_Confirmation(cDC);
+                                }
+                            }
+                        }
 
+                        return new ResponseDTO { Status=true,Message= "Updated successfuly" };
 
                     }
                     else if (obj.commitment_status == "hold")
@@ -2160,6 +2212,10 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "customer received")
                     {
+                        if (pastCommitment.delivery_datetime == null)
+                        {
+                            return new ResponseDTO(false, "First confirm product reached pharmacy");
+                        }
                         if (pastCommitment.patient_recived_datetime == null)
                         {
                             obj.patient_recived_datetime = DateTime.Now;
@@ -2215,12 +2271,12 @@ namespace chc_pharma_API.Service.Clinic_manager
                         var deliveryDetails = (await _dp.SelectQuery<Create_Commitment_RequestReqDTO>(query, new { commitment_id = item.commitment_id }, Ecom_db)).ToList();
                         if (deliveryDetails.Count > 0)
                         {
-                            if (item.product_provided_type == "Counter to Home delivery")
+                            if (item.product_provided_type == "Counter to Home delivery" && deliveryDetails.Count>0)
                             {
                                 int index = 1;
                                 foreach (var emp_details in deliveryDetails)
                                 {
-                                    if (item.sub_assigned_datetime != null && item.assigned_datetime == null)
+                                    if (item.sub_assigned_datetime!=null && (item.sub_dispatch_mode== "CHC Delivery"|| item.sub_dispatch_mode==null) && index==1)
                                     {
                                         item.sub_delivery_id = emp_details.delivery_id;
                                         item.sub_emp_id = emp_details.emp_id;
@@ -2233,25 +2289,25 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         item.sub_start_location = emp_details.start_location;
                                         item.sub_end_location = emp_details.end_location;
                                     }
-                                    else if (item.sub_assigned_datetime != null && item.assigned_datetime != null)
+                                    else if (item.assigned_datetime != null && (item.dispatch_mode == "CHC Delivery" || item.dispatch_mode == null))
                                     {
-                                        if (index == 1)
-                                        {
-                                            item.sub_delivery_id = emp_details.delivery_id;
-                                            item.sub_emp_id = emp_details.emp_id;
-                                            item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
-                                            item.sub_start_location = emp_details.start_location;
-                                            item.sub_end_location = emp_details.end_location;
-                                        }
-                                        else
-                                        {
+                                        //if (index == 1 )
+                                        //{
+                                        //    item.sub_delivery_id = emp_details.delivery_id;
+                                        //    item.sub_emp_id = emp_details.emp_id;
+                                        //    item.sub_delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
+                                        //    item.sub_start_location = emp_details.start_location;
+                                        //    item.sub_end_location = emp_details.end_location;
+                                        //}
+                                        //else
+                                        //{
                                             item.delivery_id = emp_details.delivery_id;
                                             item.emp_id = emp_details.emp_id;
                                             item.delivery_boy_phone_no = emp_details.delivery_boy_phone_no;
                                             item.start_location = emp_details.start_location;
                                             item.end_location = emp_details.end_location;
                                             item.without_otp_reason = emp_details.without_otp_reason;
-                                        }
+                                        //}
                                     }
                                     index++;
                                 }
@@ -3749,7 +3805,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3,obj.order_type);
                     }
                     if (FMGC_list.Count > 0)
                     {
@@ -3772,7 +3828,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3, obj.order_type);
                     }
                     if (Surgical_list.Count > 0)
                     {
@@ -3795,7 +3851,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             await _dp.Execute(query, item, Ecom_db);
                         }
 
-                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentROLEmail(obj.rol_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3, obj.order_type);
                     }
 
                     return new ResponseDTO(true, $"Requested Successfully" +
@@ -3847,7 +3903,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                 await _dp.Execute(query, item, Ecom_db);
                             }
 
-                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30 : 11) : 2);
+                            await SentROLEmail(obj.rol_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? (past_rol.product_type == ROL_PRODUCT_TYPE.FMCG.ToString() ? 30 : 11) : 3,obj.order_type);
 
                             return new ResponseDTO(true, "Request Approved");
                         }
@@ -3997,7 +4053,7 @@ namespace chc_pharma_API.Service.Clinic_manager
         }
 
      
-        public async Task<bool> SentROLEmail(long rol_id, long from_emp_id, long to_emp_id)
+        public async Task<bool> SentROLEmail(long rol_id, long from_emp_id, long to_emp_id,string order_type)
         {
             string subject = string.Empty;
             string body = string.Empty;
@@ -4019,7 +4075,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                     {
                         if (fromEmpObj != null)
                         {
-                            subject = $"Confirmation: Your ROL Request #{rolObj.rol_id} Has Been Submitted";
+                            subject = $"Confirmation: Your {(order_type=="ROL"?"ROL": "Special Indent")} Request #{rolObj.rol_id} Has Been Submitted";
 
                             emailObj.to_name = fromEmpObj.emp_name;
                             emailObj.from_name = "CHC Pharmacy System";
@@ -4027,8 +4083,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = "This email confirms that your rol request has been successfully submitted and is awaiting approval.";
+                            emailObj.start_desctiption = $"This email confirms that your {(order_type == "ROL" ? "ROL" : "Special Indent")}  request has been successfully submitted and is awaiting approval.";
                             emailObj.end_desctiption = "You will be notified once an update is available. You can also check the status of your request at any time by logging into the dashboard.";
+                            emailObj.order_type = order_type;
 
                             body = await GetROLEmailTemplate(emailObj);
 
@@ -4040,7 +4097,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: New ROL Request #{rolObj.rol_id} Awaits Your Approval";
+                            subject = $"Action Required: New {(order_type == "ROL" ? "ROL" : "Special Indent")} Request #{rolObj.rol_id} Awaits Your Approval";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -4048,8 +4105,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.requested_pharmacy = fromclinicData != null ? fromclinicData.area_name : "N/A";
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = "A new rol request requires your review and approval.";
+                            emailObj.start_desctiption = $"A new {(order_type == "ROL" ? "ROL" : "Special Indent")}  request requires your review and approval.";
                             emailObj.end_desctiption = "Please log in to the dashboard to review the full details and take the necessary action.";
+                            emailObj.order_type = order_type;
 
                             body = await GetROLEmailTemplate(emailObj);
 
@@ -4064,7 +4122,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                         if (toEmpObj != null)
                         {
-                            subject = $"Action Required: ROL #{rolObj.rol_id} is Approved and Ready for Order";
+                            subject = $"Action Required: {(order_type == "ROL" ? "ROL" : "Special Indent")} #{rolObj.rol_id} is Approved and Ready for Order";
 
                             emailObj.to_name = toEmpObj.emp_name;
                             emailObj.from_name = fromEmpObj.emp_name;
@@ -4073,8 +4131,9 @@ namespace chc_pharma_API.Service.Clinic_manager
                             emailObj.rol_status = rolObj.rol_status;
                             emailObj.requested_datetime = rolObj.requested_datetime?.ToString("dd-MM-yyyy HH:mm");
                             emailObj.approved_datetime = rolObj.approved_datetime?.ToString("dd-MM-yyyy HH:mm");
-                            emailObj.start_desctiption = "The following rol request has been approved and is now ready for you to process the order.";
+                            emailObj.start_desctiption = $"The following {(order_type == "ROL" ? "ROL" : "Special Indent")}  request has been approved and is now ready for you to process the order.";
                             emailObj.end_desctiption = "Please log in to the dashboard to view the details and proceed with ordering.";
+                            emailObj.order_type = order_type;
 
                             body = await GetROLEmailTemplate(emailObj);
 
@@ -4122,7 +4181,7 @@ namespace chc_pharma_API.Service.Clinic_manager
             
             <h1 style=""font-size: 24px;
             color: #D33339;
-            margin-bottom: 10px;"">ROL Request #{Obj.rol_id}</h1>
+            margin-bottom: 10px;"">{Obj.order_type} Request #{Obj.rol_id}</h1>
             <p style="" margin-bottom: 15px;
             font-size: 16px;
             color: #475569;"">Status: <span class=""status-requested"" style=""color: #f59e0b;
@@ -4156,7 +4215,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 <tr>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
-            color: #475569;"">ROL ID</td>
+            color: #475569;"">{Obj.order_type} ID</td>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
             color: #475569;"">{Obj.rol_id}</td>
@@ -4172,7 +4231,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 <tr>
                     <td style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
-            color: #475569;"">ROL Status</td>
+            color: #475569;"">{Obj.order_type} Status</td>
                     <td class=""status-requested"" style="" padding: 15px;
             border-bottom: 1px solid #e2e8f0;
             color: #f59e0b;
@@ -4749,6 +4808,7 @@ namespace chc_pharma_API.Service.Clinic_manager
         public string requested_datetime { get; set; }
         public string approved_datetime { get; set; }
         public string ordered_datetime { get; set; }
+        public string order_type { get; set; }
     }
 
 

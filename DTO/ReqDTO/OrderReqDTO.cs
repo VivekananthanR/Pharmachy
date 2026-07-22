@@ -603,8 +603,8 @@ WHERE a.is_active = 1
                     Left Join {Tbl.clinic_master} as c
                     on c.clinic_id = a.clinic_id
                 WHERE {condition};
-                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km,    shipped_datetime,
-                    delivered_datetime,c.area_name,
+                SELECT order_id, a.patient_id, b.patient_name, a.phone_no, net_payable, order_datetime, order_status,payment_status,a.clinic_id, distance_km,    shipped_datetime,a.courier_type,a.delivery_type,
+                    delivered_datetime,c.area_name,delivery_type,courier_type,
                     confirmed_datetime
                     FROM {Tbl.orders} AS a
                     LEFT JOIN {Tbl.patients} AS b
@@ -620,7 +620,7 @@ WHERE a.is_active = 1
         {
             return $@"SELECT a.order_id,order_datetime,a.prescription_img, b.patient_id, patient_name,a.phone_no,a.alt_phone_no, a.remarks, a.delivered_by_id, a.hold_reason_id, a.hold_reason, a.amount, a.discount_price,
                     c.address_id,address_name,c.house_no_and_name,c.street_name,c.area_name,c.city, d.state_name,c.postal_code,distance_km,
-                    placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,
+                    placed_datetime, confirmed_datetime, shipped_datetime,delivered_datetime, a.canceled_datetime,order_status,a.courier_type,a.delivery_type,
                     sub_total_amount, delivery_charges, used_hw_coins, net_payable, payment_status,
                     delivery_id,e.emp_id,e.phone_no as delivery_boy_phone_no,f.location_latitude as delivery_boy_latitude, f.location_longitude as delivery_boy_longitude,p.transaction_id
                     FROM {Tbl.orders} AS a
@@ -687,6 +687,8 @@ WHERE a.is_active = 1
         public DateTime? shipped_datetime { get; set; }
         public DateTime? delivered_datetime { get; set; }
         public DateTime? confirmed_datetime { get; set; }
+        public string courier_type { get; set; }
+        public string delivery_type { get; set; }
     }
 
     public class OrderDetailsResDTO2
@@ -733,6 +735,8 @@ WHERE a.is_active = 1
         public string delivery_boy_latitude { get; set; }
         public string delivery_boy_longitude { get; set; }
         public string remarks { get; set; }
+        public string courier_type { get; set; }
+        public string delivery_type { get; set; }
     }
 
     public class OrderItemDetails
@@ -763,6 +767,8 @@ WHERE a.is_active = 1
         public string order_status { get; set; }
         public string payment_status { get; set; }
         public string remarks { get; set; }
+        public string courier_type { get; set; }
+        public string delivery_type { get; set; }
 
         #region Query
 
@@ -789,7 +795,7 @@ WHERE a.is_active = 1
         internal static string orders_update_shipped()
         {
             return $@"UPDATE {Tbl.orders}
-            SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, shipped_datetime = @past_datetime, delivered_datetime = null, canceled_datetime = null
+            SET order_status = @order_status, payment_status = @payment_status, remarks = @remarks, shipped_datetime = @past_datetime, delivered_datetime = null, canceled_datetime = null,courier_type=@courier_type,delivery_type=@delivery_type
             WHERE order_id = @order_id";
         }
         internal static string orders_update_delivered()
@@ -850,6 +856,7 @@ WHERE a.is_active = 1
         public DateTime? sub_assigned_datetime { get; set; }
         public DateTime? sub_delivery_datetime { get; set; }
 
+
         #region Query
         internal static string orders_select()
         {
@@ -890,7 +897,6 @@ WHERE a.is_active = 1
                 ON a.clinic_id = f.clinic_id
                 WHERE a.is_active = 1
                 AND a.commitment_id = @commitment_id 
-                AND b.delivery_id = @delivery_id
                 ORDER BY delivery_id DESC;";
         }
 
