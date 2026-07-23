@@ -726,6 +726,7 @@ namespace chc_pharma_API.Service.Home_manager
                 worksheet.Cell(1, 1).Value = "ProductCode";
                 worksheet.Cell(1, 2).Value = "ProductName";
                 worksheet.Cell(1, 3).Value = "MRP";
+                worksheet.Cell(1, 4).Value = "SalesPrice";
 
                 int row = 2;
 
@@ -735,6 +736,7 @@ namespace chc_pharma_API.Service.Home_manager
                     worksheet.Cell(row, 1).Value = item.ProductCode;
                     worksheet.Cell(row, 2).Value = item.ProductName;
                     worksheet.Cell(row, 3).Value = item.MRP;
+                    worksheet.Cell(row, 4).Value = item.SalesPrice;
 
                     row++;
                 }
@@ -749,6 +751,9 @@ namespace chc_pharma_API.Service.Home_manager
 
                 // Unlock only MRP column
                 worksheet.Range(2, 3, row - 1, 3).Style.Protection.Locked = false;
+
+                // Unlock only SalesPrice column
+                worksheet.Range(2, 4, row - 1, 4).Style.Protection.Locked = false;
 
                 // Protect worksheet
                 worksheet.Protect();
@@ -786,7 +791,8 @@ namespace chc_pharma_API.Service.Home_manager
           {
     "ProductCode",
     "ProductName",
-    "MRP"
+    "MRP",
+    "SalesPrice"
 };
 
                 // Validate Header Count
@@ -819,6 +825,7 @@ namespace chc_pharma_API.Service.Home_manager
                     string productCodeText = row.Cell(1).GetString().Trim();
                     string productName = row.Cell(2).GetString().Trim();
                     string mrpText = row.Cell(3).GetString().Trim();
+                    string salesPriceText = row.Cell(4).GetString().Trim();
 
                     // Required Validation
 
@@ -833,6 +840,9 @@ namespace chc_pharma_API.Service.Home_manager
                     if (string.IsNullOrWhiteSpace(mrpText))
                         return new ResponseDTO(false, $"MRP is required at row {rowNo}.");
 
+                    if (string.IsNullOrWhiteSpace(salesPriceText))
+                        return new ResponseDTO(false, $"SalesPrice is requires at row {rowNo}.");
+
                     // Validate ProductCode
 
                     if (!long.TryParse(productCodeText, out long productCode))
@@ -845,6 +855,14 @@ namespace chc_pharma_API.Service.Home_manager
 
                     if (mrp <= 0)
                         return new ResponseDTO(false, $"MRP should be greater than 0 at row {rowNo}.");
+
+                    // Validate SalesPrice
+
+                    if (!decimal.TryParse(salesPriceText, out decimal salesPrice))
+                        return new ResponseDTO(false, $"Invalid SalesPrice at row {rowNo}.");
+
+                    if (salesPrice <= 0)
+                        return new ResponseDTO(false, $"SalesPrice should be greater than 0 at row {rowNo}.");
 
                     // Check Product Exists
 
@@ -861,7 +879,8 @@ namespace chc_pharma_API.Service.Home_manager
                     updateList.Add(new ProductMRPUpdateDTO
                     {
                         ProductCode = productCode,
-                        MRP = mrp
+                        MRP = mrp,
+                        SalesPrice = salesPrice
                     });
                 }
 

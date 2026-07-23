@@ -296,7 +296,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                         WHERE child.is_active = 1 
                           AND child.main_sub_category_id IS NOT NULL
                     ) combined ON combined.cat_id = main.sub_category_id
-                    INNER JOIN {Tbl.product} p ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                    INNER JOIN {Tbl.product} p ON p.ProductCode = combined.ProductCode AND p.is_active = 1 and p.product_approve_status = 'Product live'
                     WHERE main.is_active = 1
                       AND main.main_sub_category_id IS NULL
                       AND main.sub_category_title_id = @sub_category_title_id
@@ -339,7 +339,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                        AND main.main_sub_category_id IS NULL
                        AND main.is_active = 1
                     INNER JOIN {Tbl.product} p
-                        ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                        ON p.ProductCode = combined.ProductCode AND p.is_active = 1 and p.product_approve_status = 'Product live'
                     WHERE main.sub_category_title_id = @sub_category_title_id
                       AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
                               SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
@@ -414,7 +414,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                            AND main.main_sub_category_id IS NULL
                            AND main.is_active = 1
                         INNER JOIN {Tbl.product} p
-                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1 and p.product_approve_status = 'Product live'
                         WHERE main.sub_category_title_id = @sub_category_title_id
                           AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
                                   SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
@@ -493,7 +493,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                            AND main.main_sub_category_id IS NULL
                            AND main.is_active = 1
                         INNER JOIN {Tbl.product} p
-                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1
+                            ON p.ProductCode = combined.ProductCode AND p.is_active = 1 and p.product_approve_status = 'Product live'
                         WHERE main.sub_category_title_id = @sub_category_title_id
                           AND (@main_sub_category_id IS NULL OR main.sub_category_id IN (
                                   SELECT TRY_CAST(value AS BIGINT) FROM STRING_SPLIT(@main_sub_category_id, ',')
@@ -773,7 +773,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             SELECT DISTINCT ProductCode, sub_category_id
                             FROM {Tbl.product_sub_category}
                             WHERE is_active = 1
-                        ) E ON E.ProductCode = F.ProductCode
+                        ) E ON E.ProductCode = F.ProductCode and f.product_approve_status = 'Product live'
                         INNER JOIN {Tbl.sub_category} SC
                             ON SC.sub_category_id = E.sub_category_id AND SC.is_active = 1
                         INNER JOIN {Tbl.sub_category} MAIN
@@ -856,7 +856,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                                     ORDER BY p.ProductId DESC   -- or ModifiedOn DESC / CreatedOn DESC
                                 ) AS prn
                             FROM {Tbl.product} p
-                            WHERE p.is_active = 1
+                            WHERE p.is_active = 1 and p.product_approve_status = 'Product live'
                         ) x
                         WHERE x.prn = 1
                     ),
@@ -1498,12 +1498,13 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ProductCode { get; set; }
         public string ProductName { get; set; }
         public decimal MRP { get; set; }
+        public decimal SalesPrice { get; set; } 
         public string product_approve_status { get; set; }
 
         #region query
         public static string Select_Excel_Query()
         {
-            return $@"select ProductId,ProductCode,ProductName,MRP,product_approve_status from {Tbl.product} where ProductName is not null and product_approve_status='Product live'";
+            return $@"select ProductId,ProductCode,ProductName,MRP,SalesPrice,product_approve_status from {Tbl.product} where ProductName is not null and product_approve_status='Product live'";
         }
       
         #endregion
@@ -1512,11 +1513,12 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long ProductCode { get; set; }
         public decimal MRP { get; set; }
+        public decimal SalesPrice { get; set; } 
 
         #region query
         public static string Update_Mrp_Query()
         {
-            return $@"update {Tbl.product} set MRP=@MRP where ProductCode=@ProductCode;";
+            return $@"update {Tbl.product} set MRP=@MRP, SalesPrice = @SalesPrice  where ProductCode=@ProductCode;";
         }
         #endregion
     }

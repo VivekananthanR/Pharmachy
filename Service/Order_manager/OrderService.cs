@@ -1,4 +1,4 @@
-﻿using chc_pharma_API.Common;
+using chc_pharma_API.Common;
 using chc_pharma_API.Controllers.Common_manager;
 using chc_pharma_API.DTO.ReqDTO;
 using chc_pharma_API.DTO.ResDTO;
@@ -480,6 +480,42 @@ namespace chc_pharma_API.Service.Order_manager
 
                 Obj.verify_otp = CommonFunctions.GenerateOtp(4);
 
+                // ✅ STEP 1: Verify Razorpay payment synchronously BEFORE inserting the order.
+                // This prevents the scenario where an order is saved but payment is refunded
+                // because it was never captured (authorized != captured in Razorpay).
+                PaymentDetails razorpayData = null;
+                if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                {
+                    if (!CommonFunctions.DataOnLive())
+                        return new ResponseDTO(false, "Payment verification is only allowed in Live environment.");
+
+                    // Duplicate transaction guard — prevents replaying the same payment
+                    bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
+                    if (alreadyProcessed)
+                        return new ResponseDTO(false, "This payment has already been used for another order.");
+
+                    // Fetch payment details from Razorpay API
+                    try
+                    {
+                        razorpayData = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+                    }
+                    catch (Exception ex)
+                    {
+                        CommonFunctions.ILoging(Obj, $"[Razorpay Fetch Failed] {ex}");
+                        return new ResponseDTO(false, "Unable to verify payment with Razorpay. Please try again.");
+                    }
+
+                    if (razorpayData == null)
+                        return new ResponseDTO(false, "Payment details not found in Razorpay.");
+
+                    // ❌ Reject if not captured — authorized payments are auto-refunded by Razorpay
+                    if (!string.Equals(razorpayData.Status, "captured", StringComparison.OrdinalIgnoreCase))
+                        return new ResponseDTO(false, $"Payment not completed. Current status: '{razorpayData.Status}'. Please complete the payment before placing the order.");
+
+                    // Use the canonical payment ID returned by Razorpay
+                    Obj.transaction_id = razorpayData.Id;
+                }
+
                 query = OrderReqDTO.orders_insert();
                 Obj.order_id = await _dp.ExecuteAndGetId(query, Obj, Ecom_db);
 
@@ -516,13 +552,40 @@ namespace chc_pharma_API.Service.Order_manager
                     }
                 }
 
+                // ✅ STEP 2: Save the verified payment record synchronously.
+                // This runs immediately after the order is confirmed in the DB,
+                // ensuring tbl_payment_details is always populated for captured payments.
+                if (!string.IsNullOrWhiteSpace(Obj.transaction_id) && razorpayData != null)
+                {
+                    try
+                    {
+                        var paymentReqDTO = new PaymentReqDTO
+                        {
+                            order_id         = Obj.order_id,
+                            patient_id       = Obj.patient_id,
+                            payment_method   = razorpayData.Method,
+                            payment_datetime = DateTime.Now,
+                            payment_status   = "completed",
+                            transaction_id   = Obj.transaction_id,
+                            amount           = Obj.net_payable
+                        };
+                        await _paymentService.UpdatePayment(paymentReqDTO);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Order is placed and payment is captured — log but don't fail the response.
+                        // The payment record can be reconciled manually from Razorpay dashboard.
+                        CommonFunctions.ILoging(Obj, $"[Payment Record Save Failed] order_id={Obj.order_id} | {ex}");
+                    }
+                }
+
+                // ✅ STEP 3: Run non-critical side effects in background (notifications, coins, cart).
+                // Payment verification is now handled synchronously above.
                 _ = Task.Run(async () =>
                 {
                     var tasks = new List<Task>();
 
-                    if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
-                        tasks.Add(ProcessPaymentAsync(Obj));
-
+                    // Payment is already verified & recorded — only background tasks here
                     if (Obj.used_hw_coins > 0)
                         tasks.Add(DeductCoinsAsync(Obj));
 
@@ -983,7 +1046,7 @@ namespace chc_pharma_API.Service.Order_manager
                 query = OrderDetailsReqDTO.orders_select();
                 var past_data = (await _dp.SelectQuery<OrderDetailsResDTO2>(query, new { order_id = obj.order_id }, Ecom_db)).FirstOrDefault();
 
-                if (past_data.order_status == "delivered" || past_data.order_status== "cancelled")
+                if (past_data.order_status == "delivered" || past_data.order_status == "cancelled")
                 {
                     return new ResponseDTO { Status = false, Message = $"Its Already {past_data.order_status}" };
                 }
@@ -1006,16 +1069,16 @@ namespace chc_pharma_API.Service.Order_manager
                     }
                 }
 
-                
+
 
                 obj.past_datetime = obj.past_datetime == null ? DateTime.Now : obj.past_datetime;
                 if (obj.order_status == "confirmed")
                 {
-                    if(past_data.order_status== "shipped")
+                    if (past_data.order_status == "shipped")
                     {
                         return new ResponseDTO { Status = false, Message = "Cannot update the status is already shipped" };
                     }
-                    if(past_data.delivery_type== "Courier")
+                    if (past_data.delivery_type == "Courier")
                     {
                         return new ResponseDTO { Status = false, Message = "Cannot update status" };
                     }
@@ -1094,7 +1157,7 @@ namespace chc_pharma_API.Service.Order_manager
                 }
                 else if (obj.order_status == "shipped")
                 {
-                    if(obj.delivery_type!= "Courier")
+                    if (obj.delivery_type != "Courier")
                     {
                         obj.courier_type = null;
                     }
@@ -1117,25 +1180,10 @@ namespace chc_pharma_API.Service.Order_manager
 
                     if (data.patient_gu_id != null)
                     {
-                        #region Sms and Whatsapp message
-                        ChcDispatchConfirmationReqDTO cDC = new ChcDispatchConfirmationReqDTO();
-                        cDC.phone_no = data.phone_no;
-                        cDC.patient_name = data.patient_name;
-                        cDC.deliveryed_by = data.clinic_name + " " + data.clinic_location + " (" + data.emp_name + ")";
-                        cDC.otp = data.otp.ToString();
-                        cDC.order_id = data.order_id.ToString();
-                        await _iqberrychatService.Chc_Dispatch_Confirmation(cDC);
-
-                        #endregion
-
-                        #region Push Notification
-
-                        if (data.patient_gu_id != null)
-                        {
-                            notify.Title = "🚚 On The Way - Almost There!";
-                            notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
-                            notify.appName = AppName.pharmacyApp;
-                            notify.Data = new Dictionary<string, string>
+                        notify.Title = "🚚 On The Way - Almost There!";
+                        notify.Body = $"🚚 Vanakkam! Your order #{data.order_id} is on its way! 📦 Expected delivery is with in 30 Minutes. Your Delivery Authentication Code (DAC): {data.otp} 🔐. See you soon! 🎯";
+                        notify.appName = AppName.pharmacyApp;
+                        notify.Data = new Dictionary<string, string>
                                                     {
                                                         { "Order Id", cDC.order_id },
                                                         { "Delivery Boy Name", data.emp_name },
@@ -1143,12 +1191,11 @@ namespace chc_pharma_API.Service.Order_manager
                                                         { "Authentication Code (DAC)", data.otp.ToString() },
                                                         { "Delivery By", cDC.deliveryed_by }
                                                     };
-                            notify.DeviceToken = data.patient_gu_id.ToString();
-                            await _firebaseService.SendToDevice(notify);
-                        }
+                        notify.DeviceToken = data.patient_gu_id.ToString();
+                        await _firebaseService.SendToDevice(notify);
 
-                        #endregion
                     }
+                    #endregion
 
                 }
                 else if (obj.order_status == "delivered")
@@ -1180,7 +1227,7 @@ namespace chc_pharma_API.Service.Order_manager
                     }
                     #region Push Notification
 
-                    if (data.emp_gu_id != null && obj.delivery_type== "Home Delivery")
+                    if (data.emp_gu_id != null && obj.delivery_type == "Home Delivery")
                     {
                         notify.Title = "🙏 Delivery Complete - Great Job!";
                         notify.Body = $"🙏 Vanakkam! Thanks for successfully delivering order #{data.order_id} 🙌. Your dedication powers CHC Pharmacy! ⭐🚀";
