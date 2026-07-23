@@ -39,7 +39,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
@@ -121,7 +121,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API Calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.order_id.ToString() });
                 parameters.Add(new Parameter { type = "text", text = "+91 74-3003-3003" });
 
@@ -159,7 +159,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 List<Parameter> parameters = new List<Parameter>();
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.order_date?.ToString("dd-MM-yyyy HH:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.phone_no });
 
@@ -196,9 +196,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
-                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
+                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by.ToUpper() });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
@@ -248,13 +248,13 @@ namespace chc_pharma_API.Service.Common_manager
                 }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "Text", text = obj.delivery_boy_name });
+                parameters.Add(new Parameter { type = "Text", text = obj.delivery_boy_name.ToUpper() });
                 parameters.Add(new Parameter { type = "Text", text = obj.order_id.ToString() });
-                parameters.Add(new Parameter { type = "Text", text = obj.clinic_location });
-                parameters.Add(new Parameter { type = "Text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "Text", text = obj.clinic_location.ToUpper() });
+                parameters.Add(new Parameter { type = "Text", text = obj.patient_name.ToUpper() });
 
                 parameters.Add(new Parameter { type = "Text", text = address });
-                parameters.Add(new Parameter { type = "Text", text = obj.patient_number });
+                parameters.Add(new Parameter { type = "Text", text = obj.patient_number.ToUpper() });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
@@ -293,9 +293,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
-                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by });
+                parameters.Add(new Parameter { type = "text", text = obj.deliveryed_by.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.otp });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
@@ -314,7 +314,7 @@ namespace chc_pharma_API.Service.Common_manager
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
                 sMSReqDTO.template_id = "1107174625680023723";
-                sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy has been dispatched and will be delivered by {obj.deliveryed_by} and Your Delivery Authentication Code (DAC) #{obj.otp}.See you soon!";
+                sMSReqDTO.message = $"Vanakkam! Your order number #{obj.order_id} from CHC Pharmacy has been dispatched and will be delivered by {obj.deliveryed_by.ToUpper()} and Your Delivery Authentication Code (DAC) #{obj.otp}.See you soon!";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 
@@ -338,7 +338,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.delivery_address });
                 parameters.Add(new Parameter { type = "text", text = obj.google_review_link });
@@ -388,7 +388,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = "" + obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.google_review_link });
 
@@ -440,7 +440,7 @@ namespace chc_pharma_API.Service.Common_manager
 
 
                 List<Parameter> bodyparameters = new List<Parameter>();
-                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 bodyparameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
 
 
@@ -473,8 +473,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> bodyparameters = new List<Parameter>();
-                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type.ToUpper() });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
 
@@ -519,8 +519,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.specility_type.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.google_location });
@@ -564,7 +564,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
@@ -607,9 +607,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_first_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_last_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_first_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_last_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
@@ -652,8 +652,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> bodyparameters = new List<Parameter>();
-                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.specility_type.ToUpper() });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.house_no_and_name });
@@ -699,8 +699,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> bodyparameters = new List<Parameter>();
-                bodyparameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_first_name });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                bodyparameters.Add(new Parameter { type = "text", text = obj.patient_first_name.ToUpper() });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 bodyparameters.Add(new Parameter { type = "text", text = obj.house_no_and_name });
@@ -754,8 +754,8 @@ namespace chc_pharma_API.Service.Common_manager
                 }.Where(x => !string.IsNullOrWhiteSpace(x)));
                 #region Whatsapp API calling
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = address });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
@@ -784,8 +784,8 @@ namespace chc_pharma_API.Service.Common_manager
             {
                 #region Whatsapp API calling
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
@@ -813,8 +813,8 @@ namespace chc_pharma_API.Service.Common_manager
             {
                 #region Whatsapp API calling
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
@@ -840,8 +840,8 @@ namespace chc_pharma_API.Service.Common_manager
             {
                 #region Whatsapp API calling
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.doctor_number });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
@@ -871,7 +871,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.direction_link });
@@ -905,7 +905,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
 
@@ -981,7 +981,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.app_link });
 
@@ -1023,7 +1023,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
                 parameters.Add(new Parameter { type = "text", text = obj.direction_link });
 
@@ -1106,8 +1106,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.speciality_type });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.speciality_type.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
 
@@ -1139,9 +1139,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.doctor_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
-                parameters.Add(new Parameter { type = "text", text = obj.constult_type });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.constult_type.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_date });
                 parameters.Add(new Parameter { type = "text", text = obj.booking_time });
 
@@ -1159,7 +1159,7 @@ namespace chc_pharma_API.Service.Common_manager
                 SMSReqDTO sMSReqDTO = new SMSReqDTO();
                 sMSReqDTO.to = "+91" + obj.phone_no;
                 sMSReqDTO.template_id = "1107173866818942681";
-                sMSReqDTO.message = $"Vanakkam, doctor, your patient has cancelled the {obj.constult_type} appointment scheduled for {obj.booking_date} at {obj.booking_time}. Please see the app for details. - CHC Pharmacy.";
+                sMSReqDTO.message = $"Vanakkam, doctor, your patient has cancelled the {obj.constult_type.ToUpper()} appointment scheduled for {obj.booking_date} at {obj.booking_time}. Please see the app for details. - CHC Pharmacy.";
 
                 await SMSMessageCallAPI(sMSReqDTO);
 
@@ -1183,7 +1183,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.no_coins_credit });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.total_balance });
@@ -1226,9 +1226,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.amount });
-                parameters.Add(new Parameter { type = "text", text = obj.payment_type });
+                parameters.Add(new Parameter { type = "text", text = obj.payment_type.ToUpper() });
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.phone_no;
@@ -1256,7 +1256,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.redeemed_coins });
                 parameters.Add(new Parameter { type = "text", text = "#" + obj.order_id });
                 parameters.Add(new Parameter { type = "text", text = obj.total_balance });
@@ -1299,7 +1299,7 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
                 parameters.Add(new Parameter { type = "text", text = obj.upload_datetime?.ToString("dd-MM-yyyy hh:mm tt", CultureInfo.InvariantCulture) });
 
@@ -1330,8 +1330,8 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.clinic_name });
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.clinic_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_name });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
@@ -1372,9 +1372,9 @@ namespace chc_pharma_API.Service.Common_manager
                 #region Whatsapp API calling
 
                 List<Parameter> parameters = new List<Parameter>();
-                parameters.Add(new Parameter { type = "text", text = obj.patient_name });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.patient_number });
-                parameters.Add(new Parameter { type = "text", text = obj.lab_test_name });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_name.ToUpper() });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
                 parameters.Add(new Parameter { type = "text", text = address });
