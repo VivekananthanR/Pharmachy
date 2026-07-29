@@ -888,25 +888,35 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string doctors_specialty_type_select(GetSpecialityType_SPReqDTO obj)
         {
             string condition = $@"
-    (@specialty_type_id = 0 OR dst.specialty_type_id = @specialty_type_id)
-    AND dst.is_active = 1
-    AND (@gu_id IS NULL OR dst.gu_id = @gu_id)
-    AND (@specialty_type IS NULL OR @specialty_type = '' 
-         OR dst.specialty_type LIKE '%' + @specialty_type + '%')";
+                            (@specialty_type_id = 0 OR dst.specialty_type_id = @specialty_type_id)
+                            AND dst.is_active = 1
+                            AND d.is_active = 1
+                            AND (@gu_id IS NULL OR dst.gu_id = @gu_id)
+                            AND (@specialty_type IS NULL OR @specialty_type = ''
+                                OR dst.specialty_type LIKE '%' + @specialty_type + '%')";
 
             string query = $@"
-    SELECT COUNT(1) AS totalRecord 
-    FROM {Tbl.doctors_specialty_type} dst
-    WHERE {condition};
-    SELECT 
-        dst.specialty_type_id, 
-        dst.gu_id, 
-        dst.specialty_type, 
-        dst.img_name, 
-        dst.priority
-    FROM {Tbl.doctors_specialty_type} dst
-    WHERE {condition}
-    ORDER BY dst.priority, dst.specialty_type_id";
+                            SELECT COUNT(DISTINCT dst.specialty_type_id) AS totalRecord
+                            FROM {Tbl.doctors_specialty_type} dst
+                            INNER JOIN {Tbl.doctor_specialty_trans} dt
+                                ON dst.specialty_type_id = dt.specialty_type_id
+                            INNER JOIN {Tbl.doctors} d
+                                ON d.doctors_id = dt.doctors_id
+                            WHERE {condition};
+
+                            SELECT DISTINCT
+                                dst.specialty_type_id,
+                                dst.gu_id,
+                                dst.specialty_type,
+                                dst.img_name,
+                                dst.priority
+                            FROM {Tbl.doctors_specialty_type} dst
+                            INNER JOIN {Tbl.doctor_specialty_trans} dt
+                                ON dst.specialty_type_id = dt.specialty_type_id
+                            INNER JOIN {Tbl.doctors} d
+                                ON d.doctors_id = dt.doctors_id
+                            WHERE {condition}
+                            ORDER BY dst.priority, dst.specialty_type_id";
 
             return query += (obj.pageSize == 0)
                 ? ";"
