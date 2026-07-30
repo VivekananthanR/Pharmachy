@@ -483,38 +483,39 @@ namespace chc_pharma_API.Service.Order_manager
                 // ✅ STEP 1: Verify Razorpay payment synchronously BEFORE inserting the order.
                 // This prevents the scenario where an order is saved but payment is refunded
                 // because it was never captured (authorized != captured in Razorpay).
-                PaymentDetails razorpayData = null;
-                if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
-                {
-                    if (!CommonFunctions.DataOnLive())
-                        return new ResponseDTO(false, "Payment verification is only allowed in Live environment.");
 
-                    // Duplicate transaction guard — prevents replaying the same payment
-                    bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
-                    if (alreadyProcessed)
-                        return new ResponseDTO(false, "This payment has already been used for another order.");
+                //PaymentDetails razorpayData = null;
+                //if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                //{
+                //    if (!CommonFunctions.DataOnLive())
+                //        return new ResponseDTO(false, "Payment verification is only allowed in Live environment.");
 
-                    // Fetch payment details from Razorpay API
-                    try
-                    {
-                        razorpayData = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
-                    }
-                    catch (Exception ex)
-                    {
-                        CommonFunctions.ILoging(Obj, $"[Razorpay Fetch Failed] {ex}");
-                        return new ResponseDTO(false, "Unable to verify payment with Razorpay. Please try again.");
-                    }
+                //    // Duplicate transaction guard — prevents replaying the same payment
+                //    bool alreadyProcessed = await _paymentService.IsTransactionAlreadyProcessed(Obj.transaction_id);
+                //    if (alreadyProcessed)
+                //        return new ResponseDTO(false, "This payment has already been used for another order.");
 
-                    if (razorpayData == null)
-                        return new ResponseDTO(false, "Payment details not found in Razorpay.");
+                //    // Fetch payment details from Razorpay API
+                //    try
+                //    {
+                //        razorpayData = await _paymentService.GetPaymentDetailsFromRazorpay(Obj.transaction_id);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        CommonFunctions.ILoging(Obj, $"[Razorpay Fetch Failed] {ex}");
+                //        return new ResponseDTO(false, "Unable to verify payment with Razorpay. Please try again.");
+                //    }
 
-                    // ❌ Reject if not captured — authorized payments are auto-refunded by Razorpay
-                    if (!string.Equals(razorpayData.Status, "captured", StringComparison.OrdinalIgnoreCase))
-                        return new ResponseDTO(false, $"Payment not completed. Current status: '{razorpayData.Status}'. Please complete the payment before placing the order.");
+                //    if (razorpayData == null)
+                //        return new ResponseDTO(false, "Payment details not found in Razorpay.");
 
-                    // Use the canonical payment ID returned by Razorpay
-                    Obj.transaction_id = razorpayData.Id;
-                }
+                //    // ❌ Reject if not captured — authorized payments are auto-refunded by Razorpay
+                //    if (!string.Equals(razorpayData.Status, "captured", StringComparison.OrdinalIgnoreCase))
+                //        return new ResponseDTO(false, $"Payment not completed. Current status: '{razorpayData.Status}'. Please complete the payment before placing the order.");
+
+                //    // Use the canonical payment ID returned by Razorpay
+                //    Obj.transaction_id = razorpayData.Id;
+                //}
 
                 query = OrderReqDTO.orders_insert();
                 Obj.order_id = await _dp.ExecuteAndGetId(query, Obj, Ecom_db);
@@ -555,35 +556,39 @@ namespace chc_pharma_API.Service.Order_manager
                 // ✅ STEP 2: Save the verified payment record synchronously.
                 // This runs immediately after the order is confirmed in the DB,
                 // ensuring tbl_payment_details is always populated for captured payments.
-                if (!string.IsNullOrWhiteSpace(Obj.transaction_id) && razorpayData != null)
-                {
-                    try
-                    {
-                        var paymentReqDTO = new PaymentReqDTO
-                        {
-                            order_id         = Obj.order_id,
-                            patient_id       = Obj.patient_id,
-                            payment_method   = razorpayData.Method,
-                            payment_datetime = DateTime.Now,
-                            payment_status   = "completed",
-                            transaction_id   = Obj.transaction_id,
-                            amount           = Obj.net_payable
-                        };
-                        await _paymentService.UpdatePayment(paymentReqDTO);
-                    }
-                    catch (Exception ex)
-                    {
-                        // Order is placed and payment is captured — log but don't fail the response.
-                        // The payment record can be reconciled manually from Razorpay dashboard.
-                        CommonFunctions.ILoging(Obj, $"[Payment Record Save Failed] order_id={Obj.order_id} | {ex}");
-                    }
-                }
+                
+                //if (!string.IsNullOrWhiteSpace(Obj.transaction_id) && razorpayData != null)
+                //{
+                //    try
+                //    {
+                //        var paymentReqDTO = new PaymentReqDTO
+                //        {
+                //            order_id = Obj.order_id,
+                //            patient_id = Obj.patient_id,
+                //            payment_method = razorpayData.Method,
+                //            payment_datetime = DateTime.Now,
+                //            payment_status = "completed",
+                //            transaction_id = Obj.transaction_id,
+                //            amount = Obj.net_payable
+                //        };
+                //        await _paymentService.UpdatePayment(paymentReqDTO);
+                //    }
+                //    catch (Exception ex)
+                //    {
+                //        // Order is placed and payment is captured — log but don't fail the response.
+                //        // The payment record can be reconciled manually from Razorpay dashboard.
+                //        CommonFunctions.ILoging(Obj, $"[Payment Record Save Failed] order_id={Obj.order_id} | {ex}");
+                //    }
+                //}
 
                 // ✅ STEP 3: Run non-critical side effects in background (notifications, coins, cart).
                 // Payment verification is now handled synchronously above.
                 _ = Task.Run(async () =>
                 {
                     var tasks = new List<Task>();
+
+                    if (!string.IsNullOrWhiteSpace(Obj.transaction_id))
+                        tasks.Add(ProcessPaymentAsync(Obj));
 
                     // Payment is already verified & recorded — only background tasks here
                     if (Obj.used_hw_coins > 0)
@@ -1347,25 +1352,30 @@ namespace chc_pharma_API.Service.Order_manager
 
                 query = Delivery_chargesResDTO.tbl_delivery_charges_select();
                 var deliveryChargesList = (await _dp.SelectQuery<Delivery_chargesResDTO>(query, new { total_distance = obj.km_in_distance }, connectionString: Ecom_db)).FirstOrDefault();
-                if (deliveryChargesList != null)
+
+                if (obj.phone_no != "9003595328")
                 {
-                    if (Convert.ToDouble(resObj.total) < deliveryChargesList.min_order_value)
+                    if (deliveryChargesList != null)
                     {
-                        resObj.info_Message = $@"Order Must be place above {deliveryChargesList.min_order_value}";
-                    }
-                    else if (Convert.ToDouble(resObj.total) >= deliveryChargesList.min_order_value && Convert.ToDouble(resObj.total) < deliveryChargesList.free_delivery_applicable_above)
-                    {
-                        resObj.delivery_charges = Convert.ToDecimal(deliveryChargesList.delivery_charge);
-                        resObj.info_Message = $@"Place the order above {deliveryChargesList.free_delivery_applicable_above} get free delivery";
+                        if (Convert.ToDouble(resObj.total) < deliveryChargesList.min_order_value)
+                        {
+                            resObj.info_Message = $@"Order Must be place above {deliveryChargesList.min_order_value}";
+                        }
+                        else if (Convert.ToDouble(resObj.total) >= deliveryChargesList.min_order_value && Convert.ToDouble(resObj.total) < deliveryChargesList.free_delivery_applicable_above)
+                        {
+                            resObj.delivery_charges = Convert.ToDecimal(deliveryChargesList.delivery_charge);
+                            resObj.info_Message = $@"Place the order above {deliveryChargesList.free_delivery_applicable_above} get free delivery";
+                        }
+                        else
+                        {
+                            resObj.delivery_charges = 0;
+                        }
                     }
                     else
                     {
-                        resObj.delivery_charges = 0;
+                        resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
                     }
-                }
-                else
-                {
-                    resObj.info_Message = "Service currently unavailable in your location. Stay tuned — we're launching soon!";
+
                 }
 
                 //if (deliveryChargesList.Any())

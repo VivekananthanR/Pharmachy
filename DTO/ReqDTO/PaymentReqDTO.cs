@@ -86,7 +86,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string transaction_duplicate()
         {
-            return $@"SELECT COUNT(1) FROM {Tbl.payment_details} 
+            return $@"SELECT transaction_id FROM {Tbl.payment_details} 
                     WHERE transaction_id = @transaction_id 
                     AND is_active = 1";
         }
