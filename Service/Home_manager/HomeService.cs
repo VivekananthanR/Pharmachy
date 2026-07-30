@@ -654,23 +654,99 @@ namespace chc_pharma_API.Service.Home_manager
         }
 
 
+        //public async Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
+        //{
+        //    ErrorMessage = string.Empty;
+        //    string query = string.Empty;
+        //    try
+        //    {
+
+        //        query = Get_Product_List_Master_ResDTO.product_select(obj);
+        //        var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query, obj, connectionString: Ecom_db);
+        //        if (data != null && data.Any())
+        //        {
+
+        //            foreach (var item in data)
+        //            {
+        //                var categoriesList = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
+        //                if (categoriesList != null && categoriesList.Any())
+        //                {
+        //                    item.categories_id = categoriesList[0].category_id;
+        //                }
+
+        //                item.mainSubCategories = categoriesList.GroupBy(x => x.main_sub_category_id).Select(g => new SubCategoryResDTO
+        //                {
+        //                    category_id = g.Key,
+        //                    category_label_name = g.First().category_label_name,
+        //                    main_sub_category_id = g.Key,
+        //                    main_sub_category_lable_name = g.First().main_sub_category_lable_name
+        //                }).ToList();
+
+        //                item.subCategories = categoriesList;
+
+        //                item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+        //                item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+        //                ProductImgReqDTO productimgObj = new ProductImgReqDTO();
+        //                productimgObj.ProductCode = item.ProductCode;
+        //                item.productImgReqDTOs = await GetProductImgList(productimgObj);
+        //            }
+
+        //        }
+        //        var response = new
+        //        {
+        //            totalCount = totalCount,
+        //            items = data
+        //        };
+
+        //        return new ResponseDTO(response);
+
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        CommonFunctions.ILoging(obj, ex.ToString());
+        //        ErrorMessage = ResponseMessage.Please_Try_Again;
+        //    }
+        //    return new ResponseDTO(false, ErrorMessage);
+        //}
+
         public async Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj)
         {
             ErrorMessage = string.Empty;
             string query = string.Empty;
             try
             {
-
                 query = Get_Product_List_Master_ResDTO.product_select(obj);
+
                 var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query, obj, connectionString: Ecom_db);
+
                 if (data != null && data.Any())
                 {
+                    var productCodes = data.Select(x => x.ProductCode).ToList();
+
+                    var allCategoriesTask = _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select_bulk(), new { ProductCodes = productCodes }, Ecom_db);
+
+                    var allFeaturesTask = _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select_bulk(), new { ProductCodes = productCodes }, Ecom_db);
+
+                    var allCombinationsTask = _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select_bulk(), new { ProductCodes = productCodes }, Ecom_db);
+
+                    var allImagesTask = GetProductImgListBulk(productCodes);
+
+                    await Task.WhenAll(allCategoriesTask, allFeaturesTask, allCombinationsTask, allImagesTask);
+
+                    var categoriesLookup = (await allCategoriesTask).GroupBy(x => x.ProductCode).ToDictionary(g => g.Key, g => g.ToList());
+
+                    var featuresLookup = (await allFeaturesTask).GroupBy(x => x.ProductCode).ToDictionary(g => g.Key, g => g.ToList());
+
+                    var combinationsLookup = (await allCombinationsTask).GroupBy(x => x.ProductCode ?? 0).ToDictionary(g => g.Key, g => g.ToList());
+
+                    var imagesLookup = await allImagesTask;
 
                     foreach (var item in data)
                     {
-                        var categoriesList = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+                        var categoriesList = categoriesLookup.TryGetValue(item.ProductCode, out var cats) ? cats : new List<SubCategoryResDTO>();
 
-                        if (categoriesList != null && categoriesList.Any())
+                        if (categoriesList.Any())
                         {
                             item.categories_id = categoriesList[0].category_id;
                         }
@@ -681,18 +757,19 @@ namespace chc_pharma_API.Service.Home_manager
                             category_label_name = g.First().category_label_name,
                             main_sub_category_id = g.Key,
                             main_sub_category_lable_name = g.First().main_sub_category_lable_name
+
                         }).ToList();
 
                         item.subCategories = categoriesList;
 
-                        item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
-                        item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
-                        ProductImgReqDTO productimgObj = new ProductImgReqDTO();
-                        productimgObj.ProductCode = item.ProductCode;
-                        item.productImgReqDTOs = await GetProductImgList(productimgObj);
-                    }
+                        item.featuresResDTOs = featuresLookup.TryGetValue(item.ProductCode, out var feats) ? feats : new List<featuresResDTO>();
 
+                        item.productCombinationResDTOs = combinationsLookup.TryGetValue(item.ProductCode, out var combos) ? combos : new List<ProductCombinationResDTO>();
+
+                        item.productImgReqDTOs = imagesLookup.TryGetValue(item.ProductCode, out var imgs) ? imgs : new List<ProductImgReqDTO>();
+                    }
                 }
+
                 var response = new
                 {
                     totalCount = totalCount,
@@ -700,7 +777,6 @@ namespace chc_pharma_API.Service.Home_manager
                 };
 
                 return new ResponseDTO(response);
-
             }
             catch (Exception ex)
             {
@@ -716,13 +792,13 @@ namespace chc_pharma_API.Service.Home_manager
             {
                 string query = ProductExcelDTO.Select_Excel_Query();
 
-                var data = (await _dp.SelectQuery<ProductExcelDTO>(  query,  new { },  Ecom_db )).ToList();
+                var data = (await _dp.SelectQuery<ProductExcelDTO>(query, new { }, Ecom_db)).ToList();
 
                 using var workbook = new XLWorkbook();
 
                 var worksheet = workbook.Worksheets.Add("Products");
 
-               // worksheet.Cell(1, 1).Value = "ProductId";
+                // worksheet.Cell(1, 1).Value = "ProductId";
                 worksheet.Cell(1, 1).Value = "ProductCode";
                 worksheet.Cell(1, 2).Value = "ProductName";
                 worksheet.Cell(1, 3).Value = "MRP";
@@ -732,7 +808,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                 foreach (var item in data)
                 {
-                  //  worksheet.Cell(row, 1).Value = item.ProductId;
+                    //  worksheet.Cell(row, 1).Value = item.ProductId;
                     worksheet.Cell(row, 1).Value = item.ProductCode;
                     worksheet.Cell(row, 2).Value = item.ProductName;
                     worksheet.Cell(row, 3).Value = item.MRP;
@@ -770,7 +846,7 @@ namespace chc_pharma_API.Service.Home_manager
             }
         }
 
-        public async Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file,long user_id)
+        public async Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file, long user_id)
         {
             string query;
             try
@@ -829,7 +905,7 @@ namespace chc_pharma_API.Service.Home_manager
 
                     // Required Validation
 
-                   ;
+                    ;
 
                     if (string.IsNullOrWhiteSpace(productCodeText))
                         return new ResponseDTO(false, $"ProductCode is required at row {rowNo}.");
@@ -895,7 +971,7 @@ namespace chc_pharma_API.Service.Home_manager
                 }
 
                 query = $@"INSERT INTO tbl_product_mrp_log (updated_product,created_by) VALUES (@updated_product,@created_by)";
-                await _dp.Execute(query, new { updated_product = updateList.Count, created_by= user_id }, Ecom_db);
+                await _dp.Execute(query, new { updated_product = updateList.Count, created_by = user_id }, Ecom_db);
 
                 return new ResponseDTO(true, "MRP Updated Successfully.");
             }
@@ -905,11 +981,11 @@ namespace chc_pharma_API.Service.Home_manager
                 return new ResponseDTO(false, ResponseMessage.Please_Try_Again);
             }
         }
-        public async Task<bool> Check_Product( long productCode)
+        public async Task<bool> Check_Product(long productCode)
         {
             string query = $@" SELECT ProductId FROM {Tbl.product} WHERE ProductCode=@ProductCode";
 
-            var data=   (await _dp.SelectQuery<Get_Product_List_Master_ResDTO>(query, new {  ProductCode = productCode }, Ecom_db)).ToList();
+            var data = (await _dp.SelectQuery<Get_Product_List_Master_ResDTO>(query, new { ProductCode = productCode }, Ecom_db)).ToList();
             if (data.Count > 0)
             {
                 return true;
@@ -1330,7 +1406,12 @@ namespace chc_pharma_API.Service.Home_manager
             return data;
         }
 
-
+        public async Task<Dictionary<long, List<ProductImgReqDTO>>> GetProductImgListBulk(List<long> productCodes)
+        {
+            string query = ProductImgReqDTO.product_img_select_bulk();
+            var data = (await _dp.SelectQuery<ProductImgReqDTO>(query, new { ProductCodes = productCodes }, Ecom_db)).ToList();
+            return data.GroupBy(x => x.ProductCode).ToDictionary(g => g.Key, g => g.ToList());
+        }
         public async Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj)
         {
             ErrorMessage = string.Empty;

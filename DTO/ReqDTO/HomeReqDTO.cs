@@ -1145,6 +1145,28 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #region Query
 
+        internal static string sub_category_select_bulk()
+        {
+            return $@"SELECT 
+                b.ProductCode,
+                a.sub_category_id,
+                a.label_name AS sub_category_lable_name,
+                a.main_sub_category_id,
+                c.label_name AS main_sub_category_lable_name,
+                e.category_id,
+                e.label_name AS category_label_name
+            FROM {Tbl.sub_category} AS a
+            LEFT JOIN {Tbl.product_sub_category} AS b					
+                ON a.sub_category_id = b.sub_category_id
+            LEFT JOIN {Tbl.sub_category} AS c
+                ON a.main_sub_category_id = c.sub_category_id AND c.main_sub_category_id IS NULL
+            LEFT JOIN {Tbl.sub_category_title} AS d
+                ON c.sub_category_title_id = d.sub_category_title_id
+            LEFT JOIN {Tbl.category_menu} AS e
+                ON d.category_id = e.category_id
+            WHERE a.main_sub_category_id IS NOT NULL
+            AND b.ProductCode IN @ProductCodes;";
+        }
         internal static string sub_category_select()
         {
             return $@"SELECT 
@@ -1178,7 +1200,12 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long ProductCode { get; set; }
 
         #region Query
-
+        internal static string product_features_select_bulk()
+        {
+            return $@"SELECT ProductCode, features_id, features
+            FROM {Tbl.product_features}
+            WHERE ProductCode IN @ProductCodes;";
+        }
         internal static string product_features_select()
         {
             return $@"SELECT features_id,
@@ -1498,7 +1525,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         public string ProductCode { get; set; }
         public string ProductName { get; set; }
         public decimal MRP { get; set; }
-        public decimal SalesPrice { get; set; } 
+        public decimal SalesPrice { get; set; }
         public string product_approve_status { get; set; }
 
         #region query
@@ -1506,14 +1533,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"select ProductId,ProductCode,ProductName,MRP,SalesPrice,product_approve_status from {Tbl.product} where ProductName is not null and product_approve_status='Product live'";
         }
-      
+
         #endregion
     }
     public class ProductMRPUpdateDTO
     {
         public long ProductCode { get; set; }
         public decimal MRP { get; set; }
-        public decimal SalesPrice { get; set; } 
+        public decimal SalesPrice { get; set; }
 
         #region query
         public static string Update_Mrp_Query()
@@ -1534,6 +1561,14 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool? is_active { get; set; }
 
         #region query
+        internal static string product_img_select_bulk()
+        {
+            string query = $@"SELECT product_img_id, ProductCode, img_name, priority, created_datetime, deleted_datetime, is_active 
+                        FROM {Tbl.product_img}
+                        WHERE ProductCode IN @ProductCodes
+                        AND is_active = 1;";   // remove is_active filter if not needed — check your original intent
+            return query;
+        }
         internal static string product_img_insert()
         {
             return $@"INSERT INTO {Tbl.product_img}
@@ -1830,7 +1865,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         public bool? is_active { get; set; }
 
         #region Query
-
+        internal static string product_combinations_select_bulk()
+        {
+            return $@"SELECT a.product_combination_id, a.ProductCode, a.dose,
+                     b.combination_id, b.combination_name, b.created_by, b.created_datetime, b.deleted_by, b.deleted_datetime, b.is_active 
+            FROM {Tbl.product_combinations} AS a
+            LEFT JOIN {Tbl.combination} AS b
+            ON a.combination_id = b.combination_id
+            WHERE a.ProductCode IN @ProductCodes;";
+        }
         internal static string product_combinations_select()
         {
             return $@"SELECT a.product_combination_id, a.ProductCode, a.dose,
