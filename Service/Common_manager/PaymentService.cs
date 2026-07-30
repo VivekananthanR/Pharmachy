@@ -151,8 +151,8 @@ namespace chc_pharma_API.Service.Common_manager
             try
             {
                 query = PaymentReqDTO.transaction_duplicate();
-                var result = await _dp.SelectQuery<PaymentReqDTO>(query, new { transaction_id = @transaction_id }, Ecom_db);
-                return result.Any();
+                var result = (await _dp.SelectQuery<bool>(query, new { transaction_id = @transaction_id }, Ecom_db)).Any();
+                return result;
             }
             catch (Exception ex)
             {
