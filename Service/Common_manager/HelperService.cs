@@ -65,10 +65,22 @@ namespace chc_pharma_API.Service.Common_manager
             return (await _dp.SelectQuery<OrderReqDTO>(query, new { patient_id = patient_id }, Ecom_db)).FirstOrDefault();
         }
 
+        //public async Task<Employee> GetEmployeeDetail(string EmployeeId)
+        //{
+        //    var client = _httpClientFactory.CreateClient();
+        //    var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId=" + EmployeeId;
+        //    var response = await client.GetAsync(apiUrl);
+        //    var responseBody = await response.Content.ReadAsStringAsync();
+        //    var employeeResponse = JsonSerializer.Deserialize<ApiResponse>(responseBody, new JsonSerializerOptions
+        //    {
+        //        PropertyNameCaseInsensitive = true
+        //    });
+        //    return employeeResponse.data.FirstOrDefault();
+        //}
         public async Task<Employee> GetEmployeeDetail(string EmployeeId)
         {
             var client = _httpClientFactory.CreateClient();
-            var apiUrl = "http://api.chchealthcare.in/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId=" + EmployeeId;
+            var apiUrl = "https://meterboxapi.chcpharmacy.com/MobileAPI/api/MIS/GetEmployeeDetails?EmployeeId=" + EmployeeId;
             var response = await client.GetAsync(apiUrl);
             var responseBody = await response.Content.ReadAsStringAsync();
             var employeeResponse = JsonSerializer.Deserialize<ApiResponse>(responseBody, new JsonSerializerOptions
