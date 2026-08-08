@@ -1485,7 +1485,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             query = Create_Commitment_RequestReqDTO.commitment_items_insert();
                             await _dp.Execute(query, item, Ecom_db);
                         }
-                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 2);
+                        await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 10 : 3);
                         return new ResponseDTO(true, "Request Created");
                     }
                 }
@@ -1538,6 +1538,8 @@ namespace chc_pharma_API.Service.Clinic_manager
                     }
                     else if (obj.commitment_status == "approved")
                     {
+                        int hub_available_count = 0;
+
                         if (pastCommitment.approved_datetime == null)
                         {
                             if (pastCommitment.commitment_status != "requested") return new ResponseDTO(false, "You cannot update the status to Approved, as it is not in Requested status");
@@ -1551,7 +1553,13 @@ namespace chc_pharma_API.Service.Clinic_manager
                             {
                                 foreach (var item in obj.commitment_items)
                                 {
+                                    if(item.approval_status== "Available in Hub")
+                                    {
+                                        hub_available_count = hub_available_count + 1;
+                                    }
+
                                     item.commitment_id = obj.commitment_id;
+
                                     if (item.item_id == null)
                                     {
                                         item.created_by = obj.created_by;
@@ -1562,6 +1570,13 @@ namespace chc_pharma_API.Service.Clinic_manager
                                         query = Create_Commitment_RequestReqDTO.commitment_items_approved_update();
                                     }
                                     await _dp.Execute(query, item, Ecom_db);
+                                }
+
+                                if(hub_available_count== obj.commitment_items.Count)
+                                {
+                                    query = $@" update  tbl_commitment_mast set ordered_by=@approved_by,ordered_datetime=GETDATE(),commitment_status='ordered' where commitment_id=@commitment_id";
+                                    await _dp.Execute(query, obj, Ecom_db);
+
                                 }
 
                                 #region Push Notification
@@ -1577,7 +1592,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.approved_by.Value, CommonFunctions.DataOnLive() ? 11 : 3);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1593,6 +1608,11 @@ namespace chc_pharma_API.Service.Clinic_manager
                             {
                                 foreach (var item in obj.commitment_items)
                                 {
+                                    if (item.approval_status == "Available in Hub")
+                                    {
+                                        hub_available_count = hub_available_count + 1;
+                                    }
+
                                     item.commitment_id = obj.commitment_id;
                                     if (item.item_id == null)
                                     {
@@ -1649,7 +1669,7 @@ namespace chc_pharma_API.Service.Clinic_manager
 
                                 #endregion
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.ordered_by.Value, CommonFunctions.DataOnLive() ? 12 : 3);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
@@ -1690,6 +1710,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             obj.ordered_datetime = pastCommitment.ordered_datetime;
                             obj.crm_datetime = DateTime.Now;
                             obj.crm_remarks = obj.remarks;
+                            int hub_available_count = 0;
 
                             query = Create_Commitment_RequestReqDTO.commitment_mast_CRM_update();
                             await _dp.Execute(query, obj, Ecom_db);
@@ -1697,13 +1718,23 @@ namespace chc_pharma_API.Service.Clinic_manager
                             {
                                 foreach (var item in obj.commitment_items)
                                 {
+                                    if (item.approval_status == "Available in Hub")
+                                    {
+                                        hub_available_count = hub_available_count + 1;
+                                    }
                                     item.commitment_id = obj.commitment_id;
                                     item.arrival_datetime = DateTime.Now;
                                     query = Create_Commitment_RequestReqDTO.commitment_items_received_update();
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
+                                if (hub_available_count == obj.commitment_items.Count)
+                                {
+                                    query = $@"  update  tbl_commitment_mast set received_by=@crm_by,received_datetime=GETDATE(), commitment_status='received',commitment_type='Full' where commitment_id=@commitment_id";
+                                    await _dp.Execute(query, obj, Ecom_db);
+
+                                }
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.crm_by.Value, CommonFunctions.DataOnLive() ? 27 : 3);
                                 return new ResponseDTO(true, "Request Updated");
                             }
 
@@ -1806,7 +1837,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                                     await _dp.Execute(query, item, Ecom_db);
                                 }
 
-                                await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 27 : 2);
+                                await SentCommitementEmail(obj.commitment_id.Value, obj.created_by.Value, CommonFunctions.DataOnLive() ? 27 : 3);
                                 return new ResponseDTO(true, "Request Updated");
                             }
                         }
