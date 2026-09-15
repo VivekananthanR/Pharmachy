@@ -2,7 +2,6 @@
 using chc_pharma_API.Common;
 using chc_pharma_API.DTO.ResDTO;
 using chc_pharma_API.IService.IToken;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Specialized;
 using System.IdentityModel.Tokens.Jwt;
@@ -19,11 +18,11 @@ namespace chc_pharma_API.Controllers.Token
             TokenService = tokenService;
         }
 
-        #region Refersh Token Generate
+        #region Refersh Token Generate HttpGet = api/Authentication/RefreshToken?Authorization=token
         [HttpGet("RefreshToken")]
         public ActionResult RefreshToken(string Authorization)
         {
-            if (Authorization == null) return Ok(new ResponseDTO(false,ResponseMessage.Access_Denied));
+            if (Authorization == null) return Ok(new ResponseDTO(false, ResponseMessage.Access_Denied));
             var Token = Authorization;
             var jwt_token = new JwtSecurityTokenHandler().ReadJwtToken(Token).Claims;
             ListDictionary obj = new ListDictionary();

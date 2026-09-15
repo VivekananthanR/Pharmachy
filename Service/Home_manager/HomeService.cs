@@ -665,7 +665,6 @@ namespace chc_pharma_API.Service.Home_manager
         //        var (totalCount, data) = await _dp.SelectQueryWithCount<long, Get_Product_List_Master_ResDTO>(query, obj, connectionString: Ecom_db);
         //        if (data != null && data.Any())
         //        {
-
         //            foreach (var item in data)
         //            {
         //                var categoriesList = (await _dp.SelectQuery<SubCategoryResDTO>(SubCategoryResDTO.sub_category_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
@@ -687,8 +686,10 @@ namespace chc_pharma_API.Service.Home_manager
 
         //                item.featuresResDTOs = (await _dp.SelectQuery<featuresResDTO>(featuresResDTO.product_features_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
         //                item.productCombinationResDTOs = (await _dp.SelectQuery<ProductCombinationResDTO>(ProductCombinationResDTO.product_combinations_select(), new { ProductCode = item.ProductCode }, Ecom_db)).ToList();
+
         //                ProductImgReqDTO productimgObj = new ProductImgReqDTO();
         //                productimgObj.ProductCode = item.ProductCode;
+
         //                item.productImgReqDTOs = await GetProductImgList(productimgObj);
         //            }
 
