@@ -1089,7 +1089,11 @@ namespace chc_pharma_API.DTO.ReqDTO
                             )
                             OR (
                                 @product_approve_status NOT IN ('all','Not Live')
-                                AND a.product_approve_status = @product_approve_status
+                                AND a.product_approve_status = @product_approve_status 
+                                AND (
+                                        @product_approve_status <> 'Product live' 
+                                        OR a.is_active = 1
+                                    )
                             )
                         )
                         AND (@subCategoryStatus = 'both'
