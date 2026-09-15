@@ -54,7 +54,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpGet=api/User/GetPatientDetails
         [HttpGet("GetPatientDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetPatientDetails([FromHeader] string Authorization, string phone_no)
@@ -211,7 +210,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpGet=api/User/GetAddressObj?address_id=
         [HttpGet("GetAddressObj"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetAddressObj([FromHeader] string Authorization, long address_id)
@@ -220,7 +218,6 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.GetAddressObj(claimResult.id, address_id);
         }
         #endregion
-
 
         #region HttpPost=api/User/DeleteAddress
         [HttpPost("DeleteAddress"), Authorize]
@@ -252,7 +249,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpGet=api/User/GetEmployeeDetails?EmployeeId=
         [HttpGet("GetEmployeeDetails"), Authorize]
         public async Task<ActionResult<ResponseDTO>> GetEmployeeDetails(string EmployeeId)
@@ -269,7 +265,6 @@ namespace chc_pharma_API.Controllers.User_manager
         }
         #endregion
 
-
         #region HttpGet=api/User/Coins_Credit_Debit
         [HttpPost("Coins_Credit_Debit")]
         public async Task<ActionResult<ResponseDTO>> Coins_Credit_Debit(Coins_Credit_DebitReqDTO obj)
@@ -277,7 +272,6 @@ namespace chc_pharma_API.Controllers.User_manager
             return await _userService.Coins_Credit_Debit(obj);
         }
         #endregion
-
 
         #region EMR
 
