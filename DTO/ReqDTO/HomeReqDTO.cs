@@ -237,7 +237,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             return $@"
                     SELECT ISNULL(COUNT(DISTINCT p.ProductCode), 0) AS product_count
                     FROM {Tbl.product} p
-                    WHERE p.is_active = 1
+                    WHERE p.is_active = 1 and p.productName is not null
                       AND p.product_approve_status = 'Product live'
                       AND EXISTS (
                             SELECT 1 
@@ -786,7 +786,7 @@ namespace chc_pharma_API.DTO.ReqDTO
                             ON A.category_id = B.category_id AND A.is_active = 1 ";
 
             string condition = $@"
-                        F.is_active = 1
+                        F.is_active = 1  and F.ProductName is not null 
                         AND B.sub_category_title_id = @sub_category_title_id
 
                         AND (
@@ -1129,6 +1129,58 @@ namespace chc_pharma_API.DTO.ReqDTO
 
             return query;
         }
+
+        //internal static string product_select(Get_Product_List_Master_ReqDTO obj)
+        //{
+        //    string condition = $@"
+        //         a.ProductName is not null  
+        //        AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
+        //        AND (@ProductName IS NULL OR a.ProductName LIKE '%' + @ProductName + '%')
+        //        AND (@ManufacturerName IS NULL OR a.ManufacturerName LIKE '%' + @ManufacturerName + '%')
+        //        AND (
+        //            @product_approve_status = 'all'
+        //            OR (
+        //                @product_approve_status = 'Not Live' 
+        //                AND ISNULL(a.product_approve_status, 'Not Live') = 'Not Live'
+        //            )
+        //            OR (
+        //                @product_approve_status NOT IN ('all','Not Live')
+        //                AND a.product_approve_status = @product_approve_status
+        //            )
+        //        )
+        //        AND (@subCategoryStatus = 'both'
+        //            OR (@subCategoryStatus = 'selected'    AND EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
+        //            OR (@subCategoryStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode))
+        //        )
+        //        AND (@imageStatus = 'both'
+        //            OR (@imageStatus = 'selected'    AND EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
+        //            OR (@imageStatus = 'notSelected' AND NOT EXISTS (SELECT 1 FROM {Tbl.product_img} WHERE ProductCode = a.ProductCode))
+        //        )";
+
+        //    string query = $@"
+        //    SELECT COUNT(DISTINCT a.ProductCode) AS totalRecord
+        //    FROM {Tbl.product} AS a
+        //    WHERE {condition};
+
+        //    SELECT
+        //        a.*, d.uom_name, f.dosage_name,
+        //        (SELECT COUNT(*) FROM {Tbl.product_sub_category} WHERE ProductCode = a.ProductCode) AS subCategoryCount,
+        //        (SELECT COUNT(*) FROM {Tbl.product_img}          WHERE ProductCode = a.ProductCode) AS imageCount
+        //    FROM {Tbl.product} AS a
+        //    LEFT JOIN {Tbl.uom}       AS d ON d.uom_id       = a.uom_id
+        //    LEFT JOIN {Tbl.sale_unit} AS e ON e.sale_unit_id = a.sale_unit_id
+        //    LEFT JOIN {Tbl.dosage}    AS f ON f.dosage_id    = a.dosage_id
+        //    WHERE {condition}
+        //    ORDER BY a.ProductCode ASC";
+
+        //    if (obj.pageSize > 0)
+        //    {
+        //        int offset = (obj.pageNumber > 0 ? obj.pageNumber - 1 : 0) * obj.pageSize;
+        //        query += $" OFFSET {offset} ROWS FETCH NEXT {obj.pageSize} ROWS ONLY;";
+        //    }
+
+        //    return query;
+        //}
         #endregion
 
     }
