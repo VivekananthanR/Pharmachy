@@ -1296,18 +1296,19 @@ namespace chc_pharma_API.DTO.ReqDTO
         internal static string product_select(GetProductListReqDTO obj)
         {
             string condition = $@"
-            (@ProductId = 0 OR a.ProductId = @ProductId)
+            (@ProductId = 0 OR a.ProductId = @ProductId) 
             AND (@ProductCode = 0 OR a.ProductCode = @ProductCode)
             AND (@ProductName IS NULL OR a.ProductName LIKE '%'+@ProductName+'%')
             AND (@category_id = 0 OR a.category_id = @category_id)
             AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
             AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))
-            AND a.is_active = 1
+            AND a.is_active = 1 and a.product_approve_status = 'Product live'
             AND a.ProductId = (
                 SELECT MIN(p2.ProductId) 
                 FROM {Tbl.product} p2 
                 WHERE p2.ProductCode = a.ProductCode 
                   AND p2.is_active = 1
+                  AND p2.product_approve_status = 'Product live'
             )";
 
             string query = $@"

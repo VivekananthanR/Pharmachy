@@ -580,7 +580,17 @@ namespace chc_pharma_API.DTO.ReqDTO
               AND da_check.is_active = 1
               AND ddt_check.is_active = 1
               AND ( @consult_type_id = 0 OR da_check.consult_type_id = @consult_type_id )
-        );";
+        )
+                
+
+ORDER BY
+    LTRIM(RTRIM(
+        CASE
+            WHEN a.doctor_name LIKE 'Dr.%'
+                THEN SUBSTRING(a.doctor_name, 4, LEN(a.doctor_name))
+            ELSE a.doctor_name
+        END
+    )) ASC;;";
         }
         #endregion
 
