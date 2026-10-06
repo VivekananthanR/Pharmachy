@@ -21,8 +21,8 @@ namespace chc_pharma_API.Common
         #region Live or local
         public static bool DataOnLive()
         {
-            //return false; // If its Local
-            return true; // If its Live
+            return false; // If its Local
+            //return true; // If its Live
         }
         #endregion
 
@@ -49,13 +49,13 @@ namespace chc_pharma_API.Common
                 // Local
                 if (db == "ecom")
                 {
-                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB_backup_08July; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
+                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB_15-09-2026; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
                  //   return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB_backup_08July; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
 
                 }
                 if (db == "emr")
                 {
-                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_DB_backup_08July; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
+                    return "Server=192.168.97.53,1433; Initial Catalog = chc_pharma_emr; Persist Security Info = True; User ID = testing_dev; Password = Healthwatch@123;Encrypt=False";
                 }
                 else return "";
             }

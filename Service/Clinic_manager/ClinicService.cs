@@ -3638,7 +3638,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                 clinic_list = await GetClinicList(new ClinicReqDTO { });
 
                 string[] Department_arr = { "Medicine", "FMCG", "Surgical", "ND FMCG" };
-                string[] clinic_shortcut = { "WM", "VM", "MW", "VGM", "HUB","ADM" };
+                string[] clinic_shortcut = { "WM", "VM", "MW", "VGM", "HUB","ADM" ,"KTR"};
 
                 List<Rol_Draft_items_ResDTO> excelRows = new List<Rol_Draft_items_ResDTO>();
 
@@ -3724,6 +3724,7 @@ namespace chc_pharma_API.Service.Clinic_manager
                             else if (storeText.Equals("VGM", StringComparison.OrdinalIgnoreCase)) store_id = 5;
                             else if (storeText.Equals("HUB", StringComparison.OrdinalIgnoreCase)) store_id = 3;
                             else if (storeText.Equals("ADM", StringComparison.OrdinalIgnoreCase)) store_id = 7;
+                            else if (storeText.Equals("KTR", StringComparison.OrdinalIgnoreCase)) store_id = 8;
 
                             if (store_id == 0)
                                 return new ResponseDTO(false, $"Row {rowNo}: Store not valid");
