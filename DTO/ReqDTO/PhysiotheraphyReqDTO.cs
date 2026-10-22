@@ -503,6 +503,8 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class PhysiotheraphyBookingResDTOV2
     {
         public long physiotheraphy_bookings_id { get; set; }
+        public long consult_type_id { get; set; }
+        public string consult_type { get; set; }
         public Guid? patient_gu_id { get; set; }
         public Guid? doctor_gu_id { get; set; }
         public string patient_name { get; set; }
@@ -513,6 +515,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         public long? physiotherapy_specialty_type_id { get; set; }
         public string specialty_type { get; set; }
         public long? clinic_id { get; set; }
+        public string? clinic_phone_no { get; set; }
+        public string clinic_name { get; set; }
         public string clinic_area_name { get; set; }
         public string direction_link { get; set; }
 
@@ -533,6 +537,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@" SELECT
                     a.physiotheraphy_bookings_id,
+                    ctm.consult_type_id,
+                    ctm.constult_type,
                     b.patient_id,
                     b.patient_name,
                     b.phone_no as patient_phone_no,
@@ -544,6 +550,8 @@ namespace chc_pharma_API.DTO.ReqDTO
                     g.physiotherapy_day_time_id,
                     f.direction_link,
                     f.clinic_id,
+                    f.wp_number as clinic_phone_no,
+                    f.clinic_name,
                     f.area_name as clinic_area_name ,
                     b.gu_id as patient_gu_id,
                     dts.gu_id as doctor_gu_id,
@@ -578,7 +586,8 @@ namespace chc_pharma_API.DTO.ReqDTO
 
                     LEFT JOIN {Tbl.consultation_timings} AS ct
                     ON ct.consultation_timings_id = a.consultation_timings_id
-
+                    left join tbl_consult_type as ctm
+                    on ctm.consult_type_id = a.consult_type_id
 
                     WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
         }

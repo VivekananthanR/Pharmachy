@@ -137,11 +137,27 @@ namespace chc_pharma_API.Controllers.Common_manager
         }
         #endregion
 
+        #region HttpPost=api/Qikberrychat/Chc_Clinic_Appointments
+        [HttpPost("Chc_Clinic_Appointments")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Clinic_Appointments(obj);
+        }
+        #endregion
+
         #region HttpPost=api/Qikberrychat/Chc_Physio_Clinic_Appointments_Doctor
         [HttpPost("Chc_Physio_Clinic_Appointments_Doctor")]
         public async Task<ActionResult<ResponseDTO>> Chc_Physio_Clinic_Appointments_Doctor(ChcPhysioCliniAppoinmentDoctorReqDTO obj)
         {
             return await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Qikberrychat/Chc_Physio_Clinic_Appointments
+        [HttpPost("Chc_Physio_Clinic_Appointments")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Physio_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Physio_Clinic_Appointments(obj);
         }
         #endregion
 

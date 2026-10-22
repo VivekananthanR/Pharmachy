@@ -393,6 +393,26 @@ namespace chc_pharma_API.Service.Consultation_manager
                             }
                             #endregion
 
+
+                            #region Clinic
+
+                            if (res.clinic_id == 1)
+                            {
+                                var cac = new ChcPhysioClinicApoinmentReqDTO();
+                                cac.wp_number = res.clinic_phone_no;
+                                cac.clinic_area_name = res.clinic_area_name;
+                                cac.patient_name = res.patient_name;
+                                cac.patient_number = res.phone_no;
+                                cac.doctor_name = res.doctor_name;
+                                cac.specialty_type = res.specialty_type;
+                                cac.consult_type = res.consult_type;
+                                cac.booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture));
+                                cac.booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture));
+
+                                await _iqberrychatService.Chc_Clinic_Appointments(cac);
+                            }
+                            #endregion
+
                             #region Doctor
                             if (!string.IsNullOrEmpty(res.doctor_phone_no))
                             {
@@ -461,6 +481,25 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 },
                                     });
                                 }
+                            }
+                            #endregion
+
+                            #region Clinic
+
+                            if (res.clinic_id == 2)
+                            {
+                                var cac = new ChcPhysioClinicApoinmentReqDTO();
+                                cac.wp_number = res.clinic_phone_no;
+                                cac.clinic_area_name = res.clinic_area_name;
+                                cac.patient_name = res.patient_name;
+                                cac.patient_number = res.phone_no;
+                                cac.doctor_name = res.doctor_name;
+                                cac.specialty_type = res.specialty_type;
+                                cac.consult_type = res.consult_type;
+                                cac.booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture));
+                                cac.booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture));
+
+                                await _iqberrychatService.Chc_Clinic_Appointments(cac);
                             }
                             #endregion
 
