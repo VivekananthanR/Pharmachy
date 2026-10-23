@@ -556,7 +556,7 @@ namespace chc_pharma_API.Service.Order_manager
                 // ✅ STEP 2: Save the verified payment record synchronously.
                 // This runs immediately after the order is confirmed in the DB,
                 // ensuring tbl_payment_details is always populated for captured payments.
-                
+
                 //if (!string.IsNullOrWhiteSpace(Obj.transaction_id) && razorpayData != null)
                 //{
                 //    try
@@ -760,6 +760,17 @@ namespace chc_pharma_API.Service.Order_manager
                     };
 
                     await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj);
+                    //anand sms 
+                    var msgObj1 = new ChcPlaceOrderPatientReqDTO
+                    {
+                        wp_number = "9884210050",
+                        order_date = data.order_datetime,
+                        order_id = data.order_id,
+                        patient_name = data.patient_name,
+                        phone_no = data.phone_no
+                    };
+
+                    await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj1);
                 }
             }
             catch (Exception ex)

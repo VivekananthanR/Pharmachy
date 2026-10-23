@@ -663,7 +663,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.wp_number;
-                whatsappBasicReqDTO.template_name = "physiotherapy_clinic_appointment_v1";
+                whatsappBasicReqDTO.template_name = "doctor_appointment_booking_v3";
                 whatsappBasicReqDTO.bodyParameters = parameters;
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);
                 #endregion
@@ -856,7 +856,7 @@ namespace chc_pharma_API.Service.Common_manager
 
                 WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
                 whatsappBasicReqDTO.phone_no = obj.wp_number;
-                whatsappBasicReqDTO.template_name = "physiotherapy_clinic_appointment_v1";
+                whatsappBasicReqDTO.template_name = "physiotherapy_appointment_booking_v3";
                 whatsappBasicReqDTO.bodyParameters = parameters;
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);
                 #endregion
