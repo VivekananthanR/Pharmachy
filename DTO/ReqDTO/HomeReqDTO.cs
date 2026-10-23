@@ -1302,7 +1302,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             AND (@category_id = 0 OR a.category_id = @category_id)
             AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
             AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))
-            AND a.is_active = 1 and a.product_approve_status = 'Product live'
+            AND a.is_active = 1 and a.product_approve_status = 'Product live' AND  a.ProductName is not null  
             AND a.ProductId = (
                 SELECT MIN(p2.ProductId) 
                 FROM {Tbl.product} p2 
@@ -1320,6 +1320,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.ProductId,
             a.ProductCode,
             a.ProductName,
+            a.product_approve_status,
             a.ProductFullName,
             a.AlternateProductCode,
             a.UnitDescription,
