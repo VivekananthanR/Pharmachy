@@ -19,12 +19,14 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<ResponseDTO> Chc_Clinic_Appointments_Patient(ChcOnlineAppointmentsPatientReqDTO obj);
         Task<ResponseDTO> Chc_Online_Appointments_Doctor(ChcOnlineAppointmentsDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Clinic_Appointments_Doctor(ChcClinicAppointmentsDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj);
         //Home visit
         Task<ResponseDTO> Chc_HomeVisit_Appointments_Patient(ChcHomeVisitAppointmentsPatientReqDTO obj);
         Task<ResponseDTO> Chc_HomeVisit_Appointments_Doctor(ChcHomeVisitAppointmentsDoctorReqDTO obj);
 
 
         Task<ResponseDTO> Chc_Physio_Clinic_Appointments_Doctor(ChcPhysioCliniAppoinmentDoctorReqDTO obj);
+        Task<ResponseDTO> Chc_Physio_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj);
         Task<ResponseDTO> Chc_Physio_Online_Appointments_Doctor(ChcPhysioCliniAppoinmentDoctorReqDTO obj);
         Task<ResponseDTO> Chc_Physio_Home_Appoinment_Doctor(ChcPhysioHomeAppoinmentDoctorDTO obj);
         Task<ResponseDTO> Chc_Physio_Home_Appoinment_Patient(ChcPhysioCliniAppoinmentDoctorReqDTO obj);

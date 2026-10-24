@@ -645,6 +645,38 @@ namespace chc_pharma_API.Service.Common_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> Chc_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.consult_type.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.clinic_area_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_number.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.specialty_type.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
+
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.wp_number;
+                whatsappBasicReqDTO.template_name = "doctor_appointment_booking_v3";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
         public async Task<ResponseDTO> Chc_HomeVisit_Appointments_Patient(ChcHomeVisitAppointmentsPatientReqDTO obj)
         {
             try
@@ -797,6 +829,38 @@ namespace chc_pharma_API.Service.Common_manager
                 whatsappBasicReqDTO.bodyParameters = parameters;
                 await WhatsappMessageCallAPI(whatsappBasicReqDTO);
                 #endregion
+                return new ResponseDTO(true, ResponseMessage.Success);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
+        public async Task<ResponseDTO> Chc_Physio_Clinic_Appointments(ChcPhysioClinicApoinmentReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.consult_type.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.clinic_area_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.patient_number.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.doctor_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.specialty_type.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.booking_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
+
+
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.wp_number;
+                whatsappBasicReqDTO.template_name = "physiotherapy_appointment_booking_v3";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
                 return new ResponseDTO(true, ResponseMessage.Success);
             }
             catch (Exception ex)

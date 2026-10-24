@@ -679,6 +679,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         public Guid? patient_gu_id { get; set; }
         public Guid? doc_gu_id { get; set; }
 
+        public long? clinic_id { get; set; }
+        public string clinic_name { get; set; }
+        public string clinic_phone_no { get; set; }
+        public string clinic_area_name { get; set; }
+        public long consultation_bookings_id { get; set; }
+        public long consult_type_id { get; set; }
+        public string consult_type { get; set; }
+
+
         public string? house_no_and_name { get; set; }
         public string? street_name { get; set; }
         public string? area_name { get; set; }
@@ -692,6 +701,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"SELECT 
             a.consultation_bookings_id,
+            h.consult_type_id,
+            h.constult_type,
             a.patient_id,
             b.patient_name,
             b.phone_no,
@@ -703,6 +714,11 @@ namespace chc_pharma_API.DTO.ReqDTO
             a.booking_datetime,
             a.consultation_timings_id,
             g.consultation_time,
+            f.clinic_name,
+            f.wp_number AS clinic_phone_no,
+            f.direction_link,
+            f.area_name as clinic_area_name,
+            f.clinic_id,
             f.direction_link,
             b.gu_id AS patient_gu_id,
             c.gu_id AS doc_gu_id
@@ -714,13 +730,18 @@ namespace chc_pharma_API.DTO.ReqDTO
             LEFT JOIN {Tbl.clinic_doctor} AS e ON c.doctors_id = e.doctors_id
             LEFT JOIN {Tbl.clinic_master} AS f ON e.clinic_id = f.clinic_id
             LEFT JOIN {Tbl.consultation_timings} AS g ON a.consultation_timings_id = g.consultation_timings_id
+            LEFT JOIN {Tbl.consult_type} AS h ON a.consult_type_id = h.consult_type_id
             WHERE a.consultation_bookings_id = @consultation_bookings_id;";
         }
 
         // Physiotherapy Trigger Query
         internal static string physiotheraphy_appointmentBooking_trigger_message()
         {
-            return $@"SELECT a.patient_id,
+            return $@"SELECT 
+        a.physiotheraphy_bookings_id,
+        ct.consult_type_id,
+        ct.constult_type,
+        a.patient_id,
         b.patient_name,
         b.phone_no,
         a.doctors_id,
@@ -758,6 +779,8 @@ namespace chc_pharma_API.DTO.ReqDTO
         ON a.consultation_timings_id = g.consultation_timings_id
         LEFT JOIN {Tbl.address} AS h
         ON a.address_id = h.address_id
+left JOIN {Tbl.consult_type} AS ct
+        ON a.consult_type_id = ct.consult_type_id
         WHERE a.physiotheraphy_bookings_id = @physiotheraphy_bookings_id;";
         }
     }

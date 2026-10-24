@@ -1,13 +1,4 @@
 ﻿using chc_pharma_API.Common;
-using DocumentFormat.OpenXml.Drawing.Charts;
-using DocumentFormat.OpenXml.Spreadsheet;
-using DocumentFormat.OpenXml.Wordprocessing;
-using FirebaseAdmin.Messaging;
-using Microsoft.Extensions.Primitives;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System.Text.Json;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace chc_pharma_API.DTO.ReqDTO
 {
@@ -28,6 +19,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     {
         public long ProductId { get; set; }
         public long ProductCode { get; set; }
+        public string product_approve_status { get; set; }
         public string ProductName { get; set; }
         public string ProductFullName { get; set; }
         public string AlternateProductCode { get; set; }
@@ -94,15 +86,15 @@ namespace chc_pharma_API.DTO.ReqDTO
         public double WebMRP { get; set; }
         public string ProtectedProduct { get; set; }
         public double DefaultDiscountPercentage { get; set; }
-        public DateTime? LastModifiedOn {  get; set; }
-        public double PerUnitSalesPrice {  get; set; }
+        public DateTime? LastModifiedOn { get; set; }
+        public double PerUnitSalesPrice { get; set; }
         public string description { get; set; }
         public bool? is_active { get; set; }
         public bool? with_prescription { get; set; }
 
         public string sale_eligible { get; set; }
 
-        public long? uom_id { get; set;}
+        public long? uom_id { get; set; }
         public string uom_name { get; set; }
         public long? sale_unit_id { get; set; }
         public string sale_unit_name { get; set; }
@@ -120,7 +112,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         public List<ProductImgReqDTO> productImgReqDTOs { get; set; }
         //public List<ProductCombinationListResDTO> ProductCombinationListResDTO { get; set; }
-        public List<VariantsResDTO> variantsResDTOs { get; set; }      
+        public List<VariantsResDTO> variantsResDTOs { get; set; }
         public List<RelatedProductListResDTO> RelatedProductListResDTOs { get; set; }
 
 
@@ -320,7 +312,7 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class RelatedProductListResDTO
     {
-        public long? ProductCode { get; set; }      
+        public long? ProductCode { get; set; }
         public string ProductName { get; set; }
         public string ManufacturerName { get; set; }
         public double? SalesPrice { get; set; }
@@ -430,10 +422,10 @@ namespace chc_pharma_API.DTO.ReqDTO
                             p.sale_eligible,
                             p.MRP,
                             img.img_name
-                        FROM { Tbl.recently_view_product} rv
-                        INNER JOIN { Tbl.product} p
+                        FROM {Tbl.recently_view_product} rv
+                        INNER JOIN {Tbl.product} p
                             ON p.ProductCode = rv.ProductCode
-                        LEFT JOIN { Tbl.product_img} img
+                        LEFT JOIN {Tbl.product_img} img
                             ON img.ProductCode = p.ProductCode
                            AND img.priority = 1
                         WHERE rv.patient_id = @patient_id
@@ -506,9 +498,9 @@ namespace chc_pharma_API.DTO.ReqDTO
 
     public class GetInventoryReqDTO
     {
-        public string Location{ get; set; } = string.Empty;
-        public string DateFilter{ get; set; } = string.Empty;
-        public string ProductCode{ get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public string DateFilter { get; set; } = string.Empty;
+        public string ProductCode { get; set; } = string.Empty;
 
         #region Query
 
@@ -599,7 +591,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     }
 
 
-    
 
-    
+
+
 }

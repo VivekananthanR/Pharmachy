@@ -182,6 +182,20 @@
 
     }
 
+    public class ChcPhysioClinicApoinmentReqDTO
+    {
+        public long clinic_id { get; set; }
+        public string wp_number { get; set; }
+        public string clinic_area_name { get; set; }
+        public string patient_name { get; set; }
+        public string patient_number { get; set; }
+        public DateTime? booking_date { get; set; }
+        public DateTime? booking_time { get; set; }
+        public string doctor_name { get; set; }
+        public string? specialty_type { get; set; }
+        public string? consult_type { get; set; }
+    }
+
 
     public class ChcReminderClinicAppointmentPatientReqDTO
     {
