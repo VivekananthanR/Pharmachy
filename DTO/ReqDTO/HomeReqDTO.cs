@@ -1713,7 +1713,7 @@ namespace chc_pharma_API.DTO.ReqDTO
         {
             return $@"UPDATE {Tbl.product} 
                     SET approved_by = @approved_by, approved_datetime = GETDATE(),  remarks = @remarks, product_approve_status = @product_approve_status, is_active = @is_active
-                    WHERE ProductCode = @ProductCode;";
+                    WHERE ProductCode = @ProductCode and ProductName is not null ;";
         }
 
         #endregion

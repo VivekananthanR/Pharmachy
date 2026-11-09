@@ -865,12 +865,12 @@ namespace chc_pharma_API.Service.Home_manager
                     return new ResponseDTO(false, "Worksheet not found.");
 
                 string[] expectedHeaders =
-          {
-    "ProductCode",
-    "ProductName",
-    "MRP",
-    "SalesPrice"
-};
+                                        {
+                                            "ProductCode",
+                                            "ProductName",
+                                            "MRP",
+                                            "SalesPrice"
+                                        };
 
                 // Validate Header Count
                 if (worksheet.Row(1).CellsUsed().Count() != expectedHeaders.Length)
