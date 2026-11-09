@@ -1251,7 +1251,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class featuresResDTO
     {
         public long features_id { get; set; }
-        public string features { get; set; }
+        public string? features { get; set; }
         public long created_by { get; set; }
         public long ProductCode { get; set; }
 
@@ -1302,14 +1302,7 @@ namespace chc_pharma_API.DTO.ReqDTO
             AND (@category_id = 0 OR a.category_id = @category_id)
             AND (@sub_category_id = 0 OR a.sub_category_id = @sub_category_id)
             AND (@SalesPriceMin = 0 OR @SalesPriceMax = 0 OR (a.SalesPrice BETWEEN @SalesPriceMin AND @SalesPriceMax))
-            AND a.is_active = 1 and a.product_approve_status = 'Product live' AND  a.ProductName is not null  
-            AND a.ProductId = (
-                SELECT MIN(p2.ProductId) 
-                FROM {Tbl.product} p2 
-                WHERE p2.ProductCode = a.ProductCode 
-                  AND p2.is_active = 1
-                  AND p2.product_approve_status = 'Product live'
-            )";
+            AND a.is_active = 1 and a.product_approve_status = 'Product live' AND  a.ProductName is not null";
 
             string query = $@"
         SELECT COUNT(1) AS totalRecord
@@ -1857,9 +1850,13 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string product_features_delete()
         {
-            return $@"DELETE {Tbl.product_features}
+            return $@"DELETE FROM {Tbl.product_features}
                     WHERE ProductCode = @ProductCode
-                    AND features_id NOT IN(SELECT value FROM STRING_SPLIT(@features_id, ','))";
+                    AND features_id NOT IN
+                    (
+                        SELECT CAST(value AS INT)
+                        FROM STRING_SPLIT(CAST(@features_id AS VARCHAR(MAX)), ',')
+                    );";
         }
 
         internal static string product_combinations_delete()
