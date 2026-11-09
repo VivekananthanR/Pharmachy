@@ -1251,7 +1251,7 @@ namespace chc_pharma_API.DTO.ReqDTO
     public class featuresResDTO
     {
         public long features_id { get; set; }
-        public string features { get; set; }
+        public string? features { get; set; }
         public long created_by { get; set; }
         public long ProductCode { get; set; }
 
@@ -1850,9 +1850,13 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         internal static string product_features_delete()
         {
-            return $@"DELETE {Tbl.product_features}
+            return $@"DELETE FROM {Tbl.product_features}
                     WHERE ProductCode = @ProductCode
-                    AND features_id NOT IN(SELECT value FROM STRING_SPLIT(@features_id, ','))";
+                    AND features_id NOT IN
+                    (
+                        SELECT CAST(value AS INT)
+                        FROM STRING_SPLIT(CAST(@features_id AS VARCHAR(MAX)), ',')
+                    );";
         }
 
         internal static string product_combinations_delete()
