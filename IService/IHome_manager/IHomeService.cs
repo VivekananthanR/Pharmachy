@@ -22,7 +22,7 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> GetProductList(GetProductListReqDTO obj);
         Task<ResponseDTO> Get_Product_List_Master(Get_Product_List_Master_ReqDTO obj);
         Task<byte[]> Get_Product_Excel_Format();
-        Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file,long user_id);
+        Task<ResponseDTO> Bulk_Update_Product_Mrp(IFormFile file, long user_id);
         //Recent-Views
         Task<ResponseDTO> Get_Recent_View_Product(RecentlyViewedReqDTO obj);
         //buy-it-again 
@@ -40,6 +40,7 @@ namespace chc_pharma_API.IService.IHome_manager
         Task<ResponseDTO> AddandUpdateSettings(AddandUpdateSettingsReqDTO obj);
         Task<ResponseDTO> GetSettings();
         Task<ResponseDTO> RemoveSettings(AddandUpdateSettingsReqDTO obj);
+        Task<ResponseDTO> Update_Live_Product_Detailes(List<long> ProductCode);
         Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj);
         Task<ResponseDTO> Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj);
         Task<ResponseDTO> Add_and_Update_suppliers_mast(Add_and_Update_suppliers_mastReqDTO obj);

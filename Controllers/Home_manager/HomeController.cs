@@ -5,7 +5,6 @@ using chc_pharma_API.DTO.ResDTO.Token;
 using chc_pharma_API.IService.IHome_manager;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace chc_pharma_API.Controllers.Home_manager
 {
@@ -165,13 +164,13 @@ namespace chc_pharma_API.Controllers.Home_manager
         public async Task<IActionResult> Get_Product_Excel_Format()
         {
             var file = await _homeService.Get_Product_Excel_Format();
-            return File(  file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Product_List.xlsx");
+            return File(file, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Product_List.xlsx");
         }
         #endregion
 
         #region  HttpPost=api/Home/Bulk_Update_Product_Mrp
-        [HttpPost("Bulk_Update_Product_Mrp"),Authorize]
-        public async Task<ActionResult<ResponseDTO>> Bulk_Update_Product_Mrp([FromHeader] string Authorization,IFormFile file)
+        [HttpPost("Bulk_Update_Product_Mrp"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Bulk_Update_Product_Mrp([FromHeader] string Authorization, IFormFile file)
         {
             TokenClaim claimResult = Validation.ClaimValues(Authorization);
             return await _homeService.Bulk_Update_Product_Mrp(file, claimResult.id);
@@ -269,6 +268,14 @@ namespace chc_pharma_API.Controllers.Home_manager
         public async Task<ActionResult<ResponseDTO>> RemoveSettings(AddandUpdateSettingsReqDTO obj)
         {
             return await _homeService.RemoveSettings(obj);
+        }
+        #endregion
+
+        #region HttpPost=api/Home/Update_Live_Product_Detailes
+        [HttpPost("Update_Live_Product_Detailes"), Authorize]
+        public async Task<ActionResult<ResponseDTO>> Update_Live_Product_Detailes([FromBody] List<long> ProductCode)
+        {
+            return await _homeService.Update_Live_Product_Detailes(ProductCode);
         }
         #endregion
 

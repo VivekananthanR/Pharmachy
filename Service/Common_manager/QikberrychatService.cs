@@ -1461,7 +1461,34 @@ namespace chc_pharma_API.Service.Common_manager
             }
             return new ResponseDTO(false, ErrorMessage);
         }
+        public async Task<ResponseDTO> Chc_Lab_Test_Appoinment_To_Patient(Chc_Clinic_Lab_AppoinmentReqDTO obj)
+        {
+            try
+            {
+                #region Whatsapp API calling
+                List<Parameter> parameters = new List<Parameter>();
+                parameters.Add(new Parameter { type = "text", text = obj.patient_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_name.ToUpper() });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_date?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture) });
+                parameters.Add(new Parameter { type = "text", text = obj.lab_test_time?.ToString("hh:mm tt", CultureInfo.InvariantCulture) });
 
+                WhatsappBasicReqDTO whatsappBasicReqDTO = new WhatsappBasicReqDTO();
+                whatsappBasicReqDTO.phone_no = obj.patient_number;
+                whatsappBasicReqDTO.template_name = "new_lab_test_appointment_booking_v1";
+                whatsappBasicReqDTO.bodyParameters = parameters;
+
+                await WhatsappMessageCallAPI(whatsappBasicReqDTO);
+                #endregion
+
+                return new ResponseDTO(true, ResponseMessage.Success);
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(obj, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+        }
 
         #region Whatsapp API Method
         public async Task<WhatsappResDTO> WhatsappMessageCallAPI(WhatsappBasicReqDTO obj)

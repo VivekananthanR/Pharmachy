@@ -1718,6 +1718,12 @@ namespace chc_pharma_API.DTO.ReqDTO
 
         #endregion
 
+        internal static string update_product_approve_status()
+        {
+            return $@"UPDATE {Tbl.product} 
+                    SET approved_by = null, approved_datetime = null,  remarks = null, product_approve_status = null
+                    WHERE ProductCode in @ProductCode";
+        }
 
 
 

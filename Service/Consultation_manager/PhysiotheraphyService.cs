@@ -880,23 +880,37 @@ namespace chc_pharma_API.Service.Consultation_manager
                                             }
                                         });
                                     }
-
-
-                                    var had1 = new ChcPhysioHomeAppoinmentDoctorDTO
+                                    //anand sms
+                                    if (CommonFunctions.DataOnLive() == true)
                                     {
-                                        phone_no = "9884210050",
-                                        doctor_name = res.doctor_name,
-                                        patient_name = res.patient_name,
-                                        house_no_and_name = res.house_no_and_name,
-                                        street_name = res.street_name,
-                                        area_name = res.area_name,
-                                        city = res.city,
-                                        postal_code = res.postal_code,
-                                        booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
-                                        booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
-                                        app_link = AppName.doctor_app_link_android,
-                                    };
-                                    await _qikberrychatService.Chc_Physio_Home_Appoinment_Doctor(had1);
+                                        var cad1 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "8810295169",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad1);
+                                    }
+                                    else
+                                    {
+                                        var cad2 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "6385234932",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad2);
+                                    }
 
                                 }
 
@@ -993,18 +1007,37 @@ namespace chc_pharma_API.Service.Consultation_manager
                                         });
                                     }
                                     //anand sms
-                                    var cad1 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                    if (CommonFunctions.DataOnLive() == true)
                                     {
-                                        phone_no = "9884210050",
-                                        doctor_name = res.doctor_name,
-                                        patient_name = res.patient_name,
-                                        area_name = res.clinic_area_name,
-                                        booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
-                                        booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
-                                        app_link = AppName.doctor_app_link_android,
-                                        direction_link = res.direction_link,
-                                    };
-                                    await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad1);
+                                        var cad1 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "8810295169",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad1);
+                                    }
+                                    else
+                                    {
+                                        var cad2 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "6385234932",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad2);
+                                    }
+
                                 }
 
 
@@ -1099,18 +1132,37 @@ namespace chc_pharma_API.Service.Consultation_manager
                                             }
                                         });
                                     }
-                                    //anand static sms 
-                                    var oad1 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                    //anand sms
+                                    if (CommonFunctions.DataOnLive() == true)
                                     {
-                                        phone_no = "9884210050",
-                                        doctor_name = res.doctor_name,
-                                        patient_name = res.patient_name,
-                                        booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
-                                        booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
-                                        app_link = AppName.doctor_app_link_android,
-                                    };
-
-                                    await _qikberrychatService.Chc_Physio_Online_Appointments_Doctor(oad1);
+                                        var cad1 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "8810295169",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad1);
+                                    }
+                                    else
+                                    {
+                                        var cad2 = new ChcPhysioCliniAppoinmentDoctorReqDTO
+                                        {
+                                            phone_no = "6385234932",
+                                            doctor_name = res.doctor_name,
+                                            patient_name = res.patient_name,
+                                            area_name = res.clinic_area_name,
+                                            booking_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                            booking_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                            app_link = AppName.doctor_app_link_android,
+                                            direction_link = res.direction_link,
+                                        };
+                                        await _qikberrychatService.Chc_Physio_Clinic_Appointments_Doctor(cad2);
+                                    }
 
                                 }
                                 #endregion

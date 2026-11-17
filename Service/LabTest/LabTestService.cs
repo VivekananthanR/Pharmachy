@@ -773,9 +773,9 @@ namespace chc_pharma_API.Service.LabTest
 
                         await Task.Delay(1000);
 
-                        if (snapshot.consult_type_id == 2)
+                        if (snapshot.consult_type_id == 2)//clinic
                         {
-                            #region Doctor 
+                            #region Clinic 
                             if (!string.IsNullOrEmpty(res.wp_number))
                             {
                                 Chc_Clinic_Lab_AppoinmentReqDTO cla = new Chc_Clinic_Lab_AppoinmentReqDTO
@@ -792,8 +792,59 @@ namespace chc_pharma_API.Service.LabTest
                                 await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Clinic(cla);
                             }
                             #endregion
+
+                            #region Patient notification
+
+                            if (!string.IsNullOrEmpty(res.phone_no))
+                            {
+                                Chc_Clinic_Lab_AppoinmentReqDTO pla = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    patient_number = res.phone_no,
+                                    patient_name = res.patient_name,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Patient(pla);
+                            }
+                            #endregion
+
+                            //Individual notification
+                            if (CommonFunctions.DataOnLive() == true)
+                            {
+                                Chc_Clinic_Lab_AppoinmentReqDTO cla1 = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    wb_number = "8810295169",
+                                    clinic_name = res.area_name,
+                                    patient_name = res.patient_name,
+                                    patient_number = res.phone_no,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Clinic(cla1);
+                            }
+                            else
+                            {
+
+                                Chc_Clinic_Lab_AppoinmentReqDTO cla2 = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    wb_number = "6385234932",
+                                    clinic_name = res.area_name,
+                                    patient_name = res.patient_name,
+                                    patient_number = res.phone_no,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Clinic(cla2);
+
+                            }
+
                         }
-                        else if (snapshot.consult_type_id == 3)
+                        else if (snapshot.consult_type_id == 3)//home
                         {
                             Chc_Clinic_Lab_AppoinmentReqDTO hla = new Chc_Clinic_Lab_AppoinmentReqDTO
                             {
@@ -811,6 +862,61 @@ namespace chc_pharma_API.Service.LabTest
                                 postal_code = res.postal_code
                             };
                             await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Home(hla);
+
+                            #region Patient notification
+
+                            if (!string.IsNullOrEmpty(res.phone_no))
+                            {
+                                Chc_Clinic_Lab_AppoinmentReqDTO pla = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    patient_number = res.phone_no,
+                                    patient_name = res.patient_name,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Patient(pla);
+                            }
+                            #endregion
+
+                            if (CommonFunctions.DataOnLive() == true)
+                            {
+                                Chc_Clinic_Lab_AppoinmentReqDTO hla1 = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    wb_number = "8810295169",
+                                    clinic_name = res.area_name,
+                                    patient_name = res.patient_name,
+                                    patient_number = res.phone_no,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                    house_no_and_name = res.house_no_and_name,
+                                    street_name = res.street_name,
+                                    area_name = res.area_name,
+                                    city = res.city,
+                                    postal_code = res.postal_code
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Home(hla1);
+                            }
+                            else
+                            {
+                                Chc_Clinic_Lab_AppoinmentReqDTO hla2 = new Chc_Clinic_Lab_AppoinmentReqDTO
+                                {
+                                    wb_number = "6385234932",
+                                    clinic_name = res.area_name,
+                                    patient_name = res.patient_name,
+                                    patient_number = res.phone_no,
+                                    lab_test_name = res.package_names,
+                                    lab_test_date = Convert.ToDateTime(res.booking_datetime?.ToString("dd-MM-yyyy", CultureInfo.InvariantCulture)),
+                                    lab_test_time = Convert.ToDateTime(DateTime.Today.Add(res.consultation_time.Value).ToString("hh:mm tt", CultureInfo.InvariantCulture)),
+                                    house_no_and_name = res.house_no_and_name,
+                                    street_name = res.street_name,
+                                    area_name = res.area_name,
+                                    city = res.city,
+                                    postal_code = res.postal_code
+                                };
+                                await _iqberrychatService.Chc_Lab_Test_Appoinment_To_Home(hla2);
+                            }
                         }
 
                         if (!string.IsNullOrEmpty(snapshot.transaction_id) &&
