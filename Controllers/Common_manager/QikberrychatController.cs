@@ -298,6 +298,16 @@ namespace chc_pharma_API.Controllers.Common_manager
 
 
 
+        #region HttpPost=api/Qikberrychat/Chc_Lab_Test_Appoinment_To_Patient
+        [HttpPost("Chc_Lab_Test_Appoinment_To_Patient")]
+        public async Task<ActionResult<ResponseDTO>> Chc_Lab_Test_Appoinment_To_Patient(Chc_Clinic_Lab_AppoinmentReqDTO obj)
+        {
+            return await _qikberrychatService.Chc_Lab_Test_Appoinment_To_Patient(obj);
+        }
+        #endregion
+
+
+
 
 
     }

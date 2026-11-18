@@ -444,16 +444,31 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 },
                                     });
                                 }
-                                //anand sms
-                                var oad1 = new ChcOnlineAppointmentsDoctorReqDTO
+                                if (CommonFunctions.DataOnLive() == true)
                                 {
-                                    phone_no = "9884210050",
-                                    doctor_name = res.doctor_name,
-                                    booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
-                                    booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    app_link = AppName.doctor_app_link_android,
-                                };
-                                await _iqberrychatService.Chc_Online_Appointments_Doctor(oad1);
+                                    var oad1 = new ChcOnlineAppointmentsDoctorReqDTO
+                                    {
+                                        phone_no = "8810295169",
+                                        doctor_name = res.doctor_name,
+                                        booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
+                                        booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
+                                        app_link = AppName.doctor_app_link_android,
+                                    };
+                                    await _iqberrychatService.Chc_Online_Appointments_Doctor(oad1);
+
+                                }
+                                else
+                                {
+                                    var oad2 = new ChcOnlineAppointmentsDoctorReqDTO
+                                    {
+                                        phone_no = "6385234932",
+                                        doctor_name = res.doctor_name,
+                                        booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
+                                        booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
+                                        app_link = AppName.doctor_app_link_android,
+                                    };
+                                    await _iqberrychatService.Chc_Online_Appointments_Doctor(oad2);
+                                }
                             }
                             #endregion
                         }
@@ -548,20 +563,31 @@ namespace chc_pharma_API.Service.Consultation_manager
                                 },
                                     });
                                 }
-
-                                //anand sms
-                                var cad1 = new ChcClinicAppointmentsDoctorReqDTO
+                                if (CommonFunctions.DataOnLive() == true)
                                 {
-                                    phone_no = "9884210050",
-                                    doctor_name = res.doctor_name,
-                                    patient_first_name = res.patient_name,
-                                    patient_last_name = "",
-                                    booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
-                                    booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
-                                    app_link = AppName.doctor_app_link_android,
-                                    direction_link = res.direction_link,
-                                };
-                                await _iqberrychatService.Chc_Clinic_Appointments_Doctor(cad1);
+                                    var oad1 = new ChcOnlineAppointmentsDoctorReqDTO
+                                    {
+                                        phone_no = "8810295169",
+                                        doctor_name = res.doctor_name,
+                                        booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
+                                        booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
+                                        app_link = AppName.doctor_app_link_android,
+                                    };
+                                    await _iqberrychatService.Chc_Online_Appointments_Doctor(oad1);
+
+                                }
+                                else
+                                {
+                                    var oad2 = new ChcOnlineAppointmentsDoctorReqDTO
+                                    {
+                                        phone_no = "6385234932",
+                                        doctor_name = res.doctor_name,
+                                        booking_date = res.booking_datetime?.ToString("dd-MM-yyyy"),
+                                        booking_time = DateTime.Today.Add(res.consultation_time).ToString("hh:mm tt", CultureInfo.InvariantCulture),
+                                        app_link = AppName.doctor_app_link_android,
+                                    };
+                                    await _iqberrychatService.Chc_Online_Appointments_Doctor(oad2);
+                                }
                             }
                             #endregion
                         }

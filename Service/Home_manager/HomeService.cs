@@ -1478,6 +1478,29 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
+        public async Task<ResponseDTO> Update_Live_Product_Detailes(List<long> ProductCode)
+        {
+            ErrorMessage = string.Empty;
+            string query = string.Empty;
+            try
+            {
+                if (ProductCode == null || ProductCode.Count == 0) return new ResponseDTO(false, "No product codes provided.");
+
+                query = Add_and_Update_Product_Approve_MasterReqDTO.update_product_approve_status();
+                int result = await _dp.Execute(query, new { ProductCode = ProductCode.Distinct().ToList() }, Ecom_db);
+
+                if (result > 0) return new ResponseDTO(result > 0, result > 0 ? ResponseMessage.Updated_Successfully : ResponseMessage.Failed);
+
+            }
+            catch (Exception ex)
+            {
+                CommonFunctions.ILoging(ProductCode, ex.ToString());
+                ErrorMessage = ResponseMessage.Please_Try_Again;
+            }
+            return new ResponseDTO(false, ErrorMessage);
+
+        }
+
 
         public async Task<ResponseDTO> Add_and_Update_Product_Master(Add_and_Update_Product_MasterReqDTO obj)
         {

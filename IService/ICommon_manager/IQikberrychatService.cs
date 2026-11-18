@@ -50,6 +50,7 @@ namespace chc_pharma_API.IService.ICommon_manager
         Task<ResponseDTO> CHC_Prescription_Upload_To_Clinic(Chc_Prescrioption_ReqDTO obj);
         Task<ResponseDTO> Chc_Lab_Test_Appoinment_To_Clinic(Chc_Clinic_Lab_AppoinmentReqDTO obj);
         Task<ResponseDTO> Chc_Lab_Test_Appoinment_To_Home(Chc_Clinic_Lab_AppoinmentReqDTO obj);
+        Task<ResponseDTO> Chc_Lab_Test_Appoinment_To_Patient(Chc_Clinic_Lab_AppoinmentReqDTO obj);
 
     }
 }

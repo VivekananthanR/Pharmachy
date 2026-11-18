@@ -760,17 +760,34 @@ namespace chc_pharma_API.Service.Order_manager
                     };
 
                     await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj);
-                    //anand sms 
-                    var msgObj1 = new ChcPlaceOrderPatientReqDTO
-                    {
-                        wp_number = "9884210050",
-                        order_date = data.order_datetime,
-                        order_id = data.order_id,
-                        patient_name = data.patient_name,
-                        phone_no = data.phone_no
-                    };
 
-                    await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj1);
+                    if (CommonFunctions.DataOnLive() == true)
+                    {
+                        var msgObj1 = new ChcPlaceOrderPatientReqDTO
+                        {
+                            wp_number = "8810295169",
+                            order_date = data.order_datetime,
+                            order_id = data.order_id,
+                            patient_name = data.patient_name,
+                            phone_no = data.phone_no
+                        };
+
+                        await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj1);
+                    }
+                    else
+                    {
+                        var msgObj2 = new ChcPlaceOrderPatientReqDTO
+                        {
+                            wp_number = "6385234932",
+                            order_date = data.order_datetime,
+                            order_id = data.order_id,
+                            patient_name = data.patient_name,
+                            phone_no = data.phone_no
+                        };
+
+                        await _iqberrychatService.Chc_Place_Order_To_Clinic(msgObj2);
+                    }
+
                 }
             }
             catch (Exception ex)
