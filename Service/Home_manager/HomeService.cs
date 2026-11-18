@@ -1762,14 +1762,40 @@ namespace chc_pharma_API.Service.Home_manager
                         {
                             foreach (var item in data)
                             {
-                                var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
+                                var imagePath = Path.Combine(
+                                    Directory.GetCurrentDirectory(),
+                                    item.img_name
+                                );
 
-                                CommonFunctions.DeleteImage(imagePath);
+                                try
+                                {
+                                    Console.WriteLine($"Deleting image: {imagePath}");
+                                    CommonFunctions.DeleteImage(imagePath);
+                                    Console.WriteLine($"Image deleted successfully: {imagePath}");
+                                }
+                                catch (Exception ex)
+                                {
+                                    Console.WriteLine($"Image deletion failed: {imagePath}");
+                                    Console.WriteLine(ex.ToString());
+                                    throw;
+                                }
                             }
 
-                            await _dp.Execute(
-                                Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
+                            await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
                         }
+
+
+                        //if (data.Count > 0)
+                        //{
+                        //    foreach (var item in data)
+                        //    {
+                        //        var imagePath = Path.Combine(Directory.GetCurrentDirectory(), item.img_name);
+
+                        //        CommonFunctions.DeleteImage(imagePath);
+                        //    }
+
+                        //    await _dp.Execute(Add_and_Update_Product_MasterReqDTO.product_img_delete(), product_params, Ecom_db);
+                        //}
 
                         var newImages = obj.productimgReqDTOs.Where(x => x.product_img_id == 0).ToList();
                         if (newImages.Count > 0)
@@ -1790,7 +1816,7 @@ namespace chc_pharma_API.Service.Home_manager
             return new ResponseDTO(false, ErrorMessage);
         }
 
-        public async Task<bool> insertImages(List<productimgReqDTO> productimgReqDTOs, long ProductCode)
+        public async Task<bool> insertImages2(List<productimgReqDTO> productimgReqDTOs, long ProductCode)
         {
             List<ProductImgReqDTO> pir_list = new List<ProductImgReqDTO>();
             for (int i = 0; i < productimgReqDTOs.Count; i++)
@@ -1868,6 +1894,99 @@ namespace chc_pharma_API.Service.Home_manager
 
             return true;
         }
+
+        public async Task<bool> insertImages(
+    List<productimgReqDTO> productimgReqDTOs,
+    long ProductCode)
+        {
+            List<ProductImgReqDTO> pir_list = new();
+            List<MemoryStream> streams = new();
+
+            try
+            {
+                for (int i = 0; i < productimgReqDTOs.Count; i++)
+                {
+                    var productImg = productimgReqDTOs[i];
+
+                    if (string.IsNullOrWhiteSpace(productImg.img_name))
+                        continue;
+
+                    string base64String = productImg.img_name;
+                    string mimeType = "image/jpeg";
+                    string fileExtension = ".jpg";
+
+                    var match = Regex.Match(
+                        base64String,
+                        @"^data:(image\/[a-zA-Z0-9.+-]+);base64,"
+                    );
+
+                    if (match.Success)
+                    {
+                        mimeType = match.Groups[1].Value;
+                        base64String = base64String.Substring(match.Length);
+                    }
+
+                    var mimeToExtensionMap = new Dictionary<string, string>
+            {
+                { "image/png", ".png" },
+                { "image/jpeg", ".jpg" },
+                { "image/jpg", ".jpg" },
+                { "image/gif", ".gif" },
+                { "image/webp", ".webp" },
+                { "image/svg+xml", ".svg" }
+            };
+
+                    if (mimeToExtensionMap.TryGetValue(mimeType, out var ext))
+                        fileExtension = ext;
+
+                    byte[] imageBytes;
+
+                    try
+                    {
+                        imageBytes = Convert.FromBase64String(base64String);
+                    }
+                    catch (FormatException)
+                    {
+                        continue;
+                    }
+
+                    var stream = new MemoryStream(imageBytes);
+                    streams.Add(stream);
+
+                    IFormFile imageFile = new FormFile(
+                        stream,
+                        0,
+                        imageBytes.Length,
+                        "file",
+                        $"ProductImage_{ProductCode}_{i + 1}{fileExtension}"
+                    )
+                    {
+                        Headers = new HeaderDictionary(),
+                        ContentType = mimeType
+                    };
+
+                    pir_list.Add(new ProductImgReqDTO
+                    {
+                        product_img_id = 0,
+                        ProductCode = ProductCode,
+                        img_file = imageFile,
+                        priority = productImg.priority
+                    });
+                }
+
+                if (pir_list.Count > 0)
+                    await AddUpdateProductImg(pir_list);
+
+                return true;
+            }
+            finally
+            {
+                foreach (var stream in streams)
+                    stream.Dispose();
+            }
+        }
+
+
 
         public async Task<ResponseDTO> Add_and_Update_Product_Approve_Master(Add_and_Update_Product_Approve_MasterReqDTO obj)
         {
